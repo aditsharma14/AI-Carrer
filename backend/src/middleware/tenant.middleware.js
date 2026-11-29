@@ -6,6 +6,14 @@ const membershipRepository = require('../modules/identity/membership.repository'
 // exists). A user can belong to multiple orgs (a recruiter contracting for
 // two companies, a seeker who's also an interviewer elsewhere) — the
 // X-Org-Id header lets the client say which one this request is for.
+// findActiveByUserId() populates `orgId` (name, plan), so on a membership it is a
+// whole Organization document, not an id. String() of that document prints its
+// fields, which is not an id and fails every tenant-scoped query with a CastError.
+// A populated document and a bare ObjectId both expose the id as `_id`.
+function orgIdOf(membership) {
+  return String(membership.orgId?._id ?? membership.orgId);
+}
+
 module.exports = function resolveTenant() {
   return async function (req, res, next) {
     try {
@@ -17,14 +25,14 @@ module.exports = function resolveTenant() {
       }
 
       const membership = requestedOrgId
-        ? memberships.find((m) => String(m.orgId) === String(requestedOrgId))
+        ? memberships.find((m) => orgIdOf(m) === String(requestedOrgId))
         : memberships[0];
 
       if (!membership) {
         return next(ApiError.forbidden('User is not a member of the requested organization'));
       }
 
-      req.tenant = { id: String(membership.orgId), role: membership.role, membershipId: String(membership._id) };
+      req.tenant = { id: orgIdOf(membership), role: membership.role, membershipId: String(membership._id) };
       next();
     } catch (err) {
       next(err);

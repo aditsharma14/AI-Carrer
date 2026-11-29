@@ -12,10 +12,12 @@ The unit suite (`npm test`) mocks the Mongoose models, which is why it could not
 | `backend/test/integration/setup.js` | Points the app at the integration database before any app module loads |
 | `backend/test/integration/support/safety.js` | Refuses to run unless the database name ends in `_integration` (the harness deletes all data in it) |
 | `backend/test/integration/support/harness.js` | `startHarness()`: connects, builds indexes, listens on a random port, offers `request()`, `reset()`, `stop()` |
-| `backend/test/integration/support/factories.js` | Seed helpers for users, organizations and memberships, written through the native driver so seeding never depends on the tenant plugin |
+| `backend/test/integration/support/factories.js` | Seed helpers, written through the native driver so seeding never depends on the tenant plugin: users, organizations, memberships, `insertRaw` (any model's collection) and `seedTenantData` (one of every id-addressable tenant-scoped record that has an endpoint) |
 | `harness.test.js` | The harness itself: replica set present, `/ready` checks MongoDB and Redis, cleanup works, the safety guard refuses unsafe databases |
 | `auth.test.js` | Signup, duplicate email, validation, login, `/auth/me`, refresh rotation |
-| `tenant.test.js` | Tenant resolution, including the **TEN-01 regression tests** (below) |
+| `tenant.test.js` | Tenant resolution over HTTP: the **TEN-01 regression tests** (below) |
+| `tenantPlugin.test.js` | Every method the tenant plugin guards, against real MongoDB: scoped works, unscoped is refused and changes nothing, `allowCrossTenant` works for query methods; `bulkWrite`, `insertMany` and `aggregate` guards; TEN-02 populate refusal and the scoped populate |
+| `isolation.test.js` | The tenant-isolation matrix: for every tenant-scoped endpoint group, a user in tenant B cannot read or change tenant A's data, each paired with a tenant-A control |
 
 HTTP uses Node's built-in `fetch`. No `supertest` is needed and none was added (it was checked first: it is not a dependency of this repository).
 
@@ -46,28 +48,38 @@ The `integration` job in `.github/workflows/ci.yml` runs on every pull request a
 - **MongoDB 7** is started with `docker run ... --replSet rs0` in a step, then initiated as a single-node replica set, then polled until a writable primary exists. This is a container but not an Actions `services:` entry, because service containers cannot pass the `--replSet` argument.
 - The job fails if MongoDB does not start or no primary is elected (the logs are printed), then installs dependencies and runs `npm run test:integration`.
 
-## TEN-01 in this suite, and what green means
+## TEN-01 and TEN-02 in this suite, and what green means
 
-`tenant.test.js` contains two groups, on purpose:
+**History.** M1.0 shipped `tenant.test.js` with a *known-defect* block that asserted the bug (`next is not a function`, tenant resolution answering 500) and the target behavior written as `it.fails`. So a green job then meant "the harness sees the defect", not "fixed".
 
-1. **Known-defect tests** assert the failure as it is today against the real database: a scoped query and an `allowCrossTenant` query both reject with `next is not a function`; a model without the plugin (`User`) queries normally (the control); and tenant resolution answers `500` with the server log naming the same cause and the request's id. They **pass while the defect exists**.
-2. **Target-behavior tests** state what must be true once isolation works (the caller's tenant is resolved; a user cannot act in another organization). They use `it.fails`, so they pass while the behavior is broken and **fail the moment it starts working**.
+**Since M1.1** (branch `m1.1-tenant-safety-net`) the transition is done: the known-defect block is deleted, every `it.fails(` is `it(`, and the assertions are unchanged. A green `integration` job now means tenant isolation really works against MongoDB:
 
-**A green integration job therefore does not mean TEN-01 is fixed.** It means the harness can see the defect and is reporting it exactly. TEN-01 and TEN-02 remain OPEN. Per the roadmap's closure rule, they close only when milestone M1.1 has fixed the plugin and the integration job is green on `main` with the target-behavior tests running as ordinary tests.
+- `tenant.test.js`: the TEN-01 regression tests (tenant resolved, memberships listed, foreign `X-Org-Id` refused);
+- `tenantPlugin.test.js`: scoped, unscoped and opt-out per guarded method, plus TEN-02 (an unmatched populate of a scoped model is refused; the scoped populate joins the tenant's own version and never another's);
+- `isolation.test.js`: the per-endpoint matrix, including `GET /resumes/:id` returning the version (TEN-02 end to end).
 
-### Transition required in M1.1
+TEN-01 and TEN-02 still close **only** when that is true on `main`: merged, and the `integration` job green on `main` with these tests running. Until then they are OPEN, VERIFICATION REQUIRED.
 
-When the tenant plugin is fixed, the target-behavior tests start passing and `it.fails` turns that into a failure. That is the cue to:
+The unit tests `test/tenantScopePlugin.test.js` and `test/populateScoping.test.js` run in `npm test` without a database. They catch most regressions early, but they do not replace the real-database proof.
 
-1. delete the whole `KNOWN DEFECT TEN-01` block in `tenant.test.js` (it asserts the bug);
-2. change every `it.fails(` in `TARGET BEHAVIOR` to `it(`;
-3. keep the same assertions; the suite must pass through real tenant isolation.
+## Tenant-isolation rules for new code
 
-TEN-02 (`populate()` is refused once hooks work) is not tested here; it belongs to M1.1.
+The primary mechanism is the convention: every repository method takes `orgId` first and puts it in the filter. The plugin (`backend/src/plugins/tenantScope.plugin.js`) is the safety net, and it cannot see everything. Rules:
+
+| Operation | What the plugin does | What new code must do |
+| --- | --- | --- |
+| `find`, `findOne`, `findOneAndUpdate`, `findOneAndDelete`, `findOneAndReplace`, `updateOne`, `updateMany`, `replaceOne`, `deleteOne`, `deleteMany`, `countDocuments`, `distinct` (and `findById`, `findByIdAndUpdate`, `exists`, built on them) | Refuses a filter without `orgId` unless the query passes `{ allowCrossTenant: true }` | Put `orgId` in the filter. Use `allowCrossTenant` only for a deliberate global read, with a comment saying why (there are four today) |
+| `populate` of a tenant-scoped model | Refuses it (populate runs an unscoped `find`) | Use `populate({ path, match: { orgId } })`. `test/populateScoping.test.js` fails otherwise, and also fails on any populate form it cannot check |
+| `bulkWrite` | Refuses the whole batch if any op's filter (or an `insertOne` document) lacks `orgId`. No opt-out | Put `orgId` in every op's filter and in every `$set` of an upsert |
+| `insertMany` | Refuses the batch if any document lacks `orgId`. No opt-out | Set `orgId` on every document |
+| `aggregate` | Refuses unless the first stage is `$match` with `orgId`. No opt-out | Start with `{ $match: { orgId, ... } }`. A later `$lookup`, `$graphLookup` or `$unionWith` into another scoped collection must carry its own `orgId` condition: **not checked by the plugin; a review rule** |
+| `create`, `save` | Not hooked | `orgId` is `required: true` on every scoped schema, so validation rejects a document without one. Keep it that way for new scoped models |
+| Native driver (`Model.collection`) | Not seen at all | Only for intentionally global or maintenance work, explicit in the code and in review |
 
 ## Limits of this suite
 
-- It covers signup, login, session refresh and tenant resolution only. Other journeys arrive with later milestones.
+- It covers signup, login, session refresh, tenant resolution, the tenant plugin per method, and cross-tenant attempts per endpoint group. Full user journeys (upload, apply, matching through the worker) arrive with later milestones.
+- The isolation matrix records two cross-tenant attempts that answer `204` (removing another tenant's membership) and `200` with an empty list (another tenant's job candidates) rather than `404`: the scoped query matches nothing, and the tests assert that no data changes or leaks.
 - The seeded users use bcrypt cost 4 for speed; the app's own signup path still uses cost 12.
 - It does not test deletion, transactions or the queue worker.
 - The first full run in CI is the first time these tests execute against a real MongoDB; see the milestone report for what was and was not run locally.

@@ -9,7 +9,7 @@ Scripts that reproduce the evidence behind [`STAFF_ENGINEERING_AUDIT.md`](../STA
 
 | Script | Evidence for | What it does | Result recorded on 2026-11-25 |
 | --- | --- | --- | --- |
-| `01-tenant-hook-probe.js` | TEN-01 | Runs scoped, unscoped and opt-out queries through the **real** tenant plugin on a real model | All four fail with `next is not a function` (Mongoose 9.12.3) |
+| `01-tenant-hook-probe.js` | TEN-01 | Runs scoped, unscoped and opt-out queries through the **real** tenant plugin on a real model | All four fail with `next is not a function` (Mongoose 9.12.3). **Re-run 2026-11-29 on `m1.1-tenant-safety-net`:** scoped and opt-out queries pass the hook and reach the driver; the unscoped one is refused with the plugin's message. This is hook-level only; the real-database proof is the integration suite |
 | `02-populate-probe.js` | TEN-02 | Uses a corrected async copy of the hook (inside the script, not in the app) to test populate | Populate is refused (`REFUSED find without orgId`); with `match: { orgId }` or `allowCrossTenant` it reaches the driver |
 | `mongoose-version-bisect.sh <version>` | TEN-01 | Installs that Mongoose version into a temp folder and runs the real plugin (needs network) | 9.7.2 and 9.12.3 both fail, so the defect is original, not from a dependency update |
 | `03-route-table.js` | RBAC-01, API-01, Appendix B | Loads every route file with instrumented middleware and prints each endpoint's real protection chain | 47 endpoints; 3 unauthenticated; 39 tenant-scoped; 22 of those with no declared policy; 9 `aiHeavy`; 3 `auth` limits |

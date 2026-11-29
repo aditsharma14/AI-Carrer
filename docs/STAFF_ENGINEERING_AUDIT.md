@@ -122,6 +122,16 @@ Recorded so they are not re-investigated.
 
 ### P1: high priority
 
+#### TEN-03 · P1 · Tenant resolution used the printed organization document as the tenant id *(Verified; fixed, closure pending CI on main)*
+- **Added:** 2026-11-29, after the Phase 0 approval. It was **not** in the original audit: it was hidden behind TEN-01 and found by the first CI run of M1.1 against a real MongoDB.
+- **Affected files:** `backend/src/middleware/tenant.middleware.js` (the `String(membership.orgId)` calls on the former lines 20 and 27); `backend/src/modules/identity/membership.repository.js:13` (`findActiveByUserId` populates `orgId`).
+- **Evidence:** the repository populates `orgId` (`name`, `plan`), so on a membership `orgId` is an Organization document. `String()` of it prints its fields (`{ _id: ..., name: ..., plan: 'free' }`), not an id. With the tenant plugin fixed, CI run 46253326738 (job 141316272280, head `a3957b8`) logged `Invalid value for orgId` (a CastError, HTTP 400) on every tenant-scoped request, and `X-Org-Id` matching returned 403. 15 of 17 isolation tests and 2 of the `tenant.test.js` target tests failed. A unit test (`test/tenantMiddleware.test.js`) fails 2 of 4 against the old middleware and passes 4 of 4 with the fix.
+- **User / business impact:** after TEN-01 alone is fixed, every request that resolves a tenant would fail with 400, or 403 for any user who sends `X-Org-Id`. It is the next outage on the same path, exactly as TEN-02 is.
+- **Technical impact:** it is a second defect on the tenant-resolution path that unit tests with mocked models could not see (TEST-01).
+- **Fix:** read the id from `_id` (`membership.orgId?._id ?? membership.orgId`), which both a populated document and a bare ObjectId expose. Done in commit `6e1db77` on `m1.1-tenant-safety-net` (PR #19).
+- **Dependencies:** TEN-01, TEST-01.
+- **Acceptance criteria:** `GET /organizations/settings` and the tenant-isolation matrix pass in the CI `integration` job against a real MongoDB on `main`. Until then: VERIFICATION REQUIRED.
+
 #### TEST-01 · P1 · No integration tests; the domain modules are essentially untested *(Verified)*
 - **Affected files:** `backend/test/` (25 test files); all of `backend/src/modules/*`, `middleware/*`, `queue/*`.
 - **Evidence:** of 151 backend source files, 40 are referenced directly by a test, 111 are only loaded transitively, 0 are real-database tested (Appendix G). `modules/aiJobs, analytics, audit, coaching, interview, jobs, learning, notifications` have **zero** direct tests; `identity` has one (`inviteEmail`); `middleware` has one of seven. The CI smoke test checks only `/health`, `/ready` and clean shutdown. Method and limits: `audit-evidence/06-test-coverage-map.js` counts files a test *references*, not lines covered (no coverage tool is installed).
@@ -456,6 +466,7 @@ Main chunk 400 KB (about 129 KB gzip); the analytics page 378 KB because of the 
 | 1 | TEST-01 | P1 | Real-MongoDB integration harness in CI | Nothing else can be proven without it | M |
 | 2 | TEN-01 | P0 | Fix the tenant plugin hooks | Every tenant query fails | S |
 | 3 | TEN-02 | P0 | Scope the `populate` | Next outage once TEN-01 is fixed | S |
+| 3b | TEN-03 | P1 | Resolve the tenant id from the populated organization (added 2026-11-29) | Next outage once TEN-01 is fixed | S |
 | 4 | API-01 | P1 | Align resume endpoints; add edit/delete; wire apply | Primary journey is broken | M |
 | 5 | SEC-01 | P1 | Reject weak secrets in production | Forgeable tokens if misdeployed | S |
 | 6 | DATA-01 | P1 | Stop storing files in Redis and `AiJob` | Privacy, storage, memory | M |

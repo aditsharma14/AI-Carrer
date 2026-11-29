@@ -36,7 +36,7 @@ The gate does not replace or weaken the P0 rule; it exists because several P1 fi
 
 | Phase | Theme | Complexity | Main findings | Depends on |
 | --- | --- | --- | --- | --- |
-| 1 | Backend correctness and architecture | **XL** | TEST-01, TEN-01, TEN-02, API-01, PROD-01, SEC-01, SEC-03, OPS-01, DATA-03, JOB-01, SEC-02, DATA-01 | none |
+| 1 | Backend correctness and architecture | **XL** | TEST-01, TEN-01, TEN-02, TEN-03, API-01, PROD-01, SEC-01, SEC-03, OPS-01, DATA-03, JOB-01, SEC-02, DATA-01 | none |
 | 2 | AI infrastructure (remaining delta) | **L** | AI-02, AI-03, AI-01, model routing | 1 |
 | 3 | Persistent RAG | **XL** | AI-06, RAG-01, AI-05 | 1, 2 |
 | 4 | Agent architecture | **L** | AGT-01, AI-04 | 2, 3 |
@@ -57,7 +57,7 @@ The gate does not replace or weaken the P0 rule; it exists because several P1 fi
 
 **Exit criteria (all required; each is checked by a named CI job, not by reading code):**
 
-1. TEN-01 and TEN-02 closed under the closure rule in the gating section.
+1. TEN-01 and TEN-02 closed under the closure rule in the gating section, and TEN-03 (tenant id from the populated organization, added 2026-11-29) closed by the same CI evidence.
 2. These journeys pass as integration tests against real MongoDB and Redis: signup, login, tenant resolution; resume upload (PDF and DOCX), manual create, read, update, delete; apply to a job; trigger matching; poll an AI job to completion.
 3. A tenant-isolation matrix passes: for every endpoint group, a user in tenant B cannot read or change tenant A's resource and receives 404 or 403.
 4. The UI/API contract check reports 0 frontend calls without a backend route.
@@ -69,7 +69,7 @@ The gate does not replace or weaken the P0 rule; it exists because several P1 fi
 | Milestone | Scope | Findings (debt) | Depends on | Independently verified by | Cx |
 | --- | --- | --- | --- | --- | --- |
 | **M1.0** Integration harness | Real-MongoDB (a single-node replica set, so transactions can be tested) and Redis integration job in CI via service containers; shared test-app factory and seed helpers; exact-pin `mongoose` (a caret range already moved it from 9.7.2 to 9.12.3); first tests: signup, login, tenant resolution. **The tenant regression test is committed in a state that fails against the current plugin**, recorded in the pull request, to prove the harness can see the defect | TEST-01 (TD-01, TD-19, TD-29, TD-31) | none | CI job `integration` runs against real services; the deliberate TEN-01 failure is visible in the run | M |
-| **M1.1** Tenant safety net | Async plugin hooks; scope or replace the `populate`; guards for the methods that bypass query middleware; a test that fails if a `populate` targets a scoped model without a tenant match | TEN-01, TEN-02 (TD-02) | M1.0 | `integration` green on `main`: the M1.0 test now passes, plus scoped/unscoped/opt-out queries per guarded method | S |
+| **M1.1** Tenant safety net | Async plugin hooks; scope or replace the `populate`; guards for the methods that bypass query middleware; a test that fails if a `populate` targets a scoped model without a tenant match | TEN-01, TEN-02, TEN-03 (TD-02) | M1.0 | `integration` green on `main`: the M1.0 test now passes, plus scoped/unscoped/opt-out queries per guarded method | S |
 | **M1.2** UI/API contract | Align the resume upload and manual-create paths; add `PATCH`/`DELETE /resumes/:id` with ownership checks; wire apply; route the coach page; a contract test (every frontend call has a backend route); one `getOwnedResume` helper | API-01, PROD-01 (TD-03, TD-08) | M1.1; decision 2 | Integration tests for upload, manual create, update, delete and apply through the UI's paths; contract script reports 0 unmatched | M |
 | **M1.3** Fast security and resilience fixes | Production secret validation; DOCX/PDF size and time limits; fail-open cache and bounded enqueue returning 503 | SEC-01, SEC-03, OPS-01 (TD-25) | M1.0 (OPS-01 needs the Redis service; SEC-01 and SEC-03 are independent and may come earlier) | Unit tests (SEC-01); bomb test with measurable limits (SEC-03); Redis-down integration test (OPS-01) | M |
 | **M1.4a** Atomic multi-write operations | Transactions for signup, apply and manual resume; a recoverable enqueue (a sweeper re-enqueues `queued` jobs older than N minutes) | DATA-03 (TD-06) | M1.1, M1.0 (replica set) | Failure-injection integration tests: no orphan user, no counter drift, stuck job recovered | M |
