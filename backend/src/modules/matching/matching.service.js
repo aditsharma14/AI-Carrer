@@ -104,6 +104,10 @@ async function listSeekerMatches(candidateOrgId, candidateUserId, query) {
 // posting realistically sees; if this module ever needs to rank thousands of
 // applicants per job, the first optimization is batching this into one
 // User.find({_id: {$in: [...]}}) rather than reaching for anything fancier.
+// A candidate whose account was deleted still has match results and applications;
+// show a placeholder instead of failing the whole list (API-06).
+const FORMER_CANDIDATE_NAME = 'Former candidate';
+
 async function listCandidates(orgId, jobId) {
   const matchResults = await matchingRepository.listByJob(orgId, jobId);
   const ranked = candidateRankerService.rankByScore(matchResults);
@@ -113,7 +117,7 @@ async function listCandidates(orgId, jobId) {
       const candidateUser = await userRepository.findById(result.candidateUserId);
       return {
         id: String(result.candidateUserId),
-        name: candidateUser.name,
+        name: candidateUser?.name ?? FORMER_CANDIDATE_NAME,
         headline: result.matchedSkills.slice(0, 2).join(', ') || undefined,
         score: result.score,
         rank: result.rank,
@@ -143,7 +147,7 @@ async function getCandidateDetail(orgId, jobId, candidateUserId) {
     // was removed before parsing. Shown so a recruiter can look at the original.
     resumeFlagged: Boolean(security?.suspicious),
     flagReasons: security?.suspicious ? security.rules : [],
-    name: candidateUser.name,
+    name: candidateUser?.name ?? FORMER_CANDIDATE_NAME,
     headline: matchResult?.matchedSkills.slice(0, 2).join(', ') || undefined,
     score: matchResult?.score ?? null,
     topSkills: matchResult?.matchedSkills ?? [],
@@ -166,7 +170,7 @@ async function generateCandidateSummary(orgId, jobId, candidateUserId) {
   const cacheKey = `candidate-summary:${jobId}:${application.resumeId}`;
   const summary = await withCache(cacheKey, CANDIDATE_SUMMARY_CACHE_TTL_SECONDS, () =>
     hiringAgent.summarizeCandidate({
-      candidateProfile: { name: candidateUser.name },
+      candidateProfile: { name: candidateUser?.name ?? FORMER_CANDIDATE_NAME },
       matchResult: { score: matchResult.score, matchedSkills: matchResult.matchedSkills, gapSkills: matchResult.gapSkills },
       candidateOrgId: application.candidateOrgId,
       resumeId: application.resumeId,
