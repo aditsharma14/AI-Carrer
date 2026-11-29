@@ -416,6 +416,30 @@ Recorded so they are not re-investigated.
 - **Solution:** Phase 5 milestones, each as a coherent journey with tests.
 - **Dependencies:** TEN-01, API-01, PROD-02, AI-06, RAG-01.
 
+#### API-04 · P2 · Query-string validation is silently ignored *(Verified by probe; added 2026-11-29)*
+- **Affected files:** `backend/src/middleware/validate.middleware.js:13` (`req[key] = schemas[key].parse(req[key])`); every route that validates a `query` schema and every controller reading `req.query`.
+- **Evidence:** in Express 5 `req.query` is a getter without a setter, so the assignment is silently ignored. A probe app that parses `?limit=5` with `z.coerce.number().default(20)` and assigns the result returned `limit: "5"` (a string); with no query it returned `limit` undefined, so defaults never apply and coercion never happens.
+- **Impact:** validation of query strings does not take effect: the controller receives raw strings and no defaults. Small today, a latent bug in shared infrastructure.
+- **Recommended solution:** define the validated object on the request (`Object.defineProperty(req, 'query', { value, writable: true, configurable: true })`) and add a test through a real Express app.
+- **Dependencies:** none. Scheduled: M1.3.
+- **Acceptance criteria:** a test through an Express app shows `?limit=5` arrives as the number 5 and the default applies when absent.
+
+#### SEC-07 · P2 · Regular-expression injection in job search *(Verified by reading the code; added 2026-11-29)*
+- **Affected files:** `backend/src/modules/jobs/job.repository.js:31,45` (`$regex: search`).
+- **Evidence:** raw user input becomes a MongoDB regular expression. A pattern with a catastrophic or very broad shape forces a collection scan; the open-jobs feed is cross-tenant, so any authenticated user can trigger it.
+- **Impact:** denial-of-service on the database from user input; also unintended matching (a search for `c++` is an invalid pattern).
+- **Recommended solution:** escape the input before building the pattern, and cap its length.
+- **Dependencies:** none. Scheduled: M1.3.
+- **Acceptance criteria:** a unit test shows metacharacters match literally and a long input is capped.
+
+#### PROD-04 · P2 · Fabricated testimonials on the landing page *(Verified; added 2026-11-29)*
+- **Affected files:** `frontend/src/features/public/LandingPage.jsx:61-64` (three named quotes with roles) and the section that renders them.
+- **Evidence:** the quotes and names are hard-coded; the product has no users.
+- **Impact:** an integrity problem: invented endorsements attributed to named people.
+- **Recommended solution:** remove the section until real, consented testimonials exist.
+- **Dependencies:** none. Scheduled: M1.3 (frontend change, authorized 2026-11-29).
+- **Acceptance criteria:** no hard-coded testimonial content remains; lint and build pass.
+
 *(Additional P2 items are listed under **Investigation targets** and **Technical debt** where they overlap.)*
 
 ### P3: optimization and future enhancement
@@ -434,6 +458,15 @@ The resume ownership check `String(resume.userId) !== String(userId)` is repeate
 
 #### DEP-01 · P3 · Dependency drift *(Verified)*
 15 open Dependabot pull requests on 2026-11-25 (2 earlier ones, nginx and `actions/checkout`, were merged and passed CI; a new one, `docker/metadata-action` 6, opened), most major (bullmq 6, ioredis 6, vitest 5, jsdom 31, framer-motion 14, dotenv 18); two Node 25 base-image bumps would move production off LTS. Caret ranges let Mongoose float across minor versions. **Solution:** merge the safe ones, hold queue-related majors until integration tests exist, stay on an LTS Node.
+
+#### API-05 · P3 · A malformed pagination cursor causes a 500 *(Verified by reading the code; added 2026-11-29)*
+`decodeCursor` (`backend/src/lib/pagination.js:17`) calls `JSON.parse` on client input without handling failure, and trusts the decoded fields. **Solution:** reject a malformed cursor with 400. Scheduled: M1.3.
+
+#### API-06 · P3 · A deleted user crashes the candidate list *(Verified by reading the code; added 2026-11-29)*
+`listCandidates` (`backend/src/modules/matching/matching.service.js:113`) reads `candidateUser.name` without checking for null. **Solution:** tolerate a missing user. Scheduled: M1.3.
+
+#### DEP-02 · P3 · Test-runner major versions differ between packages *(Verified; added 2026-11-29)*
+Vitest is `^5.1.1` in the backend and `^4.1.10` in the frontend. **Solution:** align them in a dependency-maintenance change; not scheduled before Phase 9.
 
 #### OPS-02 · P3 · Deployment artifacts are unexercised *(Verified)*
 `render.yaml` was never validated against Render; `docker-compose.yml` falls back to development JWT secrets if none are set; the release workflow has never run. **Solution:** validate the blueprint, remove the secret defaults for any non-local profile, run one release.

@@ -22,7 +22,7 @@ The standard is not lower for audit and documentation tasks; it is different, be
 | --- | --- | --- |
 | Phase 0 audit completion | **COMPLETED** (evidence reproducible from `docs/audit-evidence/`) | Already met |
 | Phase 0 approval | **APPROVED WITH CONDITIONS** (2026-11-25, by the user); see [`PHASE_0_APPROVAL_REVIEW.md`](PHASE_0_APPROVAL_REVIEW.md). Conditions: commit the governance documents and evidence; correct `GAP_ANALYSIS.md`; record D1; keep TEN-01 and TEN-02 open until real-MongoDB and tenant-isolation tests pass; preserve all P0 gates and dependencies | Met once the documentation commit is reviewed and made |
-| Authorization to start Phase 1 | **GRANTED FOR M1.0** (2026-11-25) **AND M1.1** (2026-11-29, local commits only; push and PR not yet authorized); M1.2 to M1.6 NOT AUTHORIZED | A separate explicit authorization per milestone |
+| Authorization to start Phase 1 | **GRANTED FOR M1.0 and M1.1** (done) **AND M1.3** (2026-11-29: implement locally on branch `m1.3-fast-fixes`; push and PR to be authorized after PR 20 merges); M1.2, M1.4a, M1.4b, M1.5, M1.6 NOT AUTHORIZED | A separate explicit authorization per milestone |
 | Phase 1 completion | **IN PROGRESS** (M1.0 and M1.1 implemented, both VERIFICATION REQUIRED) | Every Phase 1 exit criterion met, with CI evidence |
 | Production readiness | **NOT ASSESSED** | Phase 10; this programme does not claim it |
 
@@ -97,7 +97,7 @@ The standard is not lower for audit and documentation tasks; it is different, be
 - **Status:** COMPLETED
 - **Files changed:** `docs/STAFF_ENGINEERING_AUDIT.md`, `docs/STAFF_ENGINEERING_ROADMAP.md`, `docs/TECHNICAL_DEBT.md`, `docs/RISK_REGISTER.md`, `docs/STAFF_TRANSFORMATION_PROGRESS.md` (all new)
 - **Tests added / executed:** none (documentation only; no application code changed)
-- **Results:** 46 findings (2 P0, 13 P1, 24 P2, 7 P3); 36 technical-debt entries; 28 risks (22 original; R-23 to R-28 added in the governance review). **Update 2026-11-29:** TEN-03 added after approval, so the audit now has 47 findings (2 P0, 14 P1, 24 P2, 7 P3); debt and risk counts are unchanged
+- **Results:** 46 findings (2 P0, 13 P1, 24 P2, 7 P3); 36 technical-debt entries; 28 risks (22 original; R-23 to R-28 added in the governance review). **Update 2026-11-29:** TEN-03 added after approval, so the audit now has 47 findings (2 P0, 14 P1, 24 P2, 7 P3); debt and risk counts are unchanged. **Update 2026-11-29 (later):** six more verified findings were added from an external review (API-04, SEC-07, PROD-04, API-05, API-06, DEP-02), so the audit now has 53 findings (2 P0, 14 P1, 27 P2, 10 P3)
 - **Known limitations:** see the audit, section 11
 - **Next steps:** review and approval; then Phase 1
 
@@ -119,7 +119,7 @@ The standard is not lower for audit and documentation tasks; it is different, be
 | M1.0 Integration harness | **VERIFICATION REQUIRED** | Branch `m1.0-integration-harness`, pushed; PR #18 **open, not merged**. CI run [45559697420](https://github.com/aditsharma14/AI-Carrer/actions/runs/45559697420) on `fb839b5` passed all five jobs, including `integration` against a real MongoDB replica set (first real-database execution of the suite). Complete once merged and green on `main`. See [`INTEGRATION_TESTING.md`](INTEGRATION_TESTING.md) |
 | M1.1 Tenant safety net (TEN-01, TEN-02) | **VERIFICATION REQUIRED** | Implemented on branch `m1.1-tenant-safety-net` (branched from `m1.0-integration-harness` because PR #18 is not merged; local commits, not pushed). Unit suite executed and passing; the integration tests are **written but not executed** (no MongoDB here). TEN-01 and TEN-02 remain **OPEN** until the closure rule is met. Details below |
 | M1.2 UI/API contract (API-01, PROD-01) | NOT STARTED | Needs decision 2 |
-| M1.3 Fast security and resilience fixes (SEC-01, SEC-03, OPS-01) | NOT STARTED | |
+| M1.3 Fast security and resilience fixes (SEC-01, SEC-03, OPS-01, plus API-04, SEC-07, API-05, API-06, PROD-04) | **IN PROGRESS** | Authorized 2026-11-29 to run before M1.2. Branch `m1.3-fast-fixes`, local only |
 | M1.4a Atomic multi-write operations (DATA-03) | NOT STARTED | Needs M1.1 and a replica set from M1.0 |
 | M1.4b Job lifecycle (JOB-01) | NOT STARTED | Needs M1.4a |
 | M1.5 Sessions (SEC-02) | NOT STARTED | |
@@ -173,6 +173,7 @@ Recorded so progress can be measured against something real.
 
 | Date | Change |
 | --- | --- |
+| 2026-11-29 | D2 and D3 decided (accept the recommendations); M1.3 authorized to run before M1.2; six findings added (53 total); M1.3 started on a local branch |
 | 2026-11-29 | M1.1 authorized (local commits only) and implemented on `m1.1-tenant-safety-net`: plugin fixed for Mongoose 9, bulk/insertMany/aggregate guards, populate scoped, M1.0 test transition done, isolation matrix added. Unit suite 228 passing; integration tests not executed locally. TEN-01 and TEN-02 OPEN, VERIFICATION REQUIRED. M1.0 row corrected: PR #18 is open with CI green on `fb839b5` (it said "local, not pushed") |
 | 2026-11-25 | Phase 0 approved with conditions by the user; D1 decided (CI replica-set service containers); `GAP_ANALYSIS.md` Phase 0 status corrected (TD-35, D6). Phase 1 not authorized; TEN-01 and TEN-02 open |
 | 2026-11-25 | Phase 0 audit written; governance review corrected figures and wording (see `PHASE_0_APPROVAL_REVIEW.md`), added completion criteria, approval states, M1.4a/b split and Task 0.7 |

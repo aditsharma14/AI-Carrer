@@ -9,7 +9,7 @@ Governance review of the five Phase 0 documents, performed on 2026-11-25 before 
 
 ---
 
-> **Addendum (2026-11-29):** after this review was approved, the first CI run of M1.1 against a real MongoDB exposed a defect hidden behind TEN-01, recorded as **TEN-03** (P1). The audit now has 47 findings (2/14/24/7). The counts of 46 below are the counts as reviewed and approved; TEN-03 is CONFIRMED (CI run 46253326738 and a unit test that fails against the old code) and its fix awaits CI on `main`.
+> **Addendum (2026-11-29):** after this review was approved, the first CI run of M1.1 against a real MongoDB exposed a defect hidden behind TEN-01, recorded as **TEN-03** (P1). The audit now has 47 findings (2/14/24/7). Six more verified findings were added the same day from an external review (API-04, SEC-07, PROD-04, API-05, API-06, DEP-02), making 53 (2/14/27/10). The counts of 46 below are the counts as reviewed and approved; TEN-03 is CONFIRMED (CI run 46253326738 and a unit test that fails against the old code) and its fix awaits CI on `main`.
 
 > **Outcome (2026-11-25):** the user approved Phase 0 **with conditions**: commit the governance documents and evidence; correct `GAP_ANALYSIS.md` (D6, done); record D1 as CI replica-set service containers (done); keep TEN-01 and TEN-02 open until real-MongoDB and tenant-isolation regression tests pass; preserve all P0 gates and dependencies. Phase 1 is **not yet authorized**; the user will authorize M1.0 separately. Approval does not mean production readiness or closure of any defect. The sections below are the review as submitted; where an item has since changed, it is noted in this box only (D1 decided, D6 done, D7 pending the reviewed commit).
 
