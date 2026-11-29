@@ -144,6 +144,11 @@ module.exports = {
 
   mongoUri: process.env.MONGODB_URI,
 
+  // How long an HTTP request waits to put a job on the queue before answering
+  // 503 (OPS-01). Without a bound, a Redis outage leaves every request that
+  // starts background work waiting forever.
+  queue: { enqueueTimeoutMs: Number(process.env.QUEUE_ENQUEUE_TIMEOUT_MS) || 3000 },
+
   redis: {
     host: process.env.REDIS_HOST || 'localhost',
     port: Number(process.env.REDIS_PORT) || 6379,

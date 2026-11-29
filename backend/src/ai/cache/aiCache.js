@@ -18,20 +18,42 @@ function namespaced(cacheKey) {
 
 async function withCache(rawKey, ttlSeconds, computeFn) {
   const cacheKey = namespaced(rawKey);
-  const cached = await cacheConnection.get(cacheKey);
+
+  // The cache only ever saves money; it must never be the reason a request
+  // fails. If Redis is down or slow the read is a miss and the answer is
+  // computed (OPS-01). A cached value that is not valid JSON is also a miss.
+  let cached = null;
+  try {
+    cached = await cacheConnection.get(cacheKey);
+  } catch (err) {
+    logger.warn('ai.cache unavailable, computing without it', { cacheKey, error: err.message });
+  }
   if (cached) {
-    logger.info('ai.cache', { cacheKey, hit: true });
-    return JSON.parse(cached);
+    try {
+      const value = JSON.parse(cached);
+      logger.info('ai.cache', { cacheKey, hit: true });
+      return value;
+    } catch {
+      logger.warn('ai.cache entry unreadable, recomputing', { cacheKey });
+    }
   }
 
   const result = await computeFn();
-  await cacheConnection.set(cacheKey, JSON.stringify(result), 'EX', ttlSeconds);
+  try {
+    await cacheConnection.set(cacheKey, JSON.stringify(result), 'EX', ttlSeconds);
+  } catch (err) {
+    logger.warn('ai.cache write failed, result not cached', { cacheKey, error: err.message });
+  }
   logger.info('ai.cache', { cacheKey, hit: false });
   return result;
 }
 
 async function invalidate(rawKey) {
-  await cacheConnection.del(namespaced(rawKey));
+  try {
+    await cacheConnection.del(namespaced(rawKey));
+  } catch (err) {
+    logger.warn('ai.cache invalidate failed', { error: err.message });
+  }
 }
 
 module.exports = { withCache, invalidate };

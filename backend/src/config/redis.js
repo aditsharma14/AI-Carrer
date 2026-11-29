@@ -1,5 +1,5 @@
 const Redis = require('ioredis');
-const { buildOptions } = require('./redisOptions');
+const { buildOptions, CACHE_OPTIONS } = require('./redisOptions');
 
 // A factory, not a singleton — BullMQ requires `maxRetriesPerRequest: null`
 // on any connection it owns, and queues/workers (built later in src/queue)
@@ -10,6 +10,6 @@ function createConnection(overrides = {}) {
   return new Redis(buildOptions(overrides));
 }
 
-const cacheConnection = createConnection();
+const cacheConnection = createConnection(CACHE_OPTIONS);
 
 module.exports = { createConnection, cacheConnection };

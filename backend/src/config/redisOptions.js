@@ -16,4 +16,15 @@ function buildOptions(overrides = {}) {
   };
 }
 
-module.exports = { buildOptions };
+// The AI-response cache is an optimisation, never a dependency: when Redis is
+// down a cache read must fail fast so the caller can compute the answer itself.
+// With ioredis' defaults a command made while Redis is unreachable waits in an
+// offline queue and never settles (OPS-01), which hung every AI request.
+//   - enableOfflineQueue: false  -> a command while disconnected rejects at once
+//   - commandTimeout             -> a command sent to a stalled server rejects
+//   - maxRetriesPerRequest: 1    -> a command is not retried indefinitely
+// Not for queue connections: BullMQ needs maxRetriesPerRequest: null on any
+// connection a Worker owns.
+const CACHE_OPTIONS = { maxRetriesPerRequest: 1, commandTimeout: 1000, enableOfflineQueue: false };
+
+module.exports = { buildOptions, CACHE_OPTIONS };

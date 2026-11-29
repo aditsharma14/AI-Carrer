@@ -21,6 +21,11 @@ async function startHarness() {
   const { queues } = require('../../../src/queue/queues');
 
   await connectDb();
+  // The cache connection fails fast while it is not yet connected (OPS-01), so wait
+  // for it: otherwise an early /ready could report Redis as down for a few ms.
+  for (let i = 0; i < 100 && cacheConnection.status !== 'ready'; i += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
   // Build every index (notably the unique ones) before the first test, so tests
   // see the same constraints production does.
   await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
