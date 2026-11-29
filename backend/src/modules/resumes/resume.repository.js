@@ -24,8 +24,12 @@ module.exports = {
     return Resume.findOneAndUpdate({ _id: resumeId, orgId }, { status: 'failed_needs_review' });
   },
 
+  // The version is joined with the same tenant `match` as the resume itself.
+  // ResumeVersion is tenant-scoped, so an unmatched populate is refused by the
+  // tenant plugin (TEN-02), and the match also means a version belonging to
+  // another tenant can never be joined in, even by a corrupted id.
   findByIdScoped(orgId, resumeId) {
-    return Resume.findOne({ _id: resumeId, orgId }).populate('currentVersionId');
+    return Resume.findOne({ _id: resumeId, orgId }).populate({ path: 'currentVersionId', match: { orgId } });
   },
 
   async listByOrgUser(orgId, userId, { cursor, limit = 20 } = {}) {
