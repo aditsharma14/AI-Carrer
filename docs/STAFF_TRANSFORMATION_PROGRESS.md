@@ -97,7 +97,7 @@ The standard is not lower for audit and documentation tasks; it is different, be
 - **Status:** COMPLETED
 - **Files changed:** `docs/STAFF_ENGINEERING_AUDIT.md`, `docs/STAFF_ENGINEERING_ROADMAP.md`, `docs/TECHNICAL_DEBT.md`, `docs/RISK_REGISTER.md`, `docs/STAFF_TRANSFORMATION_PROGRESS.md` (all new)
 - **Tests added / executed:** none (documentation only; no application code changed)
-- **Results:** 46 findings (2 P0, 13 P1, 24 P2, 7 P3); 36 technical-debt entries; 28 risks (22 original; R-23 to R-28 added in the governance review). **Update 2026-11-29:** TEN-03 added after approval, so the audit now has 47 findings (2 P0, 14 P1, 24 P2, 7 P3); debt and risk counts are unchanged. **Update 2026-11-29 (later):** six more verified findings were added from an external review (API-04, SEC-07, PROD-04, API-05, API-06, DEP-02), so the audit now has 53 findings (2 P0, 14 P1, 27 P2, 10 P3)
+- **Results:** 46 findings (2 P0, 13 P1, 24 P2, 7 P3); 36 technical-debt entries; 28 risks (22 original; R-23 to R-28 added in the governance review). **Update 2026-11-29:** TEN-03 added after approval, so the audit now has 47 findings (2 P0, 14 P1, 24 P2, 7 P3); debt and risk counts are unchanged. **Update 2026-11-29 (later):** six more verified findings were added from an external review (API-04, SEC-07, PROD-04, API-05, API-06, DEP-02), so the audit now has 53 findings (2 P0, 15 P1, 26 P2, 10 P3; API-04 was reclassified P1 once the whole validation middleware was found to be a no-op)
 - **Known limitations:** see the audit, section 11
 - **Next steps:** review and approval; then Phase 1
 
@@ -119,7 +119,7 @@ The standard is not lower for audit and documentation tasks; it is different, be
 | M1.0 Integration harness | **VERIFICATION REQUIRED** | Branch `m1.0-integration-harness`, pushed; PR #18 **open, not merged**. CI run [45559697420](https://github.com/aditsharma14/AI-Carrer/actions/runs/45559697420) on `fb839b5` passed all five jobs, including `integration` against a real MongoDB replica set (first real-database execution of the suite). Complete once merged and green on `main`. See [`INTEGRATION_TESTING.md`](INTEGRATION_TESTING.md) |
 | M1.1 Tenant safety net (TEN-01, TEN-02) | **VERIFICATION REQUIRED** | Implemented on branch `m1.1-tenant-safety-net` (branched from `m1.0-integration-harness` because PR #18 is not merged; local commits, not pushed). Unit suite executed and passing; the integration tests are **written but not executed** (no MongoDB here). TEN-01 and TEN-02 remain **OPEN** until the closure rule is met. Details below |
 | M1.2 UI/API contract (API-01, PROD-01) | NOT STARTED | Needs decision 2 |
-| M1.3 Fast security and resilience fixes (SEC-01, SEC-03, OPS-01, plus API-04, SEC-07, API-05, API-06, PROD-04) | **IN PROGRESS** | Authorized 2026-11-29 to run before M1.2. Branch `m1.3-fast-fixes`, local only |
+| M1.3 Fast security and resilience fixes (SEC-01, SEC-03, OPS-01, plus API-04, SEC-07, API-05, API-06, PROD-04) | **VERIFICATION REQUIRED** | Implemented on local branch `m1.3-fast-fixes` (not pushed). Unit and frontend checks executed and passing; the CI `integration` job has not run these changes. See the M1.3 section |
 | M1.4a Atomic multi-write operations (DATA-03) | NOT STARTED | Needs M1.1 and a replica set from M1.0 |
 | M1.4b Job lifecycle (JOB-01) | NOT STARTED | Needs M1.4a |
 | M1.5 Sessions (SEC-02) | NOT STARTED | |
@@ -144,6 +144,22 @@ The standard is not lower for audit and documentation tasks; it is different, be
 - **Closure (unchanged rule):** TEN-01 and TEN-02 close only when this branch is merged to `main` and the CI `integration` job is green on `main` with `tenant.test.js`, `tenantPlugin.test.js` and `isolation.test.js` running as ordinary tests. Record the CI run link here when that happens.
 - **First CI run (PR #19) found a second defect that TEN-01 had masked:** `tenant.middleware.js` used `String(membership.orgId)`, but `findActiveByUserId` populates `orgId`, so the tenant id was the printed Organization document, not an id. Every tenant-scoped request then failed with a CastError (400), and `X-Org-Id` matching never succeeded. Fixed in the middleware (`membership.orgId?._id ?? membership.orgId`) with `test/tenantMiddleware.test.js` (2 of its 4 tests fail against the old code; unit suite now 28 files, 232 tests). This is a real application defect, found only because a real database exposed it; it is now recorded in the audit as **TEN-03** (P1, added 2026-11-29).
 - **Next steps:** your authorization to push `m1.1-tenant-safety-net` and open a PR against `main` (it will include M1.0's commits while PR #18 is unmerged; merging PR #18 first keeps the M1.1 diff small)
+
+### Milestone M1.3: Fast security and resilience fixes
+- **Type:** B (implementation)
+- **Status:** VERIFICATION REQUIRED. Closure of each finding needs CI green on `main`; none is marked closed.
+- **Authorization:** 2026-11-29 (the user accepted the recommendations: M1.3 before M1.2, with five small verified defects folded in). Local commits only; push and PR to be authorized after PR 20 merges, so the new PR is based on `main` (stacking caused the PR 19 mistake).
+- **Branch:** `m1.3-fast-fixes`, from `m1.0-integration-harness` at `727da3b` (which holds M1.1).
+- **Commits (all aditsharma14):** docs for D2, D3 and six findings; SEC-01 `5be98be`; SEC-03 `f1f529d`; OPS-01 `270bdcb`; API-04 `7332e96`; SEC-07 `b8847f8`; API-05 `7052fb9`; API-06 `b585e72`; PROD-04 `dd1cbf6`.
+- **What changed:** production refuses weak, identical or placeholder JWT secrets (new `config/secrets.js`; compose defaults lengthened so the stack and CI smoke test still start). DOCX extraction streams and stops at 10 MB, rejects more than 2000 entries, and every extraction has a 30 s bound. Redis cache connection fails fast; the AI cache is fail-open; enqueueing is bounded and answers 503, marking the `AiJob` failed. The validation middleware now actually validates (see API-04: it checked nothing before) and applies parsed values. Job search escapes regex input. A bad cursor is a 400. A deleted candidate shows "Former candidate". The fabricated testimonials and their component are removed.
+- **Tests added:** 48 backend unit tests: 6 (secrets), 6 (DOCX limits), 13 (Redis resilience), 10 (validation), 5 (job search), 7 (cursor), 1 (candidate list).
+- **Tests executed (2026-11-29, Windows 11, Node 24.16.0):**
+  - backend unit suite: **executed and passed**, 35 files, 280 tests (232 before M1.3, plus 48)
+  - frontend: lint **executed** (0 errors, 1 existing warning), 31 of 31 tests **passed**, production build **succeeded**; not checked in a browser
+  - evidence scripts re-run: 07 (ioredis defaults still pending after 5000 ms; the app's cache options reject in 0 ms), 08 (the app rejects the 150 KB / 150 MB bomb with a 400 in about 100 ms and about 30 MB RSS growth, against about 290 MB and 0.9 s for the old behaviour), 09 (production boot rejects weak secrets with a clear message), governance check
+  - integration suite: **not executed** (no MongoDB or Docker here). The new validation behaviour touches every validated route, so the first CI run is the real test of it
+- **Known limitations:** the PDF path has no decompression or page limit of its own; the timeout cannot interrupt CPU-bound PDF parsing. A command already sent to a stalled Redis may complete after the enqueue timeout, so a job marked failed could still run once; the sweeper and idempotency work is M1.4a and M1.4b. The secrets check cannot measure entropy. The compose fallback secrets are public. Enabling validation means any client sending a body that breaks a route's schema now gets 400; the frontend was compared with the schemas by reading, not run.
+- **Next steps:** wait for PR 20 to merge; then authorize pushing `m1.3-fast-fixes` and a PR against `main`.
 
 Phases 2 to 10 have no tasks recorded yet; they are added when the preceding phase exits.
 

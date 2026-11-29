@@ -249,6 +249,15 @@ Recorded so they are not re-investigated.
 - **Dependencies:** an email provider configured (the mailer exists). The new endpoints must themselves be enumeration-safe; AUTH-02 fixes the *existing* signup and login and is scheduled later, so it is not a prerequisite.
 - **Acceptance criteria:** tests for the full reset and verify flows, token reuse and expiry rejected, no enumeration signal.
 
+#### API-04 · P1 · Request validation never runs on any route *(Verified by probe; added 2026-11-29, corrected the same day)*
+- **Affected files:** `backend/src/middleware/validate.middleware.js` (read `schemas.body`, `schemas.query`, `schemas.params`); all 16 `validate(...)` uses in the `*.routes.js` files, whose schemas are written as `z.object({ body, query, params })`.
+- **Evidence:** a Zod object has no `.body`, `.query` or `.params` property, so the middleware checked nothing. A probe called `validate(signupSchema)`, `validate(loginSchema)` and `validate(createJobSchema)` with an empty body and each called `next()` with no error. (The external review that reported this described only a symptom: under Express 5 `req.query` has no setter, so assigning to it is ignored and `?limit=5` stays a string. That is real too, but it was hidden behind the larger defect. The integration test that sends a bad signup got its 400 from Mongoose, not from Zod, which is why nothing noticed.)
+- **User / business impact:** the edge validation the code and its comments describe does not exist: the password minimum of 8, the role enums, the length limits and the coercion and defaults are all unenforced; input is checked only where Mongoose or later code happens to.
+- **Technical impact:** it contradicts the engineering standard "validate all external inputs", and it was invisible to unit tests that never exercised the middleware with a real schema.
+- **Recommended solution:** parse `{ body, query, params }` against the route's schema, keep the parsed values, and define the validated `query` on the request (Express 5). Tests through a real Express app and against the real route schemas.
+- **Dependencies:** none. Scheduled and implemented: M1.3 (behaviour change: requests that break a route's schema are now refused with 400).
+- **Acceptance criteria:** an empty body is refused on signup, login and createJob; `?limit=5` arrives as the number 5; the CI `integration` and unit jobs are green. Until then: VERIFICATION REQUIRED.
+
 ### P2: important engineering improvements
 
 #### AUTH-02 · P2 · Account enumeration via signup and login timing *(Code-read)*
@@ -415,14 +424,6 @@ Recorded so they are not re-investigated.
 - **Impact:** the recruiter journey stops after viewing a ranked list.
 - **Solution:** Phase 5 milestones, each as a coherent journey with tests.
 - **Dependencies:** TEN-01, API-01, PROD-02, AI-06, RAG-01.
-
-#### API-04 · P2 · Query-string validation is silently ignored *(Verified by probe; added 2026-11-29)*
-- **Affected files:** `backend/src/middleware/validate.middleware.js:13` (`req[key] = schemas[key].parse(req[key])`); every route that validates a `query` schema and every controller reading `req.query`.
-- **Evidence:** in Express 5 `req.query` is a getter without a setter, so the assignment is silently ignored. A probe app that parses `?limit=5` with `z.coerce.number().default(20)` and assigns the result returned `limit: "5"` (a string); with no query it returned `limit` undefined, so defaults never apply and coercion never happens.
-- **Impact:** validation of query strings does not take effect: the controller receives raw strings and no defaults. Small today, a latent bug in shared infrastructure.
-- **Recommended solution:** define the validated object on the request (`Object.defineProperty(req, 'query', { value, writable: true, configurable: true })`) and add a test through a real Express app.
-- **Dependencies:** none. Scheduled: M1.3.
-- **Acceptance criteria:** a test through an Express app shows `?limit=5` arrives as the number 5 and the default applies when absent.
 
 #### SEC-07 · P2 · Regular-expression injection in job search *(Verified by reading the code; added 2026-11-29)*
 - **Affected files:** `backend/src/modules/jobs/job.repository.js:31,45` (`$regex: search`).
