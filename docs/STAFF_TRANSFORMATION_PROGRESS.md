@@ -97,7 +97,7 @@ The standard is not lower for audit and documentation tasks; it is different, be
 - **Status:** COMPLETED
 - **Files changed:** `docs/STAFF_ENGINEERING_AUDIT.md`, `docs/STAFF_ENGINEERING_ROADMAP.md`, `docs/TECHNICAL_DEBT.md`, `docs/RISK_REGISTER.md`, `docs/STAFF_TRANSFORMATION_PROGRESS.md` (all new)
 - **Tests added / executed:** none (documentation only; no application code changed)
-- **Results:** 46 findings (2 P0, 13 P1, 24 P2, 7 P3); 36 technical-debt entries; 28 risks (22 original; R-23 to R-28 added in the governance review)
+- **Results:** 46 findings (2 P0, 13 P1, 24 P2, 7 P3); 36 technical-debt entries; 28 risks (22 original; R-23 to R-28 added in the governance review). **Update 2026-11-29:** TEN-03 added after approval, so the audit now has 47 findings (2 P0, 14 P1, 24 P2, 7 P3); debt and risk counts are unchanged
 - **Known limitations:** see the audit, section 11
 - **Next steps:** review and approval; then Phase 1
 
@@ -142,7 +142,7 @@ The standard is not lower for audit and documentation tasks; it is different, be
   - backend lint: not applicable (the backend has no linter configured); frontend untouched
 - **Known limitations:** `aggregate` checks only the first stage, so a `$lookup` or `$unionWith` into another scoped collection must scope itself (review rule in [`INTEGRATION_TESTING.md`](INTEGRATION_TESTING.md)). `bulkWrite`, `insertMany` and `aggregate` have no opt-out by design. `save()` and `create()` rely on `orgId: required` in every scoped schema rather than a hook. Two cross-tenant attempts answer 204 or 200 with no effect rather than 404 (recorded in the matrix, not changed here).
 - **Closure (unchanged rule):** TEN-01 and TEN-02 close only when this branch is merged to `main` and the CI `integration` job is green on `main` with `tenant.test.js`, `tenantPlugin.test.js` and `isolation.test.js` running as ordinary tests. Record the CI run link here when that happens.
-- **First CI run (PR #19) found a second defect that TEN-01 had masked:** `tenant.middleware.js` used `String(membership.orgId)`, but `findActiveByUserId` populates `orgId`, so the tenant id was the printed Organization document, not an id. Every tenant-scoped request then failed with a CastError (400), and `X-Org-Id` matching never succeeded. Fixed in the middleware (`membership.orgId?._id ?? membership.orgId`) with `test/tenantMiddleware.test.js` (2 of its 4 tests fail against the old code; unit suite now 28 files, 232 tests). This is a real application defect, found only because a real database exposed it; it is not yet in the audit's finding list.
+- **First CI run (PR #19) found a second defect that TEN-01 had masked:** `tenant.middleware.js` used `String(membership.orgId)`, but `findActiveByUserId` populates `orgId`, so the tenant id was the printed Organization document, not an id. Every tenant-scoped request then failed with a CastError (400), and `X-Org-Id` matching never succeeded. Fixed in the middleware (`membership.orgId?._id ?? membership.orgId`) with `test/tenantMiddleware.test.js` (2 of its 4 tests fail against the old code; unit suite now 28 files, 232 tests). This is a real application defect, found only because a real database exposed it; it is now recorded in the audit as **TEN-03** (P1, added 2026-11-29).
 - **Next steps:** your authorization to push `m1.1-tenant-safety-net` and open a PR against `main` (it will include M1.0's commits while PR #18 is unmerged; merging PR #18 first keeps the M1.1 diff small)
 
 Phases 2 to 10 have no tasks recorded yet; they are added when the preceding phase exits.

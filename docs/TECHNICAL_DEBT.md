@@ -12,7 +12,7 @@ Debt is a cost you carry (**interest**) for a shortcut taken or a task deferred;
 | ID | Type | Debt | Interest (what it costs now) | Principal | Priority | Finding | Origin |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | TD-01 | Test | No test touches a real database; unit tests mock the Mongoose models | Hid a defect that breaks every tenant query; every database-level assumption is unverified | M | **Now** | TEST-01 | Original |
-| TD-02 | Design | Tenant safety-net plugin written in a hook style the Mongoose version does not support | The defense-in-depth the docs describe has never run | S | **Now** | TEN-01, TEN-02 | Original |
+| TD-02 | Design | Tenant safety-net plugin written in a hook style the Mongoose version does not support | The defense-in-depth the docs describe has never run | S | **Now** | TEN-01, TEN-02, TEN-03 | Original |
 | TD-03 | Design | UI and API contracts are maintained by hand with no check | Resume create, edit and delete are broken from the UI | M | **Now** | API-01 | Original |
 | TD-04 | Design | Job lifecycle copied into 5 processors, with no state machine or idempotency | False failures, duplicate versions and notifications, wasted AI spend; every new processor repeats the flaw | L | **Now** | JOB-01, DEBT-01 | Original |
 | TD-05 | Design | Uploaded files are carried in the queue payload and persisted in `AiJob.payload` | Privacy exposure, storage and Redis memory growth, no retention | M | **Now** | DATA-01 | Original |
