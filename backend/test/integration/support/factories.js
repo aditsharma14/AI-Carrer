@@ -60,6 +60,112 @@ function findMembershipRaw(mongoose, filter) {
   return mongoose.connection.collection('memberships').findOne(filter);
 }
 
+// Native-driver insert into a registered model's own collection, with the
+// timestamps Mongoose would have added. Needs the app's models loaded (the
+// harness loads the app).
+async function insertRaw(mongoose, modelName, doc) {
+  const now = new Date();
+  const full = { createdAt: now, updatedAt: now, ...doc };
+  const { insertedId } = await mongoose.model(modelName).collection.insertOne(full);
+  return { _id: insertedId, ...full };
+}
+
+// One of every id-addressable, tenant-scoped record that has an HTTP endpoint,
+// all owned by `userId` in `orgId`. Text fields carry a recognisable marker so
+// a test can prove it never appears in another tenant's response. `candidate`
+// ({ user, organization }) applies to the job from their own tenant.
+async function seedTenantData(mongoose, { orgId, userId, candidate, marker }) {
+  const version = await insertRaw(mongoose, 'ResumeVersion', {
+    orgId,
+    resumeId: null, // set below, once the resume exists
+    rawText: null,
+    structuredData: { summary: `${marker} resume summary`, skills: ['go'], experience: [], education: [] },
+    security: { suspicious: false, rules: [], redactions: 0, droppedSkills: [] },
+  });
+  const resume = await insertRaw(mongoose, 'Resume', {
+    orgId,
+    userId,
+    title: `${marker} resume`,
+    source: 'manual',
+    status: 'parsed',
+    currentVersionId: version._id,
+  });
+  await mongoose.model('ResumeVersion').collection.updateOne({ _id: version._id }, { $set: { resumeId: resume._id } });
+
+  const job = await insertRaw(mongoose, 'Job', {
+    orgId,
+    createdBy: userId,
+    title: `${marker} job`,
+    location: 'Remote',
+    employmentType: 'full_time',
+    description: `${marker} job description for a backend engineer`,
+    requirements: { skills: ['go'] },
+    status: 'draft', // not open, so no cross-tenant seeker path can see it
+    applicantCount: 1,
+  });
+
+  const application = await insertRaw(mongoose, 'Application', {
+    orgId,
+    jobId: job._id,
+    candidateUserId: candidate.user.id,
+    candidateOrgId: candidate.organization.id,
+    resumeId: resume._id, // the candidate's own resume is not needed by these tests
+    status: 'applied',
+  });
+  const matchResult = await insertRaw(mongoose, 'MatchResult', {
+    orgId,
+    jobId: job._id,
+    applicationId: application._id,
+    candidateUserId: candidate.user.id,
+    score: 80,
+    matchedSkills: ['go'],
+    gapSkills: [],
+    rank: 1,
+  });
+
+  const coachingSession = await insertRaw(mongoose, 'CoachingSession', {
+    orgId,
+    userId,
+    messages: [{ role: 'user', text: `${marker} coaching question`, createdAt: new Date() }],
+  });
+
+  const interviewSet = await insertRaw(mongoose, 'InterviewSet', {
+    orgId,
+    createdBy: userId,
+    targetRole: `${marker} role`,
+    jobId: null,
+    type: 'behavioral',
+    questions: [
+      { question: `${marker} question one`, rationale: '' },
+      { question: `${marker} question two`, rationale: '' },
+    ],
+  });
+  const mockSession = await insertRaw(mongoose, 'MockInterviewSession', {
+    orgId,
+    userId,
+    interviewSetId: interviewSet._id,
+    targetRole: `${marker} role`,
+    status: 'in_progress',
+    transcript: [{ role: 'assistant', text: `${marker} question one` }],
+    totalQuestions: 2,
+    currentQuestionIndex: 0,
+    feedback: null,
+  });
+
+  const aiJob = await insertRaw(mongoose, 'AiJob', {
+    orgId,
+    type: 'resume-parse',
+    status: 'done',
+    createdBy: userId,
+    payload: {},
+    result: { note: `${marker} ai result` },
+    error: null,
+    attempts: 1,
+  });
+
+  return { resume, version, job, application, matchResult, coachingSession, interviewSet, mockSession, aiJob };
+}
+
 module.exports = {
   DEFAULT_PASSWORD,
   createUser,
@@ -67,4 +173,6 @@ module.exports = {
   createMembership,
   createUserWithOrg,
   findMembershipRaw,
+  insertRaw,
+  seedTenantData,
 };
