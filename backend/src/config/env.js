@@ -153,6 +153,9 @@ module.exports = {
     // this long, checking every sweepIntervalMs.
     sweepIntervalMs: Number(process.env.QUEUE_SWEEP_INTERVAL_MS) || 60_000,
     sweepAgeMs: Number(process.env.QUEUE_SWEEP_AGE_MS) || 5 * 60_000,
+    // How long a worker may hold an AiJob 'processing' before another delivery may
+    // take it over (queue/runAiJob.js). Longer than any job should take.
+    leaseMs: Number(process.env.AI_JOB_LEASE_MS) || 10 * 60_000,
   },
 
   redis: {

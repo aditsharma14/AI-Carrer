@@ -21,7 +21,8 @@ const aiJobSchema = new Schema(
     createdBy: { type: Schema.Types.ObjectId, ref: 'User' },
     payload: { type: Schema.Types.Mixed }, // the input the job was started with
     result: { type: Schema.Types.Mixed }, // the output, once status === 'done'
-    error: { type: String, default: null },
+    error: { type: String, default: null }, // why it failed, once status === 'failed_needs_review'
+    lastError: { type: String, default: null }, // the most recent failed attempt that is still being retried
     attempts: { type: Number, default: 0 },
   },
   { timestamps: true }
