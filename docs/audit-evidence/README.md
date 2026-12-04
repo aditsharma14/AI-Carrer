@@ -27,3 +27,11 @@ Scripts that reproduce the evidence behind [`STAFF_ENGINEERING_AUDIT.md`](../STA
 - Script 08 shows a 1000:1 expansion for one 150 KB file. The 5 MB worst case (about 5 GB) is extrapolated, not run, because it would exhaust memory.
 - Script 04 sees only literal URLs. A URL assembled dynamically would not be matched.
 - Script 06 reports how many files a test *references*, not how well they are tested, and not line coverage (no coverage tool is installed).
+
+## Re-runs after the authorization, sessions and code-health task (2026-12-04)
+
+| Script | Before | After |
+| --- | --- | --- |
+| `03-route-table.js` | 50 endpoints, 30 with no policy marker (`rbac:-`) | 51 endpoints (adds `POST /auth/logout-all`), 0 with no marker: 28 `self`, 3 `public`, the rest named permissions or roles |
+| `09-verify-claims.js` (RBAC-01) | `candidate:viewall` -> true, `candidate:view:other` -> true | both false |
+| `09-verify-claims.js` (AUTH-02) | known email about 430 ms, unknown 0.004 ms | the script models the pre-fix path and does not call `login()`, so it prints the same shape (434 ms and 0.003 ms). It is not evidence of the fix; `sessions.test.js` is (same status and body, medians within 0.5x to 2x). The script now says so |

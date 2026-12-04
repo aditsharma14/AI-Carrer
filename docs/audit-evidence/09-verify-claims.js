@@ -23,7 +23,11 @@ console.log('  candidate:view:other ->', check('hiring_manager', 'candidate:view
 console.log('  candidate:rank       ->', check('hiring_manager', 'candidate:rank'), '(held explicitly)');
 console.log('  candidate:delete     ->', check('hiring_manager', 'candidate:delete'), '(not held)');
 
-// --- AUTH-02: the timing difference the login path creates ---------------------------
+// --- AUTH-02: the timing difference the login path CREATED (a model, not a measurement) ---
+// This block times bcrypt against an empty await. It models the pre-fix login path and does
+// not call the real login(), so its output does not change when login() does. The current
+// code always compares against a dummy hash for an unknown email; that is proved by
+// backend/test/integration/sessions.test.js (same status and body, medians within 0.5x to 2x).
 const bcrypt = require(path.join(root, 'node_modules/bcryptjs'));
 (async () => {
   const hash = await bcrypt.hash('correct horse battery', 12);
@@ -34,7 +38,7 @@ const bcrypt = require(path.join(root, 'node_modules/bcryptjs'));
   // path taken when the email is UNKNOWN: login() throws before any bcrypt work
   await Promise.resolve();
   const withoutUser = Number(process.hrtime.bigint() - t1) / 1e6;
-  console.log(`\nAUTH-02 login work for a KNOWN email: ${withUser.toFixed(0)} ms (bcrypt cost 12); for an UNKNOWN email: ${withoutUser.toFixed(3)} ms (returns before bcrypt)`);
+  console.log(`\nAUTH-02 login work for a KNOWN email: ${withUser.toFixed(0)} ms (bcrypt cost 12); for an UNKNOWN email: ${withoutUser.toFixed(3)} ms (returns before bcrypt: the pre-fix path; see the note above)`);
   process.exit(0);
 })();
 
