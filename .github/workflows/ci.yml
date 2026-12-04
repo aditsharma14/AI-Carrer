@@ -41,11 +41,9 @@ jobs:
   # HTTP against a real MongoDB replica set and a real Redis. Nothing is mocked.
   # See docs/INTEGRATION_TESTING.md.
   #
-  # NOTE: the suite currently contains deliberate known-defect tests for TEN-01
-  # (the tenant plugin throws on every query). They assert the failure as it is
-  # today, so this job is green WHILE THE DEFECT EXISTS. Green here does not mean
-  # TEN-01 is fixed; it is closed only by milestone M1.1, which converts those
-  # tests (see the transition note in test/integration/tenant.test.js).
+  # The suite contains no known-defect tests any more: the TEN-01 tests were
+  # converted to ordinary regression tests in M1.1, so a green job means the
+  # behaviours below really work. The last step stops the Redis service (OPS-01).
   integration:
     name: Integration tests (real MongoDB and Redis)
     runs-on: ubuntu-latest
