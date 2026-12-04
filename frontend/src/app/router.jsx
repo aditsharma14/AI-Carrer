@@ -22,6 +22,7 @@ const Dashboard = lazy(() => import('../features/dashboard/Dashboard').then((m) 
 
 const ResumeListPage = lazy(() => import('../features/resumes/ResumeListPage').then((m) => ({ default: m.ResumeListPage })));
 const ResumeBuilderPage = lazy(() => import('../features/resumes/ResumeBuilderPage').then((m) => ({ default: m.ResumeBuilderPage })));
+const CoachingChatPage = lazy(() => import('../features/coaching/CoachingChatPage').then((m) => ({ default: m.CoachingChatPage })));
 const ResumeDetailPage = lazy(() => import('../features/resumes/ResumeDetailPage').then((m) => ({ default: m.ResumeDetailPage })));
 const JobListPage = lazy(() => import('../features/job-matching/JobListPage').then((m) => ({ default: m.JobListPage })));
 const JobDetailPage = lazy(() => import('../features/job-matching/JobDetailPage').then((m) => ({ default: m.JobDetailPage })));
@@ -72,6 +73,7 @@ export function AppRouter() {
                 <Route path="resumes/new" element={<ResumeBuilderPage />} />
                 <Route path="resumes/:resumeId" element={<ResumeDetailPage />} />
                 <Route path="resumes/:resumeId/edit" element={<ResumeBuilderPage />} />
+                <Route path="coach" element={<CoachingChatPage />} />
                 <Route path="job-matching" element={<JobListPage />} />
                 <Route path="job-matching/:jobId" element={<JobDetailPage />} />
                 <Route path="skill-gap" element={<SkillGapPage />} />

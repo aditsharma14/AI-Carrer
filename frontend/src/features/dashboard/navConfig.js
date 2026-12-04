@@ -11,6 +11,7 @@ import {
   Sparkles,
   BarChart3,
   UserCog,
+  MessageSquare,
 } from 'lucide-react';
 
 // One nav list per role — Sidebar just renders whichever list matches
@@ -22,6 +23,7 @@ export const NAV_BY_ROLE = {
     { to: '/app/resumes', label: 'Resumes', icon: FileText },
     { to: '/app/job-matching', label: 'Job Matching', icon: Briefcase },
     { to: '/app/skill-gap', label: 'Skill Gap', icon: Target },
+    { to: '/app/coach', label: 'Career Coach', icon: MessageSquare },
     { to: '/app/career-roadmap', label: 'Career Roadmap', icon: Map },
     { to: '/app/learning', label: 'Learning', icon: GraduationCap },
     { to: '/app/interview/mock', label: 'Mock Interview', icon: Mic },
