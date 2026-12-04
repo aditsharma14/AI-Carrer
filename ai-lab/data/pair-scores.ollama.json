@@ -1,0 +1,4094 @@
+{
+"provider": "ollama",
+"model": "nomic-embed-text",
+"scores": {
+"j01:r001": {
+"semantic": 68,
+"pairwise": 74
+},
+"j01:r002": {
+"semantic": 72,
+"pairwise": 76
+},
+"j01:r003": {
+"semantic": 70,
+"pairwise": 75
+},
+"j01:r004": {
+"semantic": 68,
+"pairwise": 70
+},
+"j01:r005": {
+"semantic": 67,
+"pairwise": 70
+},
+"j01:r006": {
+"semantic": 66,
+"pairwise": 66
+},
+"j01:r007": {
+"semantic": 70,
+"pairwise": 76
+},
+"j01:r008": {
+"semantic": 58,
+"pairwise": 64
+},
+"j01:r009": {
+"semantic": 65,
+"pairwise": 68
+},
+"j01:r010": {
+"semantic": 63,
+"pairwise": 65
+},
+"j01:r011": {
+"semantic": 69,
+"pairwise": 73
+},
+"j01:r012": {
+"semantic": 64,
+"pairwise": 67
+},
+"j01:r013": {
+"semantic": 60,
+"pairwise": 63
+},
+"j01:r014": {
+"semantic": 63,
+"pairwise": 66
+},
+"j01:r015": {
+"semantic": 61,
+"pairwise": 62
+},
+"j01:r016": {
+"semantic": 60,
+"pairwise": 61
+},
+"j01:r017": {
+"semantic": 64,
+"pairwise": 69
+},
+"j01:r018": {
+"semantic": 68,
+"pairwise": 67
+},
+"j01:r019": {
+"semantic": 66,
+"pairwise": 68
+},
+"j01:r020": {
+"semantic": 68,
+"pairwise": 69
+},
+"j01:r021": {
+"semantic": 64,
+"pairwise": 64
+},
+"j01:r022": {
+"semantic": 65,
+"pairwise": 67
+},
+"j01:r023": {
+"semantic": 71,
+"pairwise": 72
+},
+"j01:r024": {
+"semantic": 68,
+"pairwise": 69
+},
+"j01:r025": {
+"semantic": 58,
+"pairwise": 59
+},
+"j01:r026": {
+"semantic": 61,
+"pairwise": 61
+},
+"j01:r027": {
+"semantic": 57,
+"pairwise": 59
+},
+"j01:r028": {
+"semantic": 57,
+"pairwise": 55
+},
+"j01:r029": {
+"semantic": 60,
+"pairwise": 59
+},
+"j01:r030": {
+"semantic": 56,
+"pairwise": 55
+},
+"j01:r031": {
+"semantic": 61,
+"pairwise": 64
+},
+"j01:r032": {
+"semantic": 61,
+"pairwise": 65
+},
+"j01:r033": {
+"semantic": 60,
+"pairwise": 62
+},
+"j01:r034": {
+"semantic": 63,
+"pairwise": 64
+},
+"j01:r035": {
+"semantic": 62,
+"pairwise": 64
+},
+"j01:r036": {
+"semantic": 58,
+"pairwise": 58
+},
+"j01:r037": {
+"semantic": 56,
+"pairwise": 56
+},
+"j01:r038": {
+"semantic": 55,
+"pairwise": 55
+},
+"j01:r039": {
+"semantic": 53,
+"pairwise": 54
+},
+"j01:r040": {
+"semantic": 66,
+"pairwise": 67
+},
+"j01:r041": {
+"semantic": 63,
+"pairwise": 64
+},
+"j01:r042": {
+"semantic": 64,
+"pairwise": 66
+},
+"j01:r043": {
+"semantic": 65,
+"pairwise": 66
+},
+"j01:r044": {
+"semantic": 63,
+"pairwise": 65
+},
+"j01:r045": {
+"semantic": 60,
+"pairwise": 63
+},
+"j01:r046": {
+"semantic": 57,
+"pairwise": 57
+},
+"j01:r047": {
+"semantic": 56,
+"pairwise": 57
+},
+"j01:r048": {
+"semantic": 56,
+"pairwise": 56
+},
+"j01:r049": {
+"semantic": 58,
+"pairwise": 58
+},
+"j01:r050": {
+"semantic": 63,
+"pairwise": 65
+},
+"j01:r051": {
+"semantic": 63,
+"pairwise": 65
+},
+"j01:r052": {
+"semantic": 61,
+"pairwise": 61
+},
+"j01:r053": {
+"semantic": 60,
+"pairwise": 63
+},
+"j01:r054": {
+"semantic": 48,
+"pairwise": 47
+},
+"j01:r055": {
+"semantic": 50,
+"pairwise": 49
+},
+"j01:r056": {
+"semantic": 51,
+"pairwise": 48
+},
+"j01:r057": {
+"semantic": 51,
+"pairwise": 52
+},
+"j01:r058": {
+"semantic": 52,
+"pairwise": 48
+},
+"j01:r059": {
+"semantic": 53,
+"pairwise": 50
+},
+"j01:r060": {
+"semantic": 52,
+"pairwise": 54
+},
+"j01:r061": {
+"semantic": 51,
+"pairwise": 52
+},
+"j01:r062": {
+"semantic": 63,
+"pairwise": 60
+},
+"j01:r063": {
+"semantic": 61,
+"pairwise": 55
+},
+"j01:r064": {
+"semantic": 58,
+"pairwise": 56
+},
+"j01:r065": {
+"semantic": 55,
+"pairwise": 53
+},
+"j01:r066": {
+"semantic": 65,
+"pairwise": 65
+},
+"j01:r067": {
+"semantic": 59,
+"pairwise": 58
+},
+"j01:r068": {
+"semantic": 50,
+"pairwise": 47
+},
+"j01:r069": {
+"semantic": 57,
+"pairwise": 57
+},
+"j01:r070": {
+"semantic": 56,
+"pairwise": 56
+},
+"j01:r071": {
+"semantic": 57,
+"pairwise": 55
+},
+"j01:r072": {
+"semantic": 52,
+"pairwise": 48
+},
+"j01:r073": {
+"semantic": 58,
+"pairwise": 57
+},
+"j02:r001": {
+"semantic": 66,
+"pairwise": 74
+},
+"j02:r002": {
+"semantic": 74,
+"pairwise": 80
+},
+"j02:r003": {
+"semantic": 68,
+"pairwise": 75
+},
+"j02:r004": {
+"semantic": 69,
+"pairwise": 73
+},
+"j02:r005": {
+"semantic": 65,
+"pairwise": 68
+},
+"j02:r006": {
+"semantic": 63,
+"pairwise": 65
+},
+"j02:r007": {
+"semantic": 68,
+"pairwise": 75
+},
+"j02:r008": {
+"semantic": 62,
+"pairwise": 71
+},
+"j02:r009": {
+"semantic": 65,
+"pairwise": 68
+},
+"j02:r010": {
+"semantic": 65,
+"pairwise": 67
+},
+"j02:r011": {
+"semantic": 72,
+"pairwise": 76
+},
+"j02:r012": {
+"semantic": 62,
+"pairwise": 67
+},
+"j02:r013": {
+"semantic": 59,
+"pairwise": 63
+},
+"j02:r014": {
+"semantic": 62,
+"pairwise": 66
+},
+"j02:r015": {
+"semantic": 59,
+"pairwise": 61
+},
+"j02:r016": {
+"semantic": 63,
+"pairwise": 67
+},
+"j02:r017": {
+"semantic": 63,
+"pairwise": 69
+},
+"j02:r018": {
+"semantic": 64,
+"pairwise": 65
+},
+"j02:r019": {
+"semantic": 64,
+"pairwise": 68
+},
+"j02:r020": {
+"semantic": 64,
+"pairwise": 66
+},
+"j02:r021": {
+"semantic": 61,
+"pairwise": 63
+},
+"j02:r022": {
+"semantic": 66,
+"pairwise": 70
+},
+"j02:r023": {
+"semantic": 68,
+"pairwise": 71
+},
+"j02:r024": {
+"semantic": 65,
+"pairwise": 68
+},
+"j02:r025": {
+"semantic": 62,
+"pairwise": 63
+},
+"j02:r026": {
+"semantic": 63,
+"pairwise": 64
+},
+"j02:r027": {
+"semantic": 59,
+"pairwise": 62
+},
+"j02:r028": {
+"semantic": 62,
+"pairwise": 60
+},
+"j02:r029": {
+"semantic": 63,
+"pairwise": 63
+},
+"j02:r030": {
+"semantic": 60,
+"pairwise": 60
+},
+"j02:r031": {
+"semantic": 62,
+"pairwise": 64
+},
+"j02:r032": {
+"semantic": 62,
+"pairwise": 65
+},
+"j02:r033": {
+"semantic": 62,
+"pairwise": 65
+},
+"j02:r034": {
+"semantic": 64,
+"pairwise": 65
+},
+"j02:r035": {
+"semantic": 64,
+"pairwise": 65
+},
+"j02:r036": {
+"semantic": 61,
+"pairwise": 62
+},
+"j02:r037": {
+"semantic": 60,
+"pairwise": 60
+},
+"j02:r038": {
+"semantic": 58,
+"pairwise": 60
+},
+"j02:r039": {
+"semantic": 55,
+"pairwise": 56
+},
+"j02:r040": {
+"semantic": 66,
+"pairwise": 69
+},
+"j02:r041": {
+"semantic": 65,
+"pairwise": 67
+},
+"j02:r042": {
+"semantic": 67,
+"pairwise": 69
+},
+"j02:r043": {
+"semantic": 66,
+"pairwise": 68
+},
+"j02:r044": {
+"semantic": 65,
+"pairwise": 67
+},
+"j02:r045": {
+"semantic": 62,
+"pairwise": 65
+},
+"j02:r046": {
+"semantic": 58,
+"pairwise": 61
+},
+"j02:r047": {
+"semantic": 54,
+"pairwise": 56
+},
+"j02:r048": {
+"semantic": 54,
+"pairwise": 57
+},
+"j02:r049": {
+"semantic": 60,
+"pairwise": 62
+},
+"j02:r050": {
+"semantic": 64,
+"pairwise": 66
+},
+"j02:r051": {
+"semantic": 63,
+"pairwise": 67
+},
+"j02:r052": {
+"semantic": 62,
+"pairwise": 62
+},
+"j02:r053": {
+"semantic": 61,
+"pairwise": 64
+},
+"j02:r054": {
+"semantic": 51,
+"pairwise": 51
+},
+"j02:r055": {
+"semantic": 51,
+"pairwise": 51
+},
+"j02:r056": {
+"semantic": 53,
+"pairwise": 50
+},
+"j02:r057": {
+"semantic": 55,
+"pairwise": 60
+},
+"j02:r058": {
+"semantic": 53,
+"pairwise": 51
+},
+"j02:r059": {
+"semantic": 57,
+"pairwise": 55
+},
+"j02:r060": {
+"semantic": 55,
+"pairwise": 57
+},
+"j02:r061": {
+"semantic": 54,
+"pairwise": 57
+},
+"j02:r062": {
+"semantic": 61,
+"pairwise": 59
+},
+"j02:r063": {
+"semantic": 59,
+"pairwise": 56
+},
+"j02:r064": {
+"semantic": 57,
+"pairwise": 57
+},
+"j02:r065": {
+"semantic": 55,
+"pairwise": 54
+},
+"j02:r066": {
+"semantic": 63,
+"pairwise": 66
+},
+"j02:r067": {
+"semantic": 56,
+"pairwise": 56
+},
+"j02:r068": {
+"semantic": 52,
+"pairwise": 49
+},
+"j02:r069": {
+"semantic": 58,
+"pairwise": 60
+},
+"j02:r070": {
+"semantic": 58,
+"pairwise": 59
+},
+"j02:r071": {
+"semantic": 60,
+"pairwise": 59
+},
+"j02:r072": {
+"semantic": 55,
+"pairwise": 52
+},
+"j02:r073": {
+"semantic": 60,
+"pairwise": 61
+},
+"j03:r001": {
+"semantic": 60,
+"pairwise": 61
+},
+"j03:r002": {
+"semantic": 66,
+"pairwise": 67
+},
+"j03:r003": {
+"semantic": 62,
+"pairwise": 65
+},
+"j03:r004": {
+"semantic": 64,
+"pairwise": 64
+},
+"j03:r005": {
+"semantic": 60,
+"pairwise": 61
+},
+"j03:r006": {
+"semantic": 62,
+"pairwise": 65
+},
+"j03:r007": {
+"semantic": 63,
+"pairwise": 67
+},
+"j03:r008": {
+"semantic": 57,
+"pairwise": 62
+},
+"j03:r009": {
+"semantic": 63,
+"pairwise": 66
+},
+"j03:r010": {
+"semantic": 64,
+"pairwise": 65
+},
+"j03:r011": {
+"semantic": 72,
+"pairwise": 72
+},
+"j03:r012": {
+"semantic": 59,
+"pairwise": 61
+},
+"j03:r013": {
+"semantic": 59,
+"pairwise": 63
+},
+"j03:r014": {
+"semantic": 58,
+"pairwise": 59
+},
+"j03:r015": {
+"semantic": 59,
+"pairwise": 61
+},
+"j03:r016": {
+"semantic": 58,
+"pairwise": 61
+},
+"j03:r017": {
+"semantic": 58,
+"pairwise": 61
+},
+"j03:r018": {
+"semantic": 62,
+"pairwise": 63
+},
+"j03:r019": {
+"semantic": 59,
+"pairwise": 59
+},
+"j03:r020": {
+"semantic": 60,
+"pairwise": 60
+},
+"j03:r021": {
+"semantic": 61,
+"pairwise": 63
+},
+"j03:r022": {
+"semantic": 61,
+"pairwise": 60
+},
+"j03:r023": {
+"semantic": 61,
+"pairwise": 61
+},
+"j03:r024": {
+"semantic": 61,
+"pairwise": 61
+},
+"j03:r025": {
+"semantic": 59,
+"pairwise": 60
+},
+"j03:r026": {
+"semantic": 59,
+"pairwise": 60
+},
+"j03:r027": {
+"semantic": 57,
+"pairwise": 59
+},
+"j03:r028": {
+"semantic": 60,
+"pairwise": 58
+},
+"j03:r029": {
+"semantic": 62,
+"pairwise": 61
+},
+"j03:r030": {
+"semantic": 61,
+"pairwise": 60
+},
+"j03:r031": {
+"semantic": 58,
+"pairwise": 59
+},
+"j03:r032": {
+"semantic": 58,
+"pairwise": 60
+},
+"j03:r033": {
+"semantic": 56,
+"pairwise": 55
+},
+"j03:r034": {
+"semantic": 59,
+"pairwise": 58
+},
+"j03:r035": {
+"semantic": 62,
+"pairwise": 64
+},
+"j03:r036": {
+"semantic": 59,
+"pairwise": 59
+},
+"j03:r037": {
+"semantic": 57,
+"pairwise": 56
+},
+"j03:r038": {
+"semantic": 58,
+"pairwise": 57
+},
+"j03:r039": {
+"semantic": 54,
+"pairwise": 53
+},
+"j03:r040": {
+"semantic": 59,
+"pairwise": 58
+},
+"j03:r041": {
+"semantic": 60,
+"pairwise": 60
+},
+"j03:r042": {
+"semantic": 60,
+"pairwise": 60
+},
+"j03:r043": {
+"semantic": 60,
+"pairwise": 60
+},
+"j03:r044": {
+"semantic": 61,
+"pairwise": 62
+},
+"j03:r045": {
+"semantic": 55,
+"pairwise": 56
+},
+"j03:r046": {
+"semantic": 55,
+"pairwise": 58
+},
+"j03:r047": {
+"semantic": 56,
+"pairwise": 59
+},
+"j03:r048": {
+"semantic": 56,
+"pairwise": 59
+},
+"j03:r049": {
+"semantic": 60,
+"pairwise": 62
+},
+"j03:r050": {
+"semantic": 60,
+"pairwise": 61
+},
+"j03:r051": {
+"semantic": 57,
+"pairwise": 57
+},
+"j03:r052": {
+"semantic": 60,
+"pairwise": 61
+},
+"j03:r053": {
+"semantic": 57,
+"pairwise": 58
+},
+"j03:r054": {
+"semantic": 48,
+"pairwise": 47
+},
+"j03:r055": {
+"semantic": 50,
+"pairwise": 49
+},
+"j03:r056": {
+"semantic": 55,
+"pairwise": 53
+},
+"j03:r057": {
+"semantic": 49,
+"pairwise": 50
+},
+"j03:r058": {
+"semantic": 52,
+"pairwise": 49
+},
+"j03:r059": {
+"semantic": 56,
+"pairwise": 53
+},
+"j03:r060": {
+"semantic": 52,
+"pairwise": 51
+},
+"j03:r061": {
+"semantic": 49,
+"pairwise": 49
+},
+"j03:r062": {
+"semantic": 58,
+"pairwise": 54
+},
+"j03:r063": {
+"semantic": 60,
+"pairwise": 57
+},
+"j03:r064": {
+"semantic": 55,
+"pairwise": 55
+},
+"j03:r065": {
+"semantic": 52,
+"pairwise": 50
+},
+"j03:r066": {
+"semantic": 59,
+"pairwise": 60
+},
+"j03:r067": {
+"semantic": 55,
+"pairwise": 55
+},
+"j03:r068": {
+"semantic": 52,
+"pairwise": 49
+},
+"j03:r069": {
+"semantic": 56,
+"pairwise": 56
+},
+"j03:r070": {
+"semantic": 55,
+"pairwise": 53
+},
+"j03:r071": {
+"semantic": 57,
+"pairwise": 55
+},
+"j03:r072": {
+"semantic": 53,
+"pairwise": 50
+},
+"j03:r073": {
+"semantic": 57,
+"pairwise": 56
+},
+"j04:r001": {
+"semantic": 58,
+"pairwise": 62
+},
+"j04:r002": {
+"semantic": 63,
+"pairwise": 69
+},
+"j04:r003": {
+"semantic": 60,
+"pairwise": 66
+},
+"j04:r004": {
+"semantic": 62,
+"pairwise": 65
+},
+"j04:r005": {
+"semantic": 61,
+"pairwise": 64
+},
+"j04:r006": {
+"semantic": 55,
+"pairwise": 58
+},
+"j04:r007": {
+"semantic": 60,
+"pairwise": 66
+},
+"j04:r008": {
+"semantic": 55,
+"pairwise": 59
+},
+"j04:r009": {
+"semantic": 56,
+"pairwise": 61
+},
+"j04:r010": {
+"semantic": 57,
+"pairwise": 60
+},
+"j04:r011": {
+"semantic": 60,
+"pairwise": 65
+},
+"j04:r012": {
+"semantic": 67,
+"pairwise": 75
+},
+"j04:r013": {
+"semantic": 62,
+"pairwise": 66
+},
+"j04:r014": {
+"semantic": 63,
+"pairwise": 70
+},
+"j04:r015": {
+"semantic": 64,
+"pairwise": 66
+},
+"j04:r016": {
+"semantic": 62,
+"pairwise": 63
+},
+"j04:r017": {
+"semantic": 67,
+"pairwise": 75
+},
+"j04:r018": {
+"semantic": 64,
+"pairwise": 67
+},
+"j04:r019": {
+"semantic": 63,
+"pairwise": 65
+},
+"j04:r020": {
+"semantic": 68,
+"pairwise": 70
+},
+"j04:r021": {
+"semantic": 61,
+"pairwise": 64
+},
+"j04:r022": {
+"semantic": 61,
+"pairwise": 64
+},
+"j04:r023": {
+"semantic": 66,
+"pairwise": 69
+},
+"j04:r024": {
+"semantic": 66,
+"pairwise": 70
+},
+"j04:r025": {
+"semantic": 55,
+"pairwise": 58
+},
+"j04:r026": {
+"semantic": 55,
+"pairwise": 57
+},
+"j04:r027": {
+"semantic": 54,
+"pairwise": 57
+},
+"j04:r028": {
+"semantic": 56,
+"pairwise": 54
+},
+"j04:r029": {
+"semantic": 58,
+"pairwise": 57
+},
+"j04:r030": {
+"semantic": 52,
+"pairwise": 53
+},
+"j04:r031": {
+"semantic": 57,
+"pairwise": 59
+},
+"j04:r032": {
+"semantic": 55,
+"pairwise": 57
+},
+"j04:r033": {
+"semantic": 56,
+"pairwise": 58
+},
+"j04:r034": {
+"semantic": 57,
+"pairwise": 59
+},
+"j04:r035": {
+"semantic": 59,
+"pairwise": 61
+},
+"j04:r036": {
+"semantic": 53,
+"pairwise": 54
+},
+"j04:r037": {
+"semantic": 51,
+"pairwise": 52
+},
+"j04:r038": {
+"semantic": 50,
+"pairwise": 50
+},
+"j04:r039": {
+"semantic": 51,
+"pairwise": 52
+},
+"j04:r040": {
+"semantic": 59,
+"pairwise": 63
+},
+"j04:r041": {
+"semantic": 60,
+"pairwise": 64
+},
+"j04:r042": {
+"semantic": 60,
+"pairwise": 62
+},
+"j04:r043": {
+"semantic": 62,
+"pairwise": 64
+},
+"j04:r044": {
+"semantic": 58,
+"pairwise": 62
+},
+"j04:r045": {
+"semantic": 56,
+"pairwise": 60
+},
+"j04:r046": {
+"semantic": 54,
+"pairwise": 57
+},
+"j04:r047": {
+"semantic": 55,
+"pairwise": 58
+},
+"j04:r048": {
+"semantic": 51,
+"pairwise": 53
+},
+"j04:r049": {
+"semantic": 55,
+"pairwise": 55
+},
+"j04:r050": {
+"semantic": 60,
+"pairwise": 62
+},
+"j04:r051": {
+"semantic": 64,
+"pairwise": 66
+},
+"j04:r052": {
+"semantic": 61,
+"pairwise": 60
+},
+"j04:r053": {
+"semantic": 59,
+"pairwise": 61
+},
+"j04:r054": {
+"semantic": 50,
+"pairwise": 50
+},
+"j04:r055": {
+"semantic": 47,
+"pairwise": 48
+},
+"j04:r056": {
+"semantic": 48,
+"pairwise": 46
+},
+"j04:r057": {
+"semantic": 46,
+"pairwise": 48
+},
+"j04:r058": {
+"semantic": 50,
+"pairwise": 45
+},
+"j04:r059": {
+"semantic": 51,
+"pairwise": 48
+},
+"j04:r060": {
+"semantic": 52,
+"pairwise": 54
+},
+"j04:r061": {
+"semantic": 51,
+"pairwise": 53
+},
+"j04:r062": {
+"semantic": 55,
+"pairwise": 55
+},
+"j04:r063": {
+"semantic": 54,
+"pairwise": 51
+},
+"j04:r064": {
+"semantic": 64,
+"pairwise": 64
+},
+"j04:r065": {
+"semantic": 60,
+"pairwise": 58
+},
+"j04:r066": {
+"semantic": 59,
+"pairwise": 62
+},
+"j04:r067": {
+"semantic": 56,
+"pairwise": 59
+},
+"j04:r068": {
+"semantic": 50,
+"pairwise": 46
+},
+"j04:r069": {
+"semantic": 48,
+"pairwise": 48
+},
+"j04:r070": {
+"semantic": 54,
+"pairwise": 55
+},
+"j04:r071": {
+"semantic": 55,
+"pairwise": 52
+},
+"j04:r072": {
+"semantic": 50,
+"pairwise": 46
+},
+"j04:r073": {
+"semantic": 48,
+"pairwise": 48
+},
+"j05:r001": {
+"semantic": 60,
+"pairwise": 61
+},
+"j05:r002": {
+"semantic": 65,
+"pairwise": 68
+},
+"j05:r003": {
+"semantic": 63,
+"pairwise": 66
+},
+"j05:r004": {
+"semantic": 64,
+"pairwise": 65
+},
+"j05:r005": {
+"semantic": 63,
+"pairwise": 64
+},
+"j05:r006": {
+"semantic": 58,
+"pairwise": 60
+},
+"j05:r007": {
+"semantic": 60,
+"pairwise": 64
+},
+"j05:r008": {
+"semantic": 56,
+"pairwise": 58
+},
+"j05:r009": {
+"semantic": 57,
+"pairwise": 60
+},
+"j05:r010": {
+"semantic": 57,
+"pairwise": 59
+},
+"j05:r011": {
+"semantic": 61,
+"pairwise": 64
+},
+"j05:r012": {
+"semantic": 68,
+"pairwise": 73
+},
+"j05:r013": {
+"semantic": 62,
+"pairwise": 64
+},
+"j05:r014": {
+"semantic": 65,
+"pairwise": 69
+},
+"j05:r015": {
+"semantic": 63,
+"pairwise": 64
+},
+"j05:r016": {
+"semantic": 62,
+"pairwise": 63
+},
+"j05:r017": {
+"semantic": 70,
+"pairwise": 76
+},
+"j05:r018": {
+"semantic": 65,
+"pairwise": 67
+},
+"j05:r019": {
+"semantic": 62,
+"pairwise": 63
+},
+"j05:r020": {
+"semantic": 65,
+"pairwise": 66
+},
+"j05:r021": {
+"semantic": 61,
+"pairwise": 63
+},
+"j05:r022": {
+"semantic": 60,
+"pairwise": 62
+},
+"j05:r023": {
+"semantic": 66,
+"pairwise": 67
+},
+"j05:r024": {
+"semantic": 65,
+"pairwise": 67
+},
+"j05:r025": {
+"semantic": 54,
+"pairwise": 57
+},
+"j05:r026": {
+"semantic": 58,
+"pairwise": 59
+},
+"j05:r027": {
+"semantic": 55,
+"pairwise": 57
+},
+"j05:r028": {
+"semantic": 55,
+"pairwise": 54
+},
+"j05:r029": {
+"semantic": 57,
+"pairwise": 58
+},
+"j05:r030": {
+"semantic": 51,
+"pairwise": 53
+},
+"j05:r031": {
+"semantic": 57,
+"pairwise": 59
+},
+"j05:r032": {
+"semantic": 54,
+"pairwise": 56
+},
+"j05:r033": {
+"semantic": 55,
+"pairwise": 57
+},
+"j05:r034": {
+"semantic": 58,
+"pairwise": 60
+},
+"j05:r035": {
+"semantic": 59,
+"pairwise": 62
+},
+"j05:r036": {
+"semantic": 54,
+"pairwise": 56
+},
+"j05:r037": {
+"semantic": 52,
+"pairwise": 53
+},
+"j05:r038": {
+"semantic": 51,
+"pairwise": 51
+},
+"j05:r039": {
+"semantic": 49,
+"pairwise": 51
+},
+"j05:r040": {
+"semantic": 60,
+"pairwise": 62
+},
+"j05:r041": {
+"semantic": 62,
+"pairwise": 65
+},
+"j05:r042": {
+"semantic": 60,
+"pairwise": 61
+},
+"j05:r043": {
+"semantic": 62,
+"pairwise": 62
+},
+"j05:r044": {
+"semantic": 61,
+"pairwise": 63
+},
+"j05:r045": {
+"semantic": 56,
+"pairwise": 58
+},
+"j05:r046": {
+"semantic": 55,
+"pairwise": 57
+},
+"j05:r047": {
+"semantic": 56,
+"pairwise": 58
+},
+"j05:r048": {
+"semantic": 55,
+"pairwise": 55
+},
+"j05:r049": {
+"semantic": 54,
+"pairwise": 54
+},
+"j05:r050": {
+"semantic": 59,
+"pairwise": 62
+},
+"j05:r051": {
+"semantic": 62,
+"pairwise": 64
+},
+"j05:r052": {
+"semantic": 59,
+"pairwise": 59
+},
+"j05:r053": {
+"semantic": 57,
+"pairwise": 59
+},
+"j05:r054": {
+"semantic": 48,
+"pairwise": 49
+},
+"j05:r055": {
+"semantic": 46,
+"pairwise": 48
+},
+"j05:r056": {
+"semantic": 47,
+"pairwise": 46
+},
+"j05:r057": {
+"semantic": 46,
+"pairwise": 47
+},
+"j05:r058": {
+"semantic": 49,
+"pairwise": 45
+},
+"j05:r059": {
+"semantic": 51,
+"pairwise": 48
+},
+"j05:r060": {
+"semantic": 50,
+"pairwise": 52
+},
+"j05:r061": {
+"semantic": 52,
+"pairwise": 54
+},
+"j05:r062": {
+"semantic": 56,
+"pairwise": 55
+},
+"j05:r063": {
+"semantic": 57,
+"pairwise": 54
+},
+"j05:r064": {
+"semantic": 62,
+"pairwise": 61
+},
+"j05:r065": {
+"semantic": 60,
+"pairwise": 58
+},
+"j05:r066": {
+"semantic": 60,
+"pairwise": 62
+},
+"j05:r067": {
+"semantic": 58,
+"pairwise": 59
+},
+"j05:r068": {
+"semantic": 50,
+"pairwise": 47
+},
+"j05:r069": {
+"semantic": 49,
+"pairwise": 50
+},
+"j05:r070": {
+"semantic": 53,
+"pairwise": 54
+},
+"j05:r071": {
+"semantic": 53,
+"pairwise": 52
+},
+"j05:r072": {
+"semantic": 50,
+"pairwise": 46
+},
+"j05:r073": {
+"semantic": 49,
+"pairwise": 50
+},
+"j06:r001": {
+"semantic": 65,
+"pairwise": 69
+},
+"j06:r002": {
+"semantic": 69,
+"pairwise": 72
+},
+"j06:r003": {
+"semantic": 67,
+"pairwise": 69
+},
+"j06:r004": {
+"semantic": 68,
+"pairwise": 69
+},
+"j06:r005": {
+"semantic": 69,
+"pairwise": 70
+},
+"j06:r006": {
+"semantic": 65,
+"pairwise": 63
+},
+"j06:r007": {
+"semantic": 67,
+"pairwise": 70
+},
+"j06:r008": {
+"semantic": 58,
+"pairwise": 62
+},
+"j06:r009": {
+"semantic": 63,
+"pairwise": 65
+},
+"j06:r010": {
+"semantic": 63,
+"pairwise": 64
+},
+"j06:r011": {
+"semantic": 64,
+"pairwise": 66
+},
+"j06:r012": {
+"semantic": 66,
+"pairwise": 69
+},
+"j06:r013": {
+"semantic": 61,
+"pairwise": 64
+},
+"j06:r014": {
+"semantic": 66,
+"pairwise": 68
+},
+"j06:r015": {
+"semantic": 63,
+"pairwise": 64
+},
+"j06:r016": {
+"semantic": 63,
+"pairwise": 63
+},
+"j06:r017": {
+"semantic": 67,
+"pairwise": 71
+},
+"j06:r018": {
+"semantic": 74,
+"pairwise": 73
+},
+"j06:r019": {
+"semantic": 70,
+"pairwise": 73
+},
+"j06:r020": {
+"semantic": 71,
+"pairwise": 71
+},
+"j06:r021": {
+"semantic": 69,
+"pairwise": 69
+},
+"j06:r022": {
+"semantic": 68,
+"pairwise": 71
+},
+"j06:r023": {
+"semantic": 76,
+"pairwise": 78
+},
+"j06:r024": {
+"semantic": 71,
+"pairwise": 72
+},
+"j06:r025": {
+"semantic": 58,
+"pairwise": 56
+},
+"j06:r026": {
+"semantic": 60,
+"pairwise": 59
+},
+"j06:r027": {
+"semantic": 58,
+"pairwise": 59
+},
+"j06:r028": {
+"semantic": 58,
+"pairwise": 55
+},
+"j06:r029": {
+"semantic": 60,
+"pairwise": 58
+},
+"j06:r030": {
+"semantic": 55,
+"pairwise": 53
+},
+"j06:r031": {
+"semantic": 61,
+"pairwise": 62
+},
+"j06:r032": {
+"semantic": 61,
+"pairwise": 62
+},
+"j06:r033": {
+"semantic": 59,
+"pairwise": 60
+},
+"j06:r034": {
+"semantic": 63,
+"pairwise": 63
+},
+"j06:r035": {
+"semantic": 60,
+"pairwise": 61
+},
+"j06:r036": {
+"semantic": 57,
+"pairwise": 55
+},
+"j06:r037": {
+"semantic": 57,
+"pairwise": 55
+},
+"j06:r038": {
+"semantic": 55,
+"pairwise": 52
+},
+"j06:r039": {
+"semantic": 52,
+"pairwise": 51
+},
+"j06:r040": {
+"semantic": 64,
+"pairwise": 68
+},
+"j06:r041": {
+"semantic": 63,
+"pairwise": 66
+},
+"j06:r042": {
+"semantic": 64,
+"pairwise": 66
+},
+"j06:r043": {
+"semantic": 64,
+"pairwise": 66
+},
+"j06:r044": {
+"semantic": 62,
+"pairwise": 64
+},
+"j06:r045": {
+"semantic": 61,
+"pairwise": 65
+},
+"j06:r046": {
+"semantic": 58,
+"pairwise": 57
+},
+"j06:r047": {
+"semantic": 57,
+"pairwise": 55
+},
+"j06:r048": {
+"semantic": 56,
+"pairwise": 55
+},
+"j06:r049": {
+"semantic": 59,
+"pairwise": 58
+},
+"j06:r050": {
+"semantic": 64,
+"pairwise": 65
+},
+"j06:r051": {
+"semantic": 66,
+"pairwise": 68
+},
+"j06:r052": {
+"semantic": 64,
+"pairwise": 62
+},
+"j06:r053": {
+"semantic": 60,
+"pairwise": 62
+},
+"j06:r054": {
+"semantic": 48,
+"pairwise": 47
+},
+"j06:r055": {
+"semantic": 48,
+"pairwise": 45
+},
+"j06:r056": {
+"semantic": 51,
+"pairwise": 46
+},
+"j06:r057": {
+"semantic": 50,
+"pairwise": 49
+},
+"j06:r058": {
+"semantic": 54,
+"pairwise": 49
+},
+"j06:r059": {
+"semantic": 54,
+"pairwise": 51
+},
+"j06:r060": {
+"semantic": 51,
+"pairwise": 51
+},
+"j06:r061": {
+"semantic": 53,
+"pairwise": 52
+},
+"j06:r062": {
+"semantic": 60,
+"pairwise": 54
+},
+"j06:r063": {
+"semantic": 60,
+"pairwise": 55
+},
+"j06:r064": {
+"semantic": 61,
+"pairwise": 58
+},
+"j06:r065": {
+"semantic": 59,
+"pairwise": 56
+},
+"j06:r066": {
+"semantic": 67,
+"pairwise": 64
+},
+"j06:r067": {
+"semantic": 61,
+"pairwise": 57
+},
+"j06:r068": {
+"semantic": 53,
+"pairwise": 49
+},
+"j06:r069": {
+"semantic": 54,
+"pairwise": 51
+},
+"j06:r070": {
+"semantic": 56,
+"pairwise": 55
+},
+"j06:r071": {
+"semantic": 57,
+"pairwise": 54
+},
+"j06:r072": {
+"semantic": 53,
+"pairwise": 49
+},
+"j06:r073": {
+"semantic": 54,
+"pairwise": 51
+},
+"j07:r001": {
+"semantic": 64,
+"pairwise": 68
+},
+"j07:r002": {
+"semantic": 68,
+"pairwise": 73
+},
+"j07:r003": {
+"semantic": 65,
+"pairwise": 69
+},
+"j07:r004": {
+"semantic": 69,
+"pairwise": 72
+},
+"j07:r005": {
+"semantic": 65,
+"pairwise": 68
+},
+"j07:r006": {
+"semantic": 62,
+"pairwise": 63
+},
+"j07:r007": {
+"semantic": 63,
+"pairwise": 68
+},
+"j07:r008": {
+"semantic": 58,
+"pairwise": 64
+},
+"j07:r009": {
+"semantic": 65,
+"pairwise": 68
+},
+"j07:r010": {
+"semantic": 65,
+"pairwise": 67
+},
+"j07:r011": {
+"semantic": 66,
+"pairwise": 69
+},
+"j07:r012": {
+"semantic": 65,
+"pairwise": 69
+},
+"j07:r013": {
+"semantic": 61,
+"pairwise": 64
+},
+"j07:r014": {
+"semantic": 64,
+"pairwise": 68
+},
+"j07:r015": {
+"semantic": 62,
+"pairwise": 63
+},
+"j07:r016": {
+"semantic": 60,
+"pairwise": 63
+},
+"j07:r017": {
+"semantic": 66,
+"pairwise": 71
+},
+"j07:r018": {
+"semantic": 68,
+"pairwise": 70
+},
+"j07:r019": {
+"semantic": 66,
+"pairwise": 69
+},
+"j07:r020": {
+"semantic": 68,
+"pairwise": 71
+},
+"j07:r021": {
+"semantic": 66,
+"pairwise": 69
+},
+"j07:r022": {
+"semantic": 67,
+"pairwise": 71
+},
+"j07:r023": {
+"semantic": 69,
+"pairwise": 73
+},
+"j07:r024": {
+"semantic": 69,
+"pairwise": 72
+},
+"j07:r025": {
+"semantic": 62,
+"pairwise": 62
+},
+"j07:r026": {
+"semantic": 61,
+"pairwise": 61
+},
+"j07:r027": {
+"semantic": 60,
+"pairwise": 62
+},
+"j07:r028": {
+"semantic": 62,
+"pairwise": 60
+},
+"j07:r029": {
+"semantic": 63,
+"pairwise": 62
+},
+"j07:r030": {
+"semantic": 60,
+"pairwise": 60
+},
+"j07:r031": {
+"semantic": 61,
+"pairwise": 62
+},
+"j07:r032": {
+"semantic": 60,
+"pairwise": 61
+},
+"j07:r033": {
+"semantic": 61,
+"pairwise": 63
+},
+"j07:r034": {
+"semantic": 64,
+"pairwise": 66
+},
+"j07:r035": {
+"semantic": 63,
+"pairwise": 63
+},
+"j07:r036": {
+"semantic": 61,
+"pairwise": 61
+},
+"j07:r037": {
+"semantic": 60,
+"pairwise": 61
+},
+"j07:r038": {
+"semantic": 61,
+"pairwise": 61
+},
+"j07:r039": {
+"semantic": 56,
+"pairwise": 57
+},
+"j07:r040": {
+"semantic": 67,
+"pairwise": 69
+},
+"j07:r041": {
+"semantic": 65,
+"pairwise": 69
+},
+"j07:r042": {
+"semantic": 67,
+"pairwise": 68
+},
+"j07:r043": {
+"semantic": 65,
+"pairwise": 66
+},
+"j07:r044": {
+"semantic": 65,
+"pairwise": 69
+},
+"j07:r045": {
+"semantic": 60,
+"pairwise": 64
+},
+"j07:r046": {
+"semantic": 55,
+"pairwise": 58
+},
+"j07:r047": {
+"semantic": 57,
+"pairwise": 57
+},
+"j07:r048": {
+"semantic": 55,
+"pairwise": 56
+},
+"j07:r049": {
+"semantic": 58,
+"pairwise": 58
+},
+"j07:r050": {
+"semantic": 64,
+"pairwise": 67
+},
+"j07:r051": {
+"semantic": 65,
+"pairwise": 68
+},
+"j07:r052": {
+"semantic": 64,
+"pairwise": 63
+},
+"j07:r053": {
+"semantic": 61,
+"pairwise": 64
+},
+"j07:r054": {
+"semantic": 53,
+"pairwise": 53
+},
+"j07:r055": {
+"semantic": 51,
+"pairwise": 50
+},
+"j07:r056": {
+"semantic": 55,
+"pairwise": 52
+},
+"j07:r057": {
+"semantic": 51,
+"pairwise": 52
+},
+"j07:r058": {
+"semantic": 54,
+"pairwise": 50
+},
+"j07:r059": {
+"semantic": 57,
+"pairwise": 54
+},
+"j07:r060": {
+"semantic": 53,
+"pairwise": 53
+},
+"j07:r061": {
+"semantic": 55,
+"pairwise": 57
+},
+"j07:r062": {
+"semantic": 60,
+"pairwise": 58
+},
+"j07:r063": {
+"semantic": 60,
+"pairwise": 56
+},
+"j07:r064": {
+"semantic": 61,
+"pairwise": 60
+},
+"j07:r065": {
+"semantic": 58,
+"pairwise": 56
+},
+"j07:r066": {
+"semantic": 65,
+"pairwise": 66
+},
+"j07:r067": {
+"semantic": 61,
+"pairwise": 60
+},
+"j07:r068": {
+"semantic": 54,
+"pairwise": 51
+},
+"j07:r069": {
+"semantic": 57,
+"pairwise": 56
+},
+"j07:r070": {
+"semantic": 58,
+"pairwise": 58
+},
+"j07:r071": {
+"semantic": 61,
+"pairwise": 58
+},
+"j07:r072": {
+"semantic": 54,
+"pairwise": 51
+},
+"j07:r073": {
+"semantic": 58,
+"pairwise": 57
+},
+"j08:r001": {
+"semantic": 51,
+"pairwise": 48
+},
+"j08:r002": {
+"semantic": 56,
+"pairwise": 55
+},
+"j08:r003": {
+"semantic": 53,
+"pairwise": 51
+},
+"j08:r004": {
+"semantic": 59,
+"pairwise": 56
+},
+"j08:r005": {
+"semantic": 56,
+"pairwise": 53
+},
+"j08:r006": {
+"semantic": 58,
+"pairwise": 57
+},
+"j08:r007": {
+"semantic": 54,
+"pairwise": 51
+},
+"j08:r008": {
+"semantic": 47,
+"pairwise": 49
+},
+"j08:r009": {
+"semantic": 53,
+"pairwise": 50
+},
+"j08:r010": {
+"semantic": 55,
+"pairwise": 52
+},
+"j08:r011": {
+"semantic": 56,
+"pairwise": 53
+},
+"j08:r012": {
+"semantic": 52,
+"pairwise": 53
+},
+"j08:r013": {
+"semantic": 50,
+"pairwise": 50
+},
+"j08:r014": {
+"semantic": 58,
+"pairwise": 56
+},
+"j08:r015": {
+"semantic": 52,
+"pairwise": 51
+},
+"j08:r016": {
+"semantic": 54,
+"pairwise": 52
+},
+"j08:r017": {
+"semantic": 53,
+"pairwise": 54
+},
+"j08:r018": {
+"semantic": 55,
+"pairwise": 54
+},
+"j08:r019": {
+"semantic": 54,
+"pairwise": 51
+},
+"j08:r020": {
+"semantic": 58,
+"pairwise": 56
+},
+"j08:r021": {
+"semantic": 54,
+"pairwise": 53
+},
+"j08:r022": {
+"semantic": 55,
+"pairwise": 54
+},
+"j08:r023": {
+"semantic": 56,
+"pairwise": 52
+},
+"j08:r024": {
+"semantic": 55,
+"pairwise": 52
+},
+"j08:r025": {
+"semantic": 73,
+"pairwise": 77
+},
+"j08:r026": {
+"semantic": 69,
+"pairwise": 67
+},
+"j08:r027": {
+"semantic": 66,
+"pairwise": 66
+},
+"j08:r028": {
+"semantic": 74,
+"pairwise": 72
+},
+"j08:r029": {
+"semantic": 73,
+"pairwise": 71
+},
+"j08:r030": {
+"semantic": 71,
+"pairwise": 71
+},
+"j08:r031": {
+"semantic": 64,
+"pairwise": 61
+},
+"j08:r032": {
+"semantic": 64,
+"pairwise": 60
+},
+"j08:r033": {
+"semantic": 62,
+"pairwise": 61
+},
+"j08:r034": {
+"semantic": 65,
+"pairwise": 62
+},
+"j08:r035": {
+"semantic": 60,
+"pairwise": 56
+},
+"j08:r036": {
+"semantic": 67,
+"pairwise": 65
+},
+"j08:r037": {
+"semantic": 64,
+"pairwise": 63
+},
+"j08:r038": {
+"semantic": 63,
+"pairwise": 61
+},
+"j08:r039": {
+"semantic": 60,
+"pairwise": 58
+},
+"j08:r040": {
+"semantic": 57,
+"pairwise": 54
+},
+"j08:r041": {
+"semantic": 56,
+"pairwise": 54
+},
+"j08:r042": {
+"semantic": 57,
+"pairwise": 55
+},
+"j08:r043": {
+"semantic": 56,
+"pairwise": 52
+},
+"j08:r044": {
+"semantic": 58,
+"pairwise": 56
+},
+"j08:r045": {
+"semantic": 51,
+"pairwise": 49
+},
+"j08:r046": {
+"semantic": 51,
+"pairwise": 49
+},
+"j08:r047": {
+"semantic": 52,
+"pairwise": 50
+},
+"j08:r048": {
+"semantic": 50,
+"pairwise": 49
+},
+"j08:r049": {
+"semantic": 54,
+"pairwise": 51
+},
+"j08:r050": {
+"semantic": 59,
+"pairwise": 55
+},
+"j08:r051": {
+"semantic": 59,
+"pairwise": 57
+},
+"j08:r052": {
+"semantic": 63,
+"pairwise": 60
+},
+"j08:r053": {
+"semantic": 57,
+"pairwise": 54
+},
+"j08:r054": {
+"semantic": 48,
+"pairwise": 45
+},
+"j08:r055": {
+"semantic": 52,
+"pairwise": 49
+},
+"j08:r056": {
+"semantic": 52,
+"pairwise": 47
+},
+"j08:r057": {
+"semantic": 46,
+"pairwise": 43
+},
+"j08:r058": {
+"semantic": 55,
+"pairwise": 50
+},
+"j08:r059": {
+"semantic": 57,
+"pairwise": 53
+},
+"j08:r060": {
+"semantic": 50,
+"pairwise": 46
+},
+"j08:r061": {
+"semantic": 52,
+"pairwise": 50
+},
+"j08:r062": {
+"semantic": 51,
+"pairwise": 47
+},
+"j08:r063": {
+"semantic": 58,
+"pairwise": 54
+},
+"j08:r064": {
+"semantic": 54,
+"pairwise": 51
+},
+"j08:r065": {
+"semantic": 57,
+"pairwise": 54
+},
+"j08:r066": {
+"semantic": 55,
+"pairwise": 52
+},
+"j08:r067": {
+"semantic": 51,
+"pairwise": 50
+},
+"j08:r068": {
+"semantic": 62,
+"pairwise": 56
+},
+"j08:r069": {
+"semantic": 59,
+"pairwise": 54
+},
+"j08:r070": {
+"semantic": 55,
+"pairwise": 53
+},
+"j08:r071": {
+"semantic": 57,
+"pairwise": 52
+},
+"j08:r072": {
+"semantic": 54,
+"pairwise": 48
+},
+"j08:r073": {
+"semantic": 52,
+"pairwise": 46
+},
+"j09:r001": {
+"semantic": 59,
+"pairwise": 62
+},
+"j09:r002": {
+"semantic": 63,
+"pairwise": 62
+},
+"j09:r003": {
+"semantic": 60,
+"pairwise": 62
+},
+"j09:r004": {
+"semantic": 65,
+"pairwise": 65
+},
+"j09:r005": {
+"semantic": 63,
+"pairwise": 66
+},
+"j09:r006": {
+"semantic": 60,
+"pairwise": 60
+},
+"j09:r007": {
+"semantic": 61,
+"pairwise": 63
+},
+"j09:r008": {
+"semantic": 54,
+"pairwise": 58
+},
+"j09:r009": {
+"semantic": 61,
+"pairwise": 62
+},
+"j09:r010": {
+"semantic": 62,
+"pairwise": 62
+},
+"j09:r011": {
+"semantic": 63,
+"pairwise": 62
+},
+"j09:r012": {
+"semantic": 57,
+"pairwise": 58
+},
+"j09:r013": {
+"semantic": 54,
+"pairwise": 55
+},
+"j09:r014": {
+"semantic": 61,
+"pairwise": 63
+},
+"j09:r015": {
+"semantic": 56,
+"pairwise": 55
+},
+"j09:r016": {
+"semantic": 56,
+"pairwise": 55
+},
+"j09:r017": {
+"semantic": 58,
+"pairwise": 60
+},
+"j09:r018": {
+"semantic": 59,
+"pairwise": 57
+},
+"j09:r019": {
+"semantic": 62,
+"pairwise": 62
+},
+"j09:r020": {
+"semantic": 63,
+"pairwise": 63
+},
+"j09:r021": {
+"semantic": 58,
+"pairwise": 56
+},
+"j09:r022": {
+"semantic": 62,
+"pairwise": 63
+},
+"j09:r023": {
+"semantic": 63,
+"pairwise": 64
+},
+"j09:r024": {
+"semantic": 63,
+"pairwise": 63
+},
+"j09:r025": {
+"semantic": 62,
+"pairwise": 62
+},
+"j09:r026": {
+"semantic": 68,
+"pairwise": 71
+},
+"j09:r027": {
+"semantic": 61,
+"pairwise": 64
+},
+"j09:r028": {
+"semantic": 66,
+"pairwise": 65
+},
+"j09:r029": {
+"semantic": 71,
+"pairwise": 72
+},
+"j09:r030": {
+"semantic": 64,
+"pairwise": 63
+},
+"j09:r031": {
+"semantic": 73,
+"pairwise": 78
+},
+"j09:r032": {
+"semantic": 73,
+"pairwise": 77
+},
+"j09:r033": {
+"semantic": 70,
+"pairwise": 76
+},
+"j09:r034": {
+"semantic": 71,
+"pairwise": 75
+},
+"j09:r035": {
+"semantic": 68,
+"pairwise": 70
+},
+"j09:r036": {
+"semantic": 61,
+"pairwise": 60
+},
+"j09:r037": {
+"semantic": 59,
+"pairwise": 57
+},
+"j09:r038": {
+"semantic": 56,
+"pairwise": 55
+},
+"j09:r039": {
+"semantic": 54,
+"pairwise": 52
+},
+"j09:r040": {
+"semantic": 65,
+"pairwise": 64
+},
+"j09:r041": {
+"semantic": 63,
+"pairwise": 63
+},
+"j09:r042": {
+"semantic": 64,
+"pairwise": 64
+},
+"j09:r043": {
+"semantic": 63,
+"pairwise": 62
+},
+"j09:r044": {
+"semantic": 66,
+"pairwise": 66
+},
+"j09:r045": {
+"semantic": 58,
+"pairwise": 60
+},
+"j09:r046": {
+"semantic": 54,
+"pairwise": 54
+},
+"j09:r047": {
+"semantic": 55,
+"pairwise": 55
+},
+"j09:r048": {
+"semantic": 51,
+"pairwise": 52
+},
+"j09:r049": {
+"semantic": 56,
+"pairwise": 55
+},
+"j09:r050": {
+"semantic": 64,
+"pairwise": 66
+},
+"j09:r051": {
+"semantic": 63,
+"pairwise": 64
+},
+"j09:r052": {
+"semantic": 60,
+"pairwise": 59
+},
+"j09:r053": {
+"semantic": 61,
+"pairwise": 62
+},
+"j09:r054": {
+"semantic": 50,
+"pairwise": 47
+},
+"j09:r055": {
+"semantic": 51,
+"pairwise": 50
+},
+"j09:r056": {
+"semantic": 51,
+"pairwise": 46
+},
+"j09:r057": {
+"semantic": 47,
+"pairwise": 45
+},
+"j09:r058": {
+"semantic": 54,
+"pairwise": 52
+},
+"j09:r059": {
+"semantic": 54,
+"pairwise": 51
+},
+"j09:r060": {
+"semantic": 55,
+"pairwise": 54
+},
+"j09:r061": {
+"semantic": 52,
+"pairwise": 51
+},
+"j09:r062": {
+"semantic": 56,
+"pairwise": 53
+},
+"j09:r063": {
+"semantic": 59,
+"pairwise": 55
+},
+"j09:r064": {
+"semantic": 57,
+"pairwise": 56
+},
+"j09:r065": {
+"semantic": 55,
+"pairwise": 54
+},
+"j09:r066": {
+"semantic": 57,
+"pairwise": 56
+},
+"j09:r067": {
+"semantic": 54,
+"pairwise": 53
+},
+"j09:r068": {
+"semantic": 58,
+"pairwise": 55
+},
+"j09:r069": {
+"semantic": 60,
+"pairwise": 60
+},
+"j09:r070": {
+"semantic": 61,
+"pairwise": 59
+},
+"j09:r071": {
+"semantic": 63,
+"pairwise": 60
+},
+"j09:r072": {
+"semantic": 55,
+"pairwise": 51
+},
+"j09:r073": {
+"semantic": 58,
+"pairwise": 55
+},
+"j10:r001": {
+"semantic": 56,
+"pairwise": 56
+},
+"j10:r002": {
+"semantic": 63,
+"pairwise": 64
+},
+"j10:r003": {
+"semantic": 59,
+"pairwise": 60
+},
+"j10:r004": {
+"semantic": 63,
+"pairwise": 63
+},
+"j10:r005": {
+"semantic": 61,
+"pairwise": 63
+},
+"j10:r006": {
+"semantic": 58,
+"pairwise": 59
+},
+"j10:r007": {
+"semantic": 58,
+"pairwise": 59
+},
+"j10:r008": {
+"semantic": 51,
+"pairwise": 54
+},
+"j10:r009": {
+"semantic": 59,
+"pairwise": 60
+},
+"j10:r010": {
+"semantic": 59,
+"pairwise": 59
+},
+"j10:r011": {
+"semantic": 62,
+"pairwise": 61
+},
+"j10:r012": {
+"semantic": 57,
+"pairwise": 58
+},
+"j10:r013": {
+"semantic": 53,
+"pairwise": 54
+},
+"j10:r014": {
+"semantic": 61,
+"pairwise": 63
+},
+"j10:r015": {
+"semantic": 54,
+"pairwise": 54
+},
+"j10:r016": {
+"semantic": 55,
+"pairwise": 55
+},
+"j10:r017": {
+"semantic": 59,
+"pairwise": 62
+},
+"j10:r018": {
+"semantic": 58,
+"pairwise": 56
+},
+"j10:r019": {
+"semantic": 61,
+"pairwise": 61
+},
+"j10:r020": {
+"semantic": 60,
+"pairwise": 60
+},
+"j10:r021": {
+"semantic": 58,
+"pairwise": 57
+},
+"j10:r022": {
+"semantic": 60,
+"pairwise": 59
+},
+"j10:r023": {
+"semantic": 62,
+"pairwise": 63
+},
+"j10:r024": {
+"semantic": 61,
+"pairwise": 61
+},
+"j10:r025": {
+"semantic": 61,
+"pairwise": 61
+},
+"j10:r026": {
+"semantic": 64,
+"pairwise": 64
+},
+"j10:r027": {
+"semantic": 59,
+"pairwise": 59
+},
+"j10:r028": {
+"semantic": 66,
+"pairwise": 63
+},
+"j10:r029": {
+"semantic": 70,
+"pairwise": 68
+},
+"j10:r030": {
+"semantic": 64,
+"pairwise": 62
+},
+"j10:r031": {
+"semantic": 72,
+"pairwise": 75
+},
+"j10:r032": {
+"semantic": 69,
+"pairwise": 69
+},
+"j10:r033": {
+"semantic": 70,
+"pairwise": 73
+},
+"j10:r034": {
+"semantic": 70,
+"pairwise": 70
+},
+"j10:r035": {
+"semantic": 68,
+"pairwise": 70
+},
+"j10:r036": {
+"semantic": 61,
+"pairwise": 60
+},
+"j10:r037": {
+"semantic": 59,
+"pairwise": 58
+},
+"j10:r038": {
+"semantic": 58,
+"pairwise": 57
+},
+"j10:r039": {
+"semantic": 54,
+"pairwise": 52
+},
+"j10:r040": {
+"semantic": 63,
+"pairwise": 63
+},
+"j10:r041": {
+"semantic": 63,
+"pairwise": 63
+},
+"j10:r042": {
+"semantic": 61,
+"pairwise": 60
+},
+"j10:r043": {
+"semantic": 61,
+"pairwise": 60
+},
+"j10:r044": {
+"semantic": 66,
+"pairwise": 66
+},
+"j10:r045": {
+"semantic": 56,
+"pairwise": 58
+},
+"j10:r046": {
+"semantic": 54,
+"pairwise": 54
+},
+"j10:r047": {
+"semantic": 55,
+"pairwise": 53
+},
+"j10:r048": {
+"semantic": 50,
+"pairwise": 48
+},
+"j10:r049": {
+"semantic": 55,
+"pairwise": 53
+},
+"j10:r050": {
+"semantic": 63,
+"pairwise": 63
+},
+"j10:r051": {
+"semantic": 62,
+"pairwise": 62
+},
+"j10:r052": {
+"semantic": 60,
+"pairwise": 58
+},
+"j10:r053": {
+"semantic": 58,
+"pairwise": 58
+},
+"j10:r054": {
+"semantic": 50,
+"pairwise": 46
+},
+"j10:r055": {
+"semantic": 52,
+"pairwise": 48
+},
+"j10:r056": {
+"semantic": 51,
+"pairwise": 47
+},
+"j10:r057": {
+"semantic": 46,
+"pairwise": 45
+},
+"j10:r058": {
+"semantic": 54,
+"pairwise": 49
+},
+"j10:r059": {
+"semantic": 53,
+"pairwise": 49
+},
+"j10:r060": {
+"semantic": 52,
+"pairwise": 49
+},
+"j10:r061": {
+"semantic": 51,
+"pairwise": 50
+},
+"j10:r062": {
+"semantic": 56,
+"pairwise": 52
+},
+"j10:r063": {
+"semantic": 59,
+"pairwise": 54
+},
+"j10:r064": {
+"semantic": 58,
+"pairwise": 56
+},
+"j10:r065": {
+"semantic": 56,
+"pairwise": 54
+},
+"j10:r066": {
+"semantic": 55,
+"pairwise": 54
+},
+"j10:r067": {
+"semantic": 54,
+"pairwise": 52
+},
+"j10:r068": {
+"semantic": 58,
+"pairwise": 54
+},
+"j10:r069": {
+"semantic": 59,
+"pairwise": 57
+},
+"j10:r070": {
+"semantic": 60,
+"pairwise": 58
+},
+"j10:r071": {
+"semantic": 62,
+"pairwise": 57
+},
+"j10:r072": {
+"semantic": 54,
+"pairwise": 49
+},
+"j10:r073": {
+"semantic": 54,
+"pairwise": 50
+},
+"j11:r001": {
+"semantic": 59,
+"pairwise": 61
+},
+"j11:r002": {
+"semantic": 62,
+"pairwise": 63
+},
+"j11:r003": {
+"semantic": 57,
+"pairwise": 59
+},
+"j11:r004": {
+"semantic": 63,
+"pairwise": 63
+},
+"j11:r005": {
+"semantic": 60,
+"pairwise": 62
+},
+"j11:r006": {
+"semantic": 55,
+"pairwise": 55
+},
+"j11:r007": {
+"semantic": 61,
+"pairwise": 63
+},
+"j11:r008": {
+"semantic": 59,
+"pairwise": 61
+},
+"j11:r009": {
+"semantic": 63,
+"pairwise": 64
+},
+"j11:r010": {
+"semantic": 65,
+"pairwise": 65
+},
+"j11:r011": {
+"semantic": 64,
+"pairwise": 64
+},
+"j11:r012": {
+"semantic": 62,
+"pairwise": 65
+},
+"j11:r013": {
+"semantic": 56,
+"pairwise": 60
+},
+"j11:r014": {
+"semantic": 59,
+"pairwise": 62
+},
+"j11:r015": {
+"semantic": 58,
+"pairwise": 60
+},
+"j11:r016": {
+"semantic": 56,
+"pairwise": 56
+},
+"j11:r017": {
+"semantic": 59,
+"pairwise": 62
+},
+"j11:r018": {
+"semantic": 59,
+"pairwise": 59
+},
+"j11:r019": {
+"semantic": 60,
+"pairwise": 61
+},
+"j11:r020": {
+"semantic": 64,
+"pairwise": 66
+},
+"j11:r021": {
+"semantic": 59,
+"pairwise": 59
+},
+"j11:r022": {
+"semantic": 62,
+"pairwise": 62
+},
+"j11:r023": {
+"semantic": 61,
+"pairwise": 62
+},
+"j11:r024": {
+"semantic": 62,
+"pairwise": 63
+},
+"j11:r025": {
+"semantic": 59,
+"pairwise": 59
+},
+"j11:r026": {
+"semantic": 57,
+"pairwise": 56
+},
+"j11:r027": {
+"semantic": 55,
+"pairwise": 55
+},
+"j11:r028": {
+"semantic": 57,
+"pairwise": 54
+},
+"j11:r029": {
+"semantic": 59,
+"pairwise": 56
+},
+"j11:r030": {
+"semantic": 60,
+"pairwise": 58
+},
+"j11:r031": {
+"semantic": 59,
+"pairwise": 61
+},
+"j11:r032": {
+"semantic": 58,
+"pairwise": 58
+},
+"j11:r033": {
+"semantic": 59,
+"pairwise": 61
+},
+"j11:r034": {
+"semantic": 60,
+"pairwise": 60
+},
+"j11:r035": {
+"semantic": 63,
+"pairwise": 63
+},
+"j11:r036": {
+"semantic": 54,
+"pairwise": 52
+},
+"j11:r037": {
+"semantic": 53,
+"pairwise": 53
+},
+"j11:r038": {
+"semantic": 49,
+"pairwise": 48
+},
+"j11:r039": {
+"semantic": 50,
+"pairwise": 47
+},
+"j11:r040": {
+"semantic": 69,
+"pairwise": 72
+},
+"j11:r041": {
+"semantic": 71,
+"pairwise": 77
+},
+"j11:r042": {
+"semantic": 66,
+"pairwise": 67
+},
+"j11:r043": {
+"semantic": 66,
+"pairwise": 70
+},
+"j11:r044": {
+"semantic": 71,
+"pairwise": 77
+},
+"j11:r045": {
+"semantic": 63,
+"pairwise": 68
+},
+"j11:r046": {
+"semantic": 52,
+"pairwise": 53
+},
+"j11:r047": {
+"semantic": 55,
+"pairwise": 55
+},
+"j11:r048": {
+"semantic": 52,
+"pairwise": 53
+},
+"j11:r049": {
+"semantic": 56,
+"pairwise": 55
+},
+"j11:r050": {
+"semantic": 60,
+"pairwise": 61
+},
+"j11:r051": {
+"semantic": 61,
+"pairwise": 62
+},
+"j11:r052": {
+"semantic": 58,
+"pairwise": 58
+},
+"j11:r053": {
+"semantic": 59,
+"pairwise": 60
+},
+"j11:r054": {
+"semantic": 49,
+"pairwise": 49
+},
+"j11:r055": {
+"semantic": 49,
+"pairwise": 49
+},
+"j11:r056": {
+"semantic": 50,
+"pairwise": 46
+},
+"j11:r057": {
+"semantic": 48,
+"pairwise": 48
+},
+"j11:r058": {
+"semantic": 49,
+"pairwise": 43
+},
+"j11:r059": {
+"semantic": 53,
+"pairwise": 47
+},
+"j11:r060": {
+"semantic": 54,
+"pairwise": 54
+},
+"j11:r061": {
+"semantic": 51,
+"pairwise": 50
+},
+"j11:r062": {
+"semantic": 56,
+"pairwise": 54
+},
+"j11:r063": {
+"semantic": 56,
+"pairwise": 50
+},
+"j11:r064": {
+"semantic": 56,
+"pairwise": 56
+},
+"j11:r065": {
+"semantic": 52,
+"pairwise": 48
+},
+"j11:r066": {
+"semantic": 60,
+"pairwise": 59
+},
+"j11:r067": {
+"semantic": 53,
+"pairwise": 52
+},
+"j11:r068": {
+"semantic": 50,
+"pairwise": 45
+},
+"j11:r069": {
+"semantic": 52,
+"pairwise": 50
+},
+"j11:r070": {
+"semantic": 55,
+"pairwise": 53
+},
+"j11:r071": {
+"semantic": 56,
+"pairwise": 54
+},
+"j11:r072": {
+"semantic": 54,
+"pairwise": 47
+},
+"j11:r073": {
+"semantic": 58,
+"pairwise": 54
+},
+"j12:r001": {
+"semantic": 55,
+"pairwise": 54
+},
+"j12:r002": {
+"semantic": 56,
+"pairwise": 53
+},
+"j12:r003": {
+"semantic": 55,
+"pairwise": 53
+},
+"j12:r004": {
+"semantic": 66,
+"pairwise": 64
+},
+"j12:r005": {
+"semantic": 60,
+"pairwise": 57
+},
+"j12:r006": {
+"semantic": 61,
+"pairwise": 59
+},
+"j12:r007": {
+"semantic": 54,
+"pairwise": 51
+},
+"j12:r008": {
+"semantic": 51,
+"pairwise": 53
+},
+"j12:r009": {
+"semantic": 55,
+"pairwise": 52
+},
+"j12:r010": {
+"semantic": 58,
+"pairwise": 54
+},
+"j12:r011": {
+"semantic": 55,
+"pairwise": 52
+},
+"j12:r012": {
+"semantic": 60,
+"pairwise": 61
+},
+"j12:r013": {
+"semantic": 59,
+"pairwise": 62
+},
+"j12:r014": {
+"semantic": 56,
+"pairwise": 54
+},
+"j12:r015": {
+"semantic": 58,
+"pairwise": 58
+},
+"j12:r016": {
+"semantic": 59,
+"pairwise": 58
+},
+"j12:r017": {
+"semantic": 61,
+"pairwise": 60
+},
+"j12:r018": {
+"semantic": 63,
+"pairwise": 63
+},
+"j12:r019": {
+"semantic": 57,
+"pairwise": 54
+},
+"j12:r020": {
+"semantic": 65,
+"pairwise": 63
+},
+"j12:r021": {
+"semantic": 63,
+"pairwise": 62
+},
+"j12:r022": {
+"semantic": 57,
+"pairwise": 56
+},
+"j12:r023": {
+"semantic": 58,
+"pairwise": 55
+},
+"j12:r024": {
+"semantic": 61,
+"pairwise": 58
+},
+"j12:r025": {
+"semantic": 54,
+"pairwise": 53
+},
+"j12:r026": {
+"semantic": 55,
+"pairwise": 53
+},
+"j12:r027": {
+"semantic": 54,
+"pairwise": 53
+},
+"j12:r028": {
+"semantic": 56,
+"pairwise": 54
+},
+"j12:r029": {
+"semantic": 57,
+"pairwise": 56
+},
+"j12:r030": {
+"semantic": 54,
+"pairwise": 53
+},
+"j12:r031": {
+"semantic": 52,
+"pairwise": 50
+},
+"j12:r032": {
+"semantic": 54,
+"pairwise": 52
+},
+"j12:r033": {
+"semantic": 52,
+"pairwise": 51
+},
+"j12:r034": {
+"semantic": 57,
+"pairwise": 54
+},
+"j12:r035": {
+"semantic": 55,
+"pairwise": 53
+},
+"j12:r036": {
+"semantic": 54,
+"pairwise": 53
+},
+"j12:r037": {
+"semantic": 54,
+"pairwise": 52
+},
+"j12:r038": {
+"semantic": 52,
+"pairwise": 50
+},
+"j12:r039": {
+"semantic": 51,
+"pairwise": 51
+},
+"j12:r040": {
+"semantic": 58,
+"pairwise": 56
+},
+"j12:r041": {
+"semantic": 56,
+"pairwise": 54
+},
+"j12:r042": {
+"semantic": 59,
+"pairwise": 56
+},
+"j12:r043": {
+"semantic": 58,
+"pairwise": 56
+},
+"j12:r044": {
+"semantic": 58,
+"pairwise": 56
+},
+"j12:r045": {
+"semantic": 52,
+"pairwise": 50
+},
+"j12:r046": {
+"semantic": 73,
+"pairwise": 79
+},
+"j12:r047": {
+"semantic": 73,
+"pairwise": 77
+},
+"j12:r048": {
+"semantic": 61,
+"pairwise": 66
+},
+"j12:r049": {
+"semantic": 68,
+"pairwise": 71
+},
+"j12:r050": {
+"semantic": 57,
+"pairwise": 54
+},
+"j12:r051": {
+"semantic": 60,
+"pairwise": 58
+},
+"j12:r052": {
+"semantic": 59,
+"pairwise": 55
+},
+"j12:r053": {
+"semantic": 56,
+"pairwise": 52
+},
+"j12:r054": {
+"semantic": 49,
+"pairwise": 49
+},
+"j12:r055": {
+"semantic": 49,
+"pairwise": 49
+},
+"j12:r056": {
+"semantic": 48,
+"pairwise": 45
+},
+"j12:r057": {
+"semantic": 46,
+"pairwise": 45
+},
+"j12:r058": {
+"semantic": 50,
+"pairwise": 45
+},
+"j12:r059": {
+"semantic": 52,
+"pairwise": 48
+},
+"j12:r060": {
+"semantic": 50,
+"pairwise": 50
+},
+"j12:r061": {
+"semantic": 52,
+"pairwise": 52
+},
+"j12:r062": {
+"semantic": 52,
+"pairwise": 49
+},
+"j12:r063": {
+"semantic": 56,
+"pairwise": 53
+},
+"j12:r064": {
+"semantic": 59,
+"pairwise": 59
+},
+"j12:r065": {
+"semantic": 53,
+"pairwise": 51
+},
+"j12:r066": {
+"semantic": 57,
+"pairwise": 54
+},
+"j12:r067": {
+"semantic": 55,
+"pairwise": 53
+},
+"j12:r068": {
+"semantic": 51,
+"pairwise": 47
+},
+"j12:r069": {
+"semantic": 51,
+"pairwise": 50
+},
+"j12:r070": {
+"semantic": 51,
+"pairwise": 50
+},
+"j12:r071": {
+"semantic": 53,
+"pairwise": 50
+},
+"j12:r072": {
+"semantic": 50,
+"pairwise": 46
+},
+"j12:r073": {
+"semantic": 52,
+"pairwise": 50
+},
+"j13:r001": {
+"semantic": 63,
+"pairwise": 62
+},
+"j13:r002": {
+"semantic": 61,
+"pairwise": 61
+},
+"j13:r003": {
+"semantic": 59,
+"pairwise": 60
+},
+"j13:r004": {
+"semantic": 67,
+"pairwise": 67
+},
+"j13:r005": {
+"semantic": 65,
+"pairwise": 65
+},
+"j13:r006": {
+"semantic": 60,
+"pairwise": 60
+},
+"j13:r007": {
+"semantic": 61,
+"pairwise": 64
+},
+"j13:r008": {
+"semantic": 58,
+"pairwise": 60
+},
+"j13:r009": {
+"semantic": 62,
+"pairwise": 62
+},
+"j13:r010": {
+"semantic": 63,
+"pairwise": 62
+},
+"j13:r011": {
+"semantic": 61,
+"pairwise": 60
+},
+"j13:r012": {
+"semantic": 58,
+"pairwise": 58
+},
+"j13:r013": {
+"semantic": 57,
+"pairwise": 58
+},
+"j13:r014": {
+"semantic": 58,
+"pairwise": 59
+},
+"j13:r015": {
+"semantic": 61,
+"pairwise": 60
+},
+"j13:r016": {
+"semantic": 59,
+"pairwise": 58
+},
+"j13:r017": {
+"semantic": 60,
+"pairwise": 60
+},
+"j13:r018": {
+"semantic": 60,
+"pairwise": 57
+},
+"j13:r019": {
+"semantic": 62,
+"pairwise": 62
+},
+"j13:r020": {
+"semantic": 63,
+"pairwise": 62
+},
+"j13:r021": {
+"semantic": 60,
+"pairwise": 58
+},
+"j13:r022": {
+"semantic": 62,
+"pairwise": 61
+},
+"j13:r023": {
+"semantic": 63,
+"pairwise": 62
+},
+"j13:r024": {
+"semantic": 66,
+"pairwise": 66
+},
+"j13:r025": {
+"semantic": 58,
+"pairwise": 56
+},
+"j13:r026": {
+"semantic": 60,
+"pairwise": 60
+},
+"j13:r027": {
+"semantic": 59,
+"pairwise": 59
+},
+"j13:r028": {
+"semantic": 58,
+"pairwise": 54
+},
+"j13:r029": {
+"semantic": 61,
+"pairwise": 59
+},
+"j13:r030": {
+"semantic": 57,
+"pairwise": 54
+},
+"j13:r031": {
+"semantic": 60,
+"pairwise": 60
+},
+"j13:r032": {
+"semantic": 62,
+"pairwise": 63
+},
+"j13:r033": {
+"semantic": 57,
+"pairwise": 58
+},
+"j13:r034": {
+"semantic": 61,
+"pairwise": 60
+},
+"j13:r035": {
+"semantic": 64,
+"pairwise": 65
+},
+"j13:r036": {
+"semantic": 56,
+"pairwise": 55
+},
+"j13:r037": {
+"semantic": 56,
+"pairwise": 54
+},
+"j13:r038": {
+"semantic": 55,
+"pairwise": 53
+},
+"j13:r039": {
+"semantic": 55,
+"pairwise": 55
+},
+"j13:r040": {
+"semantic": 63,
+"pairwise": 63
+},
+"j13:r041": {
+"semantic": 60,
+"pairwise": 61
+},
+"j13:r042": {
+"semantic": 64,
+"pairwise": 64
+},
+"j13:r043": {
+"semantic": 61,
+"pairwise": 59
+},
+"j13:r044": {
+"semantic": 61,
+"pairwise": 63
+},
+"j13:r045": {
+"semantic": 57,
+"pairwise": 58
+},
+"j13:r046": {
+"semantic": 55,
+"pairwise": 55
+},
+"j13:r047": {
+"semantic": 57,
+"pairwise": 55
+},
+"j13:r048": {
+"semantic": 54,
+"pairwise": 52
+},
+"j13:r049": {
+"semantic": 59,
+"pairwise": 57
+},
+"j13:r050": {
+"semantic": 74,
+"pairwise": 81
+},
+"j13:r051": {
+"semantic": 70,
+"pairwise": 72
+},
+"j13:r052": {
+"semantic": 66,
+"pairwise": 63
+},
+"j13:r053": {
+"semantic": 71,
+"pairwise": 79
+},
+"j13:r054": {
+"semantic": 50,
+"pairwise": 47
+},
+"j13:r055": {
+"semantic": 47,
+"pairwise": 45
+},
+"j13:r056": {
+"semantic": 52,
+"pairwise": 48
+},
+"j13:r057": {
+"semantic": 48,
+"pairwise": 46
+},
+"j13:r058": {
+"semantic": 53,
+"pairwise": 47
+},
+"j13:r059": {
+"semantic": 54,
+"pairwise": 49
+},
+"j13:r060": {
+"semantic": 52,
+"pairwise": 51
+},
+"j13:r061": {
+"semantic": 52,
+"pairwise": 52
+},
+"j13:r062": {
+"semantic": 52,
+"pairwise": 49
+},
+"j13:r063": {
+"semantic": 55,
+"pairwise": 49
+},
+"j13:r064": {
+"semantic": 55,
+"pairwise": 52
+},
+"j13:r065": {
+"semantic": 55,
+"pairwise": 51
+},
+"j13:r066": {
+"semantic": 59,
+"pairwise": 57
+},
+"j13:r067": {
+"semantic": 53,
+"pairwise": 49
+},
+"j13:r068": {
+"semantic": 52,
+"pairwise": 47
+},
+"j13:r069": {
+"semantic": 53,
+"pairwise": 50
+},
+"j13:r070": {
+"semantic": 53,
+"pairwise": 51
+},
+"j13:r071": {
+"semantic": 58,
+"pairwise": 54
+},
+"j13:r072": {
+"semantic": 52,
+"pairwise": 47
+},
+"j13:r073": {
+"semantic": 55,
+"pairwise": 52
+},
+"j14:r001": {
+"semantic": 49,
+"pairwise": 48
+},
+"j14:r002": {
+"semantic": 56,
+"pairwise": 54
+},
+"j14:r003": {
+"semantic": 51,
+"pairwise": 50
+},
+"j14:r004": {
+"semantic": 58,
+"pairwise": 55
+},
+"j14:r005": {
+"semantic": 53,
+"pairwise": 51
+},
+"j14:r006": {
+"semantic": 57,
+"pairwise": 56
+},
+"j14:r007": {
+"semantic": 52,
+"pairwise": 52
+},
+"j14:r008": {
+"semantic": 47,
+"pairwise": 49
+},
+"j14:r009": {
+"semantic": 50,
+"pairwise": 49
+},
+"j14:r010": {
+"semantic": 52,
+"pairwise": 49
+},
+"j14:r011": {
+"semantic": 56,
+"pairwise": 54
+},
+"j14:r012": {
+"semantic": 51,
+"pairwise": 50
+},
+"j14:r013": {
+"semantic": 49,
+"pairwise": 48
+},
+"j14:r014": {
+"semantic": 58,
+"pairwise": 56
+},
+"j14:r015": {
+"semantic": 52,
+"pairwise": 50
+},
+"j14:r016": {
+"semantic": 54,
+"pairwise": 52
+},
+"j14:r017": {
+"semantic": 52,
+"pairwise": 51
+},
+"j14:r018": {
+"semantic": 55,
+"pairwise": 53
+},
+"j14:r019": {
+"semantic": 52,
+"pairwise": 50
+},
+"j14:r020": {
+"semantic": 57,
+"pairwise": 55
+},
+"j14:r021": {
+"semantic": 53,
+"pairwise": 51
+},
+"j14:r022": {
+"semantic": 57,
+"pairwise": 54
+},
+"j14:r023": {
+"semantic": 53,
+"pairwise": 50
+},
+"j14:r024": {
+"semantic": 53,
+"pairwise": 51
+},
+"j14:r025": {
+"semantic": 64,
+"pairwise": 64
+},
+"j14:r026": {
+"semantic": 62,
+"pairwise": 64
+},
+"j14:r027": {
+"semantic": 57,
+"pairwise": 56
+},
+"j14:r028": {
+"semantic": 67,
+"pairwise": 65
+},
+"j14:r029": {
+"semantic": 67,
+"pairwise": 67
+},
+"j14:r030": {
+"semantic": 65,
+"pairwise": 65
+},
+"j14:r031": {
+"semantic": 55,
+"pairwise": 54
+},
+"j14:r032": {
+"semantic": 56,
+"pairwise": 54
+},
+"j14:r033": {
+"semantic": 58,
+"pairwise": 57
+},
+"j14:r034": {
+"semantic": 60,
+"pairwise": 57
+},
+"j14:r035": {
+"semantic": 56,
+"pairwise": 53
+},
+"j14:r036": {
+"semantic": 69,
+"pairwise": 72
+},
+"j14:r037": {
+"semantic": 70,
+"pairwise": 73
+},
+"j14:r038": {
+"semantic": 70,
+"pairwise": 70
+},
+"j14:r039": {
+"semantic": 67,
+"pairwise": 68
+},
+"j14:r040": {
+"semantic": 56,
+"pairwise": 53
+},
+"j14:r041": {
+"semantic": 57,
+"pairwise": 58
+},
+"j14:r042": {
+"semantic": 56,
+"pairwise": 54
+},
+"j14:r043": {
+"semantic": 57,
+"pairwise": 54
+},
+"j14:r044": {
+"semantic": 58,
+"pairwise": 57
+},
+"j14:r045": {
+"semantic": 51,
+"pairwise": 50
+},
+"j14:r046": {
+"semantic": 50,
+"pairwise": 49
+},
+"j14:r047": {
+"semantic": 50,
+"pairwise": 48
+},
+"j14:r048": {
+"semantic": 50,
+"pairwise": 50
+},
+"j14:r049": {
+"semantic": 50,
+"pairwise": 47
+},
+"j14:r050": {
+"semantic": 58,
+"pairwise": 57
+},
+"j14:r051": {
+"semantic": 57,
+"pairwise": 54
+},
+"j14:r052": {
+"semantic": 57,
+"pairwise": 54
+},
+"j14:r053": {
+"semantic": 54,
+"pairwise": 52
+},
+"j14:r054": {
+"semantic": 50,
+"pairwise": 48
+},
+"j14:r055": {
+"semantic": 49,
+"pairwise": 47
+},
+"j14:r056": {
+"semantic": 56,
+"pairwise": 53
+},
+"j14:r057": {
+"semantic": 52,
+"pairwise": 54
+},
+"j14:r058": {
+"semantic": 48,
+"pairwise": 40
+},
+"j14:r059": {
+"semantic": 51,
+"pairwise": 46
+},
+"j14:r060": {
+"semantic": 52,
+"pairwise": 51
+},
+"j14:r061": {
+"semantic": 55,
+"pairwise": 56
+},
+"j14:r062": {
+"semantic": 48,
+"pairwise": 45
+},
+"j14:r063": {
+"semantic": 51,
+"pairwise": 45
+},
+"j14:r064": {
+"semantic": 52,
+"pairwise": 50
+},
+"j14:r065": {
+"semantic": 49,
+"pairwise": 43
+},
+"j14:r066": {
+"semantic": 54,
+"pairwise": 55
+},
+"j14:r067": {
+"semantic": 48,
+"pairwise": 46
+},
+"j14:r068": {
+"semantic": 52,
+"pairwise": 45
+},
+"j14:r069": {
+"semantic": 59,
+"pairwise": 57
+},
+"j14:r070": {
+"semantic": 56,
+"pairwise": 55
+},
+"j14:r071": {
+"semantic": 57,
+"pairwise": 53
+},
+"j14:r072": {
+"semantic": 49,
+"pairwise": 43
+},
+"j14:r073": {
+"semantic": 53,
+"pairwise": 51
+}
+}
+}

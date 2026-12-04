@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-04",
+  "dataVersion": "c1bf807fb68d",
+  "embedding": {
+    "provider": "ollama",
+    "model": "nomic-embed-text"
+  },
+  "label": "relevance grade >= 2 (a real fit)",
+  "note": "Fitted on synthetic data (backend/eval/data) with the production scoring code. Valid only for this embedding model.",
+  "models": {
+    "semantic": {
+      "method": "platt",
+      "params": {
+        "a": 0.560670239667227,
+        "b": -37.45894589412087
+      },
+      "metrics": {
+        "n": 1022,
+        "positives": 105,
+        "cvBrier": 0.04608971187784697,
+        "cvEce": 0.018674505546884605,
+        "rawBrier": 0.3098899217221135,
+        "rawEce": 0.5020254403131115,
+        "baseRateBrier": 0.09218427472321261,
+        "candidates": {
+          "platt": {
+            "cvBrier": 0.04608971187784697,
+            "cvEce": 0.018674505546884605
+          },
+          "isotonic": {
+            "cvBrier": 0.04823456916804877,
+            "cvEce": 0.019115912888362712
+          }
+        }
+      }
+    },
+    "pairwise": {
+      "method": "platt",
+      "params": {
+        "a": 0.4224019885569437,
+        "b": -29.275122280829528
+      },
+      "metrics": {
+        "n": 1022,
+        "positives": 105,
+        "cvBrier": 0.05308824950659158,
+        "cvEce": 0.01810256527634597,
+        "rawBrier": 0.30650469667318986,
+        "rawEce": 0.4922309197651663,
+        "baseRateBrier": 0.09218427472321261,
+        "candidates": {
+          "platt": {
+            "cvBrier": 0.05308824950659158,
+            "cvEce": 0.01810256527634597
+          },
+          "isotonic": {
+            "cvBrier": 0.05447165413043493,
+            "cvEce": 0.025274659274391233
+          }
+        }
+      }
+    }
+  }
+}
