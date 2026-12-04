@@ -50,15 +50,21 @@ async function scoreJobsForResume({ resumeOrgId, resumeVersion, userId, jobs }) 
     const { matchedSkills, gapSkills } = diffSkills(resumeSkills, job.requirements?.skills || []);
 
     if (resumeChunks.length > 0 && jobChunks.length > 0) {
-      const best = jobChunks.map((jc) => Math.max(...resumeChunks.map((rc) => cosine(jc.vector, rc.vector))));
-      const mean = best.reduce((sum, v) => sum + v, 0) / best.length;
-      return { jobId, score: toPercent(mean), scoreMethod: 'semantic', matchedSkills, gapSkills };
+      return { jobId, score: semanticScore(jobChunks.map((c) => c.vector), resumeChunks.map((c) => c.vector)), scoreMethod: 'semantic', matchedSkills, gapSkills };
     }
 
     metrics.observeRetrievalDegraded('seeker_matching', 'no_vectors');
     if (jobChunks.length === 0) requestOnce(`job:${jobId}`, () => embeddingJobs.requestJobEmbedding(job.orgId, jobId, job.createdBy));
     return { jobId, score: keywordScore(job, resumeVersion, matchedSkills, gapSkills), scoreMethod: 'keyword', matchedSkills, gapSkills };
   });
+}
+
+// The semantic score itself, from vectors alone (no store): for each job chunk its best cosine
+// against the resume's chunks, averaged, as a percentage. Exported so the evaluation lab
+// (backend/scripts/score-cli.js) measures THIS function, not a reimplementation.
+function semanticScore(jobVectors, resumeVectors) {
+  const best = jobVectors.map((jv) => Math.max(...resumeVectors.map((rv) => cosine(jv, rv))));
+  return toPercent(best.reduce((sum, v) => sum + v, 0) / best.length);
 }
 
 const toPercent = (similarity) => Math.max(0, Math.min(100, Math.round(similarity * 100)));
@@ -82,4 +88,4 @@ function requestOnce(key, request) {
   }).catch((err) => logger.warn('could not request an embedding', { key, error: err.message }));
 }
 
-module.exports = { scoreJobsForResume };
+module.exports = { scoreJobsForResume, semanticScore };
