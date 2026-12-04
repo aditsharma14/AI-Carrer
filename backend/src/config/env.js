@@ -136,6 +136,11 @@ module.exports = {
   // path: the refresh cookie is sent only to the auth routes, not to every API call.
   cookie: { path: process.env.COOKIE_PATH || '/api/v1/auth', sameSite: parseSameSite(process.env.COOKIE_SAMESITE, process.env.NODE_ENV || 'development') },
 
+  // Rate limiting. 'redis' keeps the counters in Redis so the limit is shared by every API
+  // instance; 'memory' counts per process. Under test the default is 'memory' (unit tests have
+  // no Redis); integration tests build their own limiters on the real Redis store.
+  rateLimit: { store: process.env.RATE_LIMIT_STORE || (process.env.NODE_ENV === 'test' ? 'memory' : 'redis') },
+
   // Outbound email. 'log' (default) sends nothing; 'smtp' delivers via SMTP_URL.
   email: buildEmailConfig(),
 

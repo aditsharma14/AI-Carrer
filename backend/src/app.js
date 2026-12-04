@@ -50,11 +50,10 @@ app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'));
 app.use(express.json());
 app.use(cookieParser());
 
-// Default tier for every route that doesn't ask for a stricter one of its
-// own ('auth' on login/signup, 'aiHeavy' on LLM-calling routes) — see
-// rateLimit.middleware.js. Stacking is intentional: a route under 'aiHeavy'
-// is still also covered by this general budget.
-app.use(rateLimitTier('general'));
+// First pass of the general limit: by IP, for every request, because nobody is
+// authenticated yet. The second pass (by tenant + user) runs once the caller is known,
+// in resolveTenant() or on the route itself. See rateLimit.middleware.js.
+app.use(rateLimitTier('ip'));
 
 // Matches the frontend's axiosClient baseURL (http://localhost:4000/api/v1).
 app.use('/api/v1', routes);

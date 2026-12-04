@@ -1,6 +1,11 @@
 const ApiError = require('../lib/ApiError');
 const membershipRepository = require('../modules/identity/membership.repository');
 const membershipCache = require('../modules/identity/membershipCache');
+const rateLimitTier = require('./rateLimit.middleware');
+
+// Second pass of the general limit: now that the caller and their organization are known the
+// bucket is tenant + user, not an IP address that a whole office shares.
+const callerLimiter = rateLimitTier('general');
 
 // Must run after authenticate() (needs req.user) and before every other
 // middleware/controller below it (everything downstream assumes req.tenant
@@ -42,7 +47,7 @@ function resolveTenant() {
       }
 
       req.tenant = { id: orgIdOf(membership), role: membership.role, membershipId: String(membership._id) };
-      next();
+      callerLimiter(req, res, next);
     } catch (err) {
       next(err);
     }

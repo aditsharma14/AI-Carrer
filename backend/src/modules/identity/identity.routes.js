@@ -24,15 +24,15 @@ router.post('/auth/signup', rateLimitTier('auth'), publicRoute('this is how a se
 router.post('/auth/login', rateLimitTier('auth'), publicRoute('this is how a session begins: no session exists yet'), validate(loginSchema), asyncHandler(identityController.login));
 router.post('/auth/refresh', rateLimitTier('auth'), publicRoute('this is how a session begins: no session exists yet'), requireCustomHeader, asyncHandler(identityController.refresh));
 
-router.post('/auth/logout', authenticate, selfScope("the caller's own account"), requireCustomHeader, asyncHandler(identityController.logout));
-router.post('/auth/logout-all', authenticate, selfScope("the caller's own account"), requireCustomHeader, asyncHandler(identityController.logoutEverywhere));
-router.get('/auth/me', authenticate, selfScope("the caller's own account"), asyncHandler(identityController.me));
+router.post('/auth/logout', authenticate, rateLimitTier('general'), selfScope("the caller's own account"), requireCustomHeader, asyncHandler(identityController.logout));
+router.post('/auth/logout-all', authenticate, rateLimitTier('general'), selfScope("the caller's own account"), requireCustomHeader, asyncHandler(identityController.logoutEverywhere));
+router.get('/auth/me', authenticate, rateLimitTier('general'), selfScope("the caller's own account"), asyncHandler(identityController.me));
 
 // --- profile -----------------------------------------------------------------
-router.patch('/users/me', authenticate, selfScope("the caller's own account"), validate(updateProfileSchema), asyncHandler(identityController.updateProfile));
+router.patch('/users/me', authenticate, rateLimitTier('general'), selfScope("the caller's own account"), validate(updateProfileSchema), asyncHandler(identityController.updateProfile));
 router.post(
   '/users/me/password',
-  authenticate, selfScope("the caller's own account"),
+  authenticate, rateLimitTier('auth'), selfScope("the caller's own account"),
   validate(changePasswordSchema),
   asyncHandler(identityController.changePassword)
 );
@@ -41,7 +41,7 @@ router.post(
 // my-memberships has no resolveTenant() — it's how the frontend discovers
 // which org(s) to even offer as "active," so it can't depend on one already
 // being resolved.
-router.get('/organizations/my-memberships', authenticate, selfScope("lists the caller's own memberships, which is how the client learns which organization to name"), asyncHandler(identityController.listMyMemberships));
+router.get('/organizations/my-memberships', authenticate, rateLimitTier('general'), selfScope("lists the caller's own memberships, which is how the client learns which organization to name"), asyncHandler(identityController.listMyMemberships));
 
 router.get('/organizations/settings', authenticate, resolveTenant(), selfScope("any member of the organization may read its own settings and member list"), asyncHandler(identityController.getOrgSettings));
 router.patch(

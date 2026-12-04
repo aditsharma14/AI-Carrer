@@ -1,5 +1,7 @@
 const rateLimit = require('express-rate-limit');
 const { ipKeyGenerator } = require('express-rate-limit');
+const env = require('../config/env');
+const RedisRateLimitStore = require('./redisRateLimitStore');
 
 // Keyed by tenant+user once auth/tenant have run, not just IP — a 50-person
 // org behind one office NAT shouldn't share a bucket with unrelated traffic,
@@ -18,22 +20,44 @@ function keyGenerator(req) {
   return ipKeyGenerator(req.ip);
 }
 
+// Four tiers. Two passes cover ordinary traffic, because the limiter in app.js runs BEFORE
+// authentication and so can only know an IP address:
+//   ip      first pass, every request, keyed by IP. A ceiling set high enough that an office
+//           behind one NAT does not hit it; it exists to stop one address flooding the API.
+//   general second pass, run once the caller is known (at the end of resolveTenant(), and on
+//           the few authenticated routes that have no tenant): keyed by tenant + user.
+//   auth    brute-force defence on login/signup/refresh.
+//   aiHeavy cost control on AI-calling routes.
 const TIERS = {
-  auth: { windowMs: 15 * 60 * 1000, limit: Number(process.env.RATE_LIMIT_AUTH_MAX) || 20 }, // brute-force defense on login/signup
-  aiHeavy: { windowMs: 60 * 1000, limit: 10 }, // cost control on AI-calling routes
+  auth: { windowMs: 15 * 60 * 1000, limit: Number(process.env.RATE_LIMIT_AUTH_MAX) || 20 },
+  aiHeavy: { windowMs: 60 * 1000, limit: 10 },
   general: { windowMs: 60 * 1000, limit: 120 },
+  ip: { windowMs: 60 * 1000, limit: Number(process.env.RATE_LIMIT_IP_MAX) || 600 },
 };
 
-function rateLimitTier(tierName) {
-  const tier = TIERS[tierName] || TIERS.general;
-  return rateLimit({
+// Counters live in Redis (shared by every API instance) unless RATE_LIMIT_STORE=memory.
+// The Redis client is looked up on first use, so building a limiter opens no connection.
+function buildStore(tierName) {
+  if (env.rateLimit.store !== 'redis') return undefined; // express-rate-limit's in-process default
+  return new RedisRateLimitStore({ client: () => require('../config/redis').cacheConnection, prefix: `rl:${tierName}:` });
+}
+
+// overrides: { store, limit } - for tests, which need a small limit or a specific store.
+function rateLimitTier(tierName, overrides = {}) {
+  const name = TIERS[tierName] ? tierName : 'general';
+  const tier = TIERS[name];
+  const limiter = rateLimit({
     windowMs: tier.windowMs,
-    limit: tier.limit,
+    limit: overrides.limit ?? tier.limit,
     standardHeaders: true,
     legacyHeaders: false,
     keyGenerator,
+    store: overrides.store || buildStore(name),
     message: { code: 'RATE_LIMITED', message: 'Too many requests, please slow down.' },
   });
+  limiter.rateTier = name; // read by test/routePolicy.test.js
+  return limiter;
 }
 
 module.exports = rateLimitTier;
+module.exports.TIERS = TIERS;
