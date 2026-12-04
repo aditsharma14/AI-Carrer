@@ -253,4 +253,88 @@ describe('retrieval in the product (RAG-01, PERF-01)', () => {
       expect(embed).not.toHaveBeenCalled();
     });
   });
+  // AI-05: the score a person sees is calibrated when a calibration for the current embedding model
+  // exists, with the raw score alongside; a keyword-only score is never calibrated.
+  describe('calibrated match scores (AI-05)', () => {
+    const PLATT = { a: 0.2, b: -10 };
+    const platt = (raw) => Math.round(100 / (1 + Math.exp(-(PLATT.a * raw + PLATT.b))));
+    let file;
+    let seeker;
+    let calibrateModule;
+
+    beforeAll(async () => {
+      const fs = require('node:fs');
+      const os = require('node:os');
+      const path = require('node:path');
+      const env = require('../../src/config/env');
+      calibrateModule = require('../../src/ai/calibration/calibrate');
+      file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'calib-')), 'match-calibration.json');
+      const metrics = { n: 10, cvBrier: 0.1, cvEce: 0.1, rawBrier: 0.2, rawEce: 0.2 };
+      fs.writeFileSync(
+        file,
+        JSON.stringify({
+          schemaVersion: 1,
+          generatedAt: '2026-12-04',
+          dataVersion: 'test',
+          embedding: { provider: env.ai.embeddingProvider, model: env.ai.embeddingModel },
+          models: { semantic: { method: 'platt', params: PLATT, metrics }, pairwise: { method: 'platt', params: PLATT, metrics } },
+        })
+      );
+      const u = await seedCandidate({ name: 'Cal Seeker', summary: 'Frontend engineer', skills: ['react', 'typescript'], description: 'react and typescript interfaces' });
+      seeker = await login(harness, u);
+      await embedJobNow(jobA);
+    });
+    afterEach(() => {
+      delete process.env.MATCH_CALIBRATION_FILE;
+      calibrateModule.resetCalibrationCache();
+    });
+
+    it('without a calibration the scores are raw and say so', async () => {
+      const res = await seeker.request('GET', `/jobs/${jobA._id}/match`);
+      expect(res.body).toMatchObject({ scoreMethod: 'semantic', calibrated: false });
+      expect(res.body.matchScore).toBe(res.body.rawScore);
+    });
+
+    it('the seeker feed and the single-job match return the calibrated score with the raw one kept', async () => {
+      const before = (await seeker.request('GET', `/jobs/${jobA._id}/match`)).body.rawScore;
+      process.env.MATCH_CALIBRATION_FILE = file;
+      const single = await seeker.request('GET', `/jobs/${jobA._id}/match`);
+      expect(single.body).toMatchObject({ scoreMethod: 'semantic', calibrated: true, rawScore: before });
+      expect(single.body.matchScore).toBe(platt(before));
+      expect(single.body.matchScore).not.toBe(before);
+
+      const feed = await seeker.request('GET', '/jobs/matches');
+      const item = feed.body.items.find((j) => j.id === String(jobA._id));
+      expect(item).toMatchObject({ calibrated: true, rawScore: before, matchScore: platt(before) });
+    });
+
+    it('a keyword-only score is not calibrated', async () => {
+      process.env.MATCH_CALIBRATION_FILE = file;
+      const fresh = await seedJob(recruiter.seed, { title: 'Another React role', description: 'React work', requirements: { skills: ['react'] } });
+      const feed = await seeker.request('GET', '/jobs/matches');
+      const item = feed.body.items.find((j) => j.id === String(fresh._id));
+      expect(item).toMatchObject({ scoreMethod: 'keyword', calibrated: false });
+      expect(item.matchScore).toBe(item.rawScore);
+    });
+
+    it('the recruiter\'s candidate list and detail show the calibrated score, the raw one, and keep the ranking', async () => {
+      const application = candidates.react.application;
+      await insertRaw(harness.mongoose, 'MatchResult', {
+        orgId: recruiter.seed.organization.id,
+        jobId: jobA._id,
+        applicationId: application._id,
+        candidateUserId: candidates.react.user.id,
+        score: 62,
+        matchedSkills: ['react'],
+        gapSkills: [],
+        rank: 1,
+      });
+      process.env.MATCH_CALIBRATION_FILE = file;
+      const list = await recruiter.session.request('GET', `/jobs/${jobA._id}/candidates`);
+      const row = list.body.items.find((c) => c.id === String(candidates.react.user.id));
+      expect(row).toMatchObject({ rawScore: 62, score: platt(62), rank: 1 });
+      const detail = await recruiter.session.request('GET', `/candidates/${candidates.react.user.id}?jobId=${jobA._id}`);
+      expect(detail.body).toMatchObject({ rawScore: 62, score: platt(62) });
+    });
+  });
 });

@@ -7,10 +7,20 @@ const auditService = require('../audit/audit.service');
 const ApiError = require('../../lib/ApiError');
 const { withCache } = require('../../ai/cache/aiCache');
 const { scoreJobsForResume } = require('../retrieval/seekerMatching');
+const { calibrateScore } = require('../../ai/calibration/calibrate');
 const { searchCandidates } = require('../retrieval/candidateSearch.service');
 const candidateRankerService = require('../../ai/services/candidateRanker.service');
 const hiringAgent = require('../../ai/agents/hiringAgent');
 const { enqueueAiJob, QUEUE_NAMES } = require('../../queue/queues');
+
+// The score a person sees: calibrated when a calibration for the current embedding model exists
+// (so that "70" means about a 70% chance of a real fit), with the raw score kept alongside. A
+// keyword-only score is not a similarity and is never calibrated. Calibration is monotone, so the
+// order of results is unchanged.
+function shownScore(raw, kind, { calibratable = true } = {}) {
+  const result = calibratable ? calibrateScore(raw, { kind }) : { score: raw, calibrated: false };
+  return { score: result.score, rawScore: raw, calibrated: result.calibrated };
+}
 
 const CANDIDATE_SUMMARY_CACHE_TTL_SECONDS = 60 * 60 * 24; // 1 day — keyed by resumeVersionId+jobId below
 
@@ -44,6 +54,11 @@ async function triggerMatching(orgId, jobId, userId) {
 // Synchronous — one job, one resume. Scored from the PERSISTED vectors of the resume and
 // the job (no embedding call); if either has none yet the score is keyword-only and says so
 // (`scoreMethod`), and the missing embedding is queued. See retrieval/seekerMatching.js.
+function seekerScoreFields(scored) {
+  const shown = shownScore(scored.score, 'semantic', { calibratable: scored.scoreMethod === 'semantic' });
+  return { matchScore: shown.score, rawScore: shown.rawScore, calibrated: shown.calibrated, scoreMethod: scored.scoreMethod };
+}
+
 async function getSeekerMatch(candidateOrgId, candidateUserId, jobId) {
   const job = await jobRepository.findOpenByIdAnyOrg(jobId);
   if (!job) throw ApiError.notFound('Job');
@@ -53,8 +68,7 @@ async function getSeekerMatch(candidateOrgId, candidateUserId, jobId) {
 
   return {
     job: { title: job.title, location: job.location, description: job.description },
-    matchScore: scored.score,
-    scoreMethod: scored.scoreMethod,
+    ...seekerScoreFields(scored),
     matchedSkills: scored.matchedSkills,
     gapSkills: scored.gapSkills,
   };
@@ -80,8 +94,7 @@ async function listSeekerMatches(candidateOrgId, candidateUserId, query) {
       location: job.location,
       status: job.status,
       applicantCount: job.applicantCount,
-      matchScore: result.score,
-      scoreMethod: result.scoreMethod,
+      ...seekerScoreFields(result),
     };
   });
 
@@ -121,7 +134,8 @@ async function listCandidates(orgId, jobId, actorUserId) {
         status: statusByApplication.get(String(result.applicationId)) ?? null,
         name: candidateUser?.name ?? FORMER_CANDIDATE_NAME,
         headline: result.matchedSkills.slice(0, 2).join(', ') || undefined,
-        score: result.score,
+        score: shownScore(result.score, 'pairwise').score,
+        rawScore: result.score,
         rank: result.rank,
         topSkills: result.matchedSkills,
       };
@@ -165,7 +179,8 @@ async function getCandidateDetail(orgId, jobId, candidateUserId, actorUserId) {
     flagReasons: security?.suspicious ? security.rules : [],
     name: candidateUser?.name ?? FORMER_CANDIDATE_NAME,
     headline: matchResult?.matchedSkills.slice(0, 2).join(', ') || undefined,
-    score: matchResult?.score ?? null,
+    score: matchResult ? shownScore(matchResult.score, 'pairwise').score : null,
+    rawScore: matchResult?.score ?? null,
     topSkills: matchResult?.matchedSkills ?? [],
     experience: structuredData?.experience ?? [],
   };
