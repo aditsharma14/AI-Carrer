@@ -3,6 +3,7 @@ const multer = require('multer');
 const asyncHandler = require('../../lib/asyncHandler');
 const authenticate = require('../../middleware/auth.middleware');
 const resolveTenant = require('../../middleware/tenant.middleware');
+const { selfScope } = require('../../middleware/policy');
 const rateLimitTier = require('../../middleware/rateLimit.middleware');
 const validate = require('../../middleware/validate.middleware');
 const { requirePermission } = require('../../middleware/rbac.middleware');
@@ -58,11 +59,11 @@ router.post(
 router.get(
   '/resumes/latest-ats-score',
   authenticate,
-  resolveTenant(),
+  resolveTenant(), selfScope("the caller's own resumes; ownership is checked in resume.service"),
   asyncHandler(resumeController.latestAtsScore)
 );
 
-router.get('/resumes/:resumeId', authenticate, resolveTenant(), asyncHandler(resumeController.getOne));
+router.get('/resumes/:resumeId', authenticate, resolveTenant(), selfScope("the caller's own resumes; ownership is checked in resume.service"), asyncHandler(resumeController.getOne));
 
 router.patch(
   '/resumes/:resumeId',
@@ -84,7 +85,7 @@ router.delete(
 router.post(
   '/resumes/:resumeId/review',
   authenticate,
-  resolveTenant(),
+  resolveTenant(), selfScope("the caller's own resumes; ownership is checked in resume.service"),
   rateLimitTier('aiHeavy'),
   asyncHandler(resumeController.review)
 );
@@ -92,7 +93,7 @@ router.post(
 router.post(
   '/resumes/:resumeId/ats-score',
   authenticate,
-  resolveTenant(),
+  resolveTenant(), selfScope("the caller's own resumes; ownership is checked in resume.service"),
   rateLimitTier('aiHeavy'),
   validate(requestAtsScoreSchema),
   asyncHandler(resumeController.atsScore)

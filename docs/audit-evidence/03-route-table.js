@@ -41,7 +41,7 @@ express.Router = function () {
   const stub = {};
   for (const m of ['get', 'post', 'put', 'patch', 'delete']) {
     stub[m] = (p, ...handlers) => {
-      routes.push({ method: m.toUpperCase(), path: p, chain: handlers.map((h) => h.__label || (h.name && h.name !== 'anonymous' ? h.name : 'handler')) });
+      routes.push({ method: m.toUpperCase(), path: p, chain: handlers.map((h) => h.__label || (h.policy && (h.policy.type === 'self' || h.policy.type === 'public') ? h.policy.type : null) || (h.name && h.name !== 'anonymous' ? h.name : 'handler')) });
       return stub;
     };
   }
@@ -60,7 +60,7 @@ for (const r of routes) {
   const has = (p) => c.some((x) => x.startsWith(p));
   console.log(
     `${pad(r.method, 6)} ${pad(r.path, 46)} auth:${has('auth') ? 'Y' : 'N'} tenant:${has('tenant') ? 'Y' : 'N'} ` +
-      `rbac:${pad(c.filter((x) => x.startsWith('perm') || x.startsWith('role')).join('+') || '-', 26)} ` +
+      `rbac:${pad(c.filter((x) => x.startsWith('perm') || x.startsWith('role') || x === 'self' || x === 'public').join('+') || '-', 26)} ` +
       `validate:${has('validate') ? 'Y' : 'N'} ${c.filter((x) => x.startsWith('limit')).join('')}`
   );
 }

@@ -2,6 +2,7 @@ const express = require('express');
 const asyncHandler = require('../../lib/asyncHandler');
 const authenticate = require('../../middleware/auth.middleware');
 const resolveTenant = require('../../middleware/tenant.middleware');
+const { selfScope } = require('../../middleware/policy');
 const rateLimitTier = require('../../middleware/rateLimit.middleware');
 const validate = require('../../middleware/validate.middleware');
 const coachingController = require('./coaching.controller');
@@ -15,25 +16,25 @@ const router = express.Router();
 router.get(
   '/coaching/skill-gap/latest',
   authenticate,
-  resolveTenant(),
+  resolveTenant(), selfScope("the caller's own coaching data; scoped to the caller in the service"),
   asyncHandler(coachingController.getLatestSkillGap)
 );
 
 router.get(
   '/coaching/skill-gap',
   authenticate,
-  resolveTenant(),
+  resolveTenant(), selfScope("the caller's own coaching data; scoped to the caller in the service"),
   rateLimitTier('aiHeavy'),
   validate(skillGapQuerySchema),
   asyncHandler(coachingController.getSkillGap)
 );
 
-router.get('/coaching/sessions', authenticate, resolveTenant(), asyncHandler(coachingController.listSessions));
-router.post('/coaching/sessions', authenticate, resolveTenant(), asyncHandler(coachingController.createSession));
+router.get('/coaching/sessions', authenticate, resolveTenant(), selfScope("the caller's own coaching data; scoped to the caller in the service"), asyncHandler(coachingController.listSessions));
+router.post('/coaching/sessions', authenticate, resolveTenant(), selfScope("the caller's own coaching data; scoped to the caller in the service"), asyncHandler(coachingController.createSession));
 router.post(
   '/coaching/sessions/:sessionId/messages',
   authenticate,
-  resolveTenant(),
+  resolveTenant(), selfScope("the caller's own coaching data; scoped to the caller in the service"),
   rateLimitTier('aiHeavy'),
   validate(sendMessageSchema),
   asyncHandler(coachingController.sendMessage)

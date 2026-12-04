@@ -2,6 +2,7 @@ const express = require('express');
 const asyncHandler = require('../../lib/asyncHandler');
 const authenticate = require('../../middleware/auth.middleware');
 const resolveTenant = require('../../middleware/tenant.middleware');
+const { selfScope } = require('../../middleware/policy');
 const rateLimitTier = require('../../middleware/rateLimit.middleware');
 const validate = require('../../middleware/validate.middleware');
 const interviewController = require('./interview.controller');
@@ -18,25 +19,25 @@ const router = express.Router();
 router.post(
   '/interviews/generate',
   authenticate,
-  resolveTenant(),
+  resolveTenant(), selfScope("the caller's own interview practice data; scoped to the caller in the service"),
   rateLimitTier('aiHeavy'),
   validate(generateInterviewSchema),
   asyncHandler(interviewController.generate)
 );
 
-router.get('/interviews/mock-sessions', authenticate, resolveTenant(), asyncHandler(interviewController.listMockSessions));
+router.get('/interviews/mock-sessions', authenticate, resolveTenant(), selfScope("the caller's own interview practice data; scoped to the caller in the service"), asyncHandler(interviewController.listMockSessions));
 router.post(
   '/interviews/mock-sessions',
   authenticate,
-  resolveTenant(),
+  resolveTenant(), selfScope("the caller's own interview practice data; scoped to the caller in the service"),
   validate(startMockSessionSchema),
   asyncHandler(interviewController.startMockSession)
 );
-router.get('/interviews/mock-sessions/:sessionId', authenticate, resolveTenant(), asyncHandler(interviewController.getMockSession));
+router.get('/interviews/mock-sessions/:sessionId', authenticate, resolveTenant(), selfScope("the caller's own interview practice data; scoped to the caller in the service"), asyncHandler(interviewController.getMockSession));
 router.post(
   '/interviews/mock-sessions/:sessionId/respond',
   authenticate,
-  resolveTenant(),
+  resolveTenant(), selfScope("the caller's own interview practice data; scoped to the caller in the service"),
   rateLimitTier('aiHeavy'),
   validate(respondSchema),
   asyncHandler(interviewController.respond)

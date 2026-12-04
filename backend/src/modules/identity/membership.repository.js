@@ -1,8 +1,10 @@
 const Membership = require('./membership.model');
+const membershipCache = require('./membershipCache');
 
 module.exports = {
   async create(data, { session } = {}) {
     const [membership] = await Membership.create([data], { session });
+    membershipCache.invalidate();
     return membership;
   },
 
@@ -11,10 +13,10 @@ module.exports = {
   // the tenantScope plugin explicitly via `allowCrossTenant` rather than
   // weakening the plugin for everyone else.
   findActiveByUserId(userId) {
-    return Membership.find({ userId, status: 'active' }, null, { allowCrossTenant: true }).populate(
-      'orgId',
-      'name plan'
-    );
+    // Oldest first, so the order never depends on how MongoDB happens to return rows.
+    return Membership.find({ userId, status: 'active' }, null, { allowCrossTenant: true })
+      .sort({ createdAt: 1, _id: 1 })
+      .populate('orgId', 'name plan');
   },
 
   findByOrgAndUser(orgId, userId) {
@@ -25,11 +27,15 @@ module.exports = {
     return Membership.find({ orgId }).populate('userId', 'name email').sort({ createdAt: -1 });
   },
 
-  updateStatus(membershipId, orgId, status) {
-    return Membership.findOneAndUpdate({ _id: membershipId, orgId }, { status }, { new: true });
+  async updateStatus(membershipId, orgId, status) {
+    const updated = await Membership.findOneAndUpdate({ _id: membershipId, orgId }, { status }, { new: true });
+    membershipCache.invalidate();
+    return updated;
   },
 
-  deleteById(membershipId, orgId) {
-    return Membership.deleteOne({ _id: membershipId, orgId });
+  async deleteById(membershipId, orgId) {
+    const result = await Membership.deleteOne({ _id: membershipId, orgId });
+    membershipCache.invalidate();
+    return result;
   },
 };
