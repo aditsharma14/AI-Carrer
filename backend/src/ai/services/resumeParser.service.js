@@ -87,11 +87,26 @@ async function extractTextFromDocx(buffer) {
 // instead of handing the model an empty resume to hallucinate from.
 const MIN_PDF_TEXT_CHARS = 50;
 
-async function extractTextFromPdf(buffer) {
+// Limits on a PDF (SEC-05). A 5 MB PDF can still hold thousands of pages, or a few pages of
+// dense text, and every page costs CPU in a parser that cannot be interrupted. A resume is
+// one to a handful of pages; these leave generous room and refuse the rest with a 400 that
+// says why, instead of letting one file occupy a worker or flood the model with text.
+const MAX_PDF_PAGES = 20;
+const MAX_PDF_TEXT_CHARS = 200_000;
+
+async function extractTextFromPdf(buffer, { maxPages = MAX_PDF_PAGES, maxChars = MAX_PDF_TEXT_CHARS } = {}) {
   const parser = new PDFParse({ data: new Uint8Array(buffer) });
   try {
-    const { text } = await parser.getText();
+    // The page count comes from the document's own page tree, before any page is read.
+    const { total } = await parser.getInfo();
+    if (total > maxPages) {
+      throw ApiError.badRequest(`This PDF has ${total} pages; the limit is ${maxPages}. Please upload a shorter document.`);
+    }
+    const { text } = await parser.getText({ first: maxPages });
     const cleaned = (text || '').replace(/\s+/g, ' ').trim();
+    if (cleaned.length > maxChars) {
+      throw ApiError.badRequest(`This PDF contains too much text (more than ${maxChars.toLocaleString('en-US')} characters). Please upload a shorter document.`);
+    }
     if (cleaned.length < MIN_PDF_TEXT_CHARS) {
       logger.warn('resumeParser: PDF has little or no text layer (likely scanned)', { chars: cleaned.length });
       throw ApiError.badRequest(
@@ -115,10 +130,10 @@ function withTimeout(promise, ms) {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
-async function extractText(buffer, { timeoutMs = PARSE_TIMEOUT_MS } = {}) {
+async function extractText(buffer, { timeoutMs = PARSE_TIMEOUT_MS, ...pdfLimits } = {}) {
   const fileType = detectFileType(buffer);
   if (fileType === 'docx') return withTimeout(extractTextFromDocx(buffer), timeoutMs);
-  if (fileType === 'pdf') return withTimeout(extractTextFromPdf(buffer), timeoutMs);
+  if (fileType === 'pdf') return withTimeout(extractTextFromPdf(buffer, pdfLimits), timeoutMs);
   throw ApiError.badRequest('Unsupported file type — please upload a PDF or DOCX file');
 }
 
@@ -189,4 +204,4 @@ async function parseResume({ fileBuffer }) {
   return { rawText, structuredData, security };
 }
 
-module.exports = { parseResume, structureResume, structureResumeDetailed, extractText, MAX_DOCX_XML_BYTES, MAX_DOCX_ENTRIES };
+module.exports = { parseResume, structureResume, structureResumeDetailed, extractText, MAX_DOCX_XML_BYTES, MAX_DOCX_ENTRIES, MAX_PDF_PAGES, MAX_PDF_TEXT_CHARS };
