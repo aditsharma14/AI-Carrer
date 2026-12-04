@@ -13,6 +13,23 @@ const JSZip = require(path.join((REPO + '/backend'), 'node_modules/jszip'));
   const upload = await bomb.generateAsync({ type: 'nodebuffer' });
   console.log(`file the user uploads: ${(upload.length / 1024).toFixed(0)} KB (limit is 5120 KB)`);
 
+  // 1. The application's own extraction (bounded since milestone M1.3, SEC-03).
+  process.env.MONGODB_URI = 'mongodb://x';
+  process.env.JWT_ACCESS_SECRET = 'a';
+  process.env.JWT_REFRESH_SECRET = 'b';
+  process.env.LOG_LEVEL = 'error';
+  const { extractText } = require(path.join(REPO + '/backend', 'src/ai/services/resumeParser.service'));
+  if (typeof extractText === 'function') {
+    const appBefore = process.memoryUsage().rss;
+    const appStart = Date.now();
+    const outcome = await extractText(upload).then(
+      (text) => `NOT rejected (${text.length} chars)`,
+      (err) => `rejected with ${err.statusCode}: ${err.message}`
+    );
+    console.log(`app extractText: ${outcome} in ${Date.now() - appStart} ms; RSS grew by ${((process.memoryUsage().rss - appBefore) / 1048576).toFixed(0)} MB`);
+  }
+
+  // 2. The previous behaviour, kept as a baseline: inflate the whole entry.
   const before = process.memoryUsage().rss;
   const t = Date.now();
   const zip = await JSZip.loadAsync(upload);

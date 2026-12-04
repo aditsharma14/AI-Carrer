@@ -11,7 +11,6 @@ import { SectionTitle } from '../../shared/components/SectionTitle';
 import { StatCard } from '../../shared/components/StatCard';
 import { FeatureCard } from '../../shared/components/FeatureCard';
 import { PricingCard } from '../../shared/components/PricingCard';
-import { TestimonialCard } from '../../shared/components/TestimonialCard';
 import { AIInsightCard } from '../../shared/components/AIInsightCard';
 import { ResumeScoreCard } from '../../shared/components/ResumeScoreCard';
 import { PublicHeader } from './components/PublicHeader';
@@ -56,12 +55,6 @@ const ROADMAP_PREVIEW = [
   { skill: 'System Design', priority: 'danger', label: 'High priority' },
   { skill: 'Kubernetes', priority: 'warning', label: 'Medium priority' },
   { skill: 'GraphQL', priority: 'neutral', label: 'Low priority' },
-];
-
-const TESTIMONIALS = [
-  { quote: 'The ATS score caught three formatting issues I never would have found myself. Landed two interviews the same week.', name: 'Priya Nair', role: 'Software Engineer' },
-  { quote: 'We cut resume screening time by more than half. The ranked shortlist is genuinely explainable, not a black box.', name: 'Daniel Osei', role: 'Head of Talent' },
-  { quote: 'Mock interviews with real feedback made me feel prepared instead of anxious walking into the real one.', name: 'Maria Gomez', role: 'Recent CS Graduate' },
 ];
 
 const FAQS = [
@@ -394,24 +387,6 @@ export function LandingPage() {
             ))}
           </div>
         </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="mx-auto max-w-6xl px-6 py-20">
-        <SectionTitle eyebrow="Testimonials" title="Loved by both sides of the table" />
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, amount: 0.3 }}
-          className="mt-14 grid gap-5 md:grid-cols-3"
-        >
-          {TESTIMONIALS.map((t) => (
-            <motion.div key={t.name} variants={fadeUp}>
-              <TestimonialCard {...t} />
-            </motion.div>
-          ))}
-        </motion.div>
       </section>
 
       {/* FAQ */}

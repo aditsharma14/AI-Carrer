@@ -1,5 +1,8 @@
 const { Queue } = require('bullmq');
 const { queueConnection } = require('./connection');
+const env = require('../config/env');
+const ApiError = require('../lib/ApiError');
+const logger = require('../config/logger');
 const aiJobRepository = require('../modules/aiJobs/aiJob.repository');
 
 // One queue per job type (not one generic queue dispatched by a `type`
@@ -48,6 +51,36 @@ const queues = {
   [QUEUE_NAMES.EMAIL]: makeQueue(QUEUE_NAMES.EMAIL),
 };
 
+const QUEUE_UNAVAILABLE = 'Background processing is temporarily unavailable. Please try again shortly.';
+
+// Every producer goes through here so a Redis outage becomes a fast 503 instead
+// of a request that never answers (OPS-01).
+//   1. Not connected: fail at once. ioredis would otherwise park the command in
+//      an offline queue, where it could still run when Redis comes back, after
+//      the caller has already been told the job failed.
+//   2. Connected but stalled: stop waiting after enqueueTimeoutMs. A command
+//      that has already been sent may still complete; that window is small and
+//      the job would then simply run once (the AiJob is marked failed, and the
+//      worker's own checks decide what a late job does; see milestone M1.4b).
+//   3. Any other Redis error: 503 too, logged with the cause.
+async function addBounded(queueName, jobName, data) {
+  if (queueConnection.status !== 'ready') throw ApiError.serviceUnavailable(QUEUE_UNAVAILABLE);
+
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(ApiError.serviceUnavailable(QUEUE_UNAVAILABLE)), env.queue.enqueueTimeoutMs);
+  });
+  try {
+    await Promise.race([queues[queueName].add(jobName, data), timeout]);
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+    logger.error('enqueue failed', { queue: queueName, error: err.message });
+    throw ApiError.serviceUnavailable(QUEUE_UNAVAILABLE);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // The ONE function every module service calls to start async AI work. It
 // does two things every async AI feature needs, in the right order:
 //   1. creates the AiJob document the client will poll (status: 'queued')
@@ -58,7 +91,17 @@ const queues = {
 async function enqueueAiJob({ orgId, type, queueName, jobName, createdBy, payload }) {
   const aiJob = await aiJobRepository.create({ orgId, type, createdBy, payload });
 
-  await queues[queueName].add(jobName, { aiJobId: String(aiJob._id), orgId, ...payload });
+  try {
+    await addBounded(queueName, jobName, { aiJobId: String(aiJob._id), orgId, ...payload });
+  } catch (err) {
+    // The AiJob row already exists as 'queued'. Leaving it so would make the client
+    // poll a job that will never run, so record the failure before answering 503.
+    // (Recovering such rows automatically is milestone M1.4a.)
+    await aiJobRepository
+      .markFailed(orgId, aiJob._id, 'Could not start background processing')
+      .catch((markErr) => logger.error('enqueue failed and the AiJob could not be marked', { aiJobId: String(aiJob._id), error: markErr.message }));
+    throw err;
+  }
 
   return { jobId: String(aiJob._id), status: 'queued' };
 }
@@ -67,7 +110,7 @@ async function enqueueAiJob({ orgId, type, queueName, jobName, createdBy, payloa
 // poll, just "do this work in the background." Plain BullMQ add, no
 // aiJobRepository involved.
 async function enqueueJob(queueName, jobName, data) {
-  await queues[queueName].add(jobName, data);
+  await addBounded(queueName, jobName, data);
 }
 
 module.exports = { QUEUE_NAMES, queues, enqueueAiJob, enqueueJob };

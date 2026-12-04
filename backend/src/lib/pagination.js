@@ -6,16 +6,28 @@
 // saw" and the next query is `WHERE createdAt < lastSeen.createdAt`, which an
 // index on createdAt serves directly, no walking required, regardless of depth.
 
+const ApiError = require('./ApiError');
+
 function encodeCursor(doc) {
   if (!doc) return null;
   const payload = JSON.stringify({ createdAt: doc.createdAt, id: String(doc._id) });
   return Buffer.from(payload, 'utf8').toString('base64url');
 }
 
+// A cursor comes from the client, so it is untrusted: anything that is not a
+// cursor this module produced is a 400, never a 500 (API-05).
 function decodeCursor(cursor) {
   if (!cursor) return null;
-  const payload = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8'));
-  return { createdAt: new Date(payload.createdAt), id: payload.id };
+  let payload;
+  try {
+    payload = JSON.parse(Buffer.from(String(cursor), 'base64url').toString('utf8'));
+  } catch {
+    throw ApiError.badRequest('Invalid cursor');
+  }
+  const createdAt = new Date(payload?.createdAt);
+  const validId = typeof payload?.id === 'string' && /^[0-9a-fA-F]{24}$/.test(payload.id);
+  if (!payload || Number.isNaN(createdAt.getTime()) || !validId) throw ApiError.badRequest('Invalid cursor');
+  return { createdAt, id: payload.id };
 }
 
 // Build the Mongo filter for "give me the page after this cursor."

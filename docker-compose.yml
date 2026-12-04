@@ -17,8 +17,12 @@ x-backend: &backend
     NODE_ENV: production
     MONGODB_URI: mongodb://mongo:27017/ai-career-coach
     REDIS_HOST: redis
-    JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev-only-access-secret}
-    JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev-only-refresh-secret}
+    # The API refuses to start in production with weak or placeholder secrets
+    # (backend/src/config/secrets.js). These fallbacks are long enough to pass
+    # so `docker compose up` works on a laptop, but they are PUBLIC: never use
+    # them anywhere reachable by others; set real values in backend/.env.
+    JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-compose-local-access-key-9f3a7c1e5b2d4086a1f0c3e7d9b5}
+    JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-compose-local-refresh-key-2c8e6a0d4f1b7359e8a2c4f6b0d1}
     # Must match the address the browser uses for the web app (cookies + CORS).
     CLIENT_ORIGIN: http://localhost:8080
   init: true # reaps zombies and forwards SIGTERM so graceful shutdown runs

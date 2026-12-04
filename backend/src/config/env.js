@@ -1,6 +1,7 @@
 require('dotenv').config();
 
 const { parseTrustProxy, parseSameSite } = require('./parsers');
+const { assertProductionSecrets } = require('./secrets');
 
 // Anything the app cannot run without. If one of these is missing, we want
 // the process to crash on boot — not 10 minutes into production traffic when
@@ -17,6 +18,15 @@ function assertRequiredVarsExist() {
 }
 
 assertRequiredVarsExist();
+
+// Presence is not enough in production: a guessable signing key lets anyone
+// forge tokens (SEC-01). Development and tests keep their convenient defaults.
+if ((process.env.NODE_ENV || 'development') === 'production') {
+  assertProductionSecrets({
+    accessSecret: process.env.JWT_ACCESS_SECRET,
+    refreshSecret: process.env.JWT_REFRESH_SECRET,
+  });
+}
 
 // Per-provider defaults. AI_MODEL / EMBEDDING_MODEL override the default
 // for whichever provider is ACTIVE — so switching AI_PROVIDER without
@@ -133,6 +143,11 @@ module.exports = {
   metricsToken: process.env.METRICS_TOKEN || '',
 
   mongoUri: process.env.MONGODB_URI,
+
+  // How long an HTTP request waits to put a job on the queue before answering
+  // 503 (OPS-01). Without a bound, a Redis outage leaves every request that
+  // starts background work waiting forever.
+  queue: { enqueueTimeoutMs: Number(process.env.QUEUE_ENQUEUE_TIMEOUT_MS) || 3000 },
 
   redis: {
     host: process.env.REDIS_HOST || 'localhost',

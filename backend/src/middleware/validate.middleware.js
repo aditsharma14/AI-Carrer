@@ -1,21 +1,44 @@
 const ApiError = require('../lib/ApiError');
 
-// schemas = { body?: ZodSchema, params?: ZodSchema, query?: ZodSchema }
+// `schema` is a Zod object whose keys are the parts of the request it checks:
+//   z.object({ body: z.object({...}), query: z.object({...}), params: z.object({...}) })
+// Every *.validation.js file in the modules is written this way, e.g.
+//   const loginSchema = z.object({ body: z.object({ email: ..., password: ... }) });
 //
 // Runs before the controller so malformed input never reaches business logic.
-// Zod's `.parse()` also *coerces and defaults* — so req.body coming out the
-// other side isn't just validated, it's the exact shape the controller expects.
-module.exports = function validate(schemas) {
+// Zod's `.parse()` also *coerces and defaults* — so what comes out the other side
+// isn't just validated, it's the exact shape the controller expects.
+//
+// This middleware used to read `schemas.body`, `schemas.query` and `schemas.params`
+// off the schema object. A Zod object has no such properties, so it checked nothing
+// at all and every request passed (API-04). It now parses the whole
+// `{ body, query, params }` against the schema and keeps the parsed values.
+
+// Express 5 defines `req.query` as a getter on the request prototype with no
+// setter, so `req.query = parsed` is silently ignored: controllers would get the raw
+// strings and none of Zod's coercion or defaults. Defining the property on the
+// request itself makes the validated value the one controllers read.
+function setValidated(req, key, value) {
+  if (key === 'query') {
+    Object.defineProperty(req, 'query', { value, writable: true, configurable: true, enumerable: true });
+  } else {
+    req[key] = value;
+  }
+}
+
+module.exports = function validate(schema) {
   return function (req, res, next) {
+    let parsed;
     try {
-      for (const key of ['params', 'query', 'body']) {
-        if (schemas[key]) {
-          req[key] = schemas[key].parse(req[key]);
-        }
-      }
-      next();
+      parsed = schema.parse({ body: req.body, query: req.query, params: req.params });
     } catch (err) {
-      next(ApiError.badRequest('Validation failed', err.errors || err.issues || String(err)));
+      return next(ApiError.badRequest('Validation failed', err.issues || err.errors || String(err)));
     }
+
+    // Only the parts the schema declares are replaced; the rest are left as they are.
+    for (const key of ['params', 'query', 'body']) {
+      if (key in parsed) setValidated(req, key, parsed[key]);
+    }
+    next();
   };
 };

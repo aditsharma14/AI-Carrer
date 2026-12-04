@@ -48,5 +48,7 @@ try {
   );
   console.log('SEC-01', out.split(/\r?\n/).filter((l) => !l.includes('injected env')).join(' ').trim());
 } catch (e) {
-  console.log('SEC-01 REJECTED weak secrets:', String(e.stderr || e.message).split(/\r?\n/)[0]);
+  const lines = String(e.stderr || e.message).split(/\r?\n/);
+  const refusal = lines.find((l) => l.includes('Refusing')) || lines[0];
+  console.log('SEC-01 REJECTED weak secrets:', refusal.replace(/^Error:\s*/, '').slice(0, 220));
 }

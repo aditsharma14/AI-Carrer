@@ -19,13 +19,66 @@ function detectFileType(buffer) {
   return 'unknown';
 }
 
+// Limits on a .docx upload (SEC-03). The upload itself is capped at 5 MB, but a
+// zip stores data compressed: a ~150 KB file can inflate to 150 MB of XML and
+// exhaust a worker's memory. A real resume's word/document.xml is a few hundred
+// KB; 10 MB leaves generous headroom (long, heavily formatted documents) while
+// bounding the work and the memory per file.
+const MAX_DOCX_XML_BYTES = 10 * 1024 * 1024;
+const MAX_DOCX_ENTRIES = 2000;
+// The whole extraction (either format) must finish within this, so one hostile or
+// pathological file cannot hold a worker slot indefinitely.
+const PARSE_TIMEOUT_MS = 30_000;
+
+const TOO_LARGE_MESSAGE = 'This document is too large or complex to process. Please upload a smaller file.';
+
+// Reads one zip entry as text, counting bytes AS IT INFLATES and stopping at the
+// limit. Checking a size declared in the zip header is not enough: the header is
+// attacker-controlled. Streaming means a bomb is abandoned after at most
+// `maxBytes` of output instead of being inflated whole into memory.
+function readZipEntryLimited(entry, maxBytes) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    let settled = false;
+    const stream = entry.nodeStream();
+
+    stream.on('data', (chunk) => {
+      if (settled) return;
+      total += chunk.length;
+      if (total > maxBytes) {
+        settled = true;
+        stream.destroy(); // stops the inflater: later chunks are refused and it pauses
+        reject(ApiError.badRequest(TOO_LARGE_MESSAGE));
+        return;
+      }
+      chunks.push(chunk);
+    });
+    stream.on('end', () => {
+      if (!settled) {
+        settled = true;
+        resolve(Buffer.concat(chunks).toString('utf8'));
+      }
+    });
+    stream.on('error', (err) => {
+      if (!settled) {
+        settled = true;
+        reject(err);
+      }
+    });
+  });
+}
+
 // Real extraction: unzip the .docx, read its document XML, strip tags.
 async function extractTextFromDocx(buffer) {
   const zip = await JSZip.loadAsync(buffer);
+  // Loading only reads the archive's directory, so this bound is cheap to apply.
+  if (Object.keys(zip.files).length > MAX_DOCX_ENTRIES) throw ApiError.badRequest(TOO_LARGE_MESSAGE);
+
   const documentFile = zip.file('word/document.xml');
   // Any zip passes the magic-byte check; only a real .docx has this entry.
   if (!documentFile) throw ApiError.badRequest('Unsupported file type — please upload a PDF or DOCX file');
-  const documentXml = await documentFile.async('string');
+  const documentXml = await readZipEntryLimited(documentFile, MAX_DOCX_XML_BYTES);
   return documentXml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
@@ -51,10 +104,21 @@ async function extractTextFromPdf(buffer) {
   }
 }
 
-async function extractText(buffer) {
+// Bounds how long the caller waits. It cannot interrupt CPU-bound work already
+// running in a PDF parser, but it frees the job instead of holding it forever;
+// the DOCX path stops itself at the byte limit above.
+function withTimeout(promise, ms) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(ApiError.badRequest(TOO_LARGE_MESSAGE)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+async function extractText(buffer, { timeoutMs = PARSE_TIMEOUT_MS } = {}) {
   const fileType = detectFileType(buffer);
-  if (fileType === 'docx') return extractTextFromDocx(buffer);
-  if (fileType === 'pdf') return extractTextFromPdf(buffer);
+  if (fileType === 'docx') return withTimeout(extractTextFromDocx(buffer), timeoutMs);
+  if (fileType === 'pdf') return withTimeout(extractTextFromPdf(buffer), timeoutMs);
   throw ApiError.badRequest('Unsupported file type — please upload a PDF or DOCX file');
 }
 
@@ -125,4 +189,4 @@ async function parseResume({ fileBuffer }) {
   return { rawText, structuredData, security };
 }
 
-module.exports = { parseResume, structureResume, structureResumeDetailed };
+module.exports = { parseResume, structureResume, structureResumeDetailed, extractText, MAX_DOCX_XML_BYTES, MAX_DOCX_ENTRIES };

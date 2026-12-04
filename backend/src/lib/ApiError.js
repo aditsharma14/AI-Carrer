@@ -28,6 +28,9 @@ class ApiError extends Error {
   static tooManyRequests(message = 'Too many requests') {
     return new ApiError(429, 'RATE_LIMITED', message);
   }
+  static serviceUnavailable(message = 'Service temporarily unavailable') {
+    return new ApiError(503, 'SERVICE_UNAVAILABLE', message);
+  }
   static internal(message = 'Internal server error', details) {
     return new ApiError(500, 'INTERNAL', message, details);
   }

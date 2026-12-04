@@ -1,4 +1,5 @@
 const Job = require('./job.model');
+const { titleSearchFilter } = require('../../lib/search');
 const { cursorFilter, buildPage } = require('../../lib/pagination');
 
 const LIST_PROJECTION = 'title location employmentType status applicantCount createdAt';
@@ -28,7 +29,7 @@ module.exports = {
   async listByOrg(orgId, { cursor, status, search, limit = 20 } = {}) {
     const filter = { orgId, ...cursorFilter(cursor) };
     if (status) filter.status = status;
-    if (search) filter.title = { $regex: search, $options: 'i' };
+    if (search) filter.title = titleSearchFilter(search);
 
     const docs = await Job.find(filter, LIST_PROJECTION).sort({ createdAt: -1, _id: -1 }).limit(limit + 1).lean();
     return buildPage(docs, limit);
@@ -42,7 +43,7 @@ module.exports = {
   // the summary fields a plain UI list view would need.
   async listOpenAcrossOrgs({ cursor, search, limit = 20 } = {}) {
     const filter = { status: 'open', ...cursorFilter(cursor) };
-    if (search) filter.title = { $regex: search, $options: 'i' };
+    if (search) filter.title = titleSearchFilter(search);
 
     const docs = await Job.find(filter, null, { allowCrossTenant: true })
       .sort({ createdAt: -1, _id: -1 })
