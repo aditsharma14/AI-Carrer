@@ -1,5 +1,6 @@
 const ApiError = require('../lib/ApiError');
 const membershipRepository = require('../modules/identity/membership.repository');
+const membershipCache = require('../modules/identity/membershipCache');
 
 // Must run after authenticate() (needs req.user) and before every other
 // middleware/controller below it (everything downstream assumes req.tenant
@@ -14,22 +15,30 @@ function orgIdOf(membership) {
   return String(membership.orgId?._id ?? membership.orgId);
 }
 
-module.exports = function resolveTenant() {
-  return async function (req, res, next) {
+// Which organization a request is for (AUTH-04):
+//   - X-Org-Id given: that one, and the user must be an active member of it;
+//   - no header and exactly one membership: that one;
+//   - no header and several memberships: refused with 400, because guessing would let a
+//     multi-organization user act in an organization they did not mean. (The web app
+//     always sends the header; see frontend shared/api/axiosClient.js.)
+function resolveTenant() {
+  const middleware = async function (req, res, next) {
     try {
       const requestedOrgId = req.headers['x-org-id'];
 
-      const memberships = await membershipRepository.findActiveByUserId(req.user.id);
+      const memberships = await membershipCache.getOrLoad(req.user.id, () => membershipRepository.findActiveByUserId(req.user.id));
       if (memberships.length === 0) {
         return next(ApiError.forbidden('User has no active organization membership'));
       }
 
-      const membership = requestedOrgId
-        ? memberships.find((m) => orgIdOf(m) === String(requestedOrgId))
-        : memberships[0];
-
-      if (!membership) {
-        return next(ApiError.forbidden('User is not a member of the requested organization'));
+      let membership;
+      if (requestedOrgId) {
+        membership = memberships.find((m) => orgIdOf(m) === String(requestedOrgId));
+        if (!membership) return next(ApiError.forbidden('User is not a member of the requested organization'));
+      } else if (memberships.length === 1) {
+        membership = memberships[0];
+      } else {
+        return next(ApiError.badRequest('This account belongs to several organizations: send an X-Org-Id header saying which one this request is for'));
       }
 
       req.tenant = { id: orgIdOf(membership), role: membership.role, membershipId: String(membership._id) };
@@ -38,4 +47,8 @@ module.exports = function resolveTenant() {
       next(err);
     }
   };
-};
+  middleware.isTenantResolver = true; // read by test/routePolicy.test.js
+  return middleware;
+}
+
+module.exports = resolveTenant;

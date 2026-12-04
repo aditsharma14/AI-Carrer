@@ -147,6 +147,11 @@ module.exports = {
   // How long an HTTP request waits to put a job on the queue before answering
   // 503 (OPS-01). Without a bound, a Redis outage leaves every request that
   // starts background work waiting forever.
+  tenant: {
+    // See modules/identity/membershipCache.js. 0 disables the cache (the default under test).
+    cacheTtlMs: process.env.TENANT_CACHE_TTL_MS !== undefined ? Number(process.env.TENANT_CACHE_TTL_MS) : process.env.NODE_ENV === 'test' ? 0 : 10_000,
+  },
+
   queue: {
     enqueueTimeoutMs: Number(process.env.QUEUE_ENQUEUE_TIMEOUT_MS) || 3000,
     // The sweeper (queue/sweeper.js) re-adds AiJobs that are still 'queued' after

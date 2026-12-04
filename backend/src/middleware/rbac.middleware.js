@@ -12,20 +12,34 @@ const PERMISSIONS = {
   seeker: ['resume:*:own', 'coaching:*:own', 'interview:practice:own', 'learning:*:own'],
 };
 
-// 'job:*' grants every 'job:...' action. The ':own' suffix is a naming
-// convention only — middleware can check the *capability* shape, but it
-// can't check "is this actually their resource" because it hasn't loaded
-// the resource yet. That ownership check happens in the service layer.
+// How a granted capability matches a required one (RBAC-01). It is EXACT, or it uses
+// a declared wildcard; it is never a prefix match, so holding "candidate:view" does not
+// give "candidate:viewall" or "candidate:view:other".
+//   - Segments are compared one by one, separated by ':'.
+//   - A final "*" matches one or more remaining segments: "job:*" grants "job:create"
+//     and "job:edit:own", but not "jobs:create".
+//   - A trailing ":own" is a scope qualifier, not a segment. The middleware cannot check
+//     "is this really their resource" because it has not loaded the resource; the
+//     service does that. So "resume:*:own" and "resume:*" both grant "resume:list", and
+//     a required "job:edit:own" is met by a granted "job:edit" or "job:edit:own".
+function parts(capability) {
+  const segments = capability.split(':');
+  if (segments.length > 1 && segments[segments.length - 1] === 'own') segments.pop();
+  return segments;
+}
+
 function capabilityMatches(granted, required) {
-  const [grantedDomain, grantedAction] = granted.split(':');
-  const [requiredDomain] = required.split(':');
-  if (grantedDomain !== requiredDomain) return false;
-  if (grantedAction === '*') return true;
-  return granted === required || required.startsWith(granted);
+  const g = parts(granted);
+  const r = parts(required);
+  if (g[g.length - 1] === '*') {
+    const prefix = g.slice(0, -1);
+    return r.length >= g.length && prefix.every((segment, i) => segment === r[i]);
+  }
+  return g.length === r.length && g.every((segment, i) => segment === r[i]);
 }
 
 function requirePermission(capability) {
-  return function (req, res, next) {
+  const middleware = function (req, res, next) {
     const role = req.tenant && req.tenant.role;
     const granted = PERMISSIONS[role] || [];
     const allowed = granted.some((g) => capabilityMatches(g, capability));
@@ -34,15 +48,19 @@ function requirePermission(capability) {
     }
     next();
   };
+  middleware.policy = { type: 'permission', capability };
+  return middleware;
 }
 
 function requireRole(...roles) {
-  return function (req, res, next) {
+  const middleware = function (req, res, next) {
     if (!req.tenant || !roles.includes(req.tenant.role)) {
       return next(ApiError.forbidden(`Requires one of roles: ${roles.join(', ')}`));
     }
     next();
   };
+  middleware.policy = { type: 'role', roles };
+  return middleware;
 }
 
-module.exports = { PERMISSIONS, requirePermission, requireRole };
+module.exports = { PERMISSIONS, capabilityMatches, requirePermission, requireRole };

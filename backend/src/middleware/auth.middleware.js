@@ -5,7 +5,7 @@ const env = require('../config/env');
 // Answers "who is this?" — and only that. Figuring out "which org's data
 // should this request see" is a separate concern (tenant.middleware.js),
 // because one user can belong to more than one organization.
-module.exports = function authenticate(req, res, next) {
+function authenticate(req, res, next) {
   const header = req.headers.authorization || '';
   const [scheme, token] = header.split(' ');
 
@@ -20,4 +20,8 @@ module.exports = function authenticate(req, res, next) {
   } catch (err) {
     next(ApiError.unauthorized('Invalid or expired access token'));
   }
-};
+}
+
+authenticate.isAuthenticate = true; // read by test/routePolicy.test.js
+
+module.exports = authenticate;
