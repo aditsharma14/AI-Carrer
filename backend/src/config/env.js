@@ -141,6 +141,10 @@ module.exports = {
   // no Redis); integration tests build their own limiters on the real Redis store.
   rateLimit: { store: process.env.RATE_LIMIT_STORE || (process.env.NODE_ENV === 'test' ? 'memory' : 'redis') },
 
+  // Retrieval (RAG-01). The MongoDB vector store loads at most this many candidate chunks per query
+  // and flags the answer truncated beyond it (see docs/adr/0009).
+  retrieval: { maxCandidates: Number(process.env.VECTOR_SEARCH_MAX_CANDIDATES) || 5000 },
+
   // Outbound email. 'log' (default) sends nothing; 'smtp' delivers via SMTP_URL.
   email: buildEmailConfig(),
 

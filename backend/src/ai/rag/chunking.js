@@ -41,4 +41,47 @@ function chunkConversation(messages) {
   return chunks;
 }
 
-module.exports = { chunkResume, chunkConversation };
+// Paragraph-sized pieces of plain text, for a resume that has text but no usable structure.
+const MAX_CHUNK_CHARS = 800;
+const PARAGRAPH_BREAK = /(?:\r?\n){2,}/;
+
+function chunkText(text, type = 'text') {
+  const chunks = [];
+  let current = '';
+  for (const paragraph of String(text || '').split(PARAGRAPH_BREAK)) {
+    const trimmed = paragraph.trim();
+    if (!trimmed) continue;
+    if (current && current.length + trimmed.length + 1 > MAX_CHUNK_CHARS) {
+      chunks.push({ type, text: current });
+      current = '';
+    }
+    current = current ? `${current}\n${trimmed}` : trimmed;
+    while (current.length > MAX_CHUNK_CHARS * 2) {
+      chunks.push({ type, text: current.slice(0, MAX_CHUNK_CHARS) });
+      current = current.slice(MAX_CHUNK_CHARS);
+    }
+  }
+  if (current) chunks.push({ type, text: current });
+  return chunks;
+}
+
+// What is embedded for a stored resume version: its structured chunks (summary, skills, one
+// per job, education) or, when it has none, its raw text in paragraph-sized pieces.
+function chunkResumeVersion(version) {
+  const structured = chunkResume(version?.structuredData || {});
+  if (structured.length > 0) return structured;
+  return chunkText(version?.rawText, 'text');
+}
+
+// What is embedded for a job: the title and description (the part a candidate is matched
+// against) and, when listed, its required skills as their own chunk.
+function chunkJob(job) {
+  const chunks = [];
+  const body = [job.title, job.description].filter(Boolean).join('\n');
+  chunks.push(...chunkText(body, 'job'));
+  const skills = job.requirements?.skills || [];
+  if (skills.length) chunks.push({ type: 'job_skills', text: `Required skills: ${skills.join(', ')}` });
+  return chunks;
+}
+
+module.exports = { chunkResume, chunkConversation, chunkText, chunkResumeVersion, chunkJob, MAX_CHUNK_CHARS };
