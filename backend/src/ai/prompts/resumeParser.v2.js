@@ -12,9 +12,11 @@ const { REDACTION } = require('../security/injectionGuard');
 //     recent text heavily, so the last thing they read should not be the
 //     attacker's.
 //
-// Version rule: bump the filename on any change to these instructions. The
-// version string travels with every AiJob record, so months from now we can tell
-// exactly which prompt produced a given parse.
+// Version rule: bump the filename on any change to these instructions. The version string
+// ('resumeParser.v2') is passed on every provider call and appears in the AI call log (cost,
+// latency, provider failures), so a logged call can be traced to the prompt that produced it.
+// It is NOT yet stored on the AiJob record: until it is, a stored parse cannot be tied back
+// to its prompt version from the database alone.
 module.exports = function buildResumeParserPrompt(rawText) {
   return [
     {

@@ -6,6 +6,34 @@ This document is the architectural source of truth. It is opinionated — every 
 
 ---
 
+## Implementation status (read this before the rest)
+
+The sections below are a design. This table says which parts of it exist in the code today and which are still only design, so nobody mistakes a plan for a feature. "Planned" means not built.
+
+| Area | Status | What is actually there |
+|---|---|---|
+| Modular monolith, one image for API and worker | **Built** | `backend/` runs as the API or as the worker (`docker-compose.yml`) from one image. |
+| Multi-document writes | **Built** | Mongoose transactions (`lib/transaction.js`, needs a replica set) for signup, resume edit and delete, and job apply. Unit tests stub the transaction; the real commit and rollback are covered in `test/integration/`. |
+| Background AI jobs | **Built** | BullMQ on Redis. Deterministic job id `ai-<aiJobId>`, so a duplicate enqueue is ignored. `runAiJob` is a compare-and-set state machine, so a duplicate delivery or a retry after partial work does not repeat or overwrite finished work. |
+| Stuck-job recovery (sweeper) | **Built** | `queue/sweeper.js` re-queues AiJobs still `queued` after `sweepAgeMs`. Safe to run from many workers. |
+| Retention | **Built** | TTL indexes: `UploadedFile` 24 h, `AiJob` 30 days, `Session` at its expiry. |
+| Sessions and refresh tokens | **Built** | One `Session` per device (`identity/session.model.js`), refresh rotation inside a family, reuse of a rotated token revokes the family, every access token names its session and is checked on each request (cached `SESSION_CACHE_TTL_MS`, default 10 s). Password change revokes all sessions; `POST /auth/logout-all`. See §11.1. |
+| Authorization | **Built** | Exact capability matching; every route declares `requirePermission`, `requireRole`, `selfScope` or `publicRoute`, and `test/routePolicy.test.js` fails, naming the route, for any that does not. See §8.3. |
+| Rate limiting | **Built** | Redis-backed store shared by every instance (fails open if Redis is down); tiers `ip`, `general` (tenant + user), `auth`, `aiHeavy`. See §11.3. |
+| Web security headers | **Built** | CSP and the other headers in `frontend/nginx.conf` and `security-headers.conf`. HSTS is not set there: TLS ends at the proxy in front. |
+| Audit log | **Partly built** | Recorded: sign-in, log out everywhere, password change, member invited and removed, org settings changed, candidate list and candidate views, application status change, resume deletion. Not recorded: role change (no endpoint changes a role), job edits. No endpoint reads the log. |
+| Health, readiness, metrics, structured logs | **Built** | `/health`, `/ready`, `/metrics`; JSON logs carrying a `requestId`. |
+| RAG (§6) | **Partly built** | `ai/rag/`: chunking, embeddings from the configured provider, cosine similarity in process, recency re-rank, used by the career coach. Embeddings are computed per call over a small per-user set. **Planned:** a persisted vector index (Atlas Vector Search), re-embed triggers, the org and global knowledge namespaces. |
+| Two-stage candidate matching (§5.2) | **Partly built** | Batch matching embeds the whole applicant pool and scores by cosine in process, adds keyword-overlap skills, and calls the LLM only for a one-sentence explanation of the top N. **Planned:** a vector index to shortlist without embedding the pool on every run, and the approximate-precision fallback when the LLM step fails. |
+| Streaming coach responses (SSE) | **Planned** | Responses are returned whole. |
+| Object storage for uploads (§11.4) | **Planned** | Uploads are held in MongoDB (`UploadedFile.data`, 24 h TTL) after a size, magic-byte, page and text check. |
+| Malware scan on upload | **Planned** | Not present. |
+| Bull Board / queue dashboard | **Planned** | Not present. |
+| Email verification, invite-by-signup-link | **Planned** | An invite only works for an account that already exists. |
+| Account and tenant data deletion and export (§11.6) | **Planned** | Individual deletes exist (resume); no account-wide cascade or export. |
+
+---
+
 ## 0. Product framing (read this first)
 
 Two user populations share one platform, one data model, one AI layer:
@@ -475,6 +503,8 @@ For each service: **Inputs → Outputs → Pipeline → Prompt strategy → Fail
 
 ## 6. RAG Architecture
 
+> **Status: partly built.** Chunking, embeddings, in-process cosine similarity and a recency re-rank exist and serve the career coach (`ai/rag/`). The persisted vector store (Atlas Vector Search), re-embed triggers and the org and global namespaces described below are **planned**, not built. Embeddings are computed per call over a small per-user chunk set.
+
 ### 6.1 Knowledge sources
 
 - User's own data: resumes (all versions), ATS scores, coaching session history, skill gap reports — **per-user, tenant-scoped retrieval namespace.**
@@ -679,6 +709,8 @@ One worker process type per queue group (can co-locate in one Node process for e
 
 ### 11.1 JWT + Refresh Tokens
 
+> **Status: built as a `sessions` collection**, not as `users.refreshTokenHash` (that field was removed). One `Session` per device holds the family id, a sha256 of the current refresh token, a device label and a TTL. A refresh rotates the token; presenting a token that was already rotated away revokes the whole family. Access and refresh tokens are signed and verified with HS256 only, carry the session id (`sid`) and no email, and the access token is accepted only while its session is active. The refresh cookie is `httpOnly`, `Path=/api/v1/auth`, and refresh, logout and logout-all require an `X-Requested-With` header. Passwords are capped at 72 bytes (bcrypt ignores the rest). Existing users signed in again once after this shipped.
+
 - Short-lived access JWT (~15 min), stored in memory on the client (not localStorage — XSS-exfiltrable); long-lived refresh token, **httpOnly + secure + sameSite cookie**, used only to hit `/auth/refresh`.
 - Refresh tokens stored hashed server-side (`users.refreshTokenHash` or a dedicated `sessions` collection if you want multi-device revocation per-device rather than per-user) — rotated on every use (refresh-token rotation: each refresh issues a new refresh token and invalidates the old one), so a stolen-but-unused refresh token becomes useless the moment the legitimate client refreshes.
 - **Why access token in memory, not localStorage**: localStorage is readable by any injected script (XSS) with zero additional exploit needed; an in-memory token requires the attacker's script to run *while the token is in scope*, a meaningfully smaller window, and the httpOnly refresh cookie is never readable by JS at all.
@@ -689,10 +721,14 @@ Covered in §8.3 — enforced at middleware (capability) + service layer (resour
 
 ### 11.3 Rate limiting
 
+> **Status: built.** Counters live in Redis through a small `express-rate-limit` store on the existing ioredis connection, so the limit is shared by every API instance; if Redis is unreachable the limiter fails open and logs a warning. The limiter in `app.js` runs before authentication, so it is the `ip` tier (a flood ceiling); the `general` tier (tenant + user) runs once the caller is known, in `resolveTenant()` or on the route.
+
 - Tiered: auth endpoints (tight, prevent credential stuffing), AI-heavy endpoints (tight, cost control — this is as much a *cost* control as a security control), general API (looser).
 - Keyed by `tenantId` (not just IP) for authenticated AI endpoints, per §3.6 — a single compromised/malicious account in a large org shouldn't be invisible inside the org's overall rate budget, so consider a secondary per-user sub-limit within the org's limit.
 
 ### 11.4 File upload security
+
+> **Status: partly built.** Built: magic-byte file type check, a 5 MB size cap, DOCX decompression limits, PDF limits of 20 pages and 200,000 characters, a parse timeout. **Planned:** object storage (uploads are held in MongoDB for 24 h today) and a malware scan.
 
 - Validate file type by **content sniffing** (magic bytes), not just file extension or client-supplied MIME type — a `.pdf` extension proves nothing about actual content.
 - Size caps enforced before the file touches disk/memory (streaming size check, reject early).
