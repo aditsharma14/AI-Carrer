@@ -14,6 +14,14 @@ module.exports = {
     return Application.findOne({ jobId, candidateUserId }, null, { allowCrossTenant: true });
   },
 
+  // True when ANY application, in any organization, still points at this
+  // resume. Applications live in the recruiter's tenant, so this is a
+  // deliberate cross-tenant read; it returns only a boolean.
+  async existsForResume(resumeId) {
+    const found = await Application.findOne({ resumeId }, '_id', { allowCrossTenant: true }).lean();
+    return Boolean(found);
+  },
+
   findByIdScoped(orgId, applicationId) {
     return Application.findOne({ _id: applicationId, orgId });
   },

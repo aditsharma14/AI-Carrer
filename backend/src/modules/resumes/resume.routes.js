@@ -7,7 +7,7 @@ const rateLimitTier = require('../../middleware/rateLimit.middleware');
 const validate = require('../../middleware/validate.middleware');
 const { requirePermission } = require('../../middleware/rbac.middleware');
 const resumeController = require('./resume.controller');
-const { createManualResumeSchema, requestAtsScoreSchema, listResumesSchema } = require('./resume.validation');
+const { createManualResumeSchema, updateResumeSchema, requestAtsScoreSchema, listResumesSchema } = require('./resume.validation');
 
 const router = express.Router();
 
@@ -63,6 +63,23 @@ router.get(
 );
 
 router.get('/resumes/:resumeId', authenticate, resolveTenant(), asyncHandler(resumeController.getOne));
+
+router.patch(
+  '/resumes/:resumeId',
+  authenticate,
+  resolveTenant(),
+  requirePermission('resume:edit'),
+  validate(updateResumeSchema),
+  asyncHandler(resumeController.update)
+);
+
+router.delete(
+  '/resumes/:resumeId',
+  authenticate,
+  resolveTenant(),
+  requirePermission('resume:delete'),
+  asyncHandler(resumeController.remove)
+);
 
 router.post(
   '/resumes/:resumeId/review',

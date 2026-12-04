@@ -1,4 +1,5 @@
 const resumeRepository = require('./resume.repository');
+const applicationRepository = require('../jobs/application.repository');
 const ApiError = require('../../lib/ApiError');
 const { enqueueAiJob, QUEUE_NAMES } = require('../../queue/queues');
 const resumeReviewerService = require('../../ai/services/resumeReviewer.service');
@@ -14,6 +15,17 @@ function shapeResume(resume, version) {
     structuredData: version ? version.structuredData : null,
   };
 }
+
+// The one ownership check for every resume operation. A resume that exists but
+// belongs to someone else is reported as not found, so its existence is not
+// revealed. (This used to be copied into each function.)
+async function getOwnedResume(orgId, userId, resumeId) {
+  const resume = await resumeRepository.findByIdScoped(orgId, resumeId);
+  if (!resume || String(resume.userId) !== String(userId)) throw ApiError.notFound('Resume');
+  return resume;
+}
+
+const plain = (value) => (value && typeof value.toObject === 'function' ? value.toObject() : value);
 
 // Fast, no AI involved — saved directly, no queue. See resumeParser vs.
 // reviewer/scorer comments below for why uploads take a different path.
@@ -76,24 +88,21 @@ async function listResumes(orgId, userId, { cursor }) {
 }
 
 async function getResume(orgId, userId, resumeId) {
-  const resume = await resumeRepository.findByIdScoped(orgId, resumeId);
-  if (!resume || String(resume.userId) !== String(userId)) throw ApiError.notFound('Resume');
+  const resume = await getOwnedResume(orgId, userId, resumeId);
   return shapeResume(resume, resume.currentVersionId);
 }
 
 // Synchronous — the one exception in this module. A single cheap LLM call
 // on text already in memory doesn't need the round-trip cost of polling.
 async function reviewResume(orgId, userId, resumeId) {
-  const resume = await resumeRepository.findByIdScoped(orgId, resumeId);
-  if (!resume || String(resume.userId) !== String(userId)) throw ApiError.notFound('Resume');
+  const resume = await getOwnedResume(orgId, userId, resumeId);
   if (!resume.currentVersionId) throw ApiError.badRequest('This resume has no content yet');
 
   return resumeReviewerService.reviewResume({ structuredData: resume.currentVersionId.structuredData });
 }
 
 async function requestAtsScore(orgId, userId, resumeId, targetJobId) {
-  const resume = await resumeRepository.findByIdScoped(orgId, resumeId);
-  if (!resume || String(resume.userId) !== String(userId)) throw ApiError.notFound('Resume');
+  const resume = await getOwnedResume(orgId, userId, resumeId);
   if (!resume.currentVersionId) throw ApiError.badRequest('This resume has no content yet');
 
   const { jobId } = await enqueueAiJob({
@@ -108,6 +117,47 @@ async function requestAtsScore(orgId, userId, resumeId, targetJobId) {
   return { jobId };
 }
 
+const EMPTY_CONTENT = { summary: '', skills: [], experience: [], education: [] };
+const CONTENT_FIELDS = ['summary', 'skills', 'experience', 'education'];
+
+// Edits never change a stored version: they write a new ResumeVersion and point
+// the resume at it, so earlier versions (and anything scored against them)
+// stay exactly as they were.
+async function updateResume(orgId, userId, resumeId, updates) {
+  const resume = await getOwnedResume(orgId, userId, resumeId);
+  if (resume.status === 'processing') throw ApiError.conflict('This resume is still being processed');
+
+  let updated = resume;
+  if (updates.title !== undefined) updated = await resumeRepository.updateTitle(orgId, resumeId, updates.title);
+
+  let version = resume.currentVersionId;
+  if (CONTENT_FIELDS.some((field) => updates[field] !== undefined)) {
+    const current = plain(version?.structuredData) || EMPTY_CONTENT;
+    const structuredData = { ...EMPTY_CONTENT, ...current };
+    for (const field of CONTENT_FIELDS) if (updates[field] !== undefined) structuredData[field] = updates[field];
+
+    version = await resumeRepository.createVersion(orgId, resume._id, {
+      rawText: null, // the text of an edited resume is the edit, not the original file
+      structuredData,
+      security: plain(version?.security),
+    });
+    updated = await resumeRepository.setCurrentVersion(orgId, resume._id, version._id, 'parsed');
+  }
+
+  return shapeResume(updated, version);
+}
+
+// A resume an employer can still see through an application must not vanish
+// from under them, so deletion is refused while one points at it.
+async function deleteResume(orgId, userId, resumeId) {
+  await getOwnedResume(orgId, userId, resumeId);
+  if (await applicationRepository.existsForResume(resumeId)) {
+    throw ApiError.conflict('This resume is attached to a job application and cannot be deleted');
+  }
+  await resumeRepository.deleteResume(orgId, resumeId);
+  await resumeRepository.deleteVersionsByResume(orgId, resumeId);
+}
+
 async function getLatestAtsScore(orgId, userId) {
   const versionWithScore = await resumeRepository.findLatestAtsScoreForUser(orgId, userId);
   if (!versionWithScore) return null;
@@ -120,6 +170,8 @@ module.exports = {
   requestUpload,
   listResumes,
   getResume,
+  updateResume,
+  deleteResume,
   reviewResume,
   requestAtsScore,
   getLatestAtsScore,

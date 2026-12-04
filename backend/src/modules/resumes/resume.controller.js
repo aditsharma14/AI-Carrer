@@ -22,6 +22,16 @@ async function getOne(req, res) {
   res.status(200).json(resume);
 }
 
+async function update(req, res) {
+  const resume = await resumeService.updateResume(req.tenant.id, req.user.id, req.params.resumeId, req.body);
+  res.status(200).json(resume);
+}
+
+async function remove(req, res) {
+  await resumeService.deleteResume(req.tenant.id, req.user.id, req.params.resumeId);
+  res.status(204).send();
+}
+
 async function review(req, res) {
   const result = await resumeService.reviewResume(req.tenant.id, req.user.id, req.params.resumeId);
   res.status(200).json(result);
@@ -37,4 +47,4 @@ async function latestAtsScore(req, res) {
   res.status(200).json(result);
 }
 
-module.exports = { createManual, upload, list, getOne, review, atsScore, latestAtsScore };
+module.exports = { createManual, upload, list, getOne, update, remove, review, atsScore, latestAtsScore };

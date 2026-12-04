@@ -20,6 +20,21 @@ module.exports = {
     return Resume.findOneAndUpdate({ _id: resumeId, orgId }, { currentVersionId: versionId, status }, { new: true });
   },
 
+  updateTitle(orgId, resumeId, title) {
+    return Resume.findOneAndUpdate({ _id: resumeId, orgId }, { title }, { new: true });
+  },
+
+  // Versions are deleted after the resume itself, so a failure part-way leaves
+  // harmless orphan versions rather than a resume with no content. (Making the
+  // pair atomic is milestone M1.4a.)
+  deleteResume(orgId, resumeId) {
+    return Resume.deleteOne({ _id: resumeId, orgId });
+  },
+
+  deleteVersionsByResume(orgId, resumeId) {
+    return ResumeVersion.deleteMany({ orgId, resumeId });
+  },
+
   markFailed(orgId, resumeId) {
     return Resume.findOneAndUpdate({ _id: resumeId, orgId }, { status: 'failed_needs_review' });
   },
