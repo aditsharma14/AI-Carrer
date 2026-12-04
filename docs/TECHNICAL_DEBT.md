@@ -111,3 +111,4 @@ Updated as milestones complete. A row here means the debt is gone and its test i
 | --- | --- | --- |
 | TD-06 | M1.4a | Signup, apply and the resume writes run in transactions; failure-injection tests, CI run [47303801950](https://github.com/aditsharma14/AI-Carrer/actions/runs/47303801950) |
 | TD-29 | M1.4a | `docker-compose.yml` runs a single-node replica set; the compose smoke test passed in the same run |
+| TD-04 | M1.4b | One `runAiJob` wrapper with a compare-and-set state machine replaces the lifecycle copied into five processors; idempotent writes and a payload version; CI run [47318059256](https://github.com/aditsharma14/AI-Carrer/actions/runs/47318059256) |

@@ -24,6 +24,7 @@ The unit suite (`npm test`) mocks the Mongoose models, which is why it could not
 | `journey.test.js` | M1.2: signup, upload a real DOCX, parse (worker processor), apply, match, recruiter ranks, recruiter moves the candidate, history and audit read back |
 | `atomicWrites.test.js` | DATA-03: for signup, apply, manual resume create, edit and delete, a later step is forced to fail and the native driver shows nothing from the earlier steps survived; a success path beside each |
 | `sweeper.test.js` | DATA-03: an old `queued` AiJob with no BullMQ job is enqueued once; a second (or simultaneous) sweeper run adds nothing; recent and non-queued rows are left alone |
+| `jobLifecycle.test.js` | JOB-01: a retried parse is shown as queued (never failed) and yields one version; failure only on the final attempt; a duplicate delivery has no side effect; compare-and-set transitions and leases; an unknown payload version fails cleanly; adding a job twice enqueues once |
 | `redisDown.test.js` | OPS-01: stops the Redis server mid-run; asserts liveness 200, readiness 503, an AI cache miss answered, an enqueue answered 503 with its AiJob marked `failed_needs_review`. Own config (`vitest.integration.redisdown.config.mjs`) and script `npm run test:integration:redis-down`, excluded from the main run, last CI step, refuses to run without `INTEGRATION_ALLOW_REDIS_SHUTDOWN=1` |
 
 HTTP uses Node's built-in `fetch`. No `supertest` is needed and none was added (it was checked first: it is not a dependency of this repository).
