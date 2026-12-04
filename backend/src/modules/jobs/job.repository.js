@@ -5,8 +5,12 @@ const { cursorFilter, buildPage } = require('../../lib/pagination');
 const LIST_PROJECTION = 'title location employmentType status applicantCount createdAt';
 
 module.exports = {
-  createJob(orgId, createdBy, { title, location, employmentType, description, skills }) {
-    return Job.create({ orgId, createdBy, title, location, employmentType, description, requirements: { skills } });
+  // `status` is passed through: the validator accepts it and the job form offers it,
+  // but it used to be dropped here, so every job was created as a draft even when
+  // the recruiter chose "open", and no candidate could ever see or apply to it.
+  // Left undefined, the schema default ('draft') applies.
+  createJob(orgId, createdBy, { title, location, employmentType, description, skills, status }) {
+    return Job.create({ orgId, createdBy, title, location, employmentType, description, status, requirements: { skills } });
   },
 
   findByIdScoped(orgId, jobId) {
