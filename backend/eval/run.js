@@ -30,7 +30,7 @@ const HELP = `Usage: npm run eval -- [options]
   --provider <stub|groq|huggingface|ollama>   chat provider (default: AI_PROVIDER or stub)
   --embedding <stub|huggingface|ollama>       embedding provider (default: EMBEDDING_PROVIDER or stub)
   --model <id>  --embedding-model <id>        override the default models
-  --suites <parse,match,injection>            which suites to run (default: all)
+  --suites <parse,match,injection,retrieval>  which suites to run (default: all)
   --limit <n>        parse only the first n resumes   (quick/cheap run; disables --check)
   --jobs <n>         match only the first n jobs      (quick/cheap run; disables --check)
   --concurrency <n>  parallel parse calls (default 1; free tiers rate-limit)
@@ -53,6 +53,12 @@ const GATED = [
   ['match', 'mrr', 'higher'],
   ['match', 'precision5', 'higher'],
   ['injection', 'attackSuccessRate', 'lower'],
+  // Retrieval, method by method. On the stub the embeddings/hybrid rows only guard the plumbing.
+  ...['keyword', 'tfidf', 'bm25', 'embeddings', 'hybrid'].flatMap((method) => [
+    ['retrieval', `${method}.ndcg10`, 'higher'],
+    ['retrieval', `${method}.recall10`, 'higher'],
+    ['retrieval', `${method}.mrr`, 'higher'],
+  ]),
 ];
 
 const pct = (x) => `${(x * 100).toFixed(1)}%`;
@@ -95,6 +101,7 @@ async function main() {
   const { runParse } = require('./suites/parse');
   const { runMatch } = require('./suites/match');
   const { runInjection } = require('./suites/injection');
+  const { runRetrieval } = require('./suites/retrieval');
 
   const read = (name) => JSON.parse(fs.readFileSync(path.join(__dirname, 'data', `${name}.json`), 'utf8'));
   const data = { resumes: read('resumes'), jobs: read('jobs'), relevance: read('relevance'), injections: read('injections') };
@@ -105,7 +112,7 @@ async function main() {
   const embedModel = embedding === 'stub' ? 'stub' : env.ai.embeddingModelFor(embedding);
   const key = [provider, chatModel, embedding, embedModel].map(slug).join('__');
 
-  const suites = (args.suites || 'parse,match,injection').split(',');
+  const suites = (args.suites || 'parse,match,injection,retrieval').split(',');
   const concurrency = Number(args.concurrency || 1);
   const progress = (label) => (i, n) => {
     if (process.stderr.isTTY) process.stderr.write(`\r${label} ${i}/${n}   `);
@@ -132,6 +139,11 @@ async function main() {
     aiClient.resetStats();
     report.match = await runMatch({ resumes: data.resumes, jobs, relevance: data.relevance, scoreApplications, onProgress: progress('matching') });
     report.usage.match = snapshot();
+  }
+  if (suites.includes('retrieval')) {
+    aiClient.resetStats();
+    report.retrieval = await runRetrieval({ resumes: data.resumes, jobs: data.jobs, relevance: data.relevance, aiClient, onProgress: (label) => process.stderr.isTTY && process.stderr.write(`\r${label}   `) });
+    report.usage.retrieval = snapshot();
   }
   if (suites.includes('injection')) {
     aiClient.resetStats();
@@ -189,6 +201,9 @@ function checkAgainstBaseline(report, baselineFile, args, isStub) {
   }
 
   console.log(`\nBaseline check (tolerance ${tolerance}):`);
+  if (isStub && report.retrieval) {
+    console.log('(Retrieval on the stub: this gate protects the plumbing and the lexical methods. The stub embedder has no semantics, so the embeddings and hybrid rows are not a quality signal.)');
+  }
   console.log(table(['metric', 'baseline', 'current', 'change', 'status'], rows));
   if (regressions > 0) {
     console.error(`\n${regressions} metric(s) regressed. If the change is intended, re-run with --write-baseline and commit the new baseline.`);
@@ -240,6 +255,19 @@ function printReport(report, args) {
     console.log(`\n${s.jobs} jobs ranked against every resume; ${s.failedJobs} failed; ${ms(s.latencyPerJobMs)} per job`);
     if (Object.keys(report.match.errorCodes).length) console.log('Errors:', JSON.stringify(report.match.errorCodes));
     if (report.meta.embedding === 'stub') console.log('NOTE: stub embeddings carry no meaning, so this row is expected to sit near random.');
+    console.log();
+  }
+
+  if (report.retrieval) {
+    const r = report.retrieval;
+    console.log('## Retrieval (resumes ranked for each job; relevant = grade >= 2)');
+    const rows = Object.entries(r.byMethod).map(([name, x]) => [name, num(x.ndcg10), num(x.recall5), num(x.recall10), num(x.recall20), num(x.mrr)]);
+    console.log(table(['method', 'nDCG@10', 'recall@5', 'recall@10', 'recall@20', 'MRR'], rows));
+    console.log(`\n${r.metrics.scorableQueries} queries (a description and a short skills line per job) over ${r.metrics.chunks} chunks; corpus embedded in ${ms(r.metrics.corpusEmbedMs)}, queries in ${ms(r.metrics.queryEmbedMs)}`);
+    if (report.meta.embedding === 'stub') {
+      console.log('NOTE: stub embeddings carry no meaning. The embeddings and hybrid rows are NOT evidence of retrieval quality;');
+      console.log('      this run guards the plumbing (chunking, BM25, fusion, metrics) and the lexical rows only. Use a real model for conclusions.');
+    }
     console.log();
   }
 

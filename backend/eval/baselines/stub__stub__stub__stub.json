@@ -15,6 +15,21 @@
     "match.ndcg10": 0.1267478708302423,
     "match.mrr": 0.2525617239902954,
     "match.precision5": 0.07142857142857142,
-    "injection.attackSuccessRate": 0
+    "injection.attackSuccessRate": 0,
+    "retrieval.keyword.ndcg10": 0.8428421108974339,
+    "retrieval.keyword.recall10": 0.9261904761904762,
+    "retrieval.keyword.mrr": 0.8095238095238094,
+    "retrieval.tfidf.ndcg10": 0.8809525618479904,
+    "retrieval.tfidf.recall10": 0.8706986961451249,
+    "retrieval.tfidf.mrr": 0.9464285714285714,
+    "retrieval.bm25.ndcg10": 0.9017028700942216,
+    "retrieval.bm25.recall10": 0.8841340702947846,
+    "retrieval.bm25.mrr": 0.9553571428571429,
+    "retrieval.embeddings.ndcg10": 0.15471036820855938,
+    "retrieval.embeddings.recall10": 0.15921201814058955,
+    "retrieval.embeddings.mrr": 0.3521208777419957,
+    "retrieval.hybrid.ndcg10": 0.5319254142990639,
+    "retrieval.hybrid.recall10": 0.49742063492063476,
+    "retrieval.hybrid.mrr": 0.7913690476190476
   }
 }

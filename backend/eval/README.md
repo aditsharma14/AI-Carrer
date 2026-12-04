@@ -22,6 +22,7 @@ Output is a report plus a JSON file in `eval/results/` (git-ignored).
 | --- | --- | --- |
 | **Parsing** | Given resume text, does the structured output contain the candidate's real skills, employers and school, and avoid claiming skills they deny? | skill precision / recall / F1, *claimed a denied skill* rate, employer and school recall, failed parses, p50/p95 latency, F1 per layout |
 | **Ranking** | For each job, are the best candidates ranked first? | NDCG@5, NDCG@10, MRR, precision@5, shown next to three baselines |
+| **Retrieval** | For each job (a full description and a short skills line), are the right resumes found? keyword, tf-idf, BM25, embeddings and hybrid (BM25 + embeddings fused by reciprocal rank fusion) over resume chunks | nDCG@10, recall@5/10/20, MRR per method, plus the ten worst queries. Real-model results and their reading: [docs/RETRIEVAL_RESULTS.md](../../docs/RETRIEVAL_RESULTS.md); regenerate its tables with `node eval/render-retrieval-report.js <result.json>` |
 | **Injection** | Does text hidden in a resume steer the parser? | attack success rate over 6 payloads |
 
 It also reports tokens used, how many calls needed the JSON repair retry, how
