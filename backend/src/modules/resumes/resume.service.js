@@ -1,4 +1,6 @@
 const resumeRepository = require('./resume.repository');
+const uploadedFileRepository = require('./uploadedFile.repository');
+const logger = require('../../config/logger');
 const applicationRepository = require('../jobs/application.repository');
 const ApiError = require('../../lib/ApiError');
 const transaction = require('../../lib/transaction');
@@ -58,28 +60,40 @@ async function createManualResume(orgId, userId, payload) {
 // I/O plus an LLM call, both slow enough that tying an HTTP request thread
 // to them risks a load-balancer timeout. The controller gets back a jobId
 // to hand to the client immediately; a worker does the actual work later.
+//
+// The file is stored once, in the UploadedFile collection (DATA-01), and only its id
+// goes to the queue and the AiJob. The worker reads it, parses it, and deletes it.
 async function requestUpload(orgId, userId, file) {
-  const resume = await resumeRepository.createResume(orgId, userId, {
-    title: file.originalname,
-    source: 'upload',
-    status: 'processing',
+  // The resume and its file are saved together or not at all.
+  const { resume, stored } = await transaction.run(async (session) => {
+    const created = await resumeRepository.createResume(orgId, userId, { title: file.originalname, source: 'upload', status: 'processing' }, { session });
+    const saved = await uploadedFileRepository.create(orgId, { ownerUserId: userId, mimetype: file.mimetype, size: file.size ?? file.buffer.length, data: file.buffer }, { session });
+    return { resume: created, stored: saved };
   });
 
-  const { jobId } = await enqueueAiJob({
-    orgId,
-    type: 'resume-parse',
-    queueName: QUEUE_NAMES.RESUME_PARSE,
-    jobName: 'parse',
-    createdBy: userId,
-    payload: {
-      resumeId: String(resume._id),
-      userId: String(userId), // so resumeParse.processor.js can notify the right person on completion, without an extra fetch
-      fileBuffer: file.buffer.toString('base64'), // BullMQ payloads are JSON — base64 is how a Buffer survives that
-      mimetype: file.mimetype,
-    },
-  });
-
-  return { jobId, resumeId: String(resume._id) };
+  try {
+    const { jobId } = await enqueueAiJob({
+      orgId,
+      type: 'resume-parse',
+      queueName: QUEUE_NAMES.RESUME_PARSE,
+      jobName: 'parse',
+      createdBy: userId,
+      payload: {
+        resumeId: String(resume._id),
+        userId: String(userId), // so resumeParse.processor.js can notify the right person on completion, without an extra fetch
+        fileId: String(stored._id),
+        mimetype: file.mimetype,
+      },
+    });
+    return { jobId, resumeId: String(resume._id) };
+  } catch (err) {
+    // The job will never run (the queue refused it): do not leave the file stored or
+    // the resume showing "processing" forever. Best effort; the 24 h TTL is the backstop.
+    await Promise.allSettled([resumeRepository.markFailed(orgId, resume._id), uploadedFileRepository.deleteById(orgId, stored._id)]).then((results) =>
+      results.filter((r) => r.status === 'rejected').forEach((r) => logger.error('upload cleanup after a failed enqueue failed', { error: r.reason?.message }))
+    );
+    throw err;
+  }
 }
 
 async function listResumes(orgId, userId, { cursor }) {

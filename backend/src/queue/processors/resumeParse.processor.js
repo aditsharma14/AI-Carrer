@@ -1,4 +1,7 @@
+const { UnrecoverableError } = require('bullmq');
 const resumeRepository = require('../../modules/resumes/resume.repository');
+const uploadedFileRepository = require('../../modules/resumes/uploadedFile.repository');
+const logger = require('../../config/logger');
 const resumeParserService = require('../../ai/services/resumeParser.service');
 const notificationService = require('../../modules/notifications/notification.service');
 const { runAiJob } = require('../runAiJob');
@@ -8,19 +11,49 @@ const { QUEUE_NAMES } = require('../queues');
 // work, on a worker process instead of an HTTP request. The lifecycle (claim, retry,
 // failure) is in runAiJob; this is only the parse.
 //
+// The job carries a file id, not the file (DATA-01). The file is read here, parsed,
+// and deleted once the version is saved (roadmap decision D3: uploaded files are not
+// kept after parsing). If the job finally fails the file is deleted too; a file whose
+// job never runs is removed by its 24 h TTL.
+//
+// Jobs queued before this change carry the file itself as `fileBuffer` (base64); they
+// are still parsed, with a warning, so a deploy does not strand them.
+//
 // Safe to run again after a partial success. The version is keyed by the AiJob id
 // (a unique index on resumeId + sourceAiJobId), so a retry finds the version the
 // failed attempt already saved instead of parsing again and saving a second one.
+async function loadFile({ aiJobId, orgId, fileId, fileBuffer, mimetype }) {
+  if (fileId) {
+    const file = await uploadedFileRepository.findByIdScoped(orgId, fileId);
+    // Retrying cannot bring an expired or deleted file back.
+    if (!file) throw new UnrecoverableError('The uploaded file is no longer available (files expire after 24 hours). Upload the resume again.');
+    return { buffer: file.data, type: mimetype || file.mimetype };
+  }
+  if (fileBuffer) {
+    logger.warn('resume-parse job carries the file in its payload (queued before file references); parsing it as before', { aiJobId });
+    return { buffer: Buffer.from(fileBuffer, 'base64'), type: mimetype };
+  }
+  throw new UnrecoverableError('The job has neither a file id nor a file');
+}
+
+// Failing to delete must never fail a parse that worked: the TTL removes it anyway.
+async function deleteFile(orgId, fileId) {
+  if (!fileId) return;
+  try {
+    await uploadedFileRepository.deleteById(orgId, fileId);
+  } catch (err) {
+    logger.error('could not delete the uploaded file after parsing (its TTL will remove it)', { fileId, error: err.message });
+  }
+}
+
 module.exports = runAiJob(
   QUEUE_NAMES.RESUME_PARSE,
-  async ({ aiJobId, orgId, resumeId, fileBuffer, mimetype }) => {
+  async ({ aiJobId, orgId, resumeId, fileId, fileBuffer, mimetype }) => {
     let version = await resumeRepository.findVersionBySourceAiJob(orgId, resumeId, aiJobId);
 
     if (!version) {
-      const { rawText, structuredData, security } = await resumeParserService.parseResume({
-        fileBuffer: Buffer.from(fileBuffer, 'base64'),
-        mimetype,
-      });
+      const { buffer, type } = await loadFile({ aiJobId, orgId, fileId, fileBuffer, mimetype });
+      const { rawText, structuredData, security } = await resumeParserService.parseResume({ fileBuffer: buffer, mimetype: type });
       try {
         version = await resumeRepository.createVersion(orgId, resumeId, { rawText, structuredData, security, sourceAiJobId: aiJobId });
       } catch (err) {
@@ -31,6 +64,7 @@ module.exports = runAiJob(
     }
 
     await resumeRepository.setCurrentVersion(orgId, resumeId, version._id, 'parsed');
+    await deleteFile(orgId, fileId); // parsed: the original is no longer needed
     return { resumeId, versionId: String(version._id), structuredData: typeof version.toObject === 'function' ? version.toObject().structuredData : version.structuredData };
   },
   {
@@ -44,6 +78,9 @@ module.exports = runAiJob(
         dedupeKey: `resume-parsed:${aiJobId}`,
       }),
     // Out of attempts: the resume shows as failed instead of "processing" forever.
-    onFinalFailure: ({ orgId, resumeId }) => resumeRepository.markFailed(orgId, resumeId),
+    onFinalFailure: async ({ orgId, resumeId, fileId }) => {
+      await resumeRepository.markFailed(orgId, resumeId);
+      await deleteFile(orgId, fileId);
+    },
   }
 );
