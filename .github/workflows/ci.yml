@@ -110,6 +110,48 @@ jobs:
         env:
           INTEGRATION_ALLOW_REDIS_SHUTDOWN: '1'
 
+  # The evaluation lab (ai-lab/): Python analyses of the synthetic evaluation data. It is not part of
+  # the application; its one product is a JSON file the Node app may read. This job lints and tests
+  # the package and executes every notebook headless on the stub embedder with small settings, so a
+  # notebook that errors fails the build. The export goes to ai-lab/out, never over the committed file.
+  python-lab:
+    name: Python lab (ruff, pytest, notebooks)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-lab
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install the backend (the scoring bridge runs the real scoring code)
+        run: npm ci
+        working-directory: backend
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: ai-lab/requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - run: python -m ruff check .
+      - run: python -m ruff format --check .
+      - run: python -m pytest
+      - name: Execute the notebooks headless (stub embeddings, small settings)
+        env:
+          AI_LAB_FAST: '1'
+          AI_LAB_EXPORT: out/match-calibration.json
+        run: |
+          mkdir -p out/executed
+          for nb in notebooks/*.ipynb; do
+            echo "== $nb"
+            python -m jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=600 --output-dir out/executed "$nb"
+          done
+      - name: The report renders from the notebooks' results
+        run: python -m ai_lab.render --out out/AI_LAB_RESULTS.md
+
   frontend:
     name: Frontend lint, test and build
     runs-on: ubuntu-latest
