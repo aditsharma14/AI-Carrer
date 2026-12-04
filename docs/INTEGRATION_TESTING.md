@@ -22,6 +22,8 @@ The unit suite (`npm test`) mocks the Mongoose models, which is why it could not
 | `resumeEdit.test.js` | M1.2: PATCH writes a new ResumeVersion and keeps the old one; DELETE is 409 while an application points at the resume; tenant B and other users get 404 |
 | `pipeline.test.js` | M1.2: the status transition map over HTTP (every legal move, every illegal one, final states), history, audit entry, `candidate:*` permission, tenant B refused, concurrent moves give one 200 and one 409 |
 | `journey.test.js` | M1.2: signup, upload a real DOCX, parse (worker processor), apply, match, recruiter ranks, recruiter moves the candidate, history and audit read back |
+| `atomicWrites.test.js` | DATA-03: for signup, apply, manual resume create, edit and delete, a later step is forced to fail and the native driver shows nothing from the earlier steps survived; a success path beside each |
+| `sweeper.test.js` | DATA-03: an old `queued` AiJob with no BullMQ job is enqueued once; a second (or simultaneous) sweeper run adds nothing; recent and non-queued rows are left alone |
 | `redisDown.test.js` | OPS-01: stops the Redis server mid-run; asserts liveness 200, readiness 503, an AI cache miss answered, an enqueue answered 503 with its AiJob marked `failed_needs_review`. Own config (`vitest.integration.redisdown.config.mjs`) and script `npm run test:integration:redis-down`, excluded from the main run, last CI step, refuses to run without `INTEGRATION_ALLOW_REDIS_SHUTDOWN=1` |
 
 HTTP uses Node's built-in `fetch`. No `supertest` is needed and none was added (it was checked first: it is not a dependency of this repository).

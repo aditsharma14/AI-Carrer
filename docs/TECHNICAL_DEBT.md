@@ -102,3 +102,12 @@ Every entry has a milestone in the roadmap's "Technical-debt placement" table.
 | Splitting the monolith | No measured need (ADR 0001) |
 | Converting to TypeScript | Excluded by the project constraints |
 | Reducing the 449-line landing page | Marketing content, low interest |
+
+## Paid down
+
+Updated as milestones complete. A row here means the debt is gone and its test is green in CI on `main`.
+
+| ID | Paid by | Evidence |
+| --- | --- | --- |
+| TD-06 | M1.4a | Signup, apply and the resume writes run in transactions; failure-injection tests, CI run [47303801950](https://github.com/aditsharma14/AI-Carrer/actions/runs/47303801950) |
+| TD-29 | M1.4a | `docker-compose.yml` runs a single-node replica set; the compose smoke test passed in the same run |
