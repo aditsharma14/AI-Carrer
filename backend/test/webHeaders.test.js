@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 
-// SEC-05. The web container's security headers, checked on the files that build the image.
+// SEC-04. The web container's security headers, checked on the files that build the image.
 // (The running container is checked too: the "Security headers on the web container" step in
 // .github/workflows/ci.yml curls it. This test is the fast, local half.)
 const web = path.resolve(__dirname, '../../frontend');
@@ -18,7 +18,7 @@ const render = (apiUrl) => {
 };
 const headerValue = (conf, name) => new RegExp(`add_header ${name} "([^"]*)" always;`).exec(conf)?.[1];
 
-describe('web container security headers (SEC-05)', () => {
+describe('web container security headers (SEC-04)', () => {
   it('includes the headers in EVERY location (nginx does not inherit add_header into a location that sets its own)', () => {
     const locations = nginx.match(/location [^{]+\{[^}]*\}/g) || [];
     expect(locations.length).toBeGreaterThanOrEqual(3);

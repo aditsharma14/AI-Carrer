@@ -15,7 +15,7 @@ const storeWith = (client) => {
   return store;
 };
 
-describe('RedisRateLimitStore (SEC-04)', () => {
+describe('RedisRateLimitStore (SEC-05)', () => {
   it('increments through one script call, on a prefixed key, and reports the reset time', async () => {
     const client = { eval: vi.fn().mockResolvedValue([3, 42000]) };
     const before = Date.now();

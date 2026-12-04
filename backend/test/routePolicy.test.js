@@ -85,7 +85,7 @@ function offenders(routes) {
     if (policies.some((p) => p.policy.type === 'permission' || p.policy.type === 'role') && !tenant) {
       problems.push(`${where}: checks a role or capability without resolveTenant() before it, so req.tenant is not set`);
     }
-    // The second pass of the general limit (SEC-04) runs inside resolveTenant(). A route
+    // The second pass of the general limit (SEC-05) runs inside resolveTenant(). A route
     // that authenticates but has no tenant must carry its own per-caller limiter.
     if (!tenant && !handlers.some((h) => ['general', 'auth', 'aiHeavy'].includes(h.rateTier))) {
       problems.push(`${where}: authenticated but not rate limited per caller (no resolveTenant() and no rateLimitTier())`);

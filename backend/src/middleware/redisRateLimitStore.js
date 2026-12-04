@@ -1,7 +1,7 @@
 const logger = require('../config/logger');
 
 // A rate-limit store for express-rate-limit that keeps its counters in Redis, so the limit
-// holds across every API instance instead of each process counting on its own (SEC-04).
+// holds across every API instance instead of each process counting on its own (SEC-05).
 // It uses the connection the app already has (config/redis.js): no new package.
 //
 // One Lua script does the increment and sets the expiry in the same step, so a counter can

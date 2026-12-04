@@ -34,7 +34,7 @@ function buildPdf(pages, text, lines = 1) {
 
 const LINE = 'Jane Doe - Senior Software Engineer - React, Node.js, Docker, AWS - six years of experience';
 
-describe('PDF extraction limits (SEC-05)', () => {
+describe('PDF extraction limits (SEC-03)', () => {
   it('extracts a normal short PDF', async () => {
     expect(await extractText(buildPdf(2, LINE))).toContain('Senior Software Engineer');
   });

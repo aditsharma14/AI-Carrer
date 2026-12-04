@@ -8,7 +8,7 @@ const rateLimitTier = require('../../src/middleware/rateLimit.middleware');
 const RedisRateLimitStore = require('../../src/middleware/redisRateLimitStore');
 const { cacheConnection } = require('../../src/config/redis');
 
-// SEC-04. Several API instances must share one limit. Each "instance" here is its own
+// SEC-05. Several API instances must share one limit. Each "instance" here is its own
 // Express app with its OWN limiter and store object, listening on its own port; the only
 // thing they have in common is the real Redis. If counters were per process, each instance
 // would allow the full limit and the totals below would not add up.
@@ -33,7 +33,7 @@ function startInstance() {
 
 const hit = async (instance, headers = {}) => (await fetch(`${instance.url}/ping`, { headers })).status;
 
-describe('rate limits are shared across API instances (SEC-04)', () => {
+describe('rate limits are shared across API instances (SEC-05)', () => {
   let a;
   let b;
   beforeAll(async () => {

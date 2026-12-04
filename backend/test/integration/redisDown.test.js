@@ -172,7 +172,7 @@ describe('OPS-01: the API degrades instead of hanging when Redis stops', () => {
     expect(newest.error).toBe('Could not start background processing');
   });
 
-  // SEC-04: the limiter's store lives in Redis, and a limiter must not take the API down with it.
+  // SEC-05: the limiter's store lives in Redis, and a limiter must not take the API down with it.
   it('Redis down: the Redis-backed rate limiter fails OPEN, quickly, instead of refusing or hanging', async () => {
     const express = require('express');
     const rateLimitTier = require('../../src/middleware/rateLimit.middleware');
