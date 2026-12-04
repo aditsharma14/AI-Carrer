@@ -18,6 +18,8 @@ The unit suite (`npm test`) mocks the Mongoose models, which is why it could not
 | `tenant.test.js` | Tenant resolution over HTTP: the **TEN-01 regression tests** (below) |
 | `tenantPlugin.test.js` | Every method the tenant plugin guards, against real MongoDB: scoped works, unscoped is refused and changes nothing, `allowCrossTenant` works for query methods; `bulkWrite`, `insertMany` and `aggregate` guards; TEN-02 populate refusal and the scoped populate |
 | `isolation.test.js` | The tenant-isolation matrix: for every tenant-scoped endpoint group, a user in tenant B cannot read or change tenant A's data, each paired with a tenant-A control |
+| `validation.test.js` | API-04: signup with an empty body, a short password or an unknown role is refused 400 by the validator and creates nothing; login and createJob refuse an empty body; a numeric query is coerced (real middleware on a throwaway route, because no application route takes one) |
+| `redisDown.test.js` | OPS-01: stops the Redis server mid-run; asserts liveness 200, readiness 503, an AI cache miss answered, an enqueue answered 503 with its AiJob marked `failed_needs_review`. Own config (`vitest.integration.redisdown.config.mjs`) and script `npm run test:integration:redis-down`, excluded from the main run, last CI step, refuses to run without `INTEGRATION_ALLOW_REDIS_SHUTDOWN=1` |
 
 HTTP uses Node's built-in `fetch`. No `supertest` is needed and none was added (it was checked first: it is not a dependency of this repository).
 
