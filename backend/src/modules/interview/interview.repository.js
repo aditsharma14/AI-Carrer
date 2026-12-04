@@ -3,8 +3,12 @@ const MockInterviewSession = require('./mockInterviewSession.model');
 const { cursorFilter, buildPage } = require('../../lib/pagination');
 
 module.exports = {
-  createInterviewSet(orgId, createdBy, { targetRole, jobId, type, questions }) {
-    return InterviewSet.create({ orgId, createdBy, targetRole, jobId: jobId || null, type, questions });
+  createInterviewSet(orgId, createdBy, { targetRole, jobId, type, questions, sourceAiJobId }) {
+    return InterviewSet.create({ orgId, createdBy, targetRole, jobId: jobId || null, type, questions, sourceAiJobId });
+  },
+
+  findSetBySourceAiJob(orgId, aiJobId) {
+    return InterviewSet.findOne({ orgId, sourceAiJobId: aiJobId });
   },
 
   findSetByIdScoped(orgId, interviewSetId) {

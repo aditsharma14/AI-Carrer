@@ -1,6 +1,7 @@
 const analyticsRepository = require('../../modules/analytics/analytics.repository');
 const analyticsService = require('../../modules/analytics/analytics.service');
 const logger = require('../../config/logger');
+const { payloadVersionProblem } = require('../payload');
 
 // Not currently enqueued from anywhere in this pass. The state change that
 // would make an org's cached stats meaningfully stale — an application
@@ -14,7 +15,12 @@ const logger = require('../../config/logger');
 // ever running. This is the seam for once a real status-change event exists
 // to enqueue it from, instead of relying on the staleness window.
 module.exports = async function processAnalyticsAggregationJob(job) {
+  const problem = payloadVersionProblem(job.data);
+  if (problem) return logger.error('analytics-aggregation job refused', { problem });
   const { orgId } = job.data;
+
+  // Idempotent by construction: computeOrgStats reads the current state and upsert
+  // overwrites the org's stats document, so a repeat delivery changes nothing.
 
   try {
     const stats = await analyticsService.computeOrgStats(orgId);

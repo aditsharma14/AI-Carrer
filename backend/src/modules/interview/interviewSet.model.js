@@ -12,6 +12,9 @@ const interviewSetSchema = new Schema(
     targetRole: { type: String, required: true },
     jobId: { type: Schema.Types.ObjectId, ref: 'Job', default: null }, // set when generated from a job posting (recruiter flow)
     type: { type: String, enum: ['technical', 'behavioral', 'screening'], default: 'behavioral' },
+    // Set when the set came from a queued interview-generation job: the AiJob id is the
+    // idempotency key, so a retried job cannot save a second set (JOB-01).
+    sourceAiJobId: { type: Schema.Types.ObjectId, ref: 'AiJob' },
     questions: [
       {
         question: { type: String, required: true },
@@ -23,6 +26,7 @@ const interviewSetSchema = new Schema(
 );
 
 interviewSetSchema.index({ orgId: 1, createdAt: -1 });
+interviewSetSchema.index({ sourceAiJobId: 1 }, { unique: true, partialFilterExpression: { sourceAiJobId: { $type: 'objectId' } } });
 
 interviewSetSchema.plugin(tenantScopePlugin);
 

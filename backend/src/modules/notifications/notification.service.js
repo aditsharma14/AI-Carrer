@@ -4,8 +4,18 @@ const { enqueueJob, QUEUE_NAMES } = require('../../queue/queues');
 // Talks to the model directly, no repository — same internal-infra
 // exception as audit.service.js. Every other module calls notify() rather
 // than touching Notification directly.
-async function notify(orgId, userId, { type, message, link = null }) {
-  const notification = await Notification.create({ orgId, userId, type, message, link });
+//
+// dedupeKey makes the call idempotent: a retried or re-delivered job that calls
+// notify() again with the same key gets the existing notification back and nothing
+// is queued a second time.
+async function notify(orgId, userId, { type, message, link = null, dedupeKey }) {
+  let notification;
+  try {
+    notification = await Notification.create({ orgId, userId, type, message, link, dedupeKey });
+  } catch (err) {
+    if (err.code === 11000 && dedupeKey) return Notification.findOne({ orgId, userId, dedupeKey });
+    throw err;
+  }
 
   // Fire-and-forget into the queue, not awaited inline — queueing a
   // notification job is itself nearly instant; it's the worker side

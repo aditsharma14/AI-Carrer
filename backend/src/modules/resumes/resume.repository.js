@@ -15,9 +15,13 @@ module.exports = {
     return resume;
   },
 
-  async createVersion(orgId, resumeId, { rawText, structuredData, security }, { session } = {}) {
-    const [version] = await ResumeVersion.create([{ orgId, resumeId, rawText, structuredData, security }], { session });
+  async createVersion(orgId, resumeId, { rawText, structuredData, security, sourceAiJobId }, { session } = {}) {
+    const [version] = await ResumeVersion.create([{ orgId, resumeId, rawText, structuredData, security, sourceAiJobId }], { session });
     return version;
+  },
+
+  findVersionBySourceAiJob(orgId, resumeId, aiJobId) {
+    return ResumeVersion.findOne({ orgId, resumeId, sourceAiJobId: aiJobId });
   },
 
   setCurrentVersion(orgId, resumeId, versionId, status, { session } = {}) {

@@ -1,6 +1,7 @@
 const { UnrecoverableError } = require('bullmq');
 const { z } = require('zod');
 const { sendEmail } = require('../../lib/mailer');
+const { payloadVersionProblem } = require('../payload');
 
 // The job payload is validated before anything is sent. Anything that put a job
 // on this queue is trusted code, but a malformed payload (or a subject with a
@@ -19,6 +20,9 @@ const isPermanent = (err) => typeof err.responseCode === 'number' && err.respons
 
 // Invoked by queue/workers/notificationWorker.js for each 'email' job.
 module.exports = async function processEmailJob(job) {
+  const problem = payloadVersionProblem(job.data);
+  if (problem) throw new UnrecoverableError(problem);
+
   const parsed = emailJobSchema.safeParse(job.data);
   if (!parsed.success) {
     // UnrecoverableError tells BullMQ to fail the job now instead of retrying it.

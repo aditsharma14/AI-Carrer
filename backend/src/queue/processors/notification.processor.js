@@ -1,4 +1,5 @@
 const logger = require('../../config/logger');
+const { payloadVersionProblem } = require('../payload');
 
 // notification.service.js's notify() already writes the Notification
 // document synchronously before this job is even enqueued — the in-app
@@ -10,6 +11,8 @@ const logger = require('../../config/logger');
 // that adding one later is a change to this file alone, not to every caller
 // of notify().
 module.exports = async function processNotificationJob(job) {
+  const problem = payloadVersionProblem(job.data);
+  if (problem) return logger.error('notification job refused', { problem });
   const { notificationId } = job.data;
   logger.info('notification.deliver', { notificationId });
 };

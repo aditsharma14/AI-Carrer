@@ -10,6 +10,9 @@ const resumeVersionSchema = new Schema(
     orgId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
     resumeId: { type: Schema.Types.ObjectId, ref: 'Resume', required: true, index: true },
     rawText: { type: String, default: null }, // only populated for uploaded files
+    // Set when the version came from a queued parse: the AiJob id is the idempotency
+    // key, so a retried parse cannot create a second version of the same upload (JOB-01).
+    sourceAiJobId: { type: Schema.Types.ObjectId, ref: 'AiJob' },
     structuredData: {
       summary: { type: String, default: '' },
       skills: { type: [String], default: [] },
@@ -58,6 +61,9 @@ const resumeVersionSchema = new Schema(
 );
 
 resumeVersionSchema.index({ orgId: 1, resumeId: 1, createdAt: -1 });
+// At most one version per (resume, parse job). Versions made any other way carry no
+// sourceAiJobId and are not covered, hence the partial filter.
+resumeVersionSchema.index({ resumeId: 1, sourceAiJobId: 1 }, { unique: true, partialFilterExpression: { sourceAiJobId: { $type: 'objectId' } } });
 
 resumeVersionSchema.plugin(tenantScopePlugin);
 

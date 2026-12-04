@@ -1,54 +1,49 @@
-const aiJobRepository = require('../../modules/aiJobs/aiJob.repository');
 const resumeRepository = require('../../modules/resumes/resume.repository');
 const resumeParserService = require('../../ai/services/resumeParser.service');
 const notificationService = require('../../modules/notifications/notification.service');
-const logger = require('../../config/logger');
+const { runAiJob } = require('../runAiJob');
+const { QUEUE_NAMES } = require('../queues');
 
-// Invoked by queue/workers/aiWorker.js when a 'resume-parse' job is pulled
-// off the queue. This is the other half of resume.service.js's
-// requestUpload() — the part that actually does the work, running on a
-// worker process instead of blocking an HTTP request thread.
-module.exports = async function processResumeParseJob(job) {
-  const { aiJobId, orgId, resumeId, userId, fileBuffer, mimetype } = job.data;
+// The other half of resume.service.js's requestUpload(): the part that does the
+// work, on a worker process instead of an HTTP request. The lifecycle (claim, retry,
+// failure) is in runAiJob; this is only the parse.
+//
+// Safe to run again after a partial success. The version is keyed by the AiJob id
+// (a unique index on resumeId + sourceAiJobId), so a retry finds the version the
+// failed attempt already saved instead of parsing again and saving a second one.
+module.exports = runAiJob(
+  QUEUE_NAMES.RESUME_PARSE,
+  async ({ aiJobId, orgId, resumeId, fileBuffer, mimetype }) => {
+    let version = await resumeRepository.findVersionBySourceAiJob(orgId, resumeId, aiJobId);
 
-  await aiJobRepository.markProcessing(orgId, aiJobId);
+    if (!version) {
+      const { rawText, structuredData, security } = await resumeParserService.parseResume({
+        fileBuffer: Buffer.from(fileBuffer, 'base64'),
+        mimetype,
+      });
+      try {
+        version = await resumeRepository.createVersion(orgId, resumeId, { rawText, structuredData, security, sourceAiJobId: aiJobId });
+      } catch (err) {
+        // Two deliveries raced past the check above; the unique index let one win.
+        if (err.code !== 11000) throw err;
+        version = await resumeRepository.findVersionBySourceAiJob(orgId, resumeId, aiJobId);
+      }
+    }
 
-  try {
-    const { rawText, structuredData, security } = await resumeParserService.parseResume({
-      fileBuffer: Buffer.from(fileBuffer, 'base64'),
-      mimetype,
-    });
-
-    const version = await resumeRepository.createVersion(orgId, resumeId, { rawText, structuredData, security });
     await resumeRepository.setCurrentVersion(orgId, resumeId, version._id, 'parsed');
-    await aiJobRepository.markDone(orgId, aiJobId, { resumeId, versionId: String(version._id), structuredData });
-
-    // Isolated from the parse itself, on purpose: notify() does its own Mongo
-    // write + queue add, and either can transiently fail. Before this fix,
-    // that failure was caught by the outer catch below, which re-marked an
-    // already-successfully-parsed resume as failed and re-threw for BullMQ to
-    // retry — re-running the parse and creating a second, duplicate
-    // ResumeVersion for work that had already completed. A failed
-    // notification should never undo or re-run already-finished work.
-    try {
-      await notificationService.notify(orgId, userId, {
+    return { resumeId, versionId: String(version._id), structuredData: typeof version.toObject === 'function' ? version.toObject().structuredData : version.structuredData };
+  },
+  {
+    // A failed notification must never undo or re-run a parse that already succeeded
+    // (runAiJob swallows and logs errors from here). The dedupe key makes a repeat harmless.
+    onDone: ({ aiJobId, orgId, userId, resumeId }) =>
+      notificationService.notify(orgId, userId, {
         type: 'resume-parsed',
         message: 'Your resume has been parsed and is ready to review.',
         link: `/app/resumes/${resumeId}`,
-      });
-    } catch (notifyErr) {
-      logger.error('resume-parsed notification failed (parse itself succeeded)', {
-        aiJobId,
-        resumeId,
-        error: notifyErr.message,
-      });
-    }
-  } catch (err) {
-    logger.error('resume-parse job failed', { aiJobId, resumeId, error: err.message });
-    await resumeRepository.markFailed(orgId, resumeId);
-    await aiJobRepository.markFailed(orgId, aiJobId, err.message);
-    // Re-throw so BullMQ's own retry/backoff (3 attempts, exponential — see
-    // queue/queues.js) actually runs, instead of swallowing the failure here.
-    throw err;
+        dedupeKey: `resume-parsed:${aiJobId}`,
+      }),
+    // Out of attempts: the resume shows as failed instead of "processing" forever.
+    onFinalFailure: ({ orgId, resumeId }) => resumeRepository.markFailed(orgId, resumeId),
   }
-};
+);
