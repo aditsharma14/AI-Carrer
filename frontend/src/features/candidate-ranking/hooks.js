@@ -1,4 +1,5 @@
-import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
 import { flattenPages } from '../../shared/hooks/usePagination';
 import { candidatesApi } from './api';
 
@@ -18,6 +19,27 @@ export function useCandidate(candidateId, jobId) {
     queryKey: ['candidate', candidateId, jobId],
     queryFn: () => candidatesApi.getCandidate(candidateId, { jobId }),
     enabled: !!candidateId,
+  });
+}
+
+// After any attempt (success or a refused move) re-read the list and the detail, so the
+// screen shows what the server now holds: on a 409 someone else may have moved it.
+export function useUpdateApplicationStatus(jobId) {
+  const queryClient = useQueryClient();
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: ['job', jobId, 'candidates'] });
+    queryClient.invalidateQueries({ queryKey: ['candidate'] });
+  };
+  return useMutation({
+    mutationFn: ({ applicationId, status }) => candidatesApi.updateStatus(jobId, applicationId, status),
+    onSuccess: (application) => {
+      refresh();
+      toast.success(`Moved to ${application.status}`);
+    },
+    onError: (err) => {
+      refresh();
+      toast.error(err.message || 'Could not change the status');
+    },
   });
 }
 

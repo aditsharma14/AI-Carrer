@@ -1,0 +1,46 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { renderHook, waitFor, act } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+vi.mock('./api', () => ({ candidatesApi: { updateStatus: vi.fn() } }));
+vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }));
+
+import toast from 'react-hot-toast';
+import { candidatesApi } from './api';
+import { useUpdateApplicationStatus } from './hooks';
+
+function setup() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+  const wrapper = ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+  const hook = renderHook(() => useUpdateApplicationStatus('job-1'), { wrapper });
+  return { ...hook, invalidate };
+}
+
+describe('useUpdateApplicationStatus', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('sends the move for this job, then refreshes the candidate list and detail and confirms', async () => {
+    candidatesApi.updateStatus.mockResolvedValue({ id: 'app-1', status: 'screening' });
+    const { result, invalidate } = setup();
+
+    act(() => result.current.mutate({ applicationId: 'app-1', status: 'screening' }));
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Moved to screening'));
+    expect(candidatesApi.updateStatus).toHaveBeenCalledWith('job-1', 'app-1', 'screening');
+    const keys = invalidate.mock.calls.map(([arg]) => arg.queryKey);
+    expect(keys).toContainEqual(['job', 'job-1', 'candidates']);
+    expect(keys).toContainEqual(['candidate']);
+  });
+
+  it('on a refused move (409) shows the server message and still refreshes, so the screen shows the real status', async () => {
+    candidatesApi.updateStatus.mockRejectedValue(Object.assign(new Error("An application that is 'applied' cannot move to 'hired'."), { status: 409 }));
+    const { result, invalidate } = setup();
+
+    act(() => result.current.mutate({ applicationId: 'app-1', status: 'hired' }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("An application that is 'applied' cannot move to 'hired'."));
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(invalidate).toHaveBeenCalled();
+  });
+});

@@ -1,0 +1,52 @@
+import { useState } from 'react';
+import { Badge } from '../../shared/components/Badge';
+import { Button } from '../../shared/components/Button';
+import { STATUS_LABEL, STATUS_VARIANT, allowedNext } from '../pipeline/transitions';
+import { useUpdateApplicationStatus } from './hooks';
+
+// Shows where a candidate is in the pipeline and, unless that stage is final, offers only
+// the moves the server will accept. A move is chosen, then confirmed with a button, so a
+// stray click cannot change a hiring decision.
+export function ApplicationStatusControl({ jobId, applicationId, status }) {
+  const [target, setTarget] = useState('');
+  const update = useUpdateApplicationStatus(jobId);
+  const options = allowedNext(status);
+
+  if (!applicationId || !status) return null;
+
+  function move() {
+    if (!target) return;
+    update.mutate({ applicationId, status: target }, { onSuccess: () => setTarget('') });
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Badge variant={STATUS_VARIANT[status] || 'neutral'}>{STATUS_LABEL[status] || status}</Badge>
+      {options.length === 0 ? (
+        <span className="text-xs text-slate-400">Final</span>
+      ) : (
+        <>
+          <label className="sr-only" htmlFor={`move-${applicationId}`}>
+            Move to stage
+          </label>
+          <select
+            id={`move-${applicationId}`}
+            value={target}
+            onChange={(event) => setTarget(event.target.value)}
+            className="h-8 rounded-lg border border-slate-300 bg-white px-2 text-sm"
+          >
+            <option value="">Move to…</option>
+            {options.map((next) => (
+              <option key={next} value={next}>
+                {STATUS_LABEL[next]}
+              </option>
+            ))}
+          </select>
+          <Button size="sm" variant="secondary" disabled={!target} loading={update.isPending} onClick={move}>
+            Move
+          </Button>
+        </>
+      )}
+    </div>
+  );
+}

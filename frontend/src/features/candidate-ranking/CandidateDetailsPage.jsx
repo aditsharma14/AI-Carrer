@@ -9,6 +9,8 @@ import { ErrorState } from '../../shared/components/ErrorState';
 import { CandidateScoreBadge } from './CandidateScoreBadge';
 import { fadeUp } from '../../shared/lib/motion';
 import { useCandidate, useCandidateSummary } from './hooks';
+import { ApplicationStatusControl } from './ApplicationStatusControl';
+import { STATUS_LABEL } from '../pipeline/transitions';
 
 export function CandidateDetailsPage() {
   const { candidateId } = useParams();
@@ -35,6 +37,23 @@ export function CandidateDetailsPage() {
         </div>
         {typeof candidate.score === 'number' && <CandidateScoreBadge score={candidate.score} label="Match" />}
       </motion.div>
+
+      {jobId && candidate.applicationId && (
+        <div className="space-y-2">
+          <h2 className="text-base font-semibold text-slate-900">Hiring stage</h2>
+          <ApplicationStatusControl jobId={jobId} applicationId={candidate.applicationId} status={candidate.status} />
+          {candidate.statusHistory?.length > 0 && (
+            <ol className="space-y-1 text-xs text-slate-500" aria-label="Status history">
+              {candidate.statusHistory.map((entry, index) => (
+                <li key={index}>
+                  {entry.from ? `${STATUS_LABEL[entry.from] || entry.from} → ` : ''}
+                  {STATUS_LABEL[entry.to] || entry.to} · {new Date(entry.at).toLocaleString()}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      )}
 
       {candidate.topSkills?.length > 0 && (
         <div className="flex flex-wrap gap-1.5">

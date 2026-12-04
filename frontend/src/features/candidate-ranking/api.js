@@ -10,6 +10,11 @@ export const candidatesApi = {
   getCandidate: (candidateId, { jobId } = {}) =>
     axiosClient.get(`/candidates/${candidateId}`, { params: { jobId } }).then((r) => r.data),
 
+  // Moves an application to its next pipeline stage. The server owns the rules and
+  // answers 409 for a move that is not allowed (or when someone else moved it first).
+  updateStatus: (jobId, applicationId, status) =>
+    axiosClient.patch(`/jobs/${jobId}/applications/${applicationId}/status`, { status }).then((r) => r.data),
+
   // Sync-if-cache-warm (Candidate Summary Generator, §5.2) — returns the
   // summary directly, never a { jobId } to poll.
   getSummary: (jobId, candidateId) =>

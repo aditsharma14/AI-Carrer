@@ -12,6 +12,7 @@ import { Pagination } from '../../shared/components/Pagination';
 import { fadeUp, staggerContainer } from '../../shared/lib/motion';
 import { useJobs } from '../jobs/hooks';
 import { useRankedCandidates } from './hooks';
+import { ApplicationStatusControl } from './ApplicationStatusControl';
 
 const SORT_OPTIONS = [
   { value: 'score', label: 'Best match' },
@@ -90,6 +91,8 @@ export function CandidateRankingPage() {
                 candidate={candidate}
                 selected={selected.includes(candidate.id)}
                 onToggleSelect={toggleSelect}
+                jobId={jobId}
+                statusControl={<ApplicationStatusControl jobId={jobId} applicationId={candidate.applicationId} status={candidate.status} />}
               />
             </motion.div>
           ))}
