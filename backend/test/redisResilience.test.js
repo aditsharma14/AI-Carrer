@@ -142,7 +142,7 @@ describe('bounded enqueue returns 503', () => {
     const add = vi.spyOn(queuesModule.queues[queueName], 'add').mockResolvedValue({ id: 'bull1' });
 
     await expect(queuesModule.enqueueAiJob(args)).resolves.toEqual({ jobId: 'job1', status: 'queued' });
-    expect(add).toHaveBeenCalledWith('parse', expect.objectContaining({ aiJobId: 'job1', orgId: 'org1', resumeId: 'r1' }));
+    expect(add).toHaveBeenCalledWith('parse', expect.objectContaining({ aiJobId: 'job1', orgId: 'org1', resumeId: 'r1' }), { jobId: 'ai-job1' });
     expect(markFailed).not.toHaveBeenCalled();
   });
 

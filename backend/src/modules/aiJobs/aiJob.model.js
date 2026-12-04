@@ -30,6 +30,8 @@ const aiJobSchema = new Schema(
 // Serves "is this job done yet" (by id, via _id index automatically) and
 // "show me this org's recent jobs of type X" for an admin/debug view.
 aiJobSchema.index({ orgId: 1, status: 1, type: 1 });
+// Serves the sweeper's cross-tenant "queued for too long" scan.
+aiJobSchema.index({ status: 1, updatedAt: 1 });
 
 aiJobSchema.plugin(tenantScopePlugin);
 

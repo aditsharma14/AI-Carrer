@@ -5,6 +5,17 @@ module.exports = {
     return AiJob.create({ orgId, type, createdBy, payload });
   },
 
+  // CROSS-TENANT on purpose (allowCrossTenant): the sweeper is a system process that
+  // serves every organization, so it has no single orgId to filter by. It reads only
+  // stranded 'queued' rows and re-adds them to the queue under their own orgId; it
+  // changes no data and returns nothing to any user.
+  findStaleQueued(olderThan, limit = 100) {
+    return AiJob.find({ status: 'queued', updatedAt: { $lt: olderThan } }, null, { allowCrossTenant: true })
+      .sort({ updatedAt: 1 })
+      .limit(limit)
+      .lean();
+  },
+
   findByIdScoped(orgId, jobId) {
     return AiJob.findOne({ _id: jobId, orgId });
   },

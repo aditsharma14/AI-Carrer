@@ -10,11 +10,13 @@ const { registerShutdown } = require('./lib/shutdown');
 const { startAiWorkers } = require('./queue/workers/aiWorker');
 const { startNotificationWorkers } = require('./queue/workers/notificationWorker');
 const { startAnalyticsWorker } = require('./queue/workers/analyticsWorker');
+const { startSweeper } = require('./queue/sweeper');
 
 async function start() {
   await connectDb();
 
   const workers = [...startAiWorkers(), ...startNotificationWorkers(), startAnalyticsWorker()];
+  const sweeper = startSweeper();
   logger.info('worker process started', { queues: workers.map((w) => w.name) });
 
   // worker.close() stops taking new jobs and waits for the job each worker is
@@ -22,6 +24,7 @@ async function start() {
   // would retry it, but that wastes an LLM call). Connections close after.
   registerShutdown({
     steps: [
+      { name: 'sweeper', run: async () => sweeper.stop() },
       { name: 'workers', run: () => Promise.all(workers.map((w) => w.close())) },
       { name: 'mongodb', run: disconnectDb },
       { name: 'redis-cache', run: () => cacheConnection.quit() },

@@ -51,6 +51,23 @@ const queues = {
   [QUEUE_NAMES.EMAIL]: makeQueue(QUEUE_NAMES.EMAIL),
 };
 
+// Which queue and job name each AiJob type runs on. The sweeper needs this to put
+// a stranded AiJob back on the right queue; enqueueAiJob's callers pass the same
+// values (a test checks they agree).
+const AI_JOB_ROUTES = {
+  'resume-parse': { queueName: QUEUE_NAMES.RESUME_PARSE, jobName: 'parse' },
+  'ats-score': { queueName: QUEUE_NAMES.ATS_SCORE, jobName: 'score' },
+  'job-matching': { queueName: QUEUE_NAMES.JOB_MATCHING, jobName: 'match-job' },
+  'candidate-ranking': { queueName: QUEUE_NAMES.CANDIDATE_RANKING, jobName: 'rank-candidates' },
+  'interview-generation': { queueName: QUEUE_NAMES.INTERVIEW_GENERATION, jobName: 'generate' },
+};
+
+// The BullMQ job id for an AiJob. BullMQ ignores an add whose id already exists,
+// so enqueueing the same AiJob twice (a retry, or the sweeper) runs it once. The
+// prefix matters: BullMQ rejects ids that look like integers, and an ObjectId
+// made only of digits does.
+const bullJobId = (aiJobId) => `ai-${aiJobId}`;
+
 const QUEUE_UNAVAILABLE = 'Background processing is temporarily unavailable. Please try again shortly.';
 
 // Every producer goes through here so a Redis outage becomes a fast 503 instead
@@ -63,7 +80,7 @@ const QUEUE_UNAVAILABLE = 'Background processing is temporarily unavailable. Ple
 //      the job would then simply run once (the AiJob is marked failed, and the
 //      worker's own checks decide what a late job does; see milestone M1.4b).
 //   3. Any other Redis error: 503 too, logged with the cause.
-async function addBounded(queueName, jobName, data) {
+async function addBounded(queueName, jobName, data, opts) {
   if (queueConnection.status !== 'ready') throw ApiError.serviceUnavailable(QUEUE_UNAVAILABLE);
 
   let timer;
@@ -71,7 +88,7 @@ async function addBounded(queueName, jobName, data) {
     timer = setTimeout(() => reject(ApiError.serviceUnavailable(QUEUE_UNAVAILABLE)), env.queue.enqueueTimeoutMs);
   });
   try {
-    await Promise.race([queues[queueName].add(jobName, data), timeout]);
+    await Promise.race([queues[queueName].add(jobName, data, opts), timeout]);
   } catch (err) {
     if (err instanceof ApiError) throw err;
     logger.error('enqueue failed', { queue: queueName, error: err.message });
@@ -92,11 +109,12 @@ async function enqueueAiJob({ orgId, type, queueName, jobName, createdBy, payloa
   const aiJob = await aiJobRepository.create({ orgId, type, createdBy, payload });
 
   try {
-    await addBounded(queueName, jobName, { aiJobId: String(aiJob._id), orgId, ...payload });
+    await addBounded(queueName, jobName, { aiJobId: String(aiJob._id), orgId, ...payload }, { jobId: bullJobId(aiJob._id) });
   } catch (err) {
     // The AiJob row already exists as 'queued'. Leaving it so would make the client
     // poll a job that will never run, so record the failure before answering 503.
-    // (Recovering such rows automatically is milestone M1.4a.)
+    // (Rows stranded some other way, such as a crash between the two writes, are
+    // re-enqueued by the sweeper: queue/sweeper.js.)
     await aiJobRepository
       .markFailed(orgId, aiJob._id, 'Could not start background processing')
       .catch((markErr) => logger.error('enqueue failed and the AiJob could not be marked', { aiJobId: String(aiJob._id), error: markErr.message }));
@@ -113,4 +131,4 @@ async function enqueueJob(queueName, jobName, data) {
   await addBounded(queueName, jobName, data);
 }
 
-module.exports = { QUEUE_NAMES, queues, enqueueAiJob, enqueueJob };
+module.exports = { QUEUE_NAMES, AI_JOB_ROUTES, queues, enqueueAiJob, enqueueJob, addBounded, bullJobId };
