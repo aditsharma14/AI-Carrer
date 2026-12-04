@@ -24,6 +24,10 @@ const aiJobSchema = new Schema(
     error: { type: String, default: null }, // why it failed, once status === 'failed_needs_review'
     lastError: { type: String, default: null }, // the most recent failed attempt that is still being retried
     attempts: { type: Number, default: 0 },
+    // Retention (roadmap decision D3): payloads and results are kept 30 days. The TTL
+    // index below removes the row at this time. Rows created before this field existed
+    // have none and are not expired.
+    expiresAt: { type: Date, default: () => new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) },
   },
   { timestamps: true }
 );
@@ -33,6 +37,7 @@ const aiJobSchema = new Schema(
 aiJobSchema.index({ orgId: 1, status: 1, type: 1 });
 // Serves the sweeper's cross-tenant "queued for too long" scan.
 aiJobSchema.index({ status: 1, updatedAt: 1 });
+aiJobSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 aiJobSchema.plugin(tenantScopePlugin);
 
