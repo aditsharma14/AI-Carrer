@@ -3,7 +3,14 @@ const { cursorFilter, buildPage } = require('../../lib/pagination');
 
 module.exports = {
   create(orgId, { jobId, candidateUserId, candidateOrgId, resumeId }) {
-    return Application.create({ orgId, jobId, candidateUserId, candidateOrgId, resumeId });
+    return Application.create({
+      orgId,
+      jobId,
+      candidateUserId,
+      candidateOrgId,
+      resumeId,
+      statusHistory: [{ from: null, to: 'applied', by: candidateUserId, at: new Date() }],
+    });
   },
 
   findByJobAndCandidate(jobId, candidateUserId) {
@@ -51,7 +58,14 @@ module.exports = {
     return Application.find({ orgId }).lean();
   },
 
-  updateStatus(orgId, applicationId, status) {
-    return Application.findOneAndUpdate({ _id: applicationId, orgId }, { status }, { new: true });
+  // Compare-and-set: only changes the application if it is still in `from`, and
+  // appends the history entry in the same write, so the status and its history
+  // can never disagree. Returns null when the status had already moved on.
+  transitionStatus(orgId, applicationId, { from, to, by }) {
+    return Application.findOneAndUpdate(
+      { _id: applicationId, orgId, status: from },
+      { $set: { status: to }, $push: { statusHistory: { from, to, by, at: new Date() } } },
+      { new: true }
+    );
   },
 };

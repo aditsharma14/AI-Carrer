@@ -1,3 +1,4 @@
+const applicationService = require('./application.service');
 const jobService = require('./job.service');
 
 async function createJob(req, res) {
@@ -25,4 +26,15 @@ async function applyToJob(req, res) {
   res.status(201).json(result);
 }
 
-module.exports = { createJob, listJobs, getJob, updateJob, applyToJob };
+async function updateApplicationStatus(req, res) {
+  const result = await applicationService.changeStatus(
+    req.tenant.id,
+    req.user.id,
+    req.params.jobId,
+    req.params.applicationId,
+    req.body.status
+  );
+  res.status(200).json(result);
+}
+
+module.exports = { createJob, listJobs, getJob, updateJob, applyToJob, updateApplicationStatus };

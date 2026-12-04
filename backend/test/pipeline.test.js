@@ -1,0 +1,160 @@
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { STATUSES, TRANSITIONS, canTransition, allowedNext } = require('../src/modules/jobs/application.transitions');
+const applicationService = require('../src/modules/jobs/application.service');
+const applicationRepository = require('../src/modules/jobs/application.repository');
+const auditService = require('../src/modules/audit/audit.service');
+const matchingService = require('../src/modules/matching/matching.service');
+const matchingRepository = require('../src/modules/matching/matching.repository');
+const userRepository = require('../src/modules/identity/user.repository');
+const Application = require('../src/modules/jobs/application.model');
+const { updateApplicationStatusSchema } = require('../src/modules/jobs/job.validation');
+
+afterEach(() => vi.restoreAllMocks());
+
+describe('the pipeline transition map', () => {
+  it('covers exactly the existing Application.status enum', () => {
+    expect([...STATUSES].sort()).toEqual([...Application.schema.path('status').enumValues].sort());
+    expect(Object.keys(TRANSITIONS).sort()).toEqual([...STATUSES].sort());
+  });
+
+  const LEGAL = [
+    ['applied', 'screening'], ['applied', 'rejected'],
+    ['screening', 'interviewing'], ['screening', 'rejected'],
+    ['interviewing', 'offered'], ['interviewing', 'rejected'],
+    ['offered', 'hired'], ['offered', 'rejected'],
+  ];
+
+  it('allows exactly the legal moves and refuses every other pair', () => {
+    for (const from of STATUSES) {
+      for (const to of STATUSES) {
+        const expected = LEGAL.some(([a, b]) => a === from && b === to);
+        expect(canTransition(from, to), `${from} -> ${to}`).toBe(expected);
+      }
+    }
+  });
+
+  it('hired and rejected are final; nobody skips a stage; same-state is not a move', () => {
+    expect(allowedNext('hired')).toEqual([]);
+    expect(allowedNext('rejected')).toEqual([]);
+    expect(canTransition('applied', 'hired')).toBe(false);
+    expect(canTransition('applied', 'offered')).toBe(false);
+    expect(canTransition('screening', 'screening')).toBe(false);
+    expect(canTransition('screening', 'applied')).toBe(false); // no going backwards
+    expect(canTransition('nonsense', 'screening')).toBe(false);
+  });
+});
+
+describe('changeStatus', () => {
+  const orgId = 'org-r';
+  const actor = 'recruiter-1';
+  const app = (overrides = {}) => ({ _id: 'app-1', jobId: 'job-1', status: 'applied', statusHistory: [], ...overrides });
+
+  it('moves the application, records who and why in the audit log, and returns the history', async () => {
+    vi.spyOn(applicationRepository, 'findByIdScoped').mockResolvedValue(app());
+    const transition = vi.spyOn(applicationRepository, 'transitionStatus').mockResolvedValue(
+      app({ status: 'screening', statusHistory: [{ from: 'applied', to: 'screening', by: actor, at: new Date('2026-01-01') }] })
+    );
+    const record = vi.spyOn(auditService, 'record').mockResolvedValue();
+
+    const result = await applicationService.changeStatus(orgId, actor, 'job-1', 'app-1', 'screening');
+
+    expect(transition).toHaveBeenCalledWith(orgId, 'app-1', { from: 'applied', to: 'screening', by: actor });
+    expect(record).toHaveBeenCalledWith(orgId, actor, 'application.status_changed', {
+      targetType: 'Application',
+      targetId: 'app-1',
+      metadata: { jobId: 'job-1', from: 'applied', to: 'screening' },
+    });
+    expect(result).toMatchObject({ id: 'app-1', jobId: 'job-1', status: 'screening' });
+    expect(result.statusHistory).toEqual([{ from: 'applied', to: 'screening', by: actor, at: new Date('2026-01-01') }]);
+  });
+
+  it('refuses an illegal move with 409, naming the allowed ones, and writes nothing', async () => {
+    vi.spyOn(applicationRepository, 'findByIdScoped').mockResolvedValue(app({ status: 'applied' }));
+    const transition = vi.spyOn(applicationRepository, 'transitionStatus');
+    const record = vi.spyOn(auditService, 'record');
+
+    await expect(applicationService.changeStatus(orgId, actor, 'job-1', 'app-1', 'hired')).rejects.toMatchObject({
+      statusCode: 409,
+      message: expect.stringContaining('screening, rejected'),
+    });
+    expect(transition).not.toHaveBeenCalled();
+    expect(record).not.toHaveBeenCalled();
+  });
+
+  it('refuses any change to a final application', async () => {
+    vi.spyOn(applicationRepository, 'findByIdScoped').mockResolvedValue(app({ status: 'rejected' }));
+    await expect(applicationService.changeStatus(orgId, actor, 'job-1', 'app-1', 'screening')).rejects.toMatchObject({
+      statusCode: 409,
+      message: expect.stringContaining('final'),
+    });
+  });
+
+  it('is 404 when the application is not in this organization (the scoped lookup found nothing)', async () => {
+    vi.spyOn(applicationRepository, 'findByIdScoped').mockResolvedValue(null);
+    const transition = vi.spyOn(applicationRepository, 'transitionStatus');
+    await expect(applicationService.changeStatus(orgId, actor, 'job-1', 'app-1', 'screening')).rejects.toMatchObject({ statusCode: 404 });
+    expect(transition).not.toHaveBeenCalled();
+  });
+
+  it('is 404 when the application belongs to a different job than the URL names', async () => {
+    vi.spyOn(applicationRepository, 'findByIdScoped').mockResolvedValue(app({ jobId: 'job-OTHER' }));
+    const transition = vi.spyOn(applicationRepository, 'transitionStatus');
+    await expect(applicationService.changeStatus(orgId, actor, 'job-1', 'app-1', 'screening')).rejects.toMatchObject({ statusCode: 404 });
+    expect(transition).not.toHaveBeenCalled();
+  });
+
+  it('is 409, with no audit entry, when someone else changed the status in between (compare-and-set lost)', async () => {
+    vi.spyOn(applicationRepository, 'findByIdScoped').mockResolvedValue(app());
+    vi.spyOn(applicationRepository, 'transitionStatus').mockResolvedValue(null);
+    const record = vi.spyOn(auditService, 'record');
+    await expect(applicationService.changeStatus(orgId, actor, 'job-1', 'app-1', 'screening')).rejects.toMatchObject({ statusCode: 409 });
+    expect(record).not.toHaveBeenCalled();
+  });
+});
+
+describe('transitionStatus (repository)', () => {
+  it('changes the status only from the expected one, and appends the history in the same write', async () => {
+    const update = vi.spyOn(Application, 'findOneAndUpdate').mockResolvedValue({});
+    await applicationRepository.transitionStatus('org-r', 'app-1', { from: 'applied', to: 'screening', by: 'u1' });
+
+    const [filter, change, options] = update.mock.calls[0];
+    expect(filter).toEqual({ _id: 'app-1', orgId: 'org-r', status: 'applied' });
+    expect(change.$set).toEqual({ status: 'screening' });
+    expect(change.$push.statusHistory).toMatchObject({ from: 'applied', to: 'screening', by: 'u1' });
+    expect(change.$push.statusHistory.at).toBeInstanceOf(Date);
+    expect(options).toEqual({ new: true });
+  });
+});
+
+describe('request validation', () => {
+  const parse = (body) => updateApplicationStatusSchema.safeParse({ params: { jobId: 'j', applicationId: 'a' }, body });
+  it('accepts each status and refuses anything else', () => {
+    for (const status of STATUSES) expect(parse({ status }).success).toBe(true);
+    expect(parse({ status: 'promoted' }).success).toBe(false);
+    expect(parse({}).success).toBe(false);
+  });
+});
+
+describe('ranked candidate list exposes the application id and status', () => {
+  it('adds applicationId and status to every row', async () => {
+    vi.spyOn(matchingRepository, 'listByJob').mockResolvedValue([
+      { applicationId: 'app-a', candidateUserId: 'u1', score: 90, matchedSkills: ['react'] },
+      { applicationId: 'app-b', candidateUserId: 'u2', score: 70, matchedSkills: [] },
+    ]);
+    vi.spyOn(applicationRepository, 'listAllByJob').mockResolvedValue([
+      { _id: 'app-a', status: 'screening' },
+      { _id: 'app-b', status: 'applied' },
+    ]);
+    vi.spyOn(userRepository, 'findById').mockResolvedValue({ name: 'Someone' });
+
+    const rows = await matchingService.listCandidates('org1', 'job1');
+
+    expect(rows.map((r) => [r.applicationId, r.status, r.rank])).toEqual([
+      ['app-a', 'screening', 1],
+      ['app-b', 'applied', 2],
+    ]);
+  });
+});

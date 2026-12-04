@@ -5,7 +5,7 @@ const resolveTenant = require('../../middleware/tenant.middleware');
 const { requirePermission, requireRole } = require('../../middleware/rbac.middleware');
 const validate = require('../../middleware/validate.middleware');
 const jobController = require('./job.controller');
-const { createJobSchema, updateJobSchema, listJobsQuerySchema } = require('./job.validation');
+const { createJobSchema, updateJobSchema, listJobsQuerySchema, updateApplicationStatusSchema } = require('./job.validation');
 
 const RECRUITER_ROLES = ['org_admin', 'hiring_manager', 'recruiter'];
 
@@ -23,6 +23,17 @@ router.get('/jobs', authenticate, resolveTenant(), requireRole(...RECRUITER_ROLE
 router.post('/jobs', authenticate, resolveTenant(), requirePermission('job:create'), validate(createJobSchema), asyncHandler(jobController.createJob));
 router.get('/jobs/:jobId', authenticate, resolveTenant(), requireRole(...RECRUITER_ROLES), asyncHandler(jobController.getJob));
 router.patch('/jobs/:jobId', authenticate, resolveTenant(), requirePermission('job:edit:own'), validate(updateJobSchema), asyncHandler(jobController.updateJob));
+
+// Pipeline: a recruiter moves an application to its next stage. 'candidate:*' (not
+// just 'candidate:view') because this changes a hiring decision.
+router.patch(
+  '/jobs/:jobId/applications/:applicationId/status',
+  authenticate,
+  resolveTenant(),
+  requirePermission('candidate:*'),
+  validate(updateApplicationStatusSchema),
+  asyncHandler(jobController.updateApplicationStatus)
+);
 
 // Seeker-facing — applying is the one write where the acting org isn't
 // req.tenant.id (the job lives in a different org than the candidate's own).

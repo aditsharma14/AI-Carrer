@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { STATUSES } = require('./application.transitions');
 
 const createJobSchema = z.object({
   body: z.object({
@@ -29,4 +30,9 @@ const listJobsQuerySchema = z.object({
   }),
 });
 
-module.exports = { createJobSchema, updateJobSchema, listJobsQuerySchema };
+const updateApplicationStatusSchema = z.object({
+  params: z.object({ jobId: z.string(), applicationId: z.string() }),
+  body: z.object({ status: z.enum(STATUSES) }),
+});
+
+module.exports = { createJobSchema, updateJobSchema, listJobsQuerySchema, updateApplicationStatusSchema };

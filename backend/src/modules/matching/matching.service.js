@@ -109,14 +109,21 @@ async function listSeekerMatches(candidateOrgId, candidateUserId, query) {
 const FORMER_CANDIDATE_NAME = 'Former candidate';
 
 async function listCandidates(orgId, jobId) {
-  const matchResults = await matchingRepository.listByJob(orgId, jobId);
+  const [matchResults, applications] = await Promise.all([
+    matchingRepository.listByJob(orgId, jobId),
+    applicationRepository.listAllByJob(orgId, jobId),
+  ]);
   const ranked = candidateRankerService.rankByScore(matchResults);
+  const statusByApplication = new Map(applications.map((a) => [String(a._id), a.status]));
 
   return Promise.all(
     ranked.map(async (result) => {
       const candidateUser = await userRepository.findById(result.candidateUserId);
       return {
         id: String(result.candidateUserId),
+        // What the pipeline control needs: which application this row is, and where it stands.
+        applicationId: String(result.applicationId),
+        status: statusByApplication.get(String(result.applicationId)) ?? null,
         name: candidateUser?.name ?? FORMER_CANDIDATE_NAME,
         headline: result.matchedSkills.slice(0, 2).join(', ') || undefined,
         score: result.score,
@@ -143,6 +150,14 @@ async function getCandidateDetail(orgId, jobId, candidateUserId) {
   const security = resume?.currentVersionId?.security;
   return {
     id: String(candidateUserId),
+    applicationId: String(application._id),
+    status: application.status,
+    statusHistory: (application.statusHistory || []).map((entry) => ({
+      from: entry.from ?? null,
+      to: entry.to,
+      by: String(entry.by),
+      at: entry.at,
+    })),
     // True when the resume contained text aimed at AI screening tools, which
     // was removed before parsing. Shown so a recruiter can look at the original.
     resumeFlagged: Boolean(security?.suspicious),

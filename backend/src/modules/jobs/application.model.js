@@ -19,6 +19,17 @@ const applicationSchema = new Schema(
       enum: ['applied', 'screening', 'interviewing', 'offered', 'hired', 'rejected'],
       default: 'applied',
     },
+    // Every change of status, oldest first. The first entry (from: null) is the
+    // application itself. `by` is the user who made the change.
+    statusHistory: [
+      {
+        _id: false,
+        from: { type: String, default: null },
+        to: { type: String, required: true },
+        by: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+        at: { type: Date, required: true },
+      },
+    ],
   },
   { timestamps: true }
 );

@@ -5,6 +5,7 @@ const require = createRequire(import.meta.url);
 const matchingService = require('../src/modules/matching/matching.service');
 const matchingRepository = require('../src/modules/matching/matching.repository');
 const userRepository = require('../src/modules/identity/user.repository');
+const applicationRepository = require('../src/modules/jobs/application.repository');
 
 describe('API-06: a deleted candidate does not crash the candidate list', () => {
   afterEach(() => vi.restoreAllMocks());
@@ -14,6 +15,7 @@ describe('API-06: a deleted candidate does not crash the candidate list', () => 
       { candidateUserId: 'u1', score: 90, matchedSkills: ['react', 'node'] },
       { candidateUserId: 'u2', score: 70, matchedSkills: ['sql'] },
     ]);
+    vi.spyOn(applicationRepository, 'listAllByJob').mockResolvedValue([]);
     vi.spyOn(userRepository, 'findById').mockImplementation(async (id) => (id === 'u1' ? { name: 'Ada' } : null));
 
     const rows = await matchingService.listCandidates('org1', 'job1');
