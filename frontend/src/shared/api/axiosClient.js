@@ -8,6 +8,9 @@ const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api/v1';
 export const axiosClient = axios.create({
   baseURL: BASE_URL,
   withCredentials: true, // refresh token travels as an httpOnly cookie
+  // The API requires a custom header on the cookie routes (refresh, logout) so a page on
+  // another site cannot trigger them with the user's cookie (CSRF). Any value will do.
+  headers: { 'X-Requested-With': 'XMLHttpRequest' },
 });
 
 axiosClient.interceptors.request.use((config) => {
@@ -27,7 +30,7 @@ async function refreshAccessToken() {
   // refresh request per failed request.
   if (!refreshPromise) {
     refreshPromise = axios
-      .post(`${BASE_URL}/auth/refresh`, {}, { withCredentials: true })
+      .post(`${BASE_URL}/auth/refresh`, {}, { withCredentials: true, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
       .then((res) => {
         setAccessToken(res.data.accessToken);
         return res.data.accessToken;

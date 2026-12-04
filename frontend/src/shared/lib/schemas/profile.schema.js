@@ -8,7 +8,10 @@ export const profileSchema = z.object({
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, 'Required'),
-    newPassword: z.string().min(8, 'At least 8 characters'),
+    newPassword: z
+      .string()
+      .min(8, 'At least 8 characters')
+      .refine((value) => new TextEncoder().encode(value).length <= 72, 'At most 72 bytes (some characters count as more than one)'),
     confirmPassword: z.string().min(1, 'Required'),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {

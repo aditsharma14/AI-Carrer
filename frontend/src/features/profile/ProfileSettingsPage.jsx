@@ -7,10 +7,11 @@ import { Button } from '../../shared/components/Button';
 import { Card, CardHeader } from '../../shared/components/Card';
 import { fadeUp } from '../../shared/lib/motion';
 import { useAuth } from '../auth/AuthContext';
+import { authApi } from '../auth/api';
 import { useUpdateProfile, useChangePassword } from './hooks';
 
 export function ProfileSettingsPage() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const updateProfile = useUpdateProfile();
   const changePassword = useChangePassword();
 
@@ -49,7 +50,8 @@ export function ProfileSettingsPage() {
         <CardHeader title="Change password" />
         <form
           onSubmit={passwordForm.handleSubmit((values) => {
-            changePassword.mutate(values, { onSuccess: () => passwordForm.reset() });
+            // Every session ended on the server, so leave this one too.
+            changePassword.mutate(values, { onSuccess: () => { passwordForm.reset(); logout(); } });
           })}
           className="space-y-4"
         >
@@ -75,6 +77,23 @@ export function ProfileSettingsPage() {
             <Button type="submit" loading={changePassword.isPending}>Update password</Button>
           </div>
         </form>
+      </Card>
+
+      <Card>
+        <CardHeader title="Sessions" />
+        <p className="mb-4 text-sm text-slate-500">Signed in on a device you no longer use, or think someone else has your session? End every session, including this one.</p>
+        <div className="flex justify-end">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={async () => {
+              await authApi.logoutEverywhere().catch(() => {});
+              await logout();
+            }}
+          >
+            Log out of all devices
+          </Button>
+        </div>
       </Card>
     </div>
   );

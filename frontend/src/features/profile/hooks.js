@@ -12,6 +12,7 @@ export function useUpdateProfile() {
 export function useChangePassword() {
   return useMutation({
     mutationFn: profileApi.changePassword,
-    onSuccess: () => toast.success('Password changed'),
+    // The server ends every session when the password changes, this one included.
+    onSuccess: () => toast.success('Password changed. Please sign in again.'),
   });
 }

@@ -6,4 +6,5 @@ export const authApi = {
   refresh: () => axiosClient.post('/auth/refresh').then((r) => r.data),
   me: () => axiosClient.get('/auth/me').then((r) => r.data),
   logout: () => axiosClient.post('/auth/logout').then((r) => r.data),
+  logoutEverywhere: () => axiosClient.post('/auth/logout-all').then((r) => r.data),
 };
