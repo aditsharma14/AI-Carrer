@@ -198,6 +198,55 @@ describe('agent runtime on a real database (AGT-01, AI-02)', () => {
       expect(hiring.status).toBe('completed');
     });
 
+    it('GET /agent-runs/:id returns a run to its owner and to an org_admin of its org, and to nobody else', async () => {
+      const run = await db('AgentRun').findOne({ agent: 'careerCoach', userId: tenants.A.user.id });
+      const id = String(run._id);
+      const owner = await session.request('GET', `/agent-runs/${id}`);
+      expect(owner.status).toBe(200);
+      expect(owner.body).toMatchObject({ id, agent: 'careerCoach', status: 'completed' });
+      expect(owner.body.steps[0]).toMatchObject({ type: 'model' });
+
+      // another user in ANOTHER org: 404, the same as a run that does not exist
+      const other = await login(harness, tenants.B);
+      expect((await other.request('GET', `/agent-runs/${id}`)).status).toBe(404);
+      expect((await other.request('GET', `/agent-runs/${new harness.mongoose.Types.ObjectId()}`)).status).toBe(404);
+
+      // another user in the SAME org, not an admin: 404
+      const { createUser, createMembership } = require('./support/factories');
+      const colleague = await createUser(harness.mongoose, { password: 'a-long-enough-password', name: 'Colleague' });
+      await createMembership(harness.mongoose, { orgId: tenants.A.organization.id, userId: colleague.id, role: 'seeker' });
+      const peer = await login(harness, { user: colleague, organization: tenants.A.organization });
+      expect((await peer.request('GET', `/agent-runs/${id}`)).status).toBe(404);
+
+      // an org_admin of the org can read it
+      const adminUser = await createUser(harness.mongoose, { password: 'a-long-enough-password', name: 'Admin' });
+      await createMembership(harness.mongoose, { orgId: tenants.A.organization.id, userId: adminUser.id, role: 'org_admin' });
+      const admin = await login(harness, { user: adminUser, organization: tenants.A.organization });
+      expect((await admin.request('GET', `/agent-runs/${id}`)).status).toBe(200);
+    });
+
+    it('replaying a stored run reproduces its tool-call sequence and ending', async () => {
+      const { replayRun } = require('../../src/ai/runtime/replay');
+      const { getAgent } = require('../../src/ai/agents');
+      const res = await session.request('POST', '/learning/plans', { body: { skillGapReportId: String(tenants.A.report._id) } });
+      const approved = await session.request('POST', `/agent-runs/${res.body.runId}/decision`, { body: { decision: 'approve' } });
+      expect(approved.status).toBe(200);
+      const stored = await db('AgentRun').findOne({ _id: new harness.mongoose.Types.ObjectId(res.body.runId) });
+      const replay = await replayRun({ agent: getAgent(stored.agent), run: stored, ctx: tenants.A.ctx });
+      expect(replay.differences).toEqual([]);
+      expect(replay.match).toBe(true);
+      expect(replay.expected.asked.length).toBeGreaterThan(0);
+    });
+
+    it('/metrics reports the runs, steps and tool calls', async () => {
+      const { registry } = require('../../src/lib/metrics');
+      const text = await registry.metrics();
+      expect(text).toMatch(/agent_runs_total\{agent="careerCoach",status="completed",reason="answered"\} [1-9]/);
+      expect(text).toMatch(/agent_run_steps_count\{agent="careerCoach"\} [1-9]/);
+      expect(text).toMatch(/agent_approval_waits_total\{agent="learningPlan"\} [1-9]/);
+      expect(text).toMatch(/agent_tool_calls_total\{agent="learningPlan",tool="saveLearningPlan",outcome="ok"\} [1-9]/);
+    });
+
     it('has a 30-day TTL index', async () => {
       const indexes = await db('AgentRun').indexes();
       const ttl = indexes.find((i) => i.expireAfterSeconds);
