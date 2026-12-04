@@ -15,7 +15,7 @@ x-backend: &backend
       required: false
   environment: &backend-env
     NODE_ENV: production
-    MONGODB_URI: mongodb://mongo:27017/ai-career-coach
+    MONGODB_URI: mongodb://mongo:27017/ai-career-coach?replicaSet=rs0
     REDIS_HOST: redis
     # The API refuses to start in production with weak or placeholder secrets
     # (backend/src/config/secrets.js). These fallbacks are long enough to pass
@@ -34,14 +34,28 @@ x-backend: &backend
       condition: service_healthy
 
 services:
+  # A single-node replica set, because the API uses multi-document transactions
+  # (signup, apply, resume writes: DATA-03), which MongoDB only offers on a replica
+  # set. The healthcheck also does the one-time rs.initiate, then reports healthy
+  # only once this node is the writable primary, so api and worker (which wait for
+  # "healthy") never start against a half-initialised database. Atlas, and Render's
+  # managed MongoDB, are replica sets already. An existing mongo-data volume from
+  # the old standalone setup keeps its data: initiating a set on it is allowed.
   mongo:
     image: mongo:7
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
     volumes: [mongo-data:/data/db]
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "try { rs.status() } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }) }; quit(db.hello().isWritablePrimary ? 0 : 1)"
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
 
   redis:
     image: redis:7-alpine
