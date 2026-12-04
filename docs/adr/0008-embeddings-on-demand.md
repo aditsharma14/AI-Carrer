@@ -1,6 +1,6 @@
 # 0008. Embed on demand now; add a vector store when measured limits are hit
 
-Status: Accepted (deferred)   ·   Date: 2026-11-24
+Status: Accepted (deferred); **partly superseded 2026-12-04 by [0009](0009-persisted-embeddings-and-mongodb-vector-search.md)**, which persists vectors   ·   Date: 2026-11-24
 
 ## Context
 
