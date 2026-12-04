@@ -26,7 +26,7 @@ Debt is a cost you carry (**interest**) for a shortcut taken or a task deferred;
 | TD-08 | Code | Resume ownership check `String(resume.userId) !== String(userId)` repeated 7 times | A missed copy is an authorization bug; edits need seven changes | S | Next | DEBT-01 | Original |
 | TD-09 | Design | Authorization is a mix of capabilities, roles and nothing (22 of 39 tenant-scoped endpoints declare no policy); the capability matcher uses `startsWith` | Over-broad reads; future privilege escalation | M | Next | RBAC-01 | Original |
 | TD-10 | Design | Skill handling split three ways: an evaluation-only taxonomy, a 5-role static map for gaps, raw strings in matching | Shallow and inconsistent skill intelligence; each fix must be made three times | M | Next | AI-06 | Original (taxonomy moved to `src` in recent work) |
-| TD-11 | Design | Retrieval recomputes embeddings per request and is used by one feature | Cost and latency grow with pool size; no candidate search | XL | Next | RAG-01 | Original |
+| TD-11 | Design | Retrieval recomputes embeddings per request and is used by one feature | **Partly paid down 2026-12-04** (stored vectors, recruiter search, seeker matching; see "Paid down"). Remains: the career coach and the recruiter's queued batch matching still embed per call | M | Next | RAG-01 | Original |
 | TD-12 | Code | Per-request tenant resolution loads and populates all memberships; ambiguous default organization | Extra query per request; wrong-organization surprises | S | Next | AUTH-04 | Original |
 | TD-13 | Code | Unbounded reads: analytics loads every application; candidates list unpaginated with N+1 user lookups; coaching list loads transcripts to count them | Memory and latency grow with data | M | Next | JOB-03, API-02 | Original |
 | TD-14 | Design | `AiJob` carries `Mixed` payload and result with no schema, no provenance (prompt, model, tokens) | Cannot trace or cost a result; untyped data in a hot collection | M | Next | AI-02 | Original |
@@ -34,6 +34,7 @@ Debt is a cost you carry (**interest**) for a shortcut taken or a task deferred;
 | TD-16 | Code | `identity.service.js` (220 lines) mixes authentication, profile, organization and team concerns | Harder to review; sessions and password reset will worsen it | M | Later | SEC-02, AUTH-01 | Original |
 | TD-17 | Code | Path parameters unvalidated; invalid ids surface as a generic cast error | Unclear 400s | S | Later | API-03 | Original |
 | TD-18 | Code | Frontend: unused `Modal` component; one React Compiler warning in `SignupPage`; a 449-line landing page | Noise; minor | S | Later | DEBT-02 | Original |
+| TD-37 | Code | Vector search is exact cosine in the application behind a candidate cap; no index | Past about 8,000 chunks scanned in one query it passes the 200 ms budget measured in ADR 0009 (single local machine; Atlas not measured). `vector_search_truncated_total` shows when the cap is hit | L | Later (when `vector_search_truncated_total` or search p95 says so) | PERF-01, RAG-01 | Recent |
 
 ## 3. Test debt
 
@@ -43,6 +44,7 @@ Debt is a cost you carry (**interest**) for a shortcut taken or a task deferred;
 | TD-20 | Frontend has 5 test files / 31 tests, none for API clients, hooks, guards, the refresh interceptor or workflows; no accessibility or end-to-end tests | UI regressions and contract breaks unseen | L | Next | FE-01 |
 | TD-21 | No load, chaos or security-abuse tests (duplicate delivery, worker crash, zip bomb, cross-tenant matrix) | Reliability claims unverified | L | Next | JOB-01, SEC-03 |
 | TD-22 | The AI quality gate runs only the deterministic stub in CI; the real-model baselines and the post-hardening injection measurement do not exist | The gate protects code, not model behavior | M | Next | AI-04 |
+| TD-38 | Retrieval quality has only been measured on a local model (Ollama) and on synthetic data with generated labels; the CI gate on the stub cannot see semantic regressions | A change that hurts real-model retrieval passes CI | M | Next | AI-05, RAG-01 |
 
 ## 4. Operational and infrastructure debt
 
@@ -118,6 +120,7 @@ Updated as milestones complete. A row here means the debt is gone and its test i
 | TD-08 | DEBT-01 | Resume ownership is one `getOwnedResume`; the mock-interview check is one `getOwnedSession`; CI run [47342856388](https://github.com/aditsharma14/AI-Carrer/actions/runs/47342856388) |
 | TD-24 | SEC-05 | Redis-backed rate limit shared across instances, fail-open; `rateLimitShared.test.js` and the Redis-down test; CI run [47341461510](https://github.com/aditsharma14/AI-Carrer/actions/runs/47341461510) |
 | TD-26 | SEC-04 | Security headers and a CSP in every nginx location; `webHeaders.test.js` and the smoke job's curl step; CI run [47341461510](https://github.com/aditsharma14/AI-Carrer/actions/runs/47341461510) (not loaded in a real browser) |
+| TD-11 (part) | RAG-01 | Persisted chunk vectors, a `VectorStore`, recruiter candidate search, seeker feed without per-job embedding; `embeddings.test.js` and `retrieval.test.js`, CI runs [47366157176](https://github.com/aditsharma14/AI-Carrer/actions/runs/47366157176) and [47367893322](https://github.com/aditsharma14/AI-Carrer/actions/runs/47367893322) (the debt row stays open for the coach and batch matching) |
 | TD-33 | DOC-01 | `ARCHITECTURE.md` has a built, partly built and planned status table and notes at §6, §11.1, §11.3, §11.4; governance check run; CI run [47342856388](https://github.com/aditsharma14/AI-Carrer/actions/runs/47342856388) |
 | TD-34 | DOC-01 | The `resumeParser.v2` header says the version is logged, not stored on the AiJob; storing it remains AI-02; CI run [47342856388](https://github.com/aditsharma14/AI-Carrer/actions/runs/47342856388) |
 | DEBT-01 (no backend lint) | DEBT-01 | `npm run lint` is a CI step that fails on any error; 12 findings fixed; CI run [47342856388](https://github.com/aditsharma14/AI-Carrer/actions/runs/47342856388) |

@@ -225,7 +225,8 @@ Every entry in [`TECHNICAL_DEBT.md`](TECHNICAL_DEBT.md) has a home. "Later" mean
 | TD-09 | M7.1 | TD-21 | M6.4 | TD-33, TD-34 | Phase 10 (TD-34 with M2.1) |
 | TD-10 | M3.1 | TD-22 | M2.4, M4.5 | TD-35 | Before Phase 1 starts (needs approval to edit `GAP_ANALYSIS.md`) |
 | TD-11 | M3.2 to M3.4 | TD-23 | M8.1 | TD-36 | M7.5, M8.2, Phase 10 |
-| TD-12 | M7.1 | TD-24 | M6.3 | | |
+| TD-12 | M7.1 | TD-24 | M6.3 | TD-37 | Later (M3.4 is revisited when `vector_search_truncated_total` says the cap is hit) |
+| TD-38 | M3.5 | | | | |
 
 ## Decisions: what is needed, and when
 
