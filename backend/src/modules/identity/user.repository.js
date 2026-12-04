@@ -23,7 +23,4 @@ module.exports = {
   updateById(userId, updates) {
     return User.findByIdAndUpdate(userId, updates, { new: true });
   },
-  setRefreshTokenHash(userId, refreshTokenHash, { session } = {}) {
-    return User.findByIdAndUpdate(userId, { refreshTokenHash }, { session });
-  },
 };

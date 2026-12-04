@@ -12,33 +12,46 @@ const REFRESH_COOKIE_OPTIONS = {
   secure: env.nodeEnv === 'production',
   sameSite: env.cookie.sameSite, // COOKIE_SAMESITE: lax by default, none for a cross-site web app
   maxAge: ms(env.jwt.refreshTtl),
+  path: env.cookie.path, // only the auth routes ever see it (AUTH-03)
 };
+
+// clearCookie must name the same path and flags the cookie was set with, or the browser keeps it.
+const { maxAge: _maxAge, ...CLEAR_COOKIE_OPTIONS } = REFRESH_COOKIE_OPTIONS;
 
 function setRefreshCookie(res, refreshToken) {
   res.cookie(REFRESH_COOKIE, refreshToken, REFRESH_COOKIE_OPTIONS);
 }
 
+// What the service records about the device a session is on.
+const contextOf = (req) => ({ deviceLabel: req.get('user-agent') });
+
 async function signup(req, res) {
-  const { refreshToken, ...result } = await identityService.signup(req.body);
+  const { refreshToken, ...result } = await identityService.signup(req.body, contextOf(req));
   setRefreshCookie(res, refreshToken);
   res.status(201).json(result);
 }
 
 async function login(req, res) {
-  const { refreshToken, ...result } = await identityService.login(req.body);
+  const { refreshToken, ...result } = await identityService.login(req.body, contextOf(req));
   setRefreshCookie(res, refreshToken);
   res.status(200).json(result);
 }
 
 async function refresh(req, res) {
-  const { refreshToken, ...result } = await identityService.refreshTokens(req.cookies[REFRESH_COOKIE]);
+  const { refreshToken, ...result } = await identityService.refreshTokens(req.cookies[REFRESH_COOKIE], contextOf(req));
   setRefreshCookie(res, refreshToken);
   res.status(200).json(result);
 }
 
 async function logout(req, res) {
-  await identityService.logout(req.user.id);
-  res.clearCookie(REFRESH_COOKIE, REFRESH_COOKIE_OPTIONS);
+  await identityService.logout(req.user.id, req.user.sessionId);
+  res.clearCookie(REFRESH_COOKIE, CLEAR_COOKIE_OPTIONS);
+  res.status(204).send();
+}
+
+async function logoutEverywhere(req, res) {
+  await identityService.logoutEverywhere(req.user.id);
+  res.clearCookie(REFRESH_COOKIE, CLEAR_COOKIE_OPTIONS);
   res.status(204).send();
 }
 
@@ -79,7 +92,7 @@ async function listMembers(req, res) {
 
 async function inviteMember(req, res) {
   await identityService.inviteMember(req.tenant.id, req.user.id, req.body);
-  res.status(201).json({ message: 'Invite sent' });
+  res.status(201).json({ message: 'Invite processed. If an account exists for that email, the person has been invited.' });
 }
 
 async function removeMember(req, res) {
@@ -92,6 +105,7 @@ module.exports = {
   login,
   refresh,
   logout,
+  logoutEverywhere,
   me,
   updateProfile,
   changePassword,

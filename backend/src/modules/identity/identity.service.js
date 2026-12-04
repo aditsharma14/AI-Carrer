@@ -1,11 +1,14 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
+const ms = require('ms');
+const mongoose = require('mongoose');
 const env = require('../../config/env');
 const logger = require('../../config/logger');
 const ApiError = require('../../lib/ApiError');
 const transaction = require('../../lib/transaction');
 const userRepository = require('./user.repository');
+const sessionRepository = require('./session.repository');
 const organizationRepository = require('./organization.repository');
 const membershipRepository = require('./membership.repository');
 const auditService = require('../audit/audit.service');
@@ -22,38 +25,55 @@ function hashToken(token) {
   return crypto.createHash('sha256').update(token).digest('hex');
 }
 
-function signAccessToken(user) {
-  return jwt.sign({ sub: String(user._id), email: user.email }, env.jwt.accessSecret, {
-    expiresIn: env.jwt.accessTtl,
-  });
+// Both tokens name the session (`sid`) they belong to. The access token carries no email
+// (SEC-06): it needs only who and which session. Every token is signed and, on the way
+// back in, verified with HS256 only (see auth.middleware.js and refreshTokens below).
+const SIGN_OPTIONS = { algorithm: 'HS256' };
+
+function signAccessToken(user, sessionId) {
+  return jwt.sign({ sub: String(user._id), sid: String(sessionId) }, env.jwt.accessSecret, { ...SIGN_OPTIONS, expiresIn: env.jwt.accessTtl });
 }
 
-function signRefreshToken(user) {
-  return jwt.sign({ sub: String(user._id) }, env.jwt.refreshSecret, { expiresIn: env.jwt.refreshTtl });
+// jti makes every refresh token unique even when two are signed in the same second;
+// without it a rotation could produce a token identical to the one it replaces.
+function signRefreshToken(user, sessionId) {
+  return jwt.sign({ sub: String(user._id), sid: String(sessionId), jti: crypto.randomUUID() }, env.jwt.refreshSecret, { ...SIGN_OPTIONS, expiresIn: env.jwt.refreshTtl });
 }
 
-async function issueTokenPair(user, { session } = {}) {
-  const accessToken = signAccessToken(user);
-  const refreshToken = signRefreshToken(user);
-  // Rotation: every issued refresh token immediately overwrites the
-  // previous hash. A stolen-but-unused refresh token becomes worthless the
-  // moment the real client refreshes, because the hash it would present no
-  // longer matches anything stored.
-  await userRepository.setRefreshTokenHash(user._id, hashToken(refreshToken), { session });
-  return { accessToken, refreshToken };
+const refreshExpiry = () => new Date(Date.now() + ms(env.jwt.refreshTtl));
+const labelOf = (deviceLabel) => String(deviceLabel || '').slice(0, 120);
+
+// Signs a person in on one device: a new Session (its own family) plus the first token pair.
+// Several devices can be signed in at once, each with its own session.
+async function startSession(user, { deviceLabel } = {}, { session } = {}) {
+  const sessionId = new mongoose.Types.ObjectId();
+  const refreshToken = signRefreshToken(user, sessionId);
+  await sessionRepository.create(
+    { _id: sessionId, userId: user._id, familyId: crypto.randomUUID(), tokenHash: hashToken(refreshToken), deviceLabel: labelOf(deviceLabel), expiresAt: refreshExpiry() },
+    { session }
+  );
+  return { accessToken: signAccessToken(user, sessionId), refreshToken };
 }
 
 function toPublicUser(user) {
   return { id: String(user._id), name: user.name, email: user.email };
 }
 
+// A real bcrypt hash (cost 12, of a throwaway string) to compare against when the email is
+// unknown, so a login attempt costs the same whether or not the account exists (AUTH-02).
+// Without it an unknown email returns in microseconds and a known one in about 400 ms.
+const DUMMY_PASSWORD_HASH = '$2b$12$QZ.7TBHuUURMULTGtVuCD.FVYPqbHhOFvsbbQMrBaUVVlkvmCQqs2';
+
 // ---- auth -------------------------------------------------------------------
 
-async function signup({ name, email, password, organizationName, role }) {
-  const existing = await userRepository.existsByEmail(email);
-  if (existing) throw ApiError.conflict('An account with this email already exists');
-
+async function signup({ name, email, password, organizationName, role }, context = {}) {
+  // Hash first, whether or not the email is taken, so a taken email costs the same time
+  // as a new one. The refusal below is as generic as it can be, but a 409 versus a 201
+  // still tells a caller the address is taken: closing that fully needs an email
+  // verification step (finding AUTH-01), which does not exist yet.
   const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
+  const existing = await userRepository.existsByEmail(email);
+  if (existing) throw ApiError.conflict('We could not create an account with these details. If you already have an account, sign in instead.');
 
   // Signing up always creates the user's own organization — for an
   // org_admin that's their company's hiring workspace; for a seeker it's a
@@ -61,53 +81,79 @@ async function signup({ name, email, password, organizationName, role }) {
   // every document in the system tenant-scoped with no "users without an
   // org" special case threaded through the rest of the app.
   //
-  // All four writes (user, organization, membership, refresh-token hash) commit
-  // together or not at all (DATA-03): before this, a failure after the user was
-  // saved left an account with no organization, which could never sign in to
-  // anything and could not sign up again.
+  // All the writes (user, organization, membership, session) commit together or not at
+  // all (DATA-03): before this, a failure after the user was saved left an account with
+  // no organization, which could never sign in to anything and could not sign up again.
   return transaction.run(async (session) => {
     const user = await userRepository.create({ name, email, passwordHash }, { session });
     const organization = await organizationRepository.create({ name: organizationName }, { session });
     await membershipRepository.create({ orgId: organization._id, userId: user._id, role }, { session });
 
-    const tokens = await issueTokenPair(user, { session });
+    const tokens = await startSession(user, context, { session });
     return { user: toPublicUser(user), ...tokens };
   });
 }
 
-async function login({ email, password }) {
+async function login({ email, password }, context = {}) {
   const user = await userRepository.findByEmail(email);
-  if (!user) throw ApiError.unauthorized('Invalid email or password');
+  // One bcrypt comparison either way, and one message either way.
+  const passwordMatches = await bcrypt.compare(password, user ? user.passwordHash : DUMMY_PASSWORD_HASH);
+  if (!user || !passwordMatches) throw ApiError.unauthorized('Invalid email or password');
 
-  const passwordMatches = await bcrypt.compare(password, user.passwordHash);
-  if (!passwordMatches) throw ApiError.unauthorized('Invalid email or password');
-
-  const tokens = await issueTokenPair(user);
+  const tokens = await startSession(user, context);
   return { user: toPublicUser(user), ...tokens };
 }
 
-async function refreshTokens(refreshToken) {
+// Refresh rotates the token inside its session's family. A token that verifies but no
+// longer matches the session's current hash was already rotated away: it is being replayed,
+// by a thief or by a stale copy, so the WHOLE family is revoked and whoever holds any of its
+// tokens, the real owner included, must sign in again. Reuse is rare and the cost is one
+// sign-in; the alternative is letting a stolen token keep working.
+async function refreshTokens(refreshToken, context = {}) {
   if (!refreshToken) throw ApiError.unauthorized('Missing refresh token');
 
   let payload;
   try {
-    payload = jwt.verify(refreshToken, env.jwt.refreshSecret);
+    payload = jwt.verify(refreshToken, env.jwt.refreshSecret, { algorithms: ['HS256'] });
   } catch {
     throw ApiError.unauthorized('Invalid or expired refresh token');
   }
+  // A token from before sessions existed names no session: its owner signs in once more.
+  if (!payload.sid) throw ApiError.unauthorized('Please sign in again');
 
-  const user = await userRepository.findById(payload.sub);
-  if (!user || user.refreshTokenHash !== hashToken(refreshToken)) {
-    // Hash mismatch means this token was already rotated away (reused) or
-    // the user logged out — either way, it's no longer valid.
+  const stored = await sessionRepository.findById(payload.sid);
+  if (!stored || stored.revokedAt || String(stored.userId) !== String(payload.sub)) {
     throw ApiError.unauthorized('Refresh token has been revoked');
   }
 
-  return issueTokenPair(user);
+  const presented = hashToken(refreshToken);
+  const revokeFamily = async (reason) => {
+    await sessionRepository.revokeFamily(stored.familyId);
+    logger.warn(`refresh token ${reason}; the whole session family was revoked`, { userId: String(stored.userId), familyId: stored.familyId });
+    throw ApiError.unauthorized('Refresh token has been revoked');
+  };
+
+  if (stored.tokenHash !== presented) return revokeFamily('was reused after rotation');
+
+  const user = await userRepository.findById(payload.sub);
+  if (!user) throw ApiError.unauthorized('Refresh token has been revoked');
+
+  const next = signRefreshToken(user, stored._id);
+  const rotated = await sessionRepository.rotate(stored._id, presented, hashToken(next), refreshExpiry());
+  // Lost a race with another use of the same token: that is reuse too.
+  if (!rotated) return revokeFamily('was presented twice at once');
+
+  return { accessToken: signAccessToken(user, stored._id), refreshToken: next };
 }
 
-async function logout(userId) {
-  await userRepository.setRefreshTokenHash(userId, null);
+// Signs out the device this access token belongs to, and only that one.
+async function logout(userId, sessionId) {
+  if (sessionId) await sessionRepository.revokeOne(sessionId, userId);
+}
+
+// "Log out everywhere": every device of this user.
+async function logoutEverywhere(userId) {
+  await sessionRepository.revokeAllForUser(userId);
 }
 
 async function getMe(userId) {
@@ -134,6 +180,9 @@ async function changePassword(userId, { currentPassword, newPassword }) {
 
   const passwordHash = await bcrypt.hash(newPassword, BCRYPT_COST);
   await userRepository.updateById(userId, { passwordHash });
+  // Whoever held a session before may not be the person who just changed the password,
+  // so every session ends, this device's included: all of them sign in again (SEC-02).
+  await sessionRepository.revokeAllForUser(userId);
 }
 
 // ---- organization -----------------------------------------------------------
@@ -175,13 +224,12 @@ async function listMembers(orgId) {
 
 async function inviteMember(orgId, invitedByUserId, { email, role }) {
   const invitee = await userRepository.findByEmail(email);
-  // Scope limit, called out deliberately rather than silently half-built:
-  // this requires the invitee to already have an account. They are emailed a
-  // link to sign in and accept. Inviting someone with NO account (a signup link
-  // carrying a single-use token) is still to do, now that email delivery exists.
-  if (!invitee) {
-    throw ApiError.badRequest('No account found for this email — ask them to sign up first, then invite them.');
-  }
+  // Scope limit, called out deliberately: an invite only takes effect for someone who
+  // already has an account. For an address with no account the answer is the SAME as for one
+  // that has (AUTH-02), so the invite form cannot be used to find out who is registered;
+  // nothing is created and nothing is sent. Inviting someone with NO account (a signup link
+  // carrying a single-use token) is still to do.
+  if (!invitee) return;
 
   const existingMembership = await membershipRepository.findByOrgAndUser(orgId, invitee._id);
   if (existingMembership) throw ApiError.conflict('This person is already a member of this organization');
@@ -216,6 +264,7 @@ module.exports = {
   login,
   refreshTokens,
   logout,
+  logoutEverywhere,
   getMe,
   updateProfile,
   changePassword,

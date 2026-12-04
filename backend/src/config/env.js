@@ -133,7 +133,8 @@ module.exports = {
 
   // Refresh-token cookie. Use COOKIE_SAMESITE=none when the web app and the API
   // are on different sites; the default suits a shared parent domain.
-  cookie: { sameSite: parseSameSite(process.env.COOKIE_SAMESITE, process.env.NODE_ENV || 'development') },
+  // path: the refresh cookie is sent only to the auth routes, not to every API call.
+  cookie: { path: process.env.COOKIE_PATH || '/api/v1/auth', sameSite: parseSameSite(process.env.COOKIE_SAMESITE, process.env.NODE_ENV || 'development') },
 
   // Outbound email. 'log' (default) sends nothing; 'smtp' delivers via SMTP_URL.
   email: buildEmailConfig(),
@@ -147,6 +148,11 @@ module.exports = {
   // How long an HTTP request waits to put a job on the queue before answering
   // 503 (OPS-01). Without a bound, a Redis outage leaves every request that
   // starts background work waiting forever.
+  session: {
+    // See modules/identity/sessionCache.js. 0 disables the cache (the default under test).
+    cacheTtlMs: process.env.SESSION_CACHE_TTL_MS !== undefined ? Number(process.env.SESSION_CACHE_TTL_MS) : process.env.NODE_ENV === 'test' ? 0 : 10_000,
+  },
+
   tenant: {
     // See modules/identity/membershipCache.js. 0 disables the cache (the default under test).
     cacheTtlMs: process.env.TENANT_CACHE_TTL_MS !== undefined ? Number(process.env.TENANT_CACHE_TTL_MS) : process.env.NODE_ENV === 'test' ? 0 : 10_000,

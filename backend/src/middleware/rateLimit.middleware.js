@@ -19,7 +19,7 @@ function keyGenerator(req) {
 }
 
 const TIERS = {
-  auth: { windowMs: 15 * 60 * 1000, limit: 20 }, // brute-force defense on login/signup
+  auth: { windowMs: 15 * 60 * 1000, limit: Number(process.env.RATE_LIMIT_AUTH_MAX) || 20 }, // brute-force defense on login/signup
   aiHeavy: { windowMs: 60 * 1000, limit: 10 }, // cost control on AI-calling routes
   general: { windowMs: 60 * 1000, limit: 120 },
 };

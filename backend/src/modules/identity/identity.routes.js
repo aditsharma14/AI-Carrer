@@ -6,6 +6,7 @@ const { selfScope, publicRoute } = require('../../middleware/policy');
 const rateLimitTier = require('../../middleware/rateLimit.middleware');
 const validate = require('../../middleware/validate.middleware');
 const { requirePermission } = require('../../middleware/rbac.middleware');
+const { requireCustomHeader } = require('../../middleware/csrf.middleware');
 const identityController = require('./identity.controller');
 const {
   signupSchema,
@@ -21,9 +22,10 @@ const router = express.Router();
 // --- auth: no authenticate() needed yet, this IS how a session begins ------
 router.post('/auth/signup', rateLimitTier('auth'), publicRoute('this is how a session begins: no session exists yet'), validate(signupSchema), asyncHandler(identityController.signup));
 router.post('/auth/login', rateLimitTier('auth'), publicRoute('this is how a session begins: no session exists yet'), validate(loginSchema), asyncHandler(identityController.login));
-router.post('/auth/refresh', rateLimitTier('auth'), publicRoute('this is how a session begins: no session exists yet'), asyncHandler(identityController.refresh));
+router.post('/auth/refresh', rateLimitTier('auth'), publicRoute('this is how a session begins: no session exists yet'), requireCustomHeader, asyncHandler(identityController.refresh));
 
-router.post('/auth/logout', authenticate, selfScope("the caller's own account"), asyncHandler(identityController.logout));
+router.post('/auth/logout', authenticate, selfScope("the caller's own account"), requireCustomHeader, asyncHandler(identityController.logout));
+router.post('/auth/logout-all', authenticate, selfScope("the caller's own account"), requireCustomHeader, asyncHandler(identityController.logoutEverywhere));
 router.get('/auth/me', authenticate, selfScope("the caller's own account"), asyncHandler(identityController.me));
 
 // --- profile -----------------------------------------------------------------
