@@ -250,7 +250,10 @@ describe('sessions, refresh tokens and sign-in hardening', () => {
 
       expect(known.status).toBe(401);
       expect(unknown.status).toBe(401);
-      expect(unknown.body).toEqual(known.body);
+      // requestId is unique per request by design; everything else must match.
+      const { requestId: _a, ...knownBody } = known.body;
+      const { requestId: _b, ...unknownBody } = unknown.body;
+      expect(unknownBody).toEqual(knownBody);
     });
 
     it('and takes about as long: medians within a generous band (bcrypt is run for both)', async () => {
