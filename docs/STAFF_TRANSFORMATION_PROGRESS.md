@@ -22,8 +22,8 @@ The standard is not lower for audit and documentation tasks; it is different, be
 | --- | --- | --- |
 | Phase 0 audit completion | **COMPLETED** (evidence reproducible from `docs/audit-evidence/`) | Already met |
 | Phase 0 approval | **APPROVED WITH CONDITIONS** (2026-11-25, by the user); see [`PHASE_0_APPROVAL_REVIEW.md`](PHASE_0_APPROVAL_REVIEW.md). Conditions: commit the governance documents and evidence; correct `GAP_ANALYSIS.md`; record D1; keep TEN-01 and TEN-02 open until real-MongoDB and tenant-isolation tests pass; preserve all P0 gates and dependencies | Met once the documentation commit is reviewed and made |
-| Authorization to start Phase 1 | **GRANTED FOR M1.0, M1.1 and M1.3** (all merged to `main`, 2026-12-04); **M1.2 authorized for the next session (2026-12-04)**; M1.4a, M1.4b, M1.5, M1.6 NOT AUTHORIZED. Landing mode: direct to `main`, merge commits, no pull requests | A separate explicit authorization per milestone |
-| Phase 1 completion | **IN PROGRESS** (M1.0 and M1.1 COMPLETED; M1.3 COMPLETED; M1.2 next, work in progress) | Every Phase 1 exit criterion met, with CI evidence |
+| Authorization to start Phase 1 | **GRANTED FOR M1.0, M1.1 and M1.3** (all merged to `main`, 2026-12-04); **M1.2 authorized and done (2026-12-04)**; M1.4a, M1.4b, M1.5, M1.6 NOT AUTHORIZED. Landing mode: direct to `main`, merge commits, no pull requests | A separate explicit authorization per milestone |
+| Phase 1 completion | **IN PROGRESS** (M1.0 and M1.1 COMPLETED; M1.3 COMPLETED; M1.2 COMPLETED) | Every Phase 1 exit criterion met, with CI evidence |
 | Production readiness | **NOT ASSESSED** | Phase 10; this programme does not claim it |
 
 ## Phase overview
@@ -118,7 +118,7 @@ The standard is not lower for audit and documentation tasks; it is different, be
 | --- | --- | --- |
 | M1.0 Integration harness | **COMPLETED** | Merged to `main` (PR #18, then PR #20). CI on `main`: run [46264011923](https://github.com/aditsharma14/AI-Carrer/actions/runs/46264011923) (push, `583fc71`), all five jobs green; integration job: 5 test files, 54 tests passed. See [`INTEGRATION_TESTING.md`](INTEGRATION_TESTING.md) |
 | M1.1 Tenant safety net (TEN-01, TEN-02, TEN-03) | **COMPLETED** | Merged to `main` (PR #19, then PR #20). TEN-01, TEN-02 and TEN-03 **CLOSED 2026-12-04** by CI on `main`: run [46264011923](https://github.com/aditsharma14/AI-Carrer/actions/runs/46264011923) and run [47279969816](https://github.com/aditsharma14/AI-Carrer/actions/runs/47279969816). Details below |
-| M1.2 UI/API contract (API-01, PROD-01) | NOT STARTED | Needs decision 2 |
+| M1.2 UI/API contract (API-01, PROD-01) | **COMPLETED** (2026-12-04) | Run [47285617547](https://github.com/aditsharma14/AI-Carrer/actions/runs/47285617547) green on `main` (head `cbcd1ea`). Journey test, contract test (0 unmatched) and all five jobs passed |
 | M1.3 Fast security and resilience fixes (SEC-01, SEC-03, OPS-01, plus API-04, SEC-07, API-05, API-06, PROD-04) | **COMPLETED** (2026-12-04) | Merged (`98c55bf`). The three gaps were closed by new tests that ran green on `main`: run [47281981341](https://github.com/aditsharma14/AI-Carrer/actions/runs/47281981341) (head `f253271`), all five jobs. See the M1.3 section |
 | M1.4a Atomic multi-write operations (DATA-03) | NOT STARTED | Needs M1.1 and a replica set from M1.0 |
 | M1.4b Job lifecycle (JOB-01) | NOT STARTED | Needs M1.4a |
@@ -172,6 +172,17 @@ The standard is not lower for audit and documentation tasks; it is different, be
 - **Finding status:** OPS-01, API-04 and PROD-04 closed by the tests above. SEC-01, SEC-03, SEC-07, API-05 and API-06 are closed by their unit tests, which run in the `Backend tests` job on `main` (280 of 280, same run); the milestone's own rule asked for no more than that for them.
 - **Next steps:** M1.2.
 
+### Milestone M1.2: UI/API contract (API-01, PROD-01)
+- **Type:** B (implementation)
+- **Status:** COMPLETED (2026-12-04). Landed directly on `main`; CI run [47285617547](https://github.com/aditsharma14/AI-Carrer/actions/runs/47285617547) (head `cbcd1ea`) green on all five jobs. An earlier run, 47285149783, failed on the journey test and was fixed forward (see below).
+- **Commits (all aditsharma14):** `8af9b50` resume PATCH/DELETE; `585e271` pipeline status; `0199469` job `status` fix; `8269d79` journey and contract tests; `0e12e1a` frontend resume upload/create/edit/delete; `48ee89f` coach route and nav; `d0d93bb` recruiter pipeline control; `2c92296` Apply button; `cbcd1ea` matching with no file text.
+- **What changed:** PATCH `/resumes/:id` writes a new ResumeVersion (title-only edits write none; 409 while parsing). DELETE returns 409 while an application points at the resume. PATCH `/jobs/:jobId/applications/:applicationId/status` follows a transition map (applied to screening or rejected, screening to interviewing or rejected, interviewing to offered or rejected, offered to hired or rejected; hired and rejected are final), compare-and-set, with `statusHistory` and an `application.status_changed` audit entry, behind `candidate:*`. The ranked list and candidate detail now carry `applicationId` and `status`. Frontend: upload posts `/resumes/upload` (field `resume`), manual create posts `/resumes`, edit and two-step delete, Apply button (applied, 409 and no-resume states), the `/app/coach` route and nav entry, and a status control on the recruiter views.
+- **Defects found on the way:** POST `/jobs` dropped `status`, so every job was a draft (fixed `0199469`); a resume with no file text gave a 500 in matching because `rawText` was null (fixed `cbcd1ea`, `resumeTextForMatching`); `CoachingChatPage.jsx` was a 0-byte file (written, now tested).
+- **Tests (CI run above):** integration job `Test Files  9 passed (9)`, `Tests  101 passed (101)`, including `journey.test.js` (9), `pipeline.test.js` (19), `resumeEdit.test.js` (13); Redis-down step 1 file, 5 tests; backend unit 40 files, 319 tests (includes `uiApiContract.test.js`, which walks the real route table: 0 unmatched frontend calls); frontend 14 files, 65 tests, lint 0 errors, build OK. Local before push: backend 319, frontend 65, `eval:check` no regressions, governance check exit 0. Afterwards a `CoachingChatPage` test file was added (6 tests; frontend now 15 files, 71 tests locally).
+- **Finding status:** API-01 and PROD-01 closed by the contract test, the journey test and the coach page test, green in CI on `main`.
+- **Known limitations:** integration tests ran only in CI, never locally. Whether the seeker already applied is learned only on click (no endpoint to ask first). The frontend pipeline map is a copy, guarded by a backend test. `hiring_manager` cannot change statuses (no `candidate:*`), by design. The UI was not exercised in a browser; it is covered by unit tests and the build.
+- **Next steps:** M1.4a.
+
 Phases 2 to 10 have no tasks recorded yet; they are added when the preceding phase exits.
 
 ---
@@ -201,6 +212,7 @@ Recorded so progress can be measured against something real.
 | Date | Change |
 | --- | --- |
 | 2026-12-04 | `m1.3-fast-fixes` merged into `main` with a merge commit (`98c55bf`, after fast-forwarding local `main` to `origin/main` `583fc71`); PR #22 shows MERGED; CI run [47279969816](https://github.com/aditsharma14/AI-Carrer/actions/runs/47279969816) green. M1.0 and M1.1 marked COMPLETED; TEN-01, TEN-02, TEN-03 closed on the evidence of runs [46264011923](https://github.com/aditsharma14/AI-Carrer/actions/runs/46264011923) and [47279969816](https://github.com/aditsharma14/AI-Carrer/actions/runs/47279969816). M1.3 stays VERIFICATION REQUIRED, no finding closed. M1.2 authorized for the next session |
+| 2026-12-04 | M1.2 landed on `main` (`8af9b50` to `cbcd1ea`); CI run [47285617547](https://github.com/aditsharma14/AI-Carrer/actions/runs/47285617547) green, including the journey test; API-01 and PROD-01 closed; M1.2 marked COMPLETED |
 | 2026-12-04 | M1.3 test gaps closed (Redis-down, validator and landing-page tests, `ead2382`, `f20e7fb`, `a0a9588`, `f253271`); CI run [47281981341](https://github.com/aditsharma14/AI-Carrer/actions/runs/47281981341) green on `main`; M1.3 marked COMPLETED; stale TEN-01/TEN-02 sentence under the milestone table corrected |
 | 2026-11-29 | D2 and D3 decided (accept the recommendations); M1.3 authorized to run before M1.2; six findings added (53 total); M1.3 started on a local branch |
 | 2026-11-29 | M1.1 authorized (local commits only) and implemented on `m1.1-tenant-safety-net`: plugin fixed for Mongoose 9, bulk/insertMany/aggregate guards, populate scoped, M1.0 test transition done, isolation matrix added. Unit suite 228 passing; integration tests not executed locally. TEN-01 and TEN-02 OPEN, VERIFICATION REQUIRED. M1.0 row corrected: PR #18 is open with CI green on `fb839b5` (it said "local, not pushed") |
