@@ -187,7 +187,7 @@ jobs:
             done
             echo "$headers" | grep -qi "frame-ancestors 'none'" || { echo "CSP lacks frame-ancestors on $path"; exit 1; }
             echo "$headers" | grep -qi "connect-src 'self' http://localhost:4000" || { echo "CSP lacks the API origin on $path"; exit 1; }
-            echo "$headers" | grep -q "__API_ORIGIN__" && { echo "unrendered placeholder on $path"; exit 1; }
+            if echo "$headers" | grep -q "__API_ORIGIN__"; then echo "unrendered placeholder on $path"; exit 1; fi
           done
       - name: Graceful shutdown finishes cleanly
         run: |

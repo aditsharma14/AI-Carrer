@@ -37,6 +37,13 @@ describe('rate limits are shared across API instances (SEC-04)', () => {
   let a;
   let b;
   beforeAll(async () => {
+    // The cache connection connects lazily and, by design, refuses commands until it is
+    // ready (the limiter then fails open). Wait for it so the first requests are counted.
+    for (let i = 0; i < 100 && cacheConnection.status !== 'ready'; i += 1) {
+      if (cacheConnection.status === 'wait') cacheConnection.connect().catch(() => {});
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    expect(cacheConnection.status).toBe('ready');
     a = await startInstance();
     b = await startInstance();
   });
