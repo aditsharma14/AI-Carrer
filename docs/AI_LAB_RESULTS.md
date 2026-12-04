@@ -7,7 +7,7 @@ Setup and commands: [ai-lab/README.md](../ai-lab/README.md).
 
 ## 1. Retrieval: which differences between methods are real
 
-**Data.** `2026-12-04T15-47-52-047Z__stub__stub__ollama__nomic_embed_text.json`: embeddings `ollama (nomic-embed-text)`; 28 queries over 14 jobs (two queries per job).
+**Data.** `retrieval-2026-12-04-ollama-nomic-embed-text.json`: embeddings `ollama (nomic-embed-text)`; 28 queries over 14 jobs (two queries per job).
 
 **Method.** Per-query metrics for five methods (keyword, tf-idf, BM25, embeddings, hybrid). Each method's mean carries a 95% cluster-bootstrap
 interval (10,000 resamples of whole jobs, because the two queries of one job are not independent). Every pair of methods is compared with a

@@ -75,7 +75,7 @@ AI_LAB_SCORES=data/pair-scores.ollama.json python -m jupyter nbconvert --to note
 python -m ai_lab.render
 ```
 
-Notebook 01 analyses the newest committed retrieval result that used a real embedding model (`backend/eval/results`).
+Notebook 01 analyses the newest committed retrieval measurement that used a real embedding model (`docs/measurements/retrieval-*.json`).
 
 ## Environment variables
 

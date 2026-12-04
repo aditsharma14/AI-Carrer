@@ -9,7 +9,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 LAB = REPO / "ai-lab"
 EVAL_DATA = REPO / "backend" / "eval" / "data"
-EVAL_RESULTS = REPO / "backend" / "eval" / "results"
+# Committed measurements (backend/eval/results is git-ignored scratch space; a run worth keeping is copied here)
+MEASUREMENTS = REPO / "docs" / "measurements"
 RELEVANT_GRADE = 2  # grade >= 2 counts as a real fit, as everywhere else in the project
 
 
@@ -56,13 +57,13 @@ def load_result(path):
 
 
 def latest_retrieval_result(real_embeddings=True):
-    """The newest committed eval result that has a retrieval section.
+    """The newest committed retrieval measurement (docs/measurements/retrieval-*.json).
 
     With real_embeddings (default) only runs whose embedding provider was not the stub count, because
     the stub's vectors carry no meaning and its embedding rows are not evidence about anything.
     """
     best = None
-    for path in sorted(EVAL_RESULTS.glob("*.json")):
+    for path in sorted(MEASUREMENTS.glob("retrieval-*.json")):
         result = load_result(path)
         if "retrieval" not in result:
             continue
@@ -70,5 +71,5 @@ def latest_retrieval_result(real_embeddings=True):
             continue
         best = path, result
     if best is None:
-        raise FileNotFoundError("no retrieval result with real embeddings in backend/eval/results")
+        raise FileNotFoundError("no committed retrieval measurement with real embeddings in docs/measurements")
     return best
