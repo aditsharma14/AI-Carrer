@@ -6,6 +6,7 @@ const matchingRepository = require('../../modules/matching/matching.repository')
 const jobMatcherService = require('../../ai/services/jobMatcher.service');
 const notificationService = require('../../modules/notifications/notification.service');
 const { enqueueAiJob, QUEUE_NAMES } = require('../queues');
+const { resumeTextForMatching } = require('../../modules/matching/resumeText');
 const logger = require('../../config/logger');
 
 // Invoked by queue/workers/aiWorker.js for a 'job-matching' job — the other
@@ -29,7 +30,7 @@ module.exports = async function processJobMatchingJob(job) {
         return {
           applicationId: String(application._id),
           candidateUserId: application.candidateUserId,
-          resumeText: resume?.currentVersionId?.rawText || '',
+          resumeText: resumeTextForMatching(resume?.currentVersionId),
           resumeSkills: resume?.currentVersionId?.structuredData.skills || [],
         };
       })

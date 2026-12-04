@@ -3,6 +3,7 @@ const applicationRepository = require('../jobs/application.repository');
 const jobRepository = require('../jobs/job.repository');
 const resumeRepository = require('../resumes/resume.repository');
 const userRepository = require('../identity/user.repository');
+const { resumeTextForMatching } = require('./resumeText');
 const ApiError = require('../../lib/ApiError');
 const { withCache } = require('../../ai/cache/aiCache');
 const jobMatcherService = require('../../ai/services/jobMatcher.service');
@@ -47,7 +48,8 @@ async function scoreJobForResume(job, resume) {
       jobTitle: job.title,
       jobDescription: job.description || job.title,
       jobSkills: job.requirements?.skills || [],
-      resumeText: resume.currentVersionId.rawText,
+      // rawText is null for a resume built or edited by hand; embedding null crashed this route.
+      resumeText: resumeTextForMatching(resume.currentVersionId),
       resumeSkills: resume.currentVersionId.structuredData.skills,
     })
   );
