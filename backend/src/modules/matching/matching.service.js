@@ -174,7 +174,7 @@ async function getCandidateDetail(orgId, jobId, candidateUserId, actorUserId) {
 // The one genuinely expensive per-candidate call in this module, and it's
 // strictly on-demand (one recruiter click) — cached by resumeVersionId+jobId
 // so re-opening the same candidate never re-bills the provider.
-async function generateCandidateSummary(orgId, jobId, candidateUserId) {
+async function generateCandidateSummary(orgId, jobId, candidateUserId, actorUserId) {
   const application = await applicationRepository.findByJobAndCandidateScoped(orgId, jobId, candidateUserId);
   if (!application) throw ApiError.notFound('Candidate');
 
@@ -186,6 +186,8 @@ async function generateCandidateSummary(orgId, jobId, candidateUserId) {
   const cacheKey = `candidate-summary:${jobId}:${application.resumeId}`;
   const summary = await withCache(cacheKey, CANDIDATE_SUMMARY_CACHE_TTL_SECONDS, () =>
     hiringAgent.summarizeCandidate({
+      orgId,
+      userId: actorUserId,
       candidateProfile: { name: candidateUser?.name ?? FORMER_CANDIDATE_NAME },
       matchResult: { score: matchResult.score, matchedSkills: matchResult.matchedSkills, gapSkills: matchResult.gapSkills },
       candidateOrgId: application.candidateOrgId,

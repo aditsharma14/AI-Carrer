@@ -18,7 +18,7 @@ const CANDIDATE_SUMMARY_CACHE_TTL_SECONDS = 60 * 60 * 24;
 // Invoked by queue/workers/aiWorker.js for a 'candidate-ranking' job, always
 // chained from jobMatching.processor.js (see its header comment) — never
 // triggered directly by a user action.
-module.exports = runAiJob(QUEUE_NAMES.CANDIDATE_RANKING, async ({ orgId, jobId }) => {
+module.exports = runAiJob(QUEUE_NAMES.CANDIDATE_RANKING, async ({ orgId, jobId, createdBy }) => {
   const matchResults = await matchingRepository.listByJob(orgId, jobId);
   const ranked = candidateRankerService.rankByScore(matchResults);
   await matchingRepository.setRanks(orgId, jobId, ranked.map((r) => r.applicationId));
@@ -34,6 +34,8 @@ module.exports = runAiJob(QUEUE_NAMES.CANDIDATE_RANKING, async ({ orgId, jobId }
     try {
       await withCache(cacheKey, CANDIDATE_SUMMARY_CACHE_TTL_SECONDS, () =>
         hiringAgent.summarizeCandidate({
+          orgId,
+          userId: createdBy,
           candidateProfile: { name: candidateUser.name },
           matchResult: { score: result.score, matchedSkills: result.matchedSkills, gapSkills: result.gapSkills },
           candidateOrgId: application.candidateOrgId,

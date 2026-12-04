@@ -33,7 +33,7 @@ async function getCandidate(req, res) {
 }
 
 async function generateCandidateSummary(req, res) {
-  const result = await matchingService.generateCandidateSummary(req.tenant.id, req.params.jobId, req.params.candidateId);
+  const result = await matchingService.generateCandidateSummary(req.tenant.id, req.params.jobId, req.params.candidateId, req.user.id);
   res.status(200).json(result);
 }
 

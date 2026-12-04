@@ -3,7 +3,10 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const aiClient = require('../src/ai/client/aiClient');
-const { runAgentStep } = require('../src/ai/agents/agentOrchestrator');
+const { runAgent } = require('../src/ai/runtime/runtime');
+const { defineTool } = require('../src/ai/runtime/tool');
+const { createMemoryStore } = require('../src/ai/runtime/memoryStore');
+const { z } = require('zod');
 
 describe('aiClient.complete (stub provider)', () => {
   it('returns mock output that matches the schema', async () => {
@@ -31,40 +34,49 @@ describe('aiClient.complete (stub provider)', () => {
   });
 });
 
-describe('runAgentStep', () => {
+describe('the agent runtime over the real aiClient (stub provider)', () => {
+  const ctx = { orgId: 'o1', userId: 'u1', role: 'seeker' };
+  const run = (agent, options = {}) => runAgent({ agent, input: {}, ctx, options: { store: createMemoryStore(), ...options } });
+
   it('runs a tool, then answers from its result', async () => {
     let handlerCalls = 0;
-    const { reply, roundsUsed } = await runAgentStep({
-      promptVersion: 'careerCoach.v2',
-      buildMessages: () => [],
-      tools: {
-        getLatestSkillGap: {
-          description: 'd',
-          handler: async () => {
-            handlerCalls++;
-            return { gaps: ['docker'] };
-          },
-        },
+    const tool = defineTool({
+      name: 'getLatestSkillGap',
+      description: 'd',
+      permission: 'coaching:read',
+      output: z.object({ gaps: z.array(z.string()) }),
+      handler: async () => {
+        handlerCalls++;
+        return { gaps: ['docker'] };
       },
-      mock: (toolResult) =>
-        toolResult
-          ? { reply: `learn ${toolResult.gaps[0]}`, toolCall: null }
-          : { reply: null, toolCall: { name: 'getLatestSkillGap', args: {} } },
     });
+    const agent = {
+      name: 't',
+      tools: [tool],
+      build: () => ({
+        promptVersion: 'careerCoach.v2',
+        buildMessages: () => [],
+        mock: (toolResult) =>
+          toolResult
+            ? { reply: `learn ${toolResult.gaps[0]}`, toolCall: null }
+            : { reply: null, toolCall: { name: 'getLatestSkillGap', args: {} } },
+      }),
+    };
+
+    const result = await run(agent);
 
     expect(handlerCalls).toBe(1);
-    expect(reply).toBe('learn docker');
-    expect(roundsUsed).toBe(2);
+    expect(result).toMatchObject({ status: 'completed', reason: 'answered', reply: 'learn docker' });
+    expect(result.usage.steps).toBe(2);
   });
 
   it('validates structured agent replies', async () => {
-    await expect(
-      runAgentStep({
-        promptVersion: 'learningRecommender.v2',
-        buildMessages: () => [],
-        mock: () => ({ reply: { items: [{ skill: 'sql' }] }, toolCall: null }),
-      })
-    ).rejects.toBeInstanceOf(aiClient.AiOutputError);
+    const agent = {
+      name: 't',
+      tools: [],
+      build: () => ({ promptVersion: 'learningRecommender.v2', buildMessages: () => [], mock: () => ({ reply: { items: [{ skill: 'sql' }] }, toolCall: null }) }),
+    };
+    await expect(run(agent)).rejects.toBeInstanceOf(aiClient.AiOutputError);
   });
 });
 

@@ -20,4 +20,12 @@ router.get(
   asyncHandler(learningController.getRecommendations)
 );
 
+router.post(
+  '/learning/plans',
+  authenticate,
+  resolveTenant(), selfScope("the caller's own learning data; scoped to the caller in the service"),
+  rateLimitTier('aiHeavy'),
+  asyncHandler(learningController.proposePlan)
+);
+
 module.exports = router;

@@ -89,7 +89,8 @@ module.exports = runAiJob(
           queueName: QUEUE_NAMES.CANDIDATE_RANKING,
           jobName: 'rank-candidates',
           createdBy,
-          payload: { jobId: String(jobId) },
+          // The ranking job's candidate summaries are produced for this user (agent run owner and role).
+          payload: { jobId: String(jobId), createdBy: String(createdBy) },
         });
       } catch (chainErr) {
         // Matching results are already saved; failing to kick off ranking is a

@@ -35,9 +35,19 @@ async function getRecommendations(orgId, userId, skillGapReportId) {
   return shapeRec(rec);
 }
 
+// A plan the user is asked to approve (AGT-01). The agent proposes the resources and asks to save
+// them; nothing is saved until the user approves through POST /agent-runs/:id/decision.
+// Returns the run: 'awaiting_approval' with the action described, or 'completed' if the model
+// answered without asking to save.
+async function proposePlan(orgId, userId, skillGapReportId) {
+  const report = await resolveSkillGapReport(orgId, userId, skillGapReportId);
+  const run = await learningAgent.proposePlan({ orgId, userId, targetRole: report.targetRole, gaps: report.gaps, skillGapReportId: report._id });
+  return { runId: run.runId, status: run.status, reason: run.reason, pending: run.pending || null, items: run.reply ? run.reply.items : null };
+}
+
 async function getLatest(orgId, userId) {
   const rec = await learningRepository.findLatestByUser(orgId, userId);
   return rec ? shapeRec(rec) : { items: [] };
 }
 
-module.exports = { getRecommendations, getLatest };
+module.exports = { getRecommendations, proposePlan, getLatest };

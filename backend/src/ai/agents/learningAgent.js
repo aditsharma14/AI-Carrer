@@ -1,31 +1,94 @@
-const { runAgentStep } = require('./agentOrchestrator');
+const { z } = require('zod');
+const { runAgent, resumeRun } = require('../runtime/runtime');
+const { defineTool } = require('../runtime/tool');
 const learningRecommenderService = require('../services/learningRecommender.service');
 const learningRepository = require('../../modules/learning/learning.repository');
 
-// One tool: the user's previously recommended resources, so a real provider
-// can avoid suggesting the exact same course twice in a row when the user
-// regenerates recommendations. Same shape as every other agent's tools here —
-// a repository read we already own.
-function buildTools(orgId, userId) {
-  return {
-    getPreviousRecommendations: {
-      description: "Fetch titles of resources previously recommended to this user, to avoid repeating them.",
-      handler: async () => {
-        const previous = await learningRepository.findLatestByUser(orgId, userId);
-        return previous ? previous.items.map((item) => item.title) : { message: 'No previous recommendations' };
-      },
-    },
-  };
-}
+// The user's previously recommended resources, so a real provider can avoid suggesting the same
+// course twice when the user regenerates.
+const getPreviousRecommendations = defineTool({
+  name: 'getPreviousRecommendations',
+  description: 'Fetch titles of resources previously recommended to this user, to avoid repeating them.',
+  permission: 'learning:read',
+  input: z.object({}),
+  output: z.union([z.array(z.string()), z.object({ message: z.string() })]),
+  handler: async (_args, ctx) => {
+    const previous = await learningRepository.findLatestByUser(ctx.orgId, ctx.userId);
+    return previous ? previous.items.map((item) => item.title) : { message: 'No previous recommendations' };
+  },
+});
 
-async function recommend({ orgId, userId, targetRole, gaps }) {
-  const { reply } = await runAgentStep({
+// The one WRITE tool in the product so far. It saves a learning plan, so it never runs on the
+// model's say-so: the run pauses as 'awaiting_approval' with the description below, and the write
+// happens only if the user approves it (POST /agent-runs/:id/decision). Which skill-gap report the
+// plan belongs to is a server-side binding, not an argument.
+const ITEM = z.object({
+  title: z.string().min(1).max(200),
+  provider: z.string().min(1).max(100),
+  skill: z.string().min(1).max(100),
+  url: z.string().max(500).regex(/^https?:\/\//i, 'must be an http(s) URL').nullable().optional(),
+});
+const saveLearningPlan = defineTool({
+  name: 'saveLearningPlan',
+  description: "Save the recommended resources as the user's learning plan. The user must approve this before anything is saved.",
+  permission: 'learning:save',
+  write: true,
+  input: z.object({ items: z.array(ITEM).min(1).max(20) }),
+  output: z.object({ saved: z.literal(true), planId: z.string(), count: z.number() }),
+  describe: ({ items }) => `Save a learning plan with ${items.length} resource${items.length === 1 ? '' : 's'}: ${items.map((i) => i.title).join('; ')}`,
+  handler: async ({ items }, ctx) => {
+    const rec = await learningRepository.create(ctx.orgId, ctx.userId, {
+      skillGapReportId: ctx.bindings.skillGapReportId,
+      items: items.map((i) => ({ ...i, url: i.url ?? null })),
+    });
+    return { saved: true, planId: String(rec._id), count: items.length };
+  },
+});
+
+const agent = {
+  name: 'learning',
+  tools: [getPreviousRecommendations],
+  build: ({ targetRole, gaps }) => ({
     promptVersion: 'learningRecommender.v2',
     buildMessages: (toolResult) => learningRecommenderService.buildMessages({ targetRole, gaps, toolResult }),
-    tools: buildTools(orgId, userId),
     mock: () => learningRecommenderService.mockReply({ gaps }),
-  });
-  return reply;
+    fallback: () => learningRecommenderService.mockReply({ gaps }).reply,
+  }),
+};
+
+// The same agent, offered the write tool. Resumable: its input is kept in the AgentRun so it can be
+// rebuilt when the user decides. In stub mode it proposes the plan straight away, so the
+// approval flow works end to end without a real model.
+const planAgent = {
+  name: 'learningPlan',
+  resumable: true,
+  tools: [getPreviousRecommendations, saveLearningPlan],
+  bindingsFrom: ({ skillGapReportId }) => ({ skillGapReportId }),
+  build: ({ targetRole, gaps }) => ({
+    promptVersion: 'learningRecommender.v2',
+    buildMessages: (toolResult) => learningRecommenderService.buildMessages({ targetRole, gaps, toolResult }),
+    mock: (toolResult) => {
+      const reply = learningRecommenderService.mockReply({ gaps }).reply;
+      if (toolResult === null) return { reply: null, toolCall: { name: 'saveLearningPlan', args: { items: reply.items } } };
+      return { reply, toolCall: null };
+    },
+    fallback: () => learningRecommenderService.mockReply({ gaps }).reply,
+  }),
+};
+
+async function recommend({ orgId, userId, targetRole, gaps }) {
+  const run = await runAgent({ agent, input: { targetRole, gaps }, ctx: { orgId, userId } });
+  return run.reply;
 }
 
-module.exports = { recommend };
+// Starts a plan run. Returns as soon as the run ends or pauses for approval.
+function proposePlan({ orgId, userId, targetRole, gaps, skillGapReportId }, options = {}) {
+  return runAgent({
+    agent: planAgent,
+    input: { targetRole, gaps, skillGapReportId: String(skillGapReportId) },
+    ctx: { orgId, userId },
+    options: { ...options, allowWrites: true },
+  });
+}
+
+module.exports = { recommend, proposePlan, agent, planAgent, resumeRun, tools: { getPreviousRecommendations, saveLearningPlan } };

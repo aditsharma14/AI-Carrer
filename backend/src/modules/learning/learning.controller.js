@@ -10,4 +10,9 @@ async function getLatest(req, res) {
   res.status(200).json(result);
 }
 
-module.exports = { getRecommendations, getLatest };
+async function proposePlan(req, res) {
+  const result = await learningService.proposePlan(req.tenant.id, req.user.id, req.body?.skillGapReportId);
+  res.status(200).json(result);
+}
+
+module.exports = { getRecommendations, proposePlan, getLatest };

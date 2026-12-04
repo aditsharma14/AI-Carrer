@@ -7,6 +7,7 @@ const matchingRoutes = require('../modules/matching/matching.routes');
 const jobRoutes = require('../modules/jobs/job.routes');
 const interviewRoutes = require('../modules/interview/interview.routes');
 const learningRoutes = require('../modules/learning/learning.routes');
+const agentRunRoutes = require('../modules/agentRuns/agentRun.routes');
 const analyticsRoutes = require('../modules/analytics/analytics.routes');
 const aiJobRoutes = require('../modules/aiJobs/aiJob.routes');
 
@@ -26,6 +27,7 @@ router.use(matchingRoutes);
 router.use(jobRoutes);
 router.use(interviewRoutes);
 router.use(learningRoutes);
+router.use(agentRunRoutes);
 router.use(analyticsRoutes);
 router.use(aiJobRoutes);
 
