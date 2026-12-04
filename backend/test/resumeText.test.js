@@ -6,8 +6,9 @@ const { resumeTextForMatching } = require('../src/modules/matching/resumeText');
 const matchingService = require('../src/modules/matching/matching.service');
 const jobRepository = require('../src/modules/jobs/job.repository');
 const resumeRepository = require('../src/modules/resumes/resume.repository');
-const jobMatcherService = require('../src/ai/services/jobMatcher.service');
-const aiCache = require('../src/ai/cache/aiCache');
+const vectorStore = require('../src/modules/retrieval/vectorStore.instance');
+const embeddingJobs = require('../src/modules/retrieval/embeddingJobs');
+const aiClient = require('../src/ai/client/aiClient');
 const { cacheConnection } = require('../src/config/redis');
 
 afterEach(() => vi.restoreAllMocks());
@@ -44,20 +45,23 @@ describe('resumeTextForMatching', () => {
 });
 
 describe('a seeker with a hand-built resume can see a job match (it used to be a 500)', () => {
-  it('getSeekerMatch passes text, not null, to the matcher', async () => {
-    vi.spyOn(jobRepository, 'findOpenByIdAnyOrg').mockResolvedValue({ _id: 'j1', title: 'React dev', description: 'react', requirements: { skills: ['react'] } });
+  it('getSeekerMatch scores a version with no file text, without any embedding call', async () => {
+    vi.spyOn(jobRepository, 'findOpenByIdAnyOrg').mockResolvedValue({ _id: 'j1', orgId: 'org9', createdBy: 'u9', title: 'React dev', description: 'react', requirements: { skills: ['react'] } });
     vi.spyOn(resumeRepository, 'listByOrgUser').mockResolvedValue({ items: [{ _id: 'r1' }] });
     vi.spyOn(resumeRepository, 'findByIdScoped').mockResolvedValue({ currentVersionId: { _id: 'v1', ...handBuilt } });
-    vi.spyOn(aiCache, 'withCache');
+    // No stored vectors yet: the score is keyword-only, and the missing embeddings are requested.
+    vi.spyOn(vectorStore, 'listChunks').mockResolvedValue([]);
+    vi.spyOn(embeddingJobs, 'requestResumeVersionEmbedding').mockResolvedValue();
+    vi.spyOn(embeddingJobs, 'requestJobEmbedding').mockResolvedValue();
     vi.spyOn(cacheConnection, 'get').mockResolvedValue(null);
     vi.spyOn(cacheConnection, 'set').mockResolvedValue('OK');
-    const match = vi.spyOn(jobMatcherService, 'matchResumeToJob').mockResolvedValue({ score: 80, matchedSkills: ['react'], gapSkills: [] });
+    const embed = vi.spyOn(aiClient, 'embed');
+    const embedMany = vi.spyOn(aiClient, 'embedMany');
 
     const result = await matchingService.getSeekerMatch('org1', 'user1', 'j1');
 
-    expect(result.matchScore).toBe(80);
-    const { resumeText } = match.mock.calls[0][0];
-    expect(typeof resumeText).toBe('string');
-    expect(resumeText).toContain('Skills: react, node.js');
+    expect(result).toMatchObject({ matchScore: 100, scoreMethod: 'keyword', matchedSkills: ['react'], gapSkills: [] });
+    expect(embed).not.toHaveBeenCalled();
+    expect(embedMany).not.toHaveBeenCalled();
   });
 });

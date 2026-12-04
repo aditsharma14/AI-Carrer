@@ -5,7 +5,9 @@ const resolveTenant = require('../../middleware/tenant.middleware');
 const { selfScope } = require('../../middleware/policy');
 const { requirePermission } = require('../../middleware/rbac.middleware');
 const rateLimitTier = require('../../middleware/rateLimit.middleware');
+const validate = require('../../middleware/validate.middleware');
 const matchingController = require('./matching.controller');
+const { searchCandidatesSchema } = require('./matching.validation');
 
 const router = express.Router();
 
@@ -35,6 +37,18 @@ router.get(
   resolveTenant(),
   requirePermission('candidate:view'),
   asyncHandler(matchingController.listCandidates)
+);
+// Literal path: must be registered before '/candidates/:candidateId' below, which would
+// otherwise take 'search' as a candidate id.
+router.get(
+  '/candidates/search',
+  authenticate,
+  resolveTenant(),
+  requirePermission('candidate:view'),
+  // 'general', not 'aiHeavy': one cached query embedding per distinct query, no model completion.
+  rateLimitTier('general'),
+  validate(searchCandidatesSchema),
+  asyncHandler(matchingController.searchCandidates)
 );
 router.get(
   '/candidates/:candidateId',

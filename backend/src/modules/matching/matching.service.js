@@ -4,15 +4,14 @@ const jobRepository = require('../jobs/job.repository');
 const resumeRepository = require('../resumes/resume.repository');
 const userRepository = require('../identity/user.repository');
 const auditService = require('../audit/audit.service');
-const { resumeTextForMatching } = require('./resumeText');
 const ApiError = require('../../lib/ApiError');
 const { withCache } = require('../../ai/cache/aiCache');
-const jobMatcherService = require('../../ai/services/jobMatcher.service');
+const { scoreJobsForResume } = require('../retrieval/seekerMatching');
+const { searchCandidates } = require('../retrieval/candidateSearch.service');
 const candidateRankerService = require('../../ai/services/candidateRanker.service');
 const hiringAgent = require('../../ai/agents/hiringAgent');
 const { enqueueAiJob, QUEUE_NAMES } = require('../../queue/queues');
 
-const SEEKER_MATCH_CACHE_TTL_SECONDS = 60 * 60; // 1 hour — resume content rarely changes minute to minute
 const CANDIDATE_SUMMARY_CACHE_TTL_SECONDS = 60 * 60 * 24; // 1 day — keyed by resumeVersionId+jobId below
 
 async function getOwnLatestResume(orgId, userId) {
@@ -42,61 +41,51 @@ async function triggerMatching(orgId, jobId, userId) {
   });
 }
 
-async function scoreJobForResume(job, resume) {
-  const cacheKey = `job-match:${job._id}:${resume.currentVersionId._id}`;
-  return withCache(cacheKey, SEEKER_MATCH_CACHE_TTL_SECONDS, () =>
-    jobMatcherService.matchResumeToJob({
-      jobTitle: job.title,
-      jobDescription: job.description || job.title,
-      jobSkills: job.requirements?.skills || [],
-      // rawText is null for a resume built or edited by hand; embedding null crashed this route.
-      resumeText: resumeTextForMatching(resume.currentVersionId),
-      resumeSkills: resume.currentVersionId.structuredData.skills,
-    })
-  );
-}
-
-// Synchronous — one job, one resume, cheap enough not to need the async-job
-// round trip (same reasoning as Resume Review and a coaching turn).
+// Synchronous — one job, one resume. Scored from the PERSISTED vectors of the resume and
+// the job (no embedding call); if either has none yet the score is keyword-only and says so
+// (`scoreMethod`), and the missing embedding is queued. See retrieval/seekerMatching.js.
 async function getSeekerMatch(candidateOrgId, candidateUserId, jobId) {
   const job = await jobRepository.findOpenByIdAnyOrg(jobId);
   if (!job) throw ApiError.notFound('Job');
 
   const resume = await getOwnLatestResume(candidateOrgId, candidateUserId);
-  const { score, matchedSkills, gapSkills } = await scoreJobForResume(job, resume);
+  const [scored] = await scoreJobsForResume({ resumeOrgId: candidateOrgId, resumeVersion: resume.currentVersionId, userId: candidateUserId, jobs: [job] });
 
   return {
     job: { title: job.title, location: job.location, description: job.description },
-    matchScore: score,
-    matchedSkills,
-    gapSkills,
+    matchScore: scored.score,
+    scoreMethod: scored.scoreMethod,
+    matchedSkills: scored.matchedSkills,
+    gapSkills: scored.gapSkills,
   };
 }
 
-// The seeker's job feed — cross-org by design (see job.repository.js). Each
-// page's jobs are scored against the seeker's own resume; scoreJobForResume's
-// per-job cache means revisiting the same page twice is nearly free. Flat
-// shape (not { job, ...match }) because JobCard.jsx renders this list and the
+// The seeker's job feed — cross-org by design (see job.repository.js). One page of jobs is
+// scored against the seeker's resume from stored vectors: reads only, no embedding call per
+// job (PERF-01). `degraded` is true when any job on the page only had a keyword score.
+// Flat shape (not { job, ...match }) because JobCard.jsx renders this list and the
 // recruiter's own job list with the same component.
 async function listSeekerMatches(candidateOrgId, candidateUserId, query) {
   const resume = await getOwnLatestResume(candidateOrgId, candidateUserId);
   const { items, nextCursor } = await jobRepository.listOpenAcrossOrgs(query);
 
-  const matches = await Promise.all(
-    items.map(async (job) => {
-      const { score } = await scoreJobForResume(job, resume);
-      return {
-        id: String(job._id),
-        title: job.title,
-        location: job.location,
-        status: job.status,
-        applicantCount: job.applicantCount,
-        matchScore: score,
-      };
-    })
-  );
+  const scored = await scoreJobsForResume({ resumeOrgId: candidateOrgId, resumeVersion: resume.currentVersionId, userId: candidateUserId, jobs: items });
+  const byJob = new Map(scored.map((s) => [s.jobId, s]));
 
-  return { items: matches, nextCursor };
+  const matches = items.map((job) => {
+    const result = byJob.get(String(job._id));
+    return {
+      id: String(job._id),
+      title: job.title,
+      location: job.location,
+      status: job.status,
+      applicantCount: job.applicantCount,
+      matchScore: result.score,
+      scoreMethod: result.scoreMethod,
+    };
+  });
+
+  return { items: matches, nextCursor, degraded: matches.some((m) => m.scoreMethod === 'keyword') };
 }
 
 // Ranked candidates for a job — re-sorts whatever jobMatching.processor.js
@@ -210,6 +199,7 @@ module.exports = {
   triggerMatching,
   getSeekerMatch,
   listSeekerMatches,
+  searchCandidates,
   listCandidates,
   getCandidateDetail,
   generateCandidateSummary,

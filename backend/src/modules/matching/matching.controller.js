@@ -20,6 +20,12 @@ async function listCandidates(req, res) {
   res.status(200).json({ items: result, nextCursor: null });
 }
 
+async function searchCandidates(req, res) {
+  const { q, jobId, limit } = req.query;
+  const result = await matchingService.searchCandidates(req.tenant.id, req.user.id, { q, jobId, limit });
+  res.status(200).json(result);
+}
+
 async function getCandidate(req, res) {
   const jobId = req.query.jobId;
   const result = await matchingService.getCandidateDetail(req.tenant.id, jobId, req.params.candidateId, req.user.id);
@@ -36,6 +42,7 @@ module.exports = {
   listSeekerMatches,
   getSeekerMatch,
   listCandidates,
+  searchCandidates,
   getCandidate,
   generateCandidateSummary,
 };

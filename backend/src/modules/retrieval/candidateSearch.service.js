@@ -1,0 +1,214 @@
+const applicationRepository = require('../jobs/application.repository');
+const jobRepository = require('../jobs/job.repository');
+const resumeRepository = require('../resumes/resume.repository');
+const userRepository = require('../identity/user.repository');
+const auditService = require('../audit/audit.service');
+const ApiError = require('../../lib/ApiError');
+const logger = require('../../config/logger');
+const vectorStore = require('./vectorStore.instance');
+const { embedQuery } = require('./queryEmbedding');
+const { chunkResumeVersion } = require('../../ai/rag/chunking');
+const { tokenize, termSpans, bm25Rank } = require('../../ai/rag/lexical');
+const { reciprocalRankFusion } = require('../../ai/rag/fusion');
+const { rerankByRecency } = require('../../ai/rag/rerank');
+const { groundSkills, isSupported } = require('../../ai/security/grounding');
+const { canonicalSkill } = require('../../ai/skills/taxonomy');
+
+const FORMER_CANDIDATE_NAME = 'Former candidate';
+const VECTOR_CHUNK_HITS = 400; // chunk-level hits kept from the vector search before grouping by candidate
+const EVIDENCE_PER_CANDIDATE = 3;
+
+// Recruiter semantic candidate search (RAG-01).
+//
+// WHO IS SEARCHED. Only people who applied to THIS organization (optionally to one of its
+// jobs). Applications live in the recruiter's tenant; the candidate's resume lives in the
+// candidate's own tenant. So this is an explicit cross-tenant read, and its scope is the
+// recruiter's own application list, read with the recruiter's orgId. That list yields
+// (resumeId, candidateOrgId) pairs; the resume and vector reads are restricted to exactly
+// those. No query text can widen the set: a candidate who did not apply here is never in it.
+//
+// HOW IT RANKS. Two rankings over the same candidates are fused by reciprocal rank fusion:
+// BM25 over each resume's chunks (needs no vectors, no provider), and cosine over the stored
+// chunk vectors (one embedding call for the query, none for any stored document). A
+// candidate is scored by their best chunks. The existing recency rerank is applied to the
+// fused order, using the application date.
+//
+// IF SEMANTIC IS UNAVAILABLE (provider down, nothing embedded yet, store error) the answer is
+// lexical only and says so in `degraded`; search never fails because of it.
+async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
+  if (jobId) {
+    const job = await jobRepository.findByIdScoped(orgId, jobId);
+    if (!job) throw ApiError.notFound('Job');
+  }
+
+  const applications = await applicationRepository.listForSearch(orgId, { jobId });
+  // One result per person: their newest application in scope.
+  const newestPerCandidate = new Map();
+  for (const application of applications) {
+    const key = String(application.candidateUserId);
+    if (!newestPerCandidate.has(key)) newestPerCandidate.set(key, application);
+  }
+  const scoped = [...newestPerCandidate.values()];
+
+  const refs = await resumeRepository.findCurrentVersionRefs(scoped.map((a) => ({ resumeId: a.resumeId, orgId: a.candidateOrgId })));
+  const refByResume = new Map(refs.map((r) => [String(r._id), r]));
+  const versions = await resumeRepository.findVersionsForSearch(refs.map((r) => ({ versionId: r.currentVersionId, orgId: r.orgId })));
+  const versionById = new Map(versions.map((v) => [String(v._id), v]));
+
+  // The pool, keyed by version id: the vector store's owner id for a resume.
+  const pool = new Map();
+  for (const application of scoped) {
+    const ref = refByResume.get(String(application.resumeId));
+    const version = ref && versionById.get(String(ref.currentVersionId));
+    if (!version) continue;
+    pool.set(String(version._id), { application, version, chunks: chunkResumeVersion(version) });
+  }
+
+  const response = { query: q, mode: 'lexical', degraded: null, searched: pool.size, scanned: 0, truncated: false, unindexed: 0, items: [] };
+  if (pool.size === 0) {
+    await recordSearch(orgId, actorUserId, jobId, response);
+    return response;
+  }
+  const ownerIds = [...pool.keys()];
+
+  // --- lexical: always available
+  const lexicalDocs = [];
+  for (const [versionId, { chunks }] of pool) chunks.forEach((chunk, index) => lexicalDocs.push({ id: `${versionId}:${index}`, text: chunk.text }));
+  const lexicalChunks = bm25Rank(q, lexicalDocs);
+  const lexicalByOwner = groupChunks(lexicalChunks);
+
+  // --- semantic: best effort
+  let vectorByOwner = new Map();
+  try {
+    const indexed = new Set(await vectorStore.ownersWithVectors({ acrossOrgs: true, ownerType: 'resumeVersion', ownerIds }));
+    response.unindexed = ownerIds.length - indexed.size;
+    if (indexed.size === 0) {
+      response.degraded = { semantic: false, reason: 'no_vectors' };
+    } else {
+      const queryVector = await embedQuery(q);
+      const { hits, scanned, truncated } = await vectorStore.search({
+        acrossOrgs: true,
+        ownerType: 'resumeVersion',
+        queryVector,
+        k: VECTOR_CHUNK_HITS,
+        filter: { ownerIds },
+      });
+      response.scanned = scanned;
+      response.truncated = truncated;
+      vectorByOwner = groupChunks(hits.map((hit) => ({ id: `${hit.ownerId}:${hit.chunkIndex}`, score: hit.score })));
+      response.mode = 'hybrid';
+    }
+  } catch (err) {
+    // Never an error to the caller: lexical results, flagged.
+    logger.warn('candidate search: semantic ranking unavailable, answering lexically', { error: err.message });
+    response.degraded = { semantic: false, reason: 'embedding_unavailable' };
+  }
+
+  const lexicalOrder = [...lexicalByOwner.keys()];
+  const rankings = response.mode === 'hybrid' ? [lexicalOrder, [...vectorByOwner.keys()]] : [lexicalOrder];
+  const fused = reciprocalRankFusion(rankings);
+
+  const reranked = rerankByRecency(fused.map((f) => ({ ...f, createdAt: pool.get(f.id).application.createdAt })))
+    .sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : 1))
+    .slice(0, limit);
+
+  const queryTerms = [...new Set(tokenize(q))];
+  const queryCanon = canonicalTerms(queryTerms);
+
+  response.items = await Promise.all(
+    reranked.map(async (entry, i) => {
+      const { application, version, chunks } = pool.get(entry.id);
+      const user = await userRepository.findById(application.candidateUserId);
+      const evidence = buildEvidence({ versionId: entry.id, chunks, queryTerms, lexical: lexicalByOwner.get(entry.id), vector: vectorByOwner.get(entry.id) });
+
+      // Claims ("this candidate has the skills you asked for") are checked against the
+      // evidence cited, by the same grounding that checks the resume parser's output.
+      const claimed = (version.structuredData?.skills || []).filter((skill) => queryCanon.has(canonicalSkill(skill)));
+      for (const skill of claimed) addSupportingChunk(evidence, chunks, entry.id, skill, queryTerms);
+      const { kept } = groundSkills(claimed, evidence.map((e) => e.text).join('\n'));
+
+      return {
+        candidateId: String(application.candidateUserId),
+        applicationId: String(application._id),
+        jobId: String(application.jobId),
+        status: application.status,
+        name: user?.name ?? FORMER_CANDIDATE_NAME,
+        rank: i + 1,
+        score: Number(entry.score.toFixed(5)),
+        // Where this candidate ranked in each list (null: not in that list).
+        signals: response.mode === 'hybrid' ? { lexicalRank: entry.ranks[0], vectorRank: entry.ranks[1] } : { lexicalRank: entry.ranks[0] },
+        matchedSkills: kept,
+        resumeFlagged: Boolean(version.security?.suspicious),
+        evidence,
+      };
+    })
+  );
+
+  await recordSearch(orgId, actorUserId, jobId, response);
+  return response;
+}
+
+// [{ id: 'versionId:chunkIndex', score }] (best first) -> Map(versionId -> [{ chunkIndex, score }]),
+// the Map ordered by each version's best chunk, so its key order is the version ranking.
+function groupChunks(rankedChunks) {
+  const byOwner = new Map();
+  for (const { id, score } of rankedChunks) {
+    const cut = id.lastIndexOf(':');
+    const ownerId = id.slice(0, cut);
+    const list = byOwner.get(ownerId) || [];
+    list.push({ chunkIndex: Number(id.slice(cut + 1)), score });
+    byOwner.set(ownerId, list);
+  }
+  return byOwner;
+}
+
+function canonicalTerms(terms) {
+  const out = new Set(terms.map(canonicalSkill));
+  for (let i = 0; i + 1 < terms.length; i++) out.add(canonicalSkill(`${terms[i]} ${terms[i + 1]}`));
+  return out;
+}
+
+// The chunks an explanation relies on: this candidate's best vector chunks and best lexical
+// chunks, each with the character spans where a query term occurs. The id resolves to a stored
+// chunk: `<resumeVersionId>:<chunkIndex>` is the (ownerId, chunkIndex) of its Embedding row.
+function buildEvidence({ versionId, chunks, queryTerms, lexical = [], vector = [] }) {
+  const evidence = [];
+  const seen = new Set();
+  const add = (chunkIndex, via) => {
+    const chunk = chunks[chunkIndex];
+    if (!chunk || evidence.length >= EVIDENCE_PER_CANDIDATE) return;
+    if (seen.has(chunkIndex)) {
+      evidence.find((e) => e.chunkIndex === chunkIndex).via.push(via);
+      return;
+    }
+    seen.add(chunkIndex);
+    evidence.push({ chunkId: `${versionId}:${chunkIndex}`, chunkIndex, chunkType: chunk.type, text: chunk.text, spans: termSpans(chunk.text, queryTerms), via: [via] });
+  };
+  const rounds = Math.max(lexical.length, vector.length, 1);
+  for (let i = 0; i < rounds && evidence.length < EVIDENCE_PER_CANDIDATE; i++) {
+    if (vector[i]) add(vector[i].chunkIndex, 'vector');
+    if (lexical[i]) add(lexical[i].chunkIndex, 'lexical');
+  }
+  return evidence;
+}
+
+// A claimed skill must be backed by a cited chunk; if the chosen evidence does not mention it,
+// cite the first chunk that does. If no chunk does, nothing is added and grounding drops the claim.
+function addSupportingChunk(evidence, chunks, versionId, skill, queryTerms) {
+  if (evidence.some((e) => isSupported(skill, e.text))) return;
+  const index = chunks.findIndex((c) => isSupported(skill, c.text));
+  if (index === -1 || evidence.some((e) => e.chunkIndex === index)) return;
+  evidence.push({ chunkId: `${versionId}:${index}`, chunkIndex: index, chunkType: chunks[index].type, text: chunks[index].text, spans: termSpans(chunks[index].text, queryTerms), via: ['claim'] });
+}
+
+async function recordSearch(orgId, actorUserId, jobId, response) {
+  // Searching people's resumes is recorded (AUD-01), like viewing them. The query text is
+  // not stored: it can contain anything a recruiter types.
+  await auditService.record(orgId, actorUserId, 'candidate.searched', {
+    targetType: jobId ? 'Job' : null,
+    targetId: jobId || null,
+    metadata: { mode: response.mode, degraded: response.degraded?.reason ?? null, searched: response.searched, returned: response.items.length },
+  });
+}
+
+module.exports = { searchCandidates };

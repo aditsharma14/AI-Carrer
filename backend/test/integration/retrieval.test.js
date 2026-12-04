@@ -1,0 +1,256 @@
+﻿import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { startHarness } = require('./support/harness');
+const { createUserWithOrg, insertRaw } = require('./support/factories');
+const { login } = require('./support/session');
+
+// RAG-01 / PERF-01, group 2: retrieval as the product uses it. Real MongoDB and Redis; the
+// only thing replaced is the embedding provider call, where a test counts or fails it.
+describe('retrieval in the product (RAG-01, PERF-01)', () => {
+  let harness;
+  let db;
+  let aiClient;
+  let store;
+  let embedOwner;
+  let chunkResumeVersion;
+  let chunkJob;
+  let recruiter; // { seed, session }
+  let jobA; // recruiter's job
+  let jobB; // recruiter's other job
+  let rivalJob; // a job in another organization
+  let candidates;
+  let uniq = 0;
+  const unique = (words) => `${words} zq${Date.now().toString(36)}${++uniq}`; // a fresh query: never a cached vector
+
+  async function seedCandidate({ name, summary, skills, description, applyTo, embed = true }) {
+    const u = await createUserWithOrg(harness.mongoose, { role: 'seeker', name });
+    const version = await insertRaw(harness.mongoose, 'ResumeVersion', {
+      orgId: u.organization.id,
+      resumeId: null,
+      rawText: null,
+      structuredData: { summary, skills, experience: [{ title: 'Engineer', company: 'Acme', startDate: '2020', description }], education: [] },
+      security: { suspicious: false, rules: [], redactions: 0, droppedSkills: [] },
+    });
+    const resume = await insertRaw(harness.mongoose, 'Resume', { orgId: u.organization.id, userId: u.user.id, title: `${name} CV`, source: 'manual', status: 'parsed', currentVersionId: version._id });
+    await db('ResumeVersion').updateOne({ _id: version._id }, { $set: { resumeId: resume._id } });
+    if (embed) await embedOwner({ orgId: u.organization.id, ownerType: 'resumeVersion', ownerId: version._id, chunks: chunkResumeVersion(version) }, { store });
+    let application = null;
+    if (applyTo) {
+      application = await insertRaw(harness.mongoose, 'Application', {
+        orgId: applyTo.orgId,
+        jobId: applyTo.jobId,
+        candidateUserId: u.user.id,
+        candidateOrgId: u.organization.id,
+        resumeId: resume._id,
+        status: 'applied',
+        statusHistory: [{ from: null, to: 'applied', by: u.user.id, at: new Date() }],
+      });
+    }
+    return { ...u, version, resume, application };
+  }
+
+  const seedJob = async (owner, over = {}) => {
+    const job = await insertRaw(harness.mongoose, 'Job', {
+      orgId: owner.organization.id,
+      createdBy: owner.user.id,
+      title: 'Frontend Engineer',
+      location: 'Remote',
+      description: 'Build React and TypeScript interfaces for our product',
+      requirements: { skills: ['react', 'typescript'] },
+      status: 'open',
+      applicantCount: 0,
+      ...over,
+    });
+    return job;
+  };
+  const embedJobNow = (job) => embedOwner({ orgId: job.orgId, ownerType: 'job', ownerId: job._id, chunks: chunkJob(job) }, { store });
+
+  beforeAll(async () => {
+    harness = await startHarness();
+    await harness.reset();
+    db = (name) => harness.mongoose.model(name).collection;
+    aiClient = require('../../src/ai/client/aiClient');
+    store = require('../../src/modules/retrieval/vectorStore.instance');
+    ({ embedOwner } = require('../../src/modules/retrieval/embedOwner'));
+    ({ chunkResumeVersion, chunkJob } = require('../../src/ai/rag/chunking'));
+
+    const seed = await createUserWithOrg(harness.mongoose, { role: 'recruiter', name: 'Rita Recruiter' });
+    recruiter = { seed, session: await login(harness, seed) };
+    jobA = await seedJob(seed);
+    jobB = await seedJob(seed, { title: 'Data Engineer', description: 'Build data pipelines in Python', requirements: { skills: ['python'] } });
+
+    const rival = await createUserWithOrg(harness.mongoose, { role: 'recruiter', name: 'Rival Recruiter' });
+    rivalJob = await seedJob(rival);
+
+    const apply = (job) => ({ orgId: seed.organization.id, jobId: job._id });
+    candidates = {
+      react: await seedCandidate({ name: 'Ada React', summary: 'Frontend engineer who loves interfaces', skills: ['react', 'typescript'], description: 'built react dashboards with typescript', applyTo: apply(jobA) }),
+      python: await seedCandidate({ name: 'Pat Python', summary: 'Data engineer', skills: ['python', 'sql'], description: 'built python data pipelines and sql reports', applyTo: apply(jobB) }),
+      // Strong React resume, embedded, but applied only to ANOTHER organization's job.
+      outsider: await seedCandidate({ name: 'Olive Outsider', summary: 'Frontend engineer', skills: ['react', 'typescript'], description: 'react and typescript expert with a decade of react experience', applyTo: { orgId: rival.organization.id, jobId: rivalJob._id } }),
+      // Applied here but not embedded yet.
+      fresh: await seedCandidate({ name: 'Fran Fresh', summary: 'React developer', skills: ['react'], description: 'react widgets', applyTo: apply(jobA), embed: false }),
+    };
+  });
+  afterEach(() => vi.restoreAllMocks());
+  afterAll(async () => {
+    await harness.stop();
+  });
+
+  const search = (params, session = recruiter.session) => session.request('GET', `/candidates/search?${new URLSearchParams(params)}`);
+  const names = (res) => res.body.items.map((i) => i.name);
+
+  describe('recruiter candidate search', () => {
+    it('finds applicants by meaning and text, never a candidate who did not apply to this organization', async () => {
+      const res = await search({ q: unique('react typescript') });
+      expect(res.status).toBe(200);
+      expect(names(res)).toContain('Ada React');
+      expect(names(res)).toContain('Fran Fresh'); // not embedded, still found lexically
+      expect(names(res)).not.toContain('Olive Outsider'); // strongest React resume of all, but applied elsewhere
+      expect(res.body.searched).toBe(3); // Ada, Pat, Fran: the outsider is not even in the pool
+    });
+
+    it('does not find the outsider however the query is written, and not by asking for their job', async () => {
+      for (const q of ['Olive Outsider', 'react and typescript expert with a decade of react experience']) {
+        const res = await search({ q: unique(q) });
+        expect(names(res)).not.toContain('Olive Outsider');
+      }
+      expect((await search({ q: unique('react'), jobId: String(rivalJob._id) })).status).toBe(404); // another org's job: not found
+    });
+
+    it('a jobId narrows the pool to that job\'s applicants', async () => {
+      const res = await search({ q: unique('react python'), jobId: String(jobA._id) });
+      expect(res.status).toBe(200);
+      expect(names(res)).not.toContain('Pat Python');
+      expect(res.body.searched).toBe(2);
+    });
+
+    it('makes exactly one embedding call for the query and none for stored documents; a repeat is cached', async () => {
+      const embed = vi.spyOn(aiClient, 'embed');
+      const embedMany = vi.spyOn(aiClient, 'embedMany');
+      const q = unique('react developer');
+
+      const first = await search({ q });
+      expect(first.status).toBe(200);
+      expect(first.body.mode).toBe('hybrid');
+      expect(embed).toHaveBeenCalledTimes(1);
+      expect(embed.mock.calls[0][1]).toMatchObject({ inputType: 'query' });
+      expect(embedMany).not.toHaveBeenCalled();
+
+      await search({ q }); // same query again
+      expect(embed).toHaveBeenCalledTimes(1);
+      expect(embedMany).not.toHaveBeenCalled();
+    });
+
+    it('degrades to lexical results, flagged, when the embedding provider is down; it does not error', async () => {
+      vi.spyOn(aiClient, 'embed').mockRejectedValue(new Error('provider unreachable'));
+      const res = await search({ q: unique('react typescript') });
+      expect(res.status).toBe(200);
+      expect(res.body.mode).toBe('lexical');
+      expect(res.body.degraded).toEqual({ semantic: false, reason: 'embedding_unavailable' });
+      expect(names(res)).toContain('Ada React');
+      expect(names(res)).not.toContain('Olive Outsider');
+    });
+
+    it('says how many applicants have no vectors yet, and still finds them by text', async () => {
+      const res = await search({ q: unique('react widgets') });
+      expect(res.body.unindexed).toBe(1);
+      const fran = res.body.items.find((i) => i.name === 'Fran Fresh');
+      expect(fran).toBeTruthy();
+      expect(fran.signals.vectorRank).toBeNull();
+      expect(fran.signals.lexicalRank).toBeGreaterThan(0);
+    });
+
+    it('every piece of evidence resolves to a stored chunk, and its spans point at query words', async () => {
+      const q = unique('react typescript dashboards');
+      const res = await search({ q });
+      const ada = res.body.items.find((i) => i.name === 'Ada React');
+      expect(ada.evidence.length).toBeGreaterThan(0);
+      for (const item of ada.evidence) {
+        const [ownerId, chunkIndex] = item.chunkId.split(':');
+        expect(ownerId).toBe(String(candidates.react.version._id));
+        const row = await db('Embedding').findOne({ ownerId: candidates.react.version._id, chunkIndex: Number(chunkIndex) });
+        expect(row, `chunk ${item.chunkId} is stored`).toBeTruthy();
+        expect(row.text).toBe(item.text);
+        for (const span of item.spans) expect(['react', 'typescript', 'dashboards']).toContain(item.text.slice(span.start, span.end).toLowerCase());
+      }
+      expect(ada.matchedSkills).toEqual(expect.arrayContaining(['react', 'typescript']));
+      expect(ada.evidence.some((e) => e.spans.length > 0)).toBe(true);
+    });
+
+    it('is recorded in the audit log without the query text', async () => {
+      const q = unique('secret-search-words');
+      await search({ q });
+      const entry = await db('AuditLog').findOne({ action: 'candidate.searched' });
+      expect(entry).toBeTruthy();
+      expect(JSON.stringify(entry)).not.toContain('secret-search-words');
+    });
+
+    it('needs the candidate:view permission and a valid query', async () => {
+      const seeker = await login(harness, candidates.react);
+      expect((await search({ q: 'react' }, seeker)).status).toBe(403);
+      expect((await search({})).status).toBe(400);
+      expect((await search({ q: 'x' })).status).toBe(400);
+      expect((await search({ q: 'react', jobId: 'nope' })).status).toBe(400);
+    });
+  });
+
+  describe('seeker job matching reads stored vectors', () => {
+    let seeker;
+    let openJob;
+    let newJob;
+
+    beforeAll(async () => {
+      const u = await seedCandidate({ name: 'Sam Seeker', summary: 'Frontend engineer', skills: ['react', 'typescript'], description: 'react and typescript interfaces' });
+      seeker = await login(harness, u);
+      openJob = jobA;
+      await embedJobNow(openJob);
+      // A job that has just been posted: open, but with no vectors yet.
+      newJob = await seedJob(recruiter.seed, { title: 'Brand new React role', description: 'React and TypeScript work, posted a moment ago', requirements: { skills: ['react'] } });
+    });
+
+    it('makes no embedding call for the page, scores from vectors, and flags keyword-only jobs', async () => {
+      const embed = vi.spyOn(aiClient, 'embed');
+      const embedMany = vi.spyOn(aiClient, 'embedMany');
+      const res = await seeker.request('GET', '/jobs/matches');
+      expect(res.status).toBe(200);
+      expect(embed).not.toHaveBeenCalled();
+      expect(embedMany).not.toHaveBeenCalled();
+
+      const byId = new Map(res.body.items.map((j) => [j.id, j]));
+      expect(byId.get(String(openJob._id)).scoreMethod).toBe('semantic');
+      expect(byId.get(String(newJob._id)).scoreMethod).toBe('keyword');
+      expect(byId.get(String(newJob._id)).matchScore).toBe(100); // the resume lists its one required skill
+      expect(res.body.degraded).toBe(true);
+    });
+
+    it('queues the missing job embedding, and the next look is semantic, still with no embedding call', async () => {
+      await seeker.request('GET', '/jobs/matches'); // asks for newJob's embedding
+      let queued = null;
+      for (let i = 0; i < 40 && !queued; i++) {
+        queued = await db('AiJob').findOne({ type: 'embed-job', 'payload.jobId': String(newJob._id) });
+        if (!queued) await new Promise((r) => setTimeout(r, 50));
+      }
+      expect(queued, 'an embed-job was queued for the job without vectors').toBeTruthy();
+
+      await embedJobNow(newJob); // what the worker does
+      const embed = vi.spyOn(aiClient, 'embed');
+      const embedMany = vi.spyOn(aiClient, 'embedMany');
+      const res = await seeker.request('GET', '/jobs/matches');
+      expect(res.body.items.find((j) => j.id === String(newJob._id)).scoreMethod).toBe('semantic');
+      expect(embed).not.toHaveBeenCalled();
+      expect(embedMany).not.toHaveBeenCalled();
+    });
+
+    it('the single-job match also reads stored vectors', async () => {
+      const embed = vi.spyOn(aiClient, 'embed');
+      const res = await seeker.request('GET', `/jobs/${openJob._id}/match`);
+      expect(res.status).toBe(200);
+      expect(res.body.scoreMethod).toBe('semantic');
+      expect(res.body.matchedSkills).toEqual(expect.arrayContaining(['react', 'typescript']));
+      expect(embed).not.toHaveBeenCalled();
+    });
+  });
+});

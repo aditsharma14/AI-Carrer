@@ -19,20 +19,6 @@ function diffSkills(resumeSkills, jobSkills) {
   return { matchedSkills, gapSkills };
 }
 
-// Single-candidate score — used for the seeker's own "how do I match this
-// job" preview (one job, one resume, cheap enough to run synchronously).
-async function matchResumeToJob({ jobTitle, jobDescription, jobSkills, resumeText, resumeSkills }) {
-  const [jobVector, resumeVector] = await Promise.all([
-    aiClient.embed(jobDescription, { inputType: 'query' }),
-    aiClient.embed(resumeText, { inputType: 'document' }),
-  ]);
-  const similarity = cosineSimilarity(jobVector, resumeVector);
-  const { matchedSkills, gapSkills } = diffSkills(resumeSkills, jobSkills);
-  const score = Math.round(similarity * 100);
-
-  return { score, matchedSkills, gapSkills, jobTitle };
-}
-
 // Batch path — used by jobMatching.processor.js when a recruiter triggers
 // matching on a job with many applications.
 //
@@ -93,4 +79,4 @@ async function matchApplicationsToJob({ jobTitle, jobDescription, jobSkills, app
   return ranked;
 }
 
-module.exports = { matchResumeToJob, matchApplicationsToJob, scoreApplications };
+module.exports = { matchApplicationsToJob, scoreApplications, diffSkills };

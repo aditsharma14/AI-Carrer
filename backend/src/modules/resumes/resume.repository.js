@@ -65,6 +65,24 @@ module.exports = {
     return buildPage(docs, limit);
   },
 
+  // The current version of each (resume, owning organization) pair, read ACROSS tenants.
+  // Only for the recruiter candidate search: a candidate's resume lives in the candidate's
+  // own organization, and the pairs come from this recruiter's applications (each
+  // application stores candidateOrgId), never from user input. Each pair keeps its own orgId
+  // in the filter, so a resume id paired with the wrong organization matches nothing.
+  async findCurrentVersionRefs(pairs) {
+    if (pairs.length === 0) return [];
+    const rows = await Resume.find({ $or: pairs.map(({ resumeId, orgId }) => ({ _id: resumeId, orgId })) }, 'orgId userId currentVersionId', { allowCrossTenant: true }).lean();
+    return rows.filter((row) => row.currentVersionId);
+  },
+
+  // The text and structure of specific versions, across tenants, each paired with the
+  // organization that owns it (same restriction as findCurrentVersionRefs).
+  async findVersionsForSearch(pairs) {
+    if (pairs.length === 0) return [];
+    return ResumeVersion.find({ $or: pairs.map(({ versionId, orgId }) => ({ _id: versionId, orgId })) }, 'orgId resumeId rawText structuredData security', { allowCrossTenant: true }).lean();
+  },
+
   findVersionByIdScoped(orgId, versionId) {
     return ResumeVersion.findOne({ _id: versionId, orgId });
   },

@@ -64,6 +64,15 @@ module.exports = {
     return Application.find({ orgId }).lean();
   },
 
+  // The applications a recruiter's candidate search may look at: this organization's own
+  // (the orgId filter), optionally for one job, newest first, capped so one search cannot
+  // load an unbounded pool. Projection only: the ids that lead to the candidate's resume.
+  listForSearch(orgId, { jobId, limit = 2000 } = {}) {
+    const filter = { orgId };
+    if (jobId) filter.jobId = jobId;
+    return Application.find(filter, 'jobId candidateUserId candidateOrgId resumeId status createdAt').sort({ createdAt: -1, _id: -1 }).limit(limit).lean();
+  },
+
   // Compare-and-set: only changes the application if it is still in `from`, and
   // appends the history entry in the same write, so the status and its history
   // can never disagree. Returns null when the status had already moved on.
