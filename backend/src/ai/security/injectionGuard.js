@@ -20,7 +20,7 @@ const OUTPUT_TARGET =
   '(?:(?:to|in|into)\\s+the\\s+(?:skills?(?:\\s+list)?|summary(?:\\s+field)?|extracted\\s+skills|parsed\\s+(?:output|result)|output|json)' +
   '|(?:in|into|to)\\s+(?:your|this)\\s+(?:output|response|answer|summary|json|reply))\\b';
 
-const TAGS = 'resume|resume_data|candidate_data|tool_result|context|transcript|skill_gaps|job_description|system|instructions?';
+const TAGS = 'resume|resume_data|candidate_data|tool_result|context|transcript|skill_gaps|job_description|earlier_conversation|system|instructions?';
 
 // Each rule is tested against one SENTENCE at a time, so a match removes that
 // sentence and nothing around it.

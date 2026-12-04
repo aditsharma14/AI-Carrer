@@ -38,6 +38,12 @@ function capabilityMatches(granted, required) {
   return g.length === r.length && g.every((segment, i) => segment === r[i]);
 }
 
+// Does this role hold this capability? The same test requirePermission makes, for code that is
+// not a route (the agent runtime checks each tool against the caller's role).
+function roleHasCapability(role, capability) {
+  return (PERMISSIONS[role] || []).some((g) => capabilityMatches(g, capability));
+}
+
 function requirePermission(capability) {
   const middleware = function (req, res, next) {
     const role = req.tenant && req.tenant.role;
@@ -63,4 +69,4 @@ function requireRole(...roles) {
   return middleware;
 }
 
-module.exports = { PERMISSIONS, capabilityMatches, requirePermission, requireRole };
+module.exports = { PERMISSIONS, capabilityMatches, roleHasCapability, requirePermission, requireRole };

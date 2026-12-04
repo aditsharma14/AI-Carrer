@@ -6,12 +6,15 @@ const { dataBlock, DATA_RULE } = require('./dataBlock');
 //
 // retrievedContext comes from ai/rag/retriever.js — already-ranked chunks
 // from THIS user's own resume and conversation history.
-module.exports = function buildCareerCoachPrompt({ message, history = [], retrievedContext = [], toolResult }) {
+module.exports = function buildCareerCoachPrompt({ message, history = [], retrievedContext = [], toolResult, earlierSummary }) {
   const contextBlock = retrievedContext.length
     ? dataBlock('context', retrievedContext.map((c) => c.text).join('\n---\n'))
     : '(no relevant context retrieved for this question)';
 
   const finalUserTurn = [
+    // Present only when a long conversation was cut to fit the budget (AI-01): what the cut turns were about.
+    earlierSummary ? `Earlier in this conversation (older messages were shortened):
+${dataBlock('earlier_conversation', earlierSummary)}` : null,
     'Background retrieved for this question:',
     contextBlock,
     toolResult ? `Result of the tool you called:\n${dataBlock('tool_result', toolResult)}` : null,

@@ -91,11 +91,12 @@ function extractJson(text) {
   }
 }
 
-// Argument-free tools (every agent tool here is a repository read).
+// A tool offers the JSON schema of its arguments (ai/runtime/tool.js builds it from the tool's
+// Zod input); one that gives none is argument-free.
 function toFunctionTools(tools) {
-  return tools.map(({ name, description }) => ({
+  return tools.map(({ name, description, parameters }) => ({
     type: 'function',
-    function: { name, description, parameters: { type: 'object', properties: {}, required: [] } },
+    function: { name, description, parameters: parameters || { type: 'object', properties: {}, required: [] } },
   }));
 }
 

@@ -143,6 +143,17 @@ module.exports = {
 
   // Retrieval (RAG-01). The MongoDB vector store loads at most this many candidate chunks per query
   // and flags the answer truncated beyond it (see docs/adr/0009).
+  agents: {
+    // Budgets for one agent run (AGT-01). Exceeding any ends the run cleanly with a typed reason.
+    maxSteps: Number(process.env.AGENT_MAX_STEPS || 6), // model calls
+    maxTotalTokens: Number(process.env.AGENT_MAX_TOTAL_TOKENS || 20000), // in + out, summed over the run
+    maxWallMs: Number(process.env.AGENT_MAX_WALL_MS || 60000), // active time (an approval wait does not count)
+    maxToolCallsPerStep: Number(process.env.AGENT_MAX_TOOL_CALLS_PER_STEP || 3),
+    toolTimeoutMs: Number(process.env.AGENT_TOOL_TIMEOUT_MS || 10000),
+    toolRetries: Number(process.env.AGENT_TOOL_RETRIES || 1), // extra attempts after a handler failure
+    maxToolErrors: Number(process.env.AGENT_MAX_TOOL_ERRORS || 2), // failures before a tool is withdrawn for the run
+    contextMaxTokens: Number(process.env.COACH_CONTEXT_MAX_TOKENS || 3000), // conversation history sent to the model (AI-01)
+  },
   retrieval: { maxCandidates: Number(process.env.VECTOR_SEARCH_MAX_CANDIDATES) || 5000 },
 
   // Outbound email. 'log' (default) sends nothing; 'smtp' delivers via SMTP_URL.

@@ -16,6 +16,7 @@ const DATA_TAGS = [
   'transcript',
   'skill_gaps',
   'job_description',
+  'earlier_conversation',
 ];
 
 const TAG_PATTERN = new RegExp(`<\\s*(/?)\\s*(${DATA_TAGS.join('|')})\\b`, 'gi');

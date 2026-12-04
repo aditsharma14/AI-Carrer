@@ -1,0 +1,39 @@
+// The AgentRun store with nothing behind it: same methods as modules/agentRuns/agentRun.repository.js,
+// runs kept in a Map. Used by unit tests, the agent evaluation and replay, where no database
+// should be involved.
+function createMemoryStore() {
+  const runs = new Map();
+  let next = 0;
+  return {
+    runs,
+    async create(orgId, doc) {
+      const id = `mem-${++next}`;
+      runs.set(id, { _id: id, orgId, steps: [], pending: null, ...doc });
+      return { id };
+    },
+    async appendStep(orgId, id, step, usage) {
+      const run = runs.get(id);
+      run.steps.push(step);
+      run.usage = usage;
+    },
+    async finish(orgId, id, patch) {
+      Object.assign(runs.get(id), patch, { finishedAt: new Date() });
+    },
+    async setAwaiting(orgId, id, { pending, usage }) {
+      Object.assign(runs.get(id), { status: 'awaiting_approval', reason: 'approval_needed', pending, usage });
+    },
+    async claimAwaiting(orgId, userId, id) {
+      const run = runs.get(id);
+      if (!run || run.status !== 'awaiting_approval' || String(run.userId) !== String(userId)) return null;
+      const before = { ...run };
+      Object.assign(run, { status: 'running', reason: null });
+      return before;
+    },
+    async findByIdScoped(orgId, id) {
+      const run = runs.get(id);
+      return run && String(run.orgId) === String(orgId) ? run : null;
+    },
+  };
+}
+
+module.exports = { createMemoryStore };

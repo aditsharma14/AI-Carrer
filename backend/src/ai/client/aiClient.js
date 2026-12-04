@@ -74,7 +74,7 @@ function providerChain() {
 }
 
 // One attempt against one named provider, including output validation.
-async function completeWith(name, { promptVersion, messages, mock, tools, agent }) {
+async function completeWith(name, { promptVersion, messages, mock, tools, agent, usage }) {
   const provider = getProvider(name);
   const start = Date.now();
 
@@ -118,13 +118,25 @@ async function completeWith(name, { promptVersion, messages, mock, tools, agent 
       output = validate(promptVersion, result.content);
     } else {
       // Agent envelope: a tool call has no reply to validate yet.
-      const { reply, toolCall } = result.content;
-      output = toolCall ? { reply: null, toolCall } : { reply: validate(promptVersion, reply), toolCall: null };
+      const { reply, toolCall, toolCalls } = result.content;
+      if (toolCalls?.length) output = { reply: null, toolCall: toolCalls[0], toolCalls };
+      else output = toolCall ? { reply: null, toolCall } : { reply: validate(promptVersion, reply), toolCall: null };
     }
     metrics.observeAiCall({
       provider: name, outcome: 'success', latencyMs: Date.now() - start,
       tokensIn: result.tokensIn, tokensOut: result.tokensOut,
     });
+    // Provenance for the caller that asked (the agent runtime records it per step, AI-02): which
+    // provider and model actually answered (after any fallback), and what it cost in tokens.
+    if (usage) {
+      Object.assign(usage, {
+        provider: name,
+        model: name === 'stub' ? undefined : env.ai.modelFor(name),
+        tokensIn: result.tokensIn || 0,
+        tokensOut: result.tokensOut || 0,
+        latencyMs: Date.now() - start,
+      });
+    }
     return output;
   } catch (err) {
     stats.errors += 1;
@@ -138,9 +150,11 @@ async function completeWith(name, { promptVersion, messages, mock, tools, agent 
   }
 }
 
-// tools: [{ name, description }] — only passed by agentOrchestrator.
+// tools: [{ name, description, parameters }] — only passed by the agent runtime (ai/runtime).
 // agent: true makes the provider return { reply, toolCall }.
-async function complete({ promptVersion, messages, mock, tools = [], agent = false }) {
+// usage: an optional object the caller passes in; it is filled with the serving provider, model,
+// tokens and latency of the call that succeeded.
+async function complete({ promptVersion, messages, mock, tools = [], agent = false, usage }) {
   const chain = providerChain();
   let lastError = null;
 
@@ -152,7 +166,7 @@ async function complete({ promptVersion, messages, mock, tools = [], agent = fal
     }
 
     try {
-      const output = await completeWith(name, { promptVersion, messages, mock, tools, agent });
+      const output = await completeWith(name, { promptVersion, messages, mock, tools, agent, usage });
       breaker.recordSuccess();
       if (index > 0) {
         stats.fallbacks += 1;

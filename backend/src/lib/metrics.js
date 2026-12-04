@@ -147,6 +147,50 @@ function observeVectorSearch({ store, seconds, truncated }) {
 }
 const observeRetrievalDegraded = (feature, reason) => retrievalDegraded.inc({ feature, reason });
 
+// ---------------------------------------------------------------- agents
+// The agent runtime (ai/runtime) reports every run and tool call. "Why did that run stop" is the
+// `reason` label: answered, a budget (max_steps, max_tokens, max_time, max_tool_calls_per_step),
+// approval_needed, model_error.
+const agentRuns = new client.Counter({
+  name: 'agent_runs_total',
+  help: 'Agent runs by agent, final status and reason',
+  labelNames: ['agent', 'status', 'reason'],
+  ...reg,
+});
+const agentSteps = new client.Histogram({
+  name: 'agent_run_steps',
+  help: 'Model calls per agent run',
+  labelNames: ['agent'],
+  buckets: [1, 2, 3, 4, 5, 6, 8, 10],
+  ...reg,
+});
+const agentToolCalls = new client.Counter({
+  name: 'agent_tool_calls_total',
+  help: 'Agent tool calls by agent, tool and outcome (ok, or the error code)',
+  labelNames: ['agent', 'tool', 'outcome'],
+  ...reg,
+});
+const agentBudgetExhausted = new client.Counter({
+  name: 'agent_budget_exhausted_total',
+  help: 'Agent runs ended by a budget, by agent and which budget',
+  labelNames: ['agent', 'budget'],
+  ...reg,
+});
+const agentApprovalWaits = new client.Counter({
+  name: 'agent_approval_waits_total',
+  help: 'Agent runs paused for the user to approve a write',
+  labelNames: ['agent'],
+  ...reg,
+});
+
+function observeAgentRun({ agent, status, reason, steps }) {
+  agentRuns.inc({ agent, status, reason: reason || 'none' });
+  if (status === 'awaiting_approval') agentApprovalWaits.inc({ agent });
+  else agentSteps.observe({ agent }, steps);
+  if (status === 'budget_exceeded') agentBudgetExhausted.inc({ agent, budget: reason });
+}
+const observeAgentTool = ({ agent, tool, outcome }) => agentToolCalls.inc({ agent, tool, outcome });
+
 // -------------------------------------------------------------- queues
 // Backlog per queue and job state: the number to alert on when workers fall
 // behind. Registered by the processes that own the queues (server.js,
@@ -199,4 +243,5 @@ async function metricsHandler(req, res) {
 module.exports = {
   registry, httpMetrics, metricsHandler, observeAiCall, observeFallback, registerQueueDepth,
   observeEmbedding, observeVectorSearch, observeRetrievalDegraded,
+  observeAgentRun, observeAgentTool,
 };
