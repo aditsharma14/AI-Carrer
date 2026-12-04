@@ -7,6 +7,7 @@ import { Skeleton } from '../../shared/components/Skeleton';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { fadeUp, staggerContainer } from '../../shared/lib/motion';
 import { useJobMatch } from './hooks';
+import { ApplyButton } from './ApplyButton';
 
 export function JobDetailPage() {
   const { jobId } = useParams();
@@ -28,6 +29,8 @@ export function JobDetailPage() {
         </div>
         <Badge variant="ai">{matchScore}% match</Badge>
       </motion.div>
+
+      <ApplyButton jobId={jobId} />
 
       <motion.div
         variants={staggerContainer}

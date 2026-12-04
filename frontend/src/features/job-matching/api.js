@@ -7,4 +7,6 @@ export const jobMatchingApi = {
   listMatches: ({ cursor, search } = {}) =>
     axiosClient.get('/jobs/matches', { params: { cursor, search } }).then((r) => r.data),
   getJobMatch: (jobId) => axiosClient.get(`/jobs/${jobId}/match`).then((r) => r.data),
+  // 201 { id, status } on success; 409 if already applied; 400 if the seeker has no resume.
+  apply: (jobId) => axiosClient.post(`/jobs/${jobId}/apply`).then((r) => r.data),
 };
