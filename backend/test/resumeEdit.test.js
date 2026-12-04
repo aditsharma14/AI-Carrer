@@ -6,6 +6,7 @@ const resumeRepository = require('../src/modules/resumes/resume.repository');
 const applicationRepository = require('../src/modules/jobs/application.repository');
 const resumeService = require('../src/modules/resumes/resume.service');
 const transaction = require('../src/lib/transaction');
+const embeddingJobs = require('../src/modules/retrieval/embeddingJobs');
 const { updateResumeSchema } = require('../src/modules/resumes/resume.validation');
 
 afterEach(() => vi.restoreAllMocks());
@@ -16,6 +17,8 @@ afterEach(() => vi.restoreAllMocks());
 const SESSION = { fake: 'session' };
 beforeEach(() => {
   vi.spyOn(transaction, 'run').mockImplementation((fn) => fn(SESSION));
+  vi.spyOn(resumeRepository, 'findVersionIdsByResume').mockResolvedValue([]);
+  vi.spyOn(embeddingJobs, 'requestResumeVersionEmbedding').mockResolvedValue();
 });
 
 // Repositories are stubbed, so these check the service's own rules: ownership,

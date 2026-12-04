@@ -10,7 +10,7 @@ const aiJobSchema = new Schema(
     orgId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
     type: {
       type: String,
-      enum: ['resume-parse', 'ats-score', 'job-matching', 'candidate-ranking', 'interview-generation'],
+      enum: ['resume-parse', 'ats-score', 'job-matching', 'candidate-ranking', 'interview-generation', 'embed-resume-version', 'embed-job'],
       required: true,
     },
     status: {

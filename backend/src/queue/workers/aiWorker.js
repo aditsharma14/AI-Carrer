@@ -8,6 +8,8 @@ const processAtsScoreJob = require('../processors/atsScore.processor');
 const processJobMatchingJob = require('../processors/jobMatching.processor');
 const processCandidateRankingJob = require('../processors/candidateRanking.processor');
 const processInterviewGenerationJob = require('../processors/interviewGeneration.processor');
+const processEmbedResumeVersionJob = require('../processors/embedResumeVersion.processor');
+const processEmbedJobJob = require('../processors/embedJob.processor');
 
 // A dedicated connection for workers, separate from queueConnection (used
 // only by producers' .add() calls) — see queue/connection.js's comment.
@@ -32,6 +34,8 @@ function startAiWorkers() {
     new Worker(QUEUE_NAMES.JOB_MATCHING, processJobMatchingJob, { connection: workerConnection, concurrency: AI_CONCURRENCY }),
     new Worker(QUEUE_NAMES.CANDIDATE_RANKING, processCandidateRankingJob, { connection: workerConnection, concurrency: AI_CONCURRENCY }),
     new Worker(QUEUE_NAMES.INTERVIEW_GENERATION, processInterviewGenerationJob, { connection: workerConnection, concurrency: AI_CONCURRENCY }),
+    new Worker(QUEUE_NAMES.EMBED_RESUME_VERSION, processEmbedResumeVersionJob, { connection: workerConnection, concurrency: AI_CONCURRENCY }),
+    new Worker(QUEUE_NAMES.EMBED_JOB, processEmbedJobJob, { connection: workerConnection, concurrency: AI_CONCURRENCY }),
   ];
 
   workers.forEach((worker) => attachLogging(worker, worker.name));

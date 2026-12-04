@@ -4,6 +4,7 @@ const uploadedFileRepository = require('../../modules/resumes/uploadedFile.repos
 const logger = require('../../config/logger');
 const resumeParserService = require('../../ai/services/resumeParser.service');
 const notificationService = require('../../modules/notifications/notification.service');
+const embeddingJobs = require('../../modules/retrieval/embeddingJobs');
 const { runAiJob } = require('../runAiJob');
 const { QUEUE_NAMES } = require('../queues');
 
@@ -70,13 +71,16 @@ module.exports = runAiJob(
   {
     // A failed notification must never undo or re-run a parse that already succeeded
     // (runAiJob swallows and logs errors from here). The dedupe key makes a repeat harmless.
-    onDone: ({ aiJobId, orgId, userId, resumeId }) =>
-      notificationService.notify(orgId, userId, {
+    onDone: async ({ aiJobId, orgId, userId, resumeId }, result) => {
+      // The new version gets its embeddings in the background (RAG-01); never able to fail the parse.
+      if (result?.versionId) await embeddingJobs.requestResumeVersionEmbedding(orgId, result.versionId, userId);
+      await notificationService.notify(orgId, userId, {
         type: 'resume-parsed',
         message: 'Your resume has been parsed and is ready to review.',
         link: `/app/resumes/${resumeId}`,
         dedupeKey: `resume-parsed:${aiJobId}`,
-      }),
+      });
+    },
     // Out of attempts: the resume shows as failed instead of "processing" forever.
     onFinalFailure: async ({ orgId, resumeId, fileId }) => {
       await resumeRepository.markFailed(orgId, resumeId);

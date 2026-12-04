@@ -25,6 +25,9 @@ const QUEUE_NAMES = {
   ANALYTICS_AGGREGATION: 'analytics-aggregation',
   NOTIFICATION: 'notification',
   EMAIL: 'email',
+  // Embedding jobs (RAG-01): AI jobs whose work is one embedding call per owner.
+  EMBED_RESUME_VERSION: 'embed-resume-version',
+  EMBED_JOB: 'embed-job',
 };
 
 // 3 attempts, exponential backoff: past 3 tries, an LLM provider failure is
@@ -50,6 +53,8 @@ const queues = {
   [QUEUE_NAMES.ANALYTICS_AGGREGATION]: makeQueue(QUEUE_NAMES.ANALYTICS_AGGREGATION),
   [QUEUE_NAMES.NOTIFICATION]: makeQueue(QUEUE_NAMES.NOTIFICATION),
   [QUEUE_NAMES.EMAIL]: makeQueue(QUEUE_NAMES.EMAIL),
+  [QUEUE_NAMES.EMBED_RESUME_VERSION]: makeQueue(QUEUE_NAMES.EMBED_RESUME_VERSION),
+  [QUEUE_NAMES.EMBED_JOB]: makeQueue(QUEUE_NAMES.EMBED_JOB),
 };
 
 // Which queue and job name each AiJob type runs on. The sweeper needs this to put
@@ -61,6 +66,8 @@ const AI_JOB_ROUTES = {
   'job-matching': { queueName: QUEUE_NAMES.JOB_MATCHING, jobName: 'match-job' },
   'candidate-ranking': { queueName: QUEUE_NAMES.CANDIDATE_RANKING, jobName: 'rank-candidates' },
   'interview-generation': { queueName: QUEUE_NAMES.INTERVIEW_GENERATION, jobName: 'generate' },
+  'embed-resume-version': { queueName: QUEUE_NAMES.EMBED_RESUME_VERSION, jobName: 'embed' },
+  'embed-job': { queueName: QUEUE_NAMES.EMBED_JOB, jobName: 'embed' },
 };
 
 // The BullMQ job id for an AiJob. BullMQ ignores an add whose id already exists,

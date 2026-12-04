@@ -36,6 +36,11 @@ module.exports = {
     return Resume.deleteOne({ _id: resumeId, orgId }, { session });
   },
 
+  async findVersionIdsByResume(orgId, resumeId) {
+    const rows = await ResumeVersion.find({ orgId, resumeId }, '_id').lean();
+    return rows.map((row) => row._id);
+  },
+
   deleteVersionsByResume(orgId, resumeId, { session } = {}) {
     return ResumeVersion.deleteMany({ orgId, resumeId }, { session });
   },

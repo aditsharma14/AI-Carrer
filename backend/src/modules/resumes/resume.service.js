@@ -5,6 +5,7 @@ const applicationRepository = require('../jobs/application.repository');
 const ApiError = require('../../lib/ApiError');
 const transaction = require('../../lib/transaction');
 const auditService = require('../audit/audit.service');
+const embeddingJobs = require('../retrieval/embeddingJobs');
 const { enqueueAiJob, QUEUE_NAMES } = require('../../queue/queues');
 const resumeReviewerService = require('../../ai/services/resumeReviewer.service');
 
@@ -54,6 +55,8 @@ async function createManualResume(orgId, userId, payload) {
     const current = await resumeRepository.setCurrentVersion(orgId, resume._id, created._id, 'parsed', { session });
     return { updated: current, version: created };
   });
+  // After the commit, and never able to fail it: embeddings are created in the background.
+  await embeddingJobs.requestResumeVersionEmbedding(orgId, version._id, userId);
   return shapeResume(updated, version);
 }
 
@@ -182,6 +185,8 @@ async function updateResume(orgId, userId, resumeId, updates) {
     return { updated: doc, version: ver };
   });
 
+  // A content edit wrote a new version: it gets its own embeddings (the old ones stay with the old version).
+  if (editsContent) await embeddingJobs.requestResumeVersionEmbedding(orgId, version._id, userId);
   return shapeResume(updated, version);
 }
 
@@ -192,10 +197,14 @@ async function deleteResume(orgId, userId, resumeId) {
   if (await applicationRepository.existsForResume(resumeId)) {
     throw ApiError.conflict('This resume is attached to a job application and cannot be deleted');
   }
+  const versionIds = await resumeRepository.findVersionIdsByResume(orgId, resumeId);
   await transaction.run(async (session) => {
     await resumeRepository.deleteResume(orgId, resumeId, { session });
     await resumeRepository.deleteVersionsByResume(orgId, resumeId, { session });
   });
+  // The vectors derived from the deleted versions go too. Derived data: a failure here is
+  // logged and never undoes the deletion (the versions are already gone, so nothing can reach them).
+  await embeddingJobs.deleteOwnerVectors(orgId, 'resumeVersion', versionIds);
   await auditService.record(orgId, userId, 'resume.deleted', { targetType: 'Resume', targetId: resumeId });
 }
 

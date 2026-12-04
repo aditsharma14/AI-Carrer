@@ -4,6 +4,7 @@ const resumeRepository = require('../resumes/resume.repository');
 const ApiError = require('../../lib/ApiError');
 const transaction = require('../../lib/transaction');
 const { skillsIn } = require('../../lib/knownSkills');
+const embeddingJobs = require('../retrieval/embeddingJobs');
 
 // Pulling known skill names out of free text is plain string matching, not model inference,
 // so the list is shared (lib/knownSkills.js) rather than owned by the AI layer.
@@ -28,6 +29,7 @@ function shapeJob(job) {
 async function createJob(orgId, userId, payload) {
   const skills = extractSkillsFromDescription(payload.description);
   const job = await jobRepository.createJob(orgId, userId, { ...payload, skills });
+  await embeddingJobs.requestJobEmbedding(orgId, job._id, userId);
   return shapeJob(job);
 }
 
@@ -50,6 +52,7 @@ async function updateJob(orgId, userId, role, jobId, updates) {
 
   if (updates.description) updates.requirements = { skills: extractSkillsFromDescription(updates.description) };
   const updated = await jobRepository.updateJob(orgId, jobId, updates);
+  await embeddingJobs.requestJobEmbedding(orgId, jobId, userId); // follows the new text; stale chunks are pruned
   return shapeJob(updated);
 }
 
