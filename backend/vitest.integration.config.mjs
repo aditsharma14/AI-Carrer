@@ -7,6 +7,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['test/integration/**/*.test.js'],
+    // Stops the Redis server, so it runs alone and last: see vitest.integration.redisdown.config.mjs.
+    exclude: ['test/integration/redisDown.test.js', '**/node_modules/**'],
     setupFiles: ['test/integration/setup.js'],
     // One shared database: files run one after another so they cannot clear
     // each other's data.

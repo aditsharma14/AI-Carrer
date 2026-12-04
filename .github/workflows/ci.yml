@@ -103,6 +103,12 @@ jobs:
           echo "MongoDB replica set is ready"
       - run: npm ci
       - run: npm run test:integration
+      # Last on purpose: this test stops the Redis service container (OPS-01), so
+      # nothing that needs Redis may run after it.
+      - name: Redis outage test (stops the Redis service)
+        run: npm run test:integration:redis-down
+        env:
+          INTEGRATION_ALLOW_REDIS_SHUTDOWN: '1'
 
   frontend:
     name: Frontend lint, test and build
