@@ -105,12 +105,12 @@ describe('signup, login and session over real HTTP', () => {
     // token, so wait past the second boundary for rotation to be observable.
     await new Promise((resolve) => setTimeout(resolve, 1100));
 
-    const refreshed = await harness.request('POST', '/auth/refresh', { headers: { cookie: firstCookie } });
+    const refreshed = await harness.request('POST', '/auth/refresh', { headers: { cookie: firstCookie, 'x-requested-with': 'test' } });
     expect(refreshed.status).toBe(200);
     expect(refreshed.body.accessToken).toEqual(expect.any(String));
 
     // Re-using the first token after rotation must fail.
-    const replay = await harness.request('POST', '/auth/refresh', { headers: { cookie: firstCookie } });
+    const replay = await harness.request('POST', '/auth/refresh', { headers: { cookie: firstCookie, 'x-requested-with': 'test' } });
     expect(replay.status).toBe(401);
   });
 });

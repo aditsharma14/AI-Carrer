@@ -62,8 +62,8 @@ describe('DATA-03: multi-write operations are atomic (real MongoDB transactions)
   describe('signup: user + organization + membership + refresh hash', () => {
     const body = (n) => ({ name: 'Ada', email: `ada${n}@atomic.test`, password: 'a-long-enough-password', organizationName: `Org ${n}`, role: 'org_admin' });
 
-    it('a failure creating the membership leaves no user, organization or membership', async () => {
-      const before = { users: await count('User'), orgs: await count('Organization'), members: await count('Membership') };
+    it('a failure creating the membership leaves no user, organization, membership or session', async () => {
+      const before = { users: await count('User'), orgs: await count('Organization'), members: await count('Membership'), sessions: await count('Session') };
       vi.spyOn(repo.membership, 'create').mockRejectedValue(injected);
 
       const res = await harness.request('POST', '/auth/signup', { body: body('fail') });
@@ -72,6 +72,7 @@ describe('DATA-03: multi-write operations are atomic (real MongoDB transactions)
       expect(await count('User')).toBe(before.users);
       expect(await count('Organization')).toBe(before.orgs);
       expect(await count('Membership')).toBe(before.members);
+      expect(await count('Session')).toBe(before.sessions);
       expect(await db('User').findOne({ email: 'adafail@atomic.test' })).toBeNull();
     });
 
@@ -79,8 +80,8 @@ describe('DATA-03: multi-write operations are atomic (real MongoDB transactions)
       const res = await harness.request('POST', '/auth/signup', { body: body('fail') });
       expect(res.status).toBe(201);
       expect(await count('Membership', { userId: new ObjectId(res.body.user.id) })).toBe(1);
-      const user = await db('User').findOne({ _id: new ObjectId(res.body.user.id) });
-      expect(user.refreshTokenHash).toEqual(expect.any(String));
+      // The sign-in is in the same transaction: one active session for the new user.
+      expect(await count('Session', { userId: new ObjectId(res.body.user.id), revokedAt: null })).toBe(1);
     });
   });
 

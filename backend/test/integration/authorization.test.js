@@ -46,14 +46,14 @@ describe('authorization against a real database', () => {
     for (const role of ROLES) {
       const user = await createUser(m, { name: role });
       await createMembership(m, { orgId: orgA.id, userId: user.id, role });
-      people[role] = { id: user.id, token: tokenFor(user.id) };
+      people[role] = { id: user.id, token: await tokenFor(harness, user.id) };
     }
     const second = await createUser(m, { name: 'second recruiter' });
     await createMembership(m, { orgId: orgA.id, userId: second.id, role: 'recruiter' });
-    people.recruiter2 = { id: second.id, token: tokenFor(second.id) };
+    people.recruiter2 = { id: second.id, token: await tokenFor(harness, second.id) };
     const b = await createUser(m, { name: 'admin of B' });
     await createMembership(m, { orgId: orgB.id, userId: b.id, role: 'org_admin' });
-    adminB = { id: b.id, token: tokenFor(b.id) };
+    adminB = { id: b.id, token: await tokenFor(harness, b.id) };
   });
   afterAll(async () => {
     await harness.stop();
@@ -147,7 +147,7 @@ describe('authorization against a real database', () => {
       const user = await createUser(harness.mongoose, { name: 'in two orgs' });
       await createMembership(harness.mongoose, { orgId: orgA.id, userId: user.id, role: 'recruiter' });
       await createMembership(harness.mongoose, { orgId: orgB.id, userId: user.id, role: 'seeker' });
-      both = { id: user.id, token: tokenFor(user.id) };
+      both = { id: user.id, token: await tokenFor(harness, user.id) };
     });
 
     it('with several memberships and no X-Org-Id the request is refused (400), not guessed', async () => {

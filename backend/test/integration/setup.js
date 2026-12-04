@@ -15,6 +15,9 @@ process.env.JWT_ACCESS_SECRET = 'integration-access-secret';
 process.env.JWT_REFRESH_SECRET = 'integration-refresh-secret';
 // Redis comes from REDIS_HOST / REDIS_PORT (defaults localhost:6379).
 // AI stays on the stub so no integration test can reach a paid API.
+// The auth limiter allows 20 attempts per 15 minutes; a test file legitimately signs in
+// more often than that. The limiter itself is tested with its own options (rateLimit tests).
+process.env.RATE_LIMIT_AUTH_MAX = '100000';
 process.env.AI_PROVIDER = 'stub';
 process.env.EMBEDDING_PROVIDER = 'stub';
 process.env.EMAIL_PROVIDER = 'log';

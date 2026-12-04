@@ -14,13 +14,28 @@ async function login(harness, { user, organization }) {
   };
 }
 
-// A valid access token for a seeded user, signed with the test secret, so a test that needs
-// many users does not spend the login rate limit. (Identity is the same either way; only the
-// route that issues the token is skipped.)
-function tokenFor(userId) {
+// A valid access token for a seeded user, so a test that needs many users does not go
+// through the login route. It is exactly what login produces: a signed token naming a
+// Session, and the Session row is created here (native driver) because authenticate()
+// refuses a token whose session does not exist. Async for that reason.
+async function tokenFor(harness, userId) {
   const jwt = require('jsonwebtoken');
+  const crypto = require('crypto');
   const env = require('../../../src/config/env');
-  return jwt.sign({ sub: String(userId) }, env.jwt.accessSecret, { algorithm: 'HS256', expiresIn: '10m' });
+  const sessions = harness.mongoose.connection.collection('sessions');
+  const now = new Date();
+  const { insertedId } = await sessions.insertOne({
+    userId,
+    familyId: crypto.randomUUID(),
+    tokenHash: crypto.randomBytes(8).toString('hex'),
+    deviceLabel: 'integration test',
+    lastUsedAt: now,
+    revokedAt: null,
+    expiresAt: new Date(now.getTime() + 24 * 3600 * 1000),
+    createdAt: now,
+    updatedAt: now,
+  });
+  return jwt.sign({ sub: String(userId), sid: String(insertedId) }, env.jwt.accessSecret, { algorithm: 'HS256', expiresIn: '10m' });
 }
 
 module.exports = { login, tokenFor };
