@@ -4,12 +4,21 @@ import { resumesApi } from './api';
 import { flattenPages } from '../../shared/hooks/usePagination';
 import { useAiAction } from '../../shared/hooks/useAiAction';
 
+// While any listed resume is still being parsed (status 'processing'), re-read the list
+// every few seconds so it flips to 'parsed' by itself; otherwise do not poll.
+const PARSE_POLL_MS = 3000;
+export function parsePollInterval(query) {
+  const pages = query.state.data?.pages ?? [];
+  return pages.some((page) => page.items?.some((resume) => resume.status === 'processing')) ? PARSE_POLL_MS : false;
+}
+
 export function useResumes() {
   const query = useInfiniteQuery({
     queryKey: ['resumes'],
     queryFn: ({ pageParam }) => resumesApi.list({ cursor: pageParam }),
     initialPageParam: undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor || undefined,
+    refetchInterval: parsePollInterval,
   });
   return { ...query, ...flattenPages(query) };
 }
@@ -40,6 +49,32 @@ export function useCreateManualResume() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['resumes'] });
       toast.success('Resume saved');
+    },
+  });
+}
+
+export function useUpdateResume(resumeId) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload) => resumesApi.update(resumeId, payload),
+    onSuccess: (resume) => {
+      queryClient.setQueryData(['resumes', resumeId], resume);
+      queryClient.invalidateQueries({ queryKey: ['resumes'] });
+      toast.success('Resume updated');
+    },
+  });
+}
+
+// The server refuses (409) while a job application still uses the resume; the caller
+// shows that message, so there is no generic error toast here.
+export function useDeleteResume() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (resumeId) => resumesApi.remove(resumeId),
+    onSuccess: (_data, resumeId) => {
+      queryClient.removeQueries({ queryKey: ['resumes', resumeId] });
+      queryClient.invalidateQueries({ queryKey: ['resumes'] });
+      toast.success('Resume deleted');
     },
   });
 }

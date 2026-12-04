@@ -71,6 +71,7 @@ export function AppRouter() {
                 <Route path="resumes" element={<ResumeListPage />} />
                 <Route path="resumes/new" element={<ResumeBuilderPage />} />
                 <Route path="resumes/:resumeId" element={<ResumeDetailPage />} />
+                <Route path="resumes/:resumeId/edit" element={<ResumeBuilderPage />} />
                 <Route path="job-matching" element={<JobListPage />} />
                 <Route path="job-matching/:jobId" element={<JobDetailPage />} />
                 <Route path="skill-gap" element={<SkillGapPage />} />

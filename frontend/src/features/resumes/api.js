@@ -4,12 +4,17 @@ export const resumesApi = {
   list: ({ cursor } = {}) =>
     axiosClient.get('/resumes', { params: { cursor } }).then((r) => r.data),
   get: (resumeId) => axiosClient.get(`/resumes/${resumeId}`).then((r) => r.data),
+  // The upload route is POST /resumes/upload and reads the multipart field "resume".
+  // (This used to post a field called "file" to POST /resumes, which is the manual-create
+  // handler, so no upload from the UI could ever work.) It answers 202 { jobId, resumeId }:
+  // parsing happens on a worker, and the resume stays 'processing' until it finishes.
   upload: (file) => {
     const form = new FormData();
-    form.append('file', file);
-    return axiosClient.post('/resumes', form, { headers: { 'Content-Type': 'multipart/form-data' } }).then((r) => r.data);
+    form.append('resume', file);
+    return axiosClient.post('/resumes/upload', form, { headers: { 'Content-Type': 'multipart/form-data' } }).then((r) => r.data);
   },
-  createManual: (payload) => axiosClient.post('/resumes/manual', payload).then((r) => r.data),
+  // Manual create is POST /resumes (there is no /resumes/manual route).
+  createManual: (payload) => axiosClient.post('/resumes', payload).then((r) => r.data),
   update: (resumeId, payload) => axiosClient.patch(`/resumes/${resumeId}`, payload).then((r) => r.data),
   remove: (resumeId) => axiosClient.delete(`/resumes/${resumeId}`).then((r) => r.data),
   requestAtsScore: (resumeId, jobId) =>

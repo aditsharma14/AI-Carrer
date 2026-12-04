@@ -1,6 +1,7 @@
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Plus, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -10,19 +11,31 @@ import { Button } from '../../shared/components/Button';
 import { Card, CardHeader } from '../../shared/components/Card';
 import { fadeUp } from '../../shared/lib/motion';
 import { useUnsavedChangesWarning } from '../../shared/hooks/useUnsavedChangesWarning';
-import { useCreateManualResume } from './hooks';
+import { Skeleton } from '../../shared/components/Skeleton';
+import { ErrorState } from '../../shared/components/ErrorState';
+import { useCreateManualResume, useResume, useUpdateResume } from './hooks';
+import { resumeToFormValues, formValuesToPayload } from './resumeForm';
 
 // Layout: one column of section cards (Basics, Experience, Education, Skills)
 // rather than a multi-step wizard — a resume's sections aren't sequential
 // dependencies, so there's no reason to force seekers through steps one at a time.
+//
+// One page, two modes: /app/resumes/new creates a resume, /app/resumes/:resumeId/edit
+// edits one (saving writes a new version on the server; earlier versions are kept).
 export function ResumeBuilderPage() {
+  const { resumeId } = useParams();
+  const isEdit = Boolean(resumeId);
   const navigate = useNavigate();
   const createResume = useCreateManualResume();
+  const updateResume = useUpdateResume(resumeId);
+  const existing = useResume(isEdit ? resumeId : undefined);
+  const saving = isEdit ? updateResume : createResume;
 
   const {
     register,
     control,
     handleSubmit,
+    reset,
     formState: { errors, isDirty, isSubmitSuccessful },
   } = useForm({
     resolver: zodResolver(resumeBuilderSchema),
@@ -33,26 +46,31 @@ export function ResumeBuilderPage() {
   // one place losing unsaved work to an accidental refresh actually stings.
   useUnsavedChangesWarning(isDirty && !isSubmitSuccessful);
 
+  // Fill the form once the resume being edited has loaded.
+  useEffect(() => {
+    if (isEdit && existing.data) reset(resumeToFormValues(existing.data));
+  }, [isEdit, existing.data, reset]);
+
   const experience = useFieldArray({ control, name: 'experience' });
   const education = useFieldArray({ control, name: 'education' });
 
   async function onSubmit(values) {
     try {
-      const resume = await createResume.mutateAsync({
-        ...values,
-        skills: values.skills ? values.skills.split(',').map((s) => s.trim()).filter(Boolean) : [],
-      });
+      const resume = await saving.mutateAsync(formValuesToPayload(values));
       navigate(`/app/resumes/${resume.id}`);
     } catch (err) {
       toast.error(err.message || 'Could not save resume');
     }
   }
 
+  if (isEdit && existing.isLoading) return <Skeleton className="h-64 w-full max-w-2xl mx-auto" />;
+  if (isEdit && (existing.isError || !existing.data)) return <ErrorState onRetry={existing.refetch} />;
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="max-w-2xl mx-auto space-y-6">
       <motion.div variants={fadeUp} initial="hidden" animate="show">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Build a resume</h1>
-        <p className="text-sm text-slate-500 mt-1">Fill in your details — you can edit this anytime.</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{isEdit ? 'Edit resume' : 'Build a resume'}</h1>
+        <p className="text-sm text-slate-500 mt-1">{isEdit ? 'Saving keeps your earlier versions.' : 'Fill in your details — you can edit this anytime.'}</p>
       </motion.div>
 
       <Card>
@@ -132,8 +150,8 @@ export function ResumeBuilderPage() {
       </Card>
 
       <div className="flex justify-end gap-2">
-        <Button type="submit" loading={createResume.isPending}>
-          Save resume
+        <Button type="submit" loading={saving.isPending}>
+          {isEdit ? 'Save changes' : 'Save resume'}
         </Button>
       </div>
     </form>

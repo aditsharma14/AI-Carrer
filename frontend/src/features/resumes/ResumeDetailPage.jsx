@@ -1,6 +1,7 @@
-import { useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import toast from 'react-hot-toast';
 import { cn } from '../../shared/lib/cn';
 import { Button } from '../../shared/components/Button';
 import { Badge } from '../../shared/components/Badge';
@@ -9,7 +10,7 @@ import { ResumeScoreCard } from '../../shared/components/ResumeScoreCard';
 import { Skeleton } from '../../shared/components/Skeleton';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { fadeUp, fadeIn, staggerContainer } from '../../shared/lib/motion';
-import { useResume, useRequestReview, useRequestAtsScore } from './hooks';
+import { useResume, useRequestReview, useRequestAtsScore, useDeleteResume } from './hooks';
 
 const TABS = [
   { key: 'overview', label: 'Overview' },
@@ -21,6 +22,43 @@ const TABS = [
 // one page instead of three separate routes — a seeker comparing "what the
 // AI flagged" against "what's actually in the resume" shouldn't have to
 // navigate away and lose context to do it.
+// Delete is a two-step control (Delete, then Confirm or Cancel). The server refuses with
+// 409 while a job application still uses the resume, and says so; that message is shown.
+export function DeleteResumeControl({ resumeId }) {
+  const navigate = useNavigate();
+  const [confirming, setConfirming] = useState(false);
+  const deleteResume = useDeleteResume();
+
+  async function confirm() {
+    try {
+      await deleteResume.mutateAsync(resumeId);
+      navigate('/app/resumes');
+    } catch (err) {
+      setConfirming(false);
+      toast.error(err.message || 'Could not delete the resume');
+    }
+  }
+
+  if (!confirming) {
+    return (
+      <Button variant="secondary" size="sm" onClick={() => setConfirming(true)}>
+        Delete
+      </Button>
+    );
+  }
+  return (
+    <div className="flex items-center gap-2" role="group" aria-label="Confirm delete">
+      <span className="text-sm text-slate-600">Delete this resume?</span>
+      <Button variant="destructive" size="sm" loading={deleteResume.isPending} onClick={confirm}>
+        Confirm delete
+      </Button>
+      <Button variant="ghost" size="sm" onClick={() => setConfirming(false)}>
+        Cancel
+      </Button>
+    </div>
+  );
+}
+
 export function ResumeDetailPage() {
   const { resumeId } = useParams();
   const [tab, setTab] = useState('overview');
@@ -31,11 +69,19 @@ export function ResumeDetailPage() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <motion.div variants={fadeUp} initial="hidden" animate="show">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{resume.title}</h1>
-        <p className="text-sm text-slate-500 mt-1">
-          Updated {new Date(resume.updatedAt).toLocaleDateString()}
-        </p>
+      <motion.div variants={fadeUp} initial="hidden" animate="show" className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{resume.title}</h1>
+          <p className="text-sm text-slate-500 mt-1">
+            Updated {new Date(resume.updatedAt).toLocaleDateString()}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button as={Link} to={`/app/resumes/${resumeId}/edit`} variant="secondary" size="sm">
+            Edit
+          </Button>
+          <DeleteResumeControl resumeId={resumeId} />
+        </div>
       </motion.div>
 
       <div className="flex gap-1 border-b border-slate-200">
