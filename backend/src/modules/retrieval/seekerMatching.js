@@ -5,6 +5,7 @@ const { cosine } = require('../../ai/rag/vectorCodec');
 const { tokenize, coverage } = require('../../ai/rag/lexical');
 const { diffSkills } = require('../../ai/services/jobMatcher.service');
 const logger = require('../../config/logger');
+const metrics = require('../../lib/metrics');
 
 const REQUEST_THROTTLE_SECONDS = 5 * 60;
 
@@ -35,6 +36,7 @@ async function scoreJobsForResume({ resumeOrgId, resumeVersion, userId, jobs }) 
     }
   } catch (err) {
     logger.warn('seeker matching: vector store unavailable, scoring by keywords', { error: err.message });
+    metrics.observeRetrievalDegraded('seeker_matching', 'vector_store_unavailable');
     resumeChunks = [];
     jobChunksByOwner = new Map();
   }
@@ -53,6 +55,7 @@ async function scoreJobsForResume({ resumeOrgId, resumeVersion, userId, jobs }) 
       return { jobId, score: toPercent(mean), scoreMethod: 'semantic', matchedSkills, gapSkills };
     }
 
+    metrics.observeRetrievalDegraded('seeker_matching', 'no_vectors');
     if (jobChunks.length === 0) requestOnce(`job:${jobId}`, () => embeddingJobs.requestJobEmbedding(job.orgId, jobId, job.createdBy));
     return { jobId, score: keywordScore(job, resumeVersion, matchedSkills, gapSkills), scoreMethod: 'keyword', matchedSkills, gapSkills };
   });

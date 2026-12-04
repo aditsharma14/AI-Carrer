@@ -73,6 +73,24 @@ describe('GET /metrics', () => {
   });
 });
 
+describe('retrieval metrics', () => {
+  it('counts embedding calls by input type and outcome, vector search latency, truncation and degraded answers', async () => {
+    const stubVector = await aiClient.embed('hello', { inputType: 'query' });
+    expect(stubVector.length).toBeGreaterThan(0);
+    await aiClient.embedMany(['a', 'b', 'c'], { inputType: 'document' });
+    metrics.observeVectorSearch({ store: 'mongodb', seconds: 0.04, truncated: true });
+    metrics.observeRetrievalDegraded('candidate_search', 'embedding_unavailable');
+
+    const body = await (await scrape()).text();
+    expect(body).toMatch(/embedding_calls_total\{provider="stub",input_type="query",outcome="success"\} [1-9]/);
+    expect(body).toMatch(/embedding_calls_total\{provider="stub",input_type="document",outcome="success"\} [1-9]/);
+    expect(body).toMatch(/embedding_texts_total\{provider="stub",input_type="document"\} [3-9]/);
+    expect(body).toContain('vector_search_duration_seconds_bucket{le="0.05",store="mongodb"}');
+    expect(body).toMatch(/vector_search_truncated_total\{store="mongodb"\} [1-9]/);
+    expect(body).toMatch(/retrieval_degraded_total\{feature="candidate_search",reason="embedding_unavailable"\} [1-9]/);
+  });
+});
+
 describe('AI metrics', () => {
   it('records calls, tokens, latency and estimated cost', async () => {
     env.ai.pricing = { groq: { in: 0.5, out: 1.5 } };

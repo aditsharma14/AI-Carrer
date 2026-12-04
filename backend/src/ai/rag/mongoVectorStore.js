@@ -3,6 +3,7 @@ const { encodeVector, decodeVector, cosine } = require('./vectorCodec');
 const { currentEmbeddingModel } = require('./embeddingModel');
 const { assertVectorStore } = require('./vectorStore');
 const env = require('../../config/env');
+const metrics = require('../../lib/metrics');
 
 // MongoDB implementation: pre-filter in the database by tenant, owner type and model, then
 // rank by cosine in the application. This is exact (no approximation) and needs no extra
@@ -56,6 +57,7 @@ function createMongoVectorStore({ maxCandidates = env.retrieval?.maxCandidates ?
     async search({ orgId, acrossOrgs, ownerType, queryVector, k = DEFAULT_K, model, filter: extra = {} }) {
       const { filter, options } = scopeFilter({ orgId, acrossOrgs, ownerType, ownerIds: extra.ownerIds, model });
       filter.dimension = queryVector.length; // a different dimension is a different model
+      const started = process.hrtime.bigint();
       const rows = await Embedding.find(filter, null, options)
         .select('ownerId chunkIndex chunkType text vector')
         .limit(maxCandidates + 1)
@@ -75,6 +77,7 @@ function createMongoVectorStore({ maxCandidates = env.retrieval?.maxCandidates ?
         }))
         .sort((a, b) => b.score - a.score)
         .slice(0, k);
+      metrics.observeVectorSearch({ store: 'mongodb', seconds: Number(process.hrtime.bigint() - started) / 1e9, truncated });
       return { hits, scanned, truncated };
     },
 

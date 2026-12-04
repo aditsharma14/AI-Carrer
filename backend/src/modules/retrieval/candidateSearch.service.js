@@ -5,6 +5,7 @@ const userRepository = require('../identity/user.repository');
 const auditService = require('../audit/audit.service');
 const ApiError = require('../../lib/ApiError');
 const logger = require('../../config/logger');
+const metrics = require('../../lib/metrics');
 const vectorStore = require('./vectorStore.instance');
 const { embedQuery } = require('./queryEmbedding');
 const { chunkResumeVersion } = require('../../ai/rag/chunking');
@@ -103,6 +104,8 @@ async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
     logger.warn('candidate search: semantic ranking unavailable, answering lexically', { error: err.message });
     response.degraded = { semantic: false, reason: 'embedding_unavailable' };
   }
+
+  if (response.degraded) metrics.observeRetrievalDegraded('candidate_search', response.degraded.reason);
 
   const lexicalOrder = [...lexicalByOwner.keys()];
   const rankings = response.mode === 'hybrid' ? [lexicalOrder, [...vectorByOwner.keys()]] : [lexicalOrder];

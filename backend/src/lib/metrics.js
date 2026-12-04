@@ -101,6 +101,52 @@ function observeAiCall({ provider, outcome, latencyMs, tokensIn = 0, tokensOut =
 }
 const observeFallback = () => aiFallbacks.inc();
 
+// ----------------------------------------------------------- retrieval
+// Embedding calls are the cost of semantic search; the aim (RAG-01, PERF-01) is that a
+// search or a job feed costs at most ONE per request, so this counter should track
+// searches, not documents. `input_type` is 'query' (search time) or 'document' (an embed job).
+const embeddingCalls = new client.Counter({
+  name: 'embedding_calls_total',
+  help: 'Embedding provider calls by provider, input type (query or document) and outcome',
+  labelNames: ['provider', 'input_type', 'outcome'],
+  ...reg,
+});
+const embeddingTexts = new client.Counter({
+  name: 'embedding_texts_total',
+  help: 'Texts sent to the embedding provider (a batch counts each text)',
+  labelNames: ['provider', 'input_type'],
+  ...reg,
+});
+const vectorSearchDuration = new client.Histogram({
+  name: 'vector_search_duration_seconds',
+  help: 'Vector store search latency (docs/adr/0009 sets the 200 ms budget)',
+  labelNames: ['store'],
+  buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.2, 0.5, 1, 2.5, 5],
+  ...reg,
+});
+const vectorSearchTruncated = new client.Counter({
+  name: 'vector_search_truncated_total',
+  help: 'Searches that hit the candidate cap: the signal that an index is now worth it (docs/adr/0009)',
+  labelNames: ['store'],
+  ...reg,
+});
+const retrievalDegraded = new client.Counter({
+  name: 'retrieval_degraded_total',
+  help: 'Retrievals answered without semantic ranking, by feature and reason',
+  labelNames: ['feature', 'reason'],
+  ...reg,
+});
+
+function observeEmbedding({ provider, inputType = 'unspecified', outcome, texts = 1 }) {
+  embeddingCalls.inc({ provider, input_type: inputType, outcome });
+  if (outcome === 'success') embeddingTexts.inc({ provider, input_type: inputType }, texts);
+}
+function observeVectorSearch({ store, seconds, truncated }) {
+  vectorSearchDuration.observe({ store }, seconds);
+  if (truncated) vectorSearchTruncated.inc({ store });
+}
+const observeRetrievalDegraded = (feature, reason) => retrievalDegraded.inc({ feature, reason });
+
 // -------------------------------------------------------------- queues
 // Backlog per queue and job state: the number to alert on when workers fall
 // behind. Registered by the processes that own the queues (server.js,
@@ -150,4 +196,7 @@ async function metricsHandler(req, res) {
   return res.end(await registry.metrics());
 }
 
-module.exports = { registry, httpMetrics, metricsHandler, observeAiCall, observeFallback, registerQueueDepth };
+module.exports = {
+  registry, httpMetrics, metricsHandler, observeAiCall, observeFallback, registerQueueDepth,
+  observeEmbedding, observeVectorSearch, observeRetrievalDegraded,
+};

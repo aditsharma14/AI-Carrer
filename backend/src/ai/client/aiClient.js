@@ -193,7 +193,14 @@ async function embed(text, { inputType } = {}) {
   const provider = getEmbeddingProvider(env.ai.embeddingProvider);
   const start = Date.now();
 
-  const vector = await provider.embed(text, { inputType });
+  let vector;
+  try {
+    vector = await provider.embed(text, { inputType });
+  } catch (err) {
+    metrics.observeEmbedding({ provider: env.ai.embeddingProvider, inputType, outcome: 'error' });
+    throw err;
+  }
+  metrics.observeEmbedding({ provider: env.ai.embeddingProvider, inputType, outcome: 'success' });
 
   logger.info('ai.embed', { provider: env.ai.embeddingProvider, count: 1, latencyMs: Date.now() - start });
   return vector;
@@ -204,7 +211,14 @@ async function embedMany(texts, { inputType } = {}) {
   const provider = getEmbeddingProvider(env.ai.embeddingProvider);
   const start = Date.now();
 
-  const vectors = await provider.embedMany(texts, { inputType });
+  let vectors;
+  try {
+    vectors = await provider.embedMany(texts, { inputType });
+  } catch (err) {
+    metrics.observeEmbedding({ provider: env.ai.embeddingProvider, inputType, outcome: 'error', texts: texts.length });
+    throw err;
+  }
+  metrics.observeEmbedding({ provider: env.ai.embeddingProvider, inputType, outcome: 'success', texts: texts.length });
 
   logger.info('ai.embed', { provider: env.ai.embeddingProvider, count: texts.length, latencyMs: Date.now() - start });
   return vectors;
