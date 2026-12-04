@@ -14,4 +14,13 @@ async function login(harness, { user, organization }) {
   };
 }
 
-module.exports = { login };
+// A valid access token for a seeded user, signed with the test secret, so a test that needs
+// many users does not spend the login rate limit. (Identity is the same either way; only the
+// route that issues the token is skipped.)
+function tokenFor(userId) {
+  const jwt = require('jsonwebtoken');
+  const env = require('../../../src/config/env');
+  return jwt.sign({ sub: String(userId) }, env.jwt.accessSecret, { algorithm: 'HS256', expiresIn: '10m' });
+}
+
+module.exports = { login, tokenFor };
