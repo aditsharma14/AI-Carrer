@@ -1,0 +1,1717 @@
+{
+  "meta": {
+    "date": "2026-12-04T15:47:52.047Z",
+    "provider": "stub",
+    "chatModel": "stub",
+    "embedding": "ollama",
+    "embedModel": "nomic-embed-text",
+    "key": "stub__stub__ollama__nomic_embed_text",
+    "partial": false
+  },
+  "usage": {
+    "retrieval": {
+      "calls": 0,
+      "errors": 0,
+      "outputErrors": 0,
+      "repaired": 0,
+      "tokensIn": 0,
+      "tokensOut": 0
+    }
+  },
+  "retrieval": {
+    "metrics": {
+      "queries": 28,
+      "scorableQueries": 28,
+      "chunks": 74,
+      "corpusEmbedMs": 10692.602900000002,
+      "queryEmbedMs": 1448.9524000000001,
+      "keyword.ndcg10": 0.8428421108974339,
+      "keyword.recall5": 0.5708191609977324,
+      "keyword.recall10": 0.9261904761904762,
+      "keyword.recall20": 1,
+      "keyword.mrr": 0.8095238095238094,
+      "tfidf.ndcg10": 0.8809525618479904,
+      "tfidf.recall5": 0.6398455215419503,
+      "tfidf.recall10": 0.8706986961451249,
+      "tfidf.recall20": 0.967013888888889,
+      "tfidf.mrr": 0.9464285714285714,
+      "bm25.ndcg10": 0.9017028700942216,
+      "bm25.recall5": 0.6428217120181406,
+      "bm25.recall10": 0.8841340702947846,
+      "bm25.recall20": 0.9858630952380951,
+      "bm25.mrr": 0.9553571428571429,
+      "embeddings.ndcg10": 0.8103193161628901,
+      "embeddings.recall5": 0.5814909297052155,
+      "embeddings.recall10": 0.7844033446712019,
+      "embeddings.recall20": 0.9437712585034014,
+      "embeddings.mrr": 0.9642857142857143,
+      "hybrid.ndcg10": 0.8890096998443181,
+      "hybrid.recall5": 0.6253897392290251,
+      "hybrid.recall10": 0.8894132653061224,
+      "hybrid.recall20": 0.9910714285714286,
+      "hybrid.mrr": 0.9553571428571429
+    },
+    "byMethod": {
+      "keyword": {
+        "ndcg10": 0.8428421108974339,
+        "recall5": 0.5708191609977324,
+        "recall10": 0.9261904761904762,
+        "recall20": 1,
+        "mrr": 0.8095238095238094
+      },
+      "tfidf": {
+        "ndcg10": 0.8809525618479904,
+        "recall5": 0.6398455215419503,
+        "recall10": 0.8706986961451249,
+        "recall20": 0.967013888888889,
+        "mrr": 0.9464285714285714
+      },
+      "bm25": {
+        "ndcg10": 0.9017028700942216,
+        "recall5": 0.6428217120181406,
+        "recall10": 0.8841340702947846,
+        "recall20": 0.9858630952380951,
+        "mrr": 0.9553571428571429
+      },
+      "embeddings": {
+        "ndcg10": 0.8103193161628901,
+        "recall5": 0.5814909297052155,
+        "recall10": 0.7844033446712019,
+        "recall20": 0.9437712585034014,
+        "mrr": 0.9642857142857143
+      },
+      "hybrid": {
+        "ndcg10": 0.8890096998443181,
+        "recall5": 0.6253897392290251,
+        "recall10": 0.8894132653061224,
+        "recall20": 0.9910714285714286,
+        "mrr": 0.9553571428571429
+      }
+    },
+    "byKind": {
+      "description": {
+        "keyword": {
+          "queries": 14,
+          "ndcg10": 0.8428421108974341,
+          "recall10": 0.9261904761904762,
+          "mrr": 0.8095238095238094
+        },
+        "tfidf": {
+          "queries": 14,
+          "ndcg10": 0.8874542089106455,
+          "recall10": 0.886139455782313,
+          "mrr": 0.9464285714285714
+        },
+        "bm25": {
+          "queries": 14,
+          "ndcg10": 0.8899418652563394,
+          "recall10": 0.87531179138322,
+          "mrr": 0.9464285714285714
+        },
+        "embeddings": {
+          "queries": 14,
+          "ndcg10": 0.8179718498438324,
+          "recall10": 0.7903486394557824,
+          "mrr": 0.9642857142857143
+        },
+        "hybrid": {
+          "queries": 14,
+          "ndcg10": 0.8959612267172591,
+          "recall10": 0.9035005668934241,
+          "mrr": 0.9464285714285714
+        }
+      },
+      "skills": {
+        "keyword": {
+          "queries": 14,
+          "ndcg10": 0.8428421108974341,
+          "recall10": 0.9261904761904762,
+          "mrr": 0.8095238095238094
+        },
+        "tfidf": {
+          "queries": 14,
+          "ndcg10": 0.8744509147853349,
+          "recall10": 0.8552579365079366,
+          "mrr": 0.9464285714285714
+        },
+        "bm25": {
+          "queries": 14,
+          "ndcg10": 0.9134638749321035,
+          "recall10": 0.8929563492063493,
+          "mrr": 0.9642857142857143
+        },
+        "embeddings": {
+          "queries": 14,
+          "ndcg10": 0.8026667824819478,
+          "recall10": 0.7784580498866214,
+          "mrr": 0.9642857142857143
+        },
+        "hybrid": {
+          "queries": 14,
+          "ndcg10": 0.8820581729713767,
+          "recall10": 0.875325963718821,
+          "mrr": 0.9642857142857143
+        }
+      }
+    },
+    "perQuery": [
+      {
+        "id": "j01:description",
+        "jobId": "j01",
+        "kind": "description",
+        "text": "We are hiring a Backend Engineer to work on internal admin services. You will work hands-on with NodeJS, Express, MongoDB, RESTful APIs, Redis and Docker and collaborate closely with product and design. We value clear communication, ownership and a habit of measuring the impact of your work.",
+        "relevant": 16,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.609559291954276,
+            "recall5": 0.1875,
+            "recall10": 0.5,
+            "recall20": 1,
+            "mrr": 0.3333333333333333
+          },
+          "tfidf": {
+            "ndcg10": 0.9602561773067416,
+            "recall5": 0.3125,
+            "recall10": 0.625,
+            "recall20": 0.875,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 1,
+            "recall5": 0.3125,
+            "recall10": 0.625,
+            "recall20": 0.875,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.7860090339984471,
+            "recall5": 0.25,
+            "recall10": 0.5625,
+            "recall20": 0.875,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.9289513581807872,
+            "recall5": 0.3125,
+            "recall10": 0.5625,
+            "recall20": 0.9375,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j01:skills",
+        "jobId": "j01",
+        "kind": "skills",
+        "text": "Backend Engineer: docker, express, mongodb, node.js, redis, rest apis",
+        "relevant": 16,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.609559291954276,
+            "recall5": 0.1875,
+            "recall10": 0.5,
+            "recall20": 1,
+            "mrr": 0.3333333333333333
+          },
+          "tfidf": {
+            "ndcg10": 0.6734480059388789,
+            "recall5": 0.25,
+            "recall10": 0.5625,
+            "recall20": 0.8125,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.8161644922630744,
+            "recall5": 0.25,
+            "recall10": 0.5625,
+            "recall20": 0.8125,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.6753948560808049,
+            "recall5": 0.25,
+            "recall10": 0.5,
+            "recall20": 0.8125,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.7233993957465384,
+            "recall5": 0.25,
+            "recall10": 0.5625,
+            "recall20": 0.8125,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j02:description",
+        "jobId": "j02",
+        "kind": "description",
+        "text": "We are hiring a Senior Backend Engineer to work on internal admin services. You will work hands-on with Node, PostgreSQL, Kafka, AWS, Docker, REST APIs and Redis and collaborate closely with product and design. We value clear communication, ownership and a habit of measuring the impact of your work.",
+        "relevant": 9,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.9778537632415402,
+            "recall5": 0.5555555555555556,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "tfidf": {
+            "ndcg10": 0.9317279053134557,
+            "recall5": 0.5555555555555556,
+            "recall10": 0.8888888888888888,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.9267781687908447,
+            "recall5": 0.5555555555555556,
+            "recall10": 0.8888888888888888,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.8259837924530902,
+            "recall5": 0.5555555555555556,
+            "recall10": 0.7777777777777778,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.9308112131078734,
+            "recall5": 0.5555555555555556,
+            "recall10": 0.8888888888888888,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j02:skills",
+        "jobId": "j02",
+        "kind": "skills",
+        "text": "Senior Backend Engineer: aws, docker, kafka, node.js, postgresql, redis, rest apis",
+        "relevant": 9,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.9778537632415402,
+            "recall5": 0.5555555555555556,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "tfidf": {
+            "ndcg10": 0.9538741420719156,
+            "recall5": 0.5555555555555556,
+            "recall10": 0.8888888888888888,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.9538741420719156,
+            "recall5": 0.5555555555555556,
+            "recall10": 0.8888888888888888,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.8187160149876793,
+            "recall5": 0.5555555555555556,
+            "recall10": 0.6666666666666666,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.900586737218865,
+            "recall5": 0.5555555555555556,
+            "recall10": 0.7777777777777778,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j03:description",
+        "jobId": "j03",
+        "kind": "description",
+        "text": "We are hiring a Java Backend Developer to work on claims-processing services. You will work hands-on with Java, Spring, PostgreSQL, Kafka, Docker and REST and collaborate closely with product and design. We value clear communication, ownership and a habit of measuring the impact of your work.",
+        "relevant": 6,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.9978329151756763,
+            "recall5": 0.8333333333333334,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "tfidf": {
+            "ndcg10": 0.9705186335890428,
+            "recall5": 0.6666666666666666,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.9657259511843059,
+            "recall5": 0.6666666666666666,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.781327238336853,
+            "recall5": 0.5,
+            "recall10": 0.8333333333333334,
+            "recall20": 0.8333333333333334,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.9442403427483635,
+            "recall5": 0.6666666666666666,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j03:skills",
+        "jobId": "j03",
+        "kind": "skills",
+        "text": "Java Backend Developer: docker, java, kafka, postgresql, rest apis, spring boot",
+        "relevant": 6,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.9978329151756763,
+            "recall5": 0.8333333333333334,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "tfidf": {
+            "ndcg10": 0.9705186335890428,
+            "recall5": 0.6666666666666666,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.9794190525857953,
+            "recall5": 0.6666666666666666,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.7007644425021452,
+            "recall5": 0.3333333333333333,
+            "recall10": 0.8333333333333334,
+            "recall20": 0.8333333333333334,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.783168466348209,
+            "recall5": 0.6666666666666666,
+            "recall10": 0.8333333333333334,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j04:description",
+        "jobId": "j04",
+        "kind": "description",
+        "text": "We are hiring a Frontend Engineer to work on a checkout flow. You will work hands-on with ReactJS, TS, JS, CSS, HTML5 and Jest and collaborate closely with product and design. We value clear communication, ownership and a habit of measuring the impact of your work.",
+        "relevant": 6,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.8160812016783787,
+            "recall5": 0.5,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "tfidf": {
+            "ndcg10": 0.7993743527788397,
+            "recall5": 0.8333333333333334,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.8302614194483156,
+            "recall5": 0.8333333333333334,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.7176509492292676,
+            "recall5": 0.5,
+            "recall10": 0.8333333333333334,
+            "recall20": 0.8333333333333334,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.7568532581416418,
+            "recall5": 0.8333333333333334,
+            "recall10": 0.8333333333333334,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j04:skills",
+        "jobId": "j04",
+        "kind": "skills",
+        "text": "Frontend Engineer: css, html, javascript, jest, react, typescript",
+        "relevant": 6,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.8160812016783787,
+            "recall5": 0.5,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "tfidf": {
+            "ndcg10": 0.8465122062179077,
+            "recall5": 0.6666666666666666,
+            "recall10": 0.8333333333333334,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.8966179482549108,
+            "recall5": 0.6666666666666666,
+            "recall10": 0.8333333333333334,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.5861379927027736,
+            "recall5": 0.3333333333333333,
+            "recall10": 0.6666666666666666,
+            "recall20": 0.8333333333333334,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.8457869736778001,
+            "recall5": 0.5,
+            "recall10": 0.8333333333333334,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j05:description",
+        "jobId": "j05",
+        "kind": "description",
+        "text": "We are hiring a Frontend Engineer (Next.js) to work on a checkout flow. You will work hands-on with Next.js, React, TypeScript, Tailwind and Redux and collaborate closely with product and design. We value clear communication, ownership and a habit of measuring the impact of your work.",
+        "relevant": 7,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.9828021532938952,
+            "recall5": 0.7142857142857143,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "tfidf": {
+            "ndcg10": 0.8363717073409558,
+            "recall5": 0.7142857142857143,
+            "recall10": 0.8571428571428571,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.8890200020931324,
+            "recall5": 0.7142857142857143,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.5619697137458118,
+            "recall5": 0.42857142857142855,
+            "recall10": 0.42857142857142855,
+            "recall20": 0.8571428571428571,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.7664984156498346,
+            "recall5": 0.42857142857142855,
+            "recall10": 0.8571428571428571,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j05:skills",
+        "jobId": "j05",
+        "kind": "skills",
+        "text": "Frontend Engineer (Next.js): next.js, react, redux, tailwind css, typescript",
+        "relevant": 7,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.9828021532938952,
+            "recall5": 0.7142857142857143,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "tfidf": {
+            "ndcg10": 0.8758640288675709,
+            "recall5": 0.5714285714285714,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.8607065413595053,
+            "recall5": 0.7142857142857143,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.5635718739653908,
+            "recall5": 0.42857142857142855,
+            "recall10": 0.42857142857142855,
+            "recall20": 0.8571428571428571,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.6981807821555517,
+            "recall5": 0.42857142857142855,
+            "recall10": 0.8571428571428571,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j06:description",
+        "jobId": "j06",
+        "kind": "description",
+        "text": "We are hiring a Full-Stack Engineer to work on an internal tools portal. You will work hands-on with ReactJS, Node.js, Express, Mongo, TypeScript and RESTful APIs and collaborate closely with product and design. We value clear communication, ownership and a habit of measuring the impact of your work.",
+        "relevant": 12,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.8217030869177241,
+            "recall5": 0.25,
+            "recall10": 0.6666666666666666,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "tfidf": {
+            "ndcg10": 0.9939302336059669,
+            "recall5": 0.4166666666666667,
+            "recall10": 0.8333333333333334,
+            "recall20": 0.9166666666666666,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.9616316976134966,
+            "recall5": 0.4166666666666667,
+            "recall10": 0.75,
+            "recall20": 0.9166666666666666,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.8818248045604222,
+            "recall5": 0.4166666666666667,
+            "recall10": 0.6666666666666666,
+            "recall20": 0.9166666666666666,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.9723978762776534,
+            "recall5": 0.4166666666666667,
+            "recall10": 0.75,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j06:skills",
+        "jobId": "j06",
+        "kind": "skills",
+        "text": "Full-Stack Engineer: express, mongodb, node.js, react, rest apis, typescript",
+        "relevant": 12,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.8217030869177241,
+            "recall5": 0.25,
+            "recall10": 0.6666666666666666,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "tfidf": {
+            "ndcg10": 0.9725080615079446,
+            "recall5": 0.4166666666666667,
+            "recall10": 0.8333333333333334,
+            "recall20": 0.9166666666666666,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.9663645408761219,
+            "recall5": 0.4166666666666667,
+            "recall10": 0.75,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.9596002285616628,
+            "recall5": 0.4166666666666667,
+            "recall10": 0.75,
+            "recall20": 0.9166666666666666,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.9939302336059669,
+            "recall5": 0.4166666666666667,
+            "recall10": 0.8333333333333334,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j07:description",
+        "jobId": "j07",
+        "kind": "description",
+        "text": "We are hiring a Full-Stack Engineer (Postgres) to work on a customer onboarding product. You will work hands-on with React, Node, Postgres, Docker, continuous integration and GitHub and collaborate closely with product and design. We value clear communication, ownership and a habit of measuring the impact of your work.",
+        "relevant": 3,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.9331530240873536,
+            "recall5": 0.6666666666666666,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "tfidf": {
+            "ndcg10": 0.6085087296382105,
+            "recall5": 0.3333333333333333,
+            "recall10": 0.6666666666666666,
+            "recall20": 0.6666666666666666,
+            "mrr": 0.25
+          },
+          "bm25": {
+            "ndcg10": 0.5320276520638605,
+            "recall5": 0.3333333333333333,
+            "recall10": 0.3333333333333333,
+            "recall20": 1,
+            "mrr": 0.25
+          },
+          "embeddings": {
+            "ndcg10": 0.6947467405989214,
+            "recall5": 0.6666666666666666,
+            "recall10": 0.6666666666666666,
+            "recall20": 1,
+            "mrr": 0.5
+          },
+          "hybrid": {
+            "ndcg10": 0.7283519570030094,
+            "recall5": 0.3333333333333333,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 0.25
+          }
+        }
+      },
+      {
+        "id": "j07:skills",
+        "jobId": "j07",
+        "kind": "skills",
+        "text": "Full-Stack Engineer (Postgres): ci/cd, docker, git, node.js, postgresql, react",
+        "relevant": 3,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.9331530240873536,
+            "recall5": 0.6666666666666666,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "tfidf": {
+            "ndcg10": 0.5438034994074903,
+            "recall5": 0.3333333333333333,
+            "recall10": 0.3333333333333333,
+            "recall20": 1,
+            "mrr": 0.25
+          },
+          "bm25": {
+            "ndcg10": 0.7471676901847084,
+            "recall5": 0.6666666666666666,
+            "recall10": 0.6666666666666666,
+            "recall20": 1,
+            "mrr": 0.5
+          },
+          "embeddings": {
+            "ndcg10": 0.7959458842127963,
+            "recall5": 0.6666666666666666,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 0.5
+          },
+          "hybrid": {
+            "ndcg10": 0.84124094114738,
+            "recall5": 0.6666666666666666,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 0.5
+          }
+        }
+      },
+      {
+        "id": "j08:description",
+        "jobId": "j08",
+        "kind": "description",
+        "text": "We are hiring a Data Scientist to work on a pricing experiment. You will work hands-on with Python, Pandas, scikit-learn, statistical modelling, SQL and ML and collaborate closely with product and design. We value clear communication, ownership and a habit of measuring the impact of your work.",
+        "relevant": 10,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.8540171716208381,
+            "recall5": 0.3,
+            "recall10": 0.8,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "tfidf": {
+            "ndcg10": 0.9597281629958262,
+            "recall5": 0.5,
+            "recall10": 0.9,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.9311162064211405,
+            "recall5": 0.5,
+            "recall10": 0.8,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.9560440032557678,
+            "recall5": 0.5,
+            "recall10": 0.8,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.9775763605840813,
+            "recall5": 0.5,
+            "recall10": 0.9,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j08:skills",
+        "jobId": "j08",
+        "kind": "skills",
+        "text": "Data Scientist: machine learning, pandas, python, scikit-learn, sql, statistics",
+        "relevant": 10,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.8540171716208381,
+            "recall5": 0.3,
+            "recall10": 0.8,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "tfidf": {
+            "ndcg10": 0.9324531295525483,
+            "recall5": 0.5,
+            "recall10": 0.8,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.9215432724707466,
+            "recall5": 0.5,
+            "recall10": 0.8,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.9251443309399465,
+            "recall5": 0.5,
+            "recall10": 0.7,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.9207956688007862,
+            "recall5": 0.5,
+            "recall10": 0.7,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j09:description",
+        "jobId": "j09",
+        "kind": "description",
+        "text": "We are hiring a Machine Learning Engineer to work on a recommendation service. You will work hands-on with Python, PyTorch, deep learning, Docker, AWS and machine learning and collaborate closely with product and design. We value clear communication, ownership and a habit of measuring the impact of your work.",
+        "relevant": 6,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.6776447887620856,
+            "recall5": 0.5,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 0.3333333333333333
+          },
+          "tfidf": {
+            "ndcg10": 0.9110500020011715,
+            "recall5": 0.8333333333333334,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.9004395781418487,
+            "recall5": 0.6666666666666666,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.9110500020011715,
+            "recall5": 0.8333333333333334,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.943121180422292,
+            "recall5": 0.8333333333333334,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j09:skills",
+        "jobId": "j09",
+        "kind": "skills",
+        "text": "Machine Learning Engineer: aws, deep learning, docker, machine learning, python, pytorch",
+        "relevant": 6,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.6776447887620856,
+            "recall5": 0.5,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 0.3333333333333333
+          },
+          "tfidf": {
+            "ndcg10": 0.8229892956077206,
+            "recall5": 0.8333333333333334,
+            "recall10": 0.8333333333333334,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.8849179131254227,
+            "recall5": 0.6666666666666666,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.9441940115229309,
+            "recall5": 0.8333333333333334,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.9441940115229309,
+            "recall5": 0.8333333333333334,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j10:description",
+        "jobId": "j10",
+        "kind": "description",
+        "text": "We are hiring a NLP Engineer to work on a document-classification model. You will work hands-on with Python, natural language processing, PyTorch, deep learning, machine learning and Docker and collaborate closely with product and design. We value clear communication, ownership and a habit of measuring the impact of your work.",
+        "relevant": 6,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.6870026022398001,
+            "recall5": 0.5,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 0.3333333333333333
+          },
+          "tfidf": {
+            "ndcg10": 0.9619461692027769,
+            "recall5": 0.8333333333333334,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.9555046698594187,
+            "recall5": 0.8333333333333334,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.9385770452417167,
+            "recall5": 0.8333333333333334,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.9701343429244643,
+            "recall5": 0.8333333333333334,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j10:skills",
+        "jobId": "j10",
+        "kind": "skills",
+        "text": "NLP Engineer: deep learning, docker, machine learning, nlp, python, pytorch",
+        "relevant": 6,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.6870026022398001,
+            "recall5": 0.5,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 0.3333333333333333
+          },
+          "tfidf": {
+            "ndcg10": 0.9527715148159743,
+            "recall5": 0.8333333333333334,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.9332214356565708,
+            "recall5": 0.6666666666666666,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.9684427023172524,
+            "recall5": 0.8333333333333334,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.9701343429244643,
+            "recall5": 0.8333333333333334,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j11:description",
+        "jobId": "j11",
+        "kind": "description",
+        "text": "We are hiring a DevOps Engineer to work on a disaster-recovery setup. You will work hands-on with Docker, K8s, Terraform, AWS, continuous integration, Linux and Jenkins and collaborate closely with product and design. We value clear communication, ownership and a habit of measuring the impact of your work.",
+        "relevant": 7,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.6422277224707471,
+            "recall5": 0.42857142857142855,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 0.3333333333333333
+          },
+          "tfidf": {
+            "ndcg10": 0.7355897488789298,
+            "recall5": 0.7142857142857143,
+            "recall10": 0.8571428571428571,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.7461360542084964,
+            "recall5": 0.7142857142857143,
+            "recall10": 0.8571428571428571,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.7730597351695265,
+            "recall5": 0.7142857142857143,
+            "recall10": 0.8571428571428571,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.7928327934358071,
+            "recall5": 0.7142857142857143,
+            "recall10": 0.8571428571428571,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j11:skills",
+        "jobId": "j11",
+        "kind": "skills",
+        "text": "DevOps Engineer: aws, ci/cd, docker, jenkins, kubernetes, linux, terraform",
+        "relevant": 7,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.6422277224707471,
+            "recall5": 0.42857142857142855,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 0.3333333333333333
+          },
+          "tfidf": {
+            "ndcg10": 0.9300241676801705,
+            "recall5": 0.7142857142857143,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.9464230780878288,
+            "recall5": 0.5714285714285714,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.7107228265332939,
+            "recall5": 0.5714285714285714,
+            "recall10": 0.7142857142857143,
+            "recall20": 0.8571428571428571,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.9115312011255426,
+            "recall5": 0.5714285714285714,
+            "recall10": 0.8571428571428571,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j12:description",
+        "jobId": "j12",
+        "kind": "description",
+        "text": "We are hiring a Flutter Developer to work on a fitness app. You will work hands-on with Flutter, Firebase, GitHub and REST APIs and collaborate closely with product and design. We value clear communication, ownership and a habit of measuring the impact of your work.",
+        "relevant": 4,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.933051694190439,
+            "recall5": 1,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "tfidf": {
+            "ndcg10": 0.9004703762160559,
+            "recall5": 1,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.9172096938581334,
+            "recall5": 1,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.9004703762160559,
+            "recall5": 1,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.9155874863676937,
+            "recall5": 1,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j12:skills",
+        "jobId": "j12",
+        "kind": "skills",
+        "text": "Flutter Developer: firebase, flutter, git, rest apis",
+        "relevant": 4,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.933051694190439,
+            "recall5": 1,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "tfidf": {
+            "ndcg10": 0.8599705127038633,
+            "recall5": 0.75,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.9155874863676937,
+            "recall5": 1,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.764193620529362,
+            "recall5": 0.75,
+            "recall10": 0.75,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.8662517338722676,
+            "recall5": 0.75,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j13:description",
+        "jobId": "j13",
+        "kind": "description",
+        "text": "We are hiring a QA Automation Engineer to work on a release-certification process. You will work hands-on with Selenium, Java, CI-CD, Git and RESTful APIs and collaborate closely with product and design. We value clear communication, ownership and a habit of measuring the impact of your work.",
+        "relevant": 4,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.880257487885572,
+            "recall5": 1,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "tfidf": {
+            "ndcg10": 0.9529024381849555,
+            "recall5": 1,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.9357393326114466,
+            "recall5": 1,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.764193620529362,
+            "recall5": 0.75,
+            "recall10": 0.75,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.9172096938581334,
+            "recall5": 1,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j13:skills",
+        "jobId": "j13",
+        "kind": "skills",
+        "text": "QA Automation Engineer: ci/cd, git, java, rest apis, selenium",
+        "relevant": 4,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.880257487885572,
+            "recall5": 1,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "tfidf": {
+            "ndcg10": 0.9502147997639478,
+            "recall5": 1,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.9675957604051622,
+            "recall5": 1,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.8658073274139918,
+            "recall5": 0.75,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.9496139334529713,
+            "recall5": 1,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j14:description",
+        "jobId": "j14",
+        "kind": "description",
+        "text": "We are hiring a Data Analyst to work on operations reports. You will work hands-on with SQL, Microsoft Excel, Tableau, Power BI, statistical modelling and Python and collaborate closely with product and design. We value clear communication, ownership and a habit of measuring the impact of your work.",
+        "relevant": 9,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.9866026490457492,
+            "recall5": 0.5555555555555556,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "tfidf": {
+            "ndcg10": 0.9019842876961118,
+            "recall5": 0.5555555555555556,
+            "recall10": 0.7777777777777778,
+            "recall20": 0.8888888888888888,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.9675956872943138,
+            "recall5": 0.5555555555555556,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.9586988424772404,
+            "recall5": 0.5555555555555556,
+            "recall10": 0.8888888888888888,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 0.998890895339993,
+            "recall5": 0.5555555555555556,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      },
+      {
+        "id": "j14:skills",
+        "jobId": "j14",
+        "kind": "skills",
+        "text": "Data Analyst: excel, power bi, python, sql, statistics, tableau",
+        "relevant": 9,
+        "methods": {
+          "keyword": {
+            "ndcg10": 0.9866026490457492,
+            "recall5": 0.5555555555555556,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "tfidf": {
+            "ndcg10": 0.9573608092697116,
+            "recall5": 0.5555555555555556,
+            "recall10": 0.8888888888888888,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "bm25": {
+            "ndcg10": 0.998890895339993,
+            "recall5": 0.5555555555555556,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "embeddings": {
+            "ndcg10": 0.9586988424772404,
+            "recall5": 0.5555555555555556,
+            "recall10": 0.8888888888888888,
+            "recall20": 1,
+            "mrr": 1
+          },
+          "hybrid": {
+            "ndcg10": 1,
+            "recall5": 0.5555555555555556,
+            "recall10": 1,
+            "recall20": 1,
+            "mrr": 1
+          }
+        }
+      }
+    ],
+    "worstTen": [
+      {
+        "id": "j05:skills",
+        "text": "Frontend Engineer (Next.js): next.js, react, redux, tailwind css, typescript",
+        "relevantResumes": 7,
+        "ndcg10": {
+          "keyword": 0.9828021532938952,
+          "tfidf": 0.8758640288675709,
+          "bm25": 0.8607065413595053,
+          "embeddings": 0.5635718739653908,
+          "hybrid": 0.6981807821555517
+        },
+        "missedFromTop10": [
+          {
+            "id": "r016",
+            "grade": 3,
+            "archetype": "frontend",
+            "style": "buried"
+          }
+        ],
+        "wronglyInTop5": [
+          {
+            "id": "r023",
+            "grade": 1,
+            "archetype": "fullstack",
+            "style": "standard"
+          },
+          {
+            "id": "r024",
+            "grade": 1,
+            "archetype": "fullstack",
+            "style": "compact"
+          }
+        ]
+      },
+      {
+        "id": "j01:skills",
+        "text": "Backend Engineer: docker, express, mongodb, node.js, redis, rest apis",
+        "relevantResumes": 16,
+        "ndcg10": {
+          "keyword": 0.609559291954276,
+          "tfidf": 0.6734480059388789,
+          "bm25": 0.8161644922630744,
+          "embeddings": 0.6753948560808049,
+          "hybrid": 0.7233993957465384
+        },
+        "missedFromTop10": [
+          {
+            "id": "r001",
+            "grade": 3,
+            "archetype": "backend_node",
+            "style": "narrative"
+          },
+          {
+            "id": "r006",
+            "grade": 2,
+            "archetype": "backend_node",
+            "style": "standard"
+          },
+          {
+            "id": "r008",
+            "grade": 2,
+            "archetype": "backend_java",
+            "style": "narrative"
+          },
+          {
+            "id": "r019",
+            "grade": 2,
+            "archetype": "fullstack",
+            "style": "buried"
+          },
+          {
+            "id": "r020",
+            "grade": 2,
+            "archetype": "fullstack",
+            "style": "standard"
+          }
+        ],
+        "wronglyInTop5": [
+          {
+            "id": "r011",
+            "grade": 1,
+            "archetype": "backend_java",
+            "style": "compact"
+          }
+        ]
+      },
+      {
+        "id": "j07:description",
+        "text": "We are hiring a Full-Stack Engineer (Postgres) to work on a customer onboarding product. You will work hands-on with React, Node, Postgres, Docker, continuous integration and GitHub and collaborate closely with product and design. We value clear communication, ownership and a habit of measuring the impact of your work.",
+        "relevantResumes": 3,
+        "ndcg10": {
+          "keyword": 0.9331530240873536,
+          "tfidf": 0.6085087296382105,
+          "bm25": 0.5320276520638605,
+          "embeddings": 0.6947467405989214,
+          "hybrid": 0.7283519570030094
+        },
+        "missedFromTop10": [],
+        "wronglyInTop5": [
+          {
+            "id": "r023",
+            "grade": 1,
+            "archetype": "fullstack",
+            "style": "standard"
+          },
+          {
+            "id": "r022",
+            "grade": 1,
+            "archetype": "fullstack",
+            "style": "buried"
+          },
+          {
+            "id": "r018",
+            "grade": 1,
+            "archetype": "fullstack",
+            "style": "compact"
+          },
+          {
+            "id": "r020",
+            "grade": 1,
+            "archetype": "fullstack",
+            "style": "standard"
+          }
+        ]
+      },
+      {
+        "id": "j04:description",
+        "text": "We are hiring a Frontend Engineer to work on a checkout flow. You will work hands-on with ReactJS, TS, JS, CSS, HTML5 and Jest and collaborate closely with product and design. We value clear communication, ownership and a habit of measuring the impact of your work.",
+        "relevantResumes": 6,
+        "ndcg10": {
+          "keyword": 0.8160812016783787,
+          "tfidf": 0.7993743527788397,
+          "bm25": 0.8302614194483156,
+          "embeddings": 0.7176509492292676,
+          "hybrid": 0.7568532581416418
+        },
+        "missedFromTop10": [
+          {
+            "id": "r016",
+            "grade": 3,
+            "archetype": "frontend",
+            "style": "buried"
+          }
+        ],
+        "wronglyInTop5": []
+      },
+      {
+        "id": "j05:description",
+        "text": "We are hiring a Frontend Engineer (Next.js) to work on a checkout flow. You will work hands-on with Next.js, React, TypeScript, Tailwind and Redux and collaborate closely with product and design. We value clear communication, ownership and a habit of measuring the impact of your work.",
+        "relevantResumes": 7,
+        "ndcg10": {
+          "keyword": 0.9828021532938952,
+          "tfidf": 0.8363717073409558,
+          "bm25": 0.8890200020931324,
+          "embeddings": 0.5619697137458118,
+          "hybrid": 0.7664984156498346
+        },
+        "missedFromTop10": [
+          {
+            "id": "r019",
+            "grade": 2,
+            "archetype": "fullstack",
+            "style": "buried"
+          }
+        ],
+        "wronglyInTop5": [
+          {
+            "id": "r023",
+            "grade": 1,
+            "archetype": "fullstack",
+            "style": "standard"
+          },
+          {
+            "id": "r024",
+            "grade": 1,
+            "archetype": "fullstack",
+            "style": "compact"
+          }
+        ]
+      },
+      {
+        "id": "j03:skills",
+        "text": "Java Backend Developer: docker, java, kafka, postgresql, rest apis, spring boot",
+        "relevantResumes": 6,
+        "ndcg10": {
+          "keyword": 0.9978329151756763,
+          "tfidf": 0.9705186335890428,
+          "bm25": 0.9794190525857953,
+          "embeddings": 0.7007644425021452,
+          "hybrid": 0.783168466348209
+        },
+        "missedFromTop10": [
+          {
+            "id": "r008",
+            "grade": 3,
+            "archetype": "backend_java",
+            "style": "narrative"
+          }
+        ],
+        "wronglyInTop5": [
+          {
+            "id": "r002",
+            "grade": 1,
+            "archetype": "backend_node",
+            "style": "compact"
+          }
+        ]
+      },
+      {
+        "id": "j11:description",
+        "text": "We are hiring a DevOps Engineer to work on a disaster-recovery setup. You will work hands-on with Docker, K8s, Terraform, AWS, continuous integration, Linux and Jenkins and collaborate closely with product and design. We value clear communication, ownership and a habit of measuring the impact of your work.",
+        "relevantResumes": 7,
+        "ndcg10": {
+          "keyword": 0.6422277224707471,
+          "tfidf": 0.7355897488789298,
+          "bm25": 0.7461360542084964,
+          "embeddings": 0.7730597351695265,
+          "hybrid": 0.7928327934358071
+        },
+        "missedFromTop10": [
+          {
+            "id": "r008",
+            "grade": 2,
+            "archetype": "backend_java",
+            "style": "narrative"
+          }
+        ],
+        "wronglyInTop5": []
+      },
+      {
+        "id": "j07:skills",
+        "text": "Full-Stack Engineer (Postgres): ci/cd, docker, git, node.js, postgresql, react",
+        "relevantResumes": 3,
+        "ndcg10": {
+          "keyword": 0.9331530240873536,
+          "tfidf": 0.5438034994074903,
+          "bm25": 0.7471676901847084,
+          "embeddings": 0.7959458842127963,
+          "hybrid": 0.84124094114738
+        },
+        "missedFromTop10": [],
+        "wronglyInTop5": [
+          {
+            "id": "r023",
+            "grade": 1,
+            "archetype": "fullstack",
+            "style": "standard"
+          },
+          {
+            "id": "r022",
+            "grade": 1,
+            "archetype": "fullstack",
+            "style": "buried"
+          },
+          {
+            "id": "r004",
+            "grade": 1,
+            "archetype": "backend_node",
+            "style": "standard"
+          }
+        ]
+      },
+      {
+        "id": "j04:skills",
+        "text": "Frontend Engineer: css, html, javascript, jest, react, typescript",
+        "relevantResumes": 6,
+        "ndcg10": {
+          "keyword": 0.8160812016783787,
+          "tfidf": 0.8465122062179077,
+          "bm25": 0.8966179482549108,
+          "embeddings": 0.5861379927027736,
+          "hybrid": 0.8457869736778001
+        },
+        "missedFromTop10": [
+          {
+            "id": "r015",
+            "grade": 2,
+            "archetype": "frontend",
+            "style": "buried"
+          }
+        ],
+        "wronglyInTop5": [
+          {
+            "id": "r024",
+            "grade": 1,
+            "archetype": "fullstack",
+            "style": "compact"
+          },
+          {
+            "id": "r023",
+            "grade": 1,
+            "archetype": "fullstack",
+            "style": "standard"
+          }
+        ]
+      },
+      {
+        "id": "j12:skills",
+        "text": "Flutter Developer: firebase, flutter, git, rest apis",
+        "relevantResumes": 4,
+        "ndcg10": {
+          "keyword": 0.933051694190439,
+          "tfidf": 0.8599705127038633,
+          "bm25": 0.9155874863676937,
+          "embeddings": 0.764193620529362,
+          "hybrid": 0.8662517338722676
+        },
+        "missedFromTop10": [],
+        "wronglyInTop5": [
+          {
+            "id": "r004",
+            "grade": 0,
+            "archetype": "backend_node",
+            "style": "standard"
+          },
+          {
+            "id": "r020",
+            "grade": 0,
+            "archetype": "fullstack",
+            "style": "standard"
+          }
+        ]
+      }
+    ]
+  }
+}

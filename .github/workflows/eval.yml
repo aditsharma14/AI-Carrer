@@ -11,13 +11,17 @@ on:
       provider:
         description: Chat provider
         type: choice
-        options: [groq, huggingface]
+        options: [groq, huggingface, stub]
         default: groq
       embedding:
         description: Embedding provider
         type: choice
         options: [huggingface]
         default: huggingface
+      suites:
+        description: Suites to run (comma separated; retrieval needs only the embedding provider, so use "retrieval" with chat provider stub)
+        type: string
+        default: "parse,match,injection,retrieval"
       model:
         description: Chat model override (blank = provider default)
         type: string
@@ -55,9 +59,10 @@ jobs:
           PROVIDER: ${{ inputs.provider }}
           EMBEDDING: ${{ inputs.embedding }}
           MODEL: ${{ inputs.model }}
+          SUITES: ${{ inputs.suites }}
           CHECK: ${{ inputs.check }}
         run: |
-          args=(--provider "$PROVIDER" --embedding "$EMBEDDING" --concurrency 2)
+          args=(--provider "$PROVIDER" --embedding "$EMBEDDING" --suites "$SUITES" --concurrency 2)
           if [ -n "$MODEL" ]; then args+=(--model "$MODEL"); fi
           if [ "$CHECK" = "true" ]; then args+=(--check); fi
           npm run eval -- "${args[@]}" | tee eval-report.txt
