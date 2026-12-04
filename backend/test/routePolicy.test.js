@@ -85,6 +85,11 @@ function offenders(routes) {
     if (policies.some((p) => p.policy.type === 'permission' || p.policy.type === 'role') && !tenant) {
       problems.push(`${where}: checks a role or capability without resolveTenant() before it, so req.tenant is not set`);
     }
+    // The second pass of the general limit (SEC-04) runs inside resolveTenant(). A route
+    // that authenticates but has no tenant must carry its own per-caller limiter.
+    if (!tenant && !handlers.some((h) => ['general', 'auth', 'aiHeavy'].includes(h.rateTier))) {
+      problems.push(`${where}: authenticated but not rate limited per caller (no resolveTenant() and no rateLimitTier())`);
+    }
   }
   return problems;
 }
@@ -142,6 +147,15 @@ describe('every route declares how it is protected (RBAC-01)', () => {
         r.get('/a', authenticate, resolveTenant(), requirePermission('job:create'), handler);
         r.get('/b', authenticate, resolveTenant(), selfScope('only ever returns the caller\'s own rows'), handler);
       }))).toEqual([]);
+    });
+
+    it('an authenticated route with no tenant and no per-caller limiter is listed', () => {
+      const rateLimitTier = require('../src/middleware/rateLimit.middleware');
+      const reason = 'only the callers own account data';
+      const without = offenders(routesOf((r) => r.get('/me-ish', authenticate, selfScope(reason), handler)));
+      expect(without.join('\n')).toMatch(/GET \/me-ish: authenticated but not rate limited per caller/);
+      const withLimiter = offenders(routesOf((r) => r.get('/me-ish', authenticate, rateLimitTier('general'), selfScope(reason), handler)));
+      expect(withLimiter).toEqual([]);
     });
 
     it('selfScope refuses an empty or token reason', () => {

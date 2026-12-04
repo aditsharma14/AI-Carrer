@@ -6,6 +6,9 @@ const mongoose = require('mongoose');
 const membershipRepository = require('../src/modules/identity/membership.repository');
 const resolveTenant = require('../src/middleware/tenant.middleware');
 
+// resolveTenant() ends by running the rate limiter, which sets response headers.
+const fakeRes = () => ({ setHeader() {}, set() {}, getHeader() {}, headersSent: false });
+
 // findActiveByUserId() populates orgId, so each membership's orgId is an
 // Organization document. This stands in for one without a database: its
 // string form is its printed fields (as a Mongoose document's is), which is
@@ -24,7 +27,7 @@ afterEach(() => {
 function run(memberships, headers = {}) {
   membershipRepository.findActiveByUserId = async () => memberships;
   const req = { user: { id: 'u1' }, headers };
-  return new Promise((resolve) => resolveTenant()(req, {}, (err) => resolve({ req, err })));
+  return new Promise((resolve) => resolveTenant()(req, fakeRes(), (err) => resolve({ req, err })));
 }
 
 describe('tenant middleware with populated memberships', () => {

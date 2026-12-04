@@ -171,4 +171,27 @@ describe('OPS-01: the API degrades instead of hanging when Redis stops', () => {
     expect(newest.status).toBe('failed_needs_review');
     expect(newest.error).toBe('Could not start background processing');
   });
+
+  // SEC-04: the limiter's store lives in Redis, and a limiter must not take the API down with it.
+  it('Redis down: the Redis-backed rate limiter fails OPEN, quickly, instead of refusing or hanging', async () => {
+    const express = require('express');
+    const rateLimitTier = require('../../src/middleware/rateLimit.middleware');
+    const RedisRateLimitStore = require('../../src/middleware/redisRateLimitStore');
+    const { cacheConnection } = require('../../src/config/redis');
+
+    const app = express();
+    app.use(rateLimitTier('general', { limit: 2, store: new RedisRateLimitStore({ client: () => cacheConnection, prefix: 'rl:down:' }) }));
+    app.get('/ping', (req, res) => res.json({ ok: true }));
+    const server = await new Promise((resolve) => { const s = app.listen(0, () => resolve(s)); });
+    try {
+      const url = `http://127.0.0.1:${server.address().port}/ping`;
+      const started = Date.now();
+      const statuses = [];
+      for (let i = 0; i < 6; i += 1) statuses.push((await fetch(url)).status); // limit is 2
+      expect(statuses).toEqual([200, 200, 200, 200, 200, 200]);
+      expect(Date.now() - started).toBeLessThan(PROMPT_MS);
+    } finally {
+      await new Promise((r) => server.close(r));
+    }
+  });
 });

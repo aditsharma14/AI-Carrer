@@ -7,6 +7,9 @@ const membershipRepository = require('../src/modules/identity/membership.reposit
 const membershipCache = require('../src/modules/identity/membershipCache');
 const resolveTenant = require('../src/middleware/tenant.middleware');
 
+// resolveTenant() ends by running the rate limiter, which sets response headers.
+const fakeRes = () => ({ setHeader() {}, set() {}, getHeader() {}, headersSent: false });
+
 afterEach(() => {
   vi.restoreAllMocks();
   membershipCache.setTtlMs(0); // the default under test
@@ -16,7 +19,7 @@ const membership = (role) => ({ _id: new mongoose.Types.ObjectId(), orgId: { _id
 const orgOf = (m) => String(m.orgId._id);
 function run(userId, headers = {}) {
   const req = { user: { id: userId }, headers };
-  return new Promise((resolve) => resolveTenant()(req, {}, (err) => resolve({ req, err })));
+  return new Promise((resolve) => resolveTenant()(req, fakeRes(), (err) => resolve({ req, err })));
 }
 
 describe('which organization a request is for (AUTH-04)', () => {
