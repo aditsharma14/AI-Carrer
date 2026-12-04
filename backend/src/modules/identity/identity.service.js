@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const env = require('../../config/env');
 const logger = require('../../config/logger');
 const ApiError = require('../../lib/ApiError');
+const transaction = require('../../lib/transaction');
 const userRepository = require('./user.repository');
 const organizationRepository = require('./organization.repository');
 const membershipRepository = require('./membership.repository');
@@ -31,14 +32,14 @@ function signRefreshToken(user) {
   return jwt.sign({ sub: String(user._id) }, env.jwt.refreshSecret, { expiresIn: env.jwt.refreshTtl });
 }
 
-async function issueTokenPair(user) {
+async function issueTokenPair(user, { session } = {}) {
   const accessToken = signAccessToken(user);
   const refreshToken = signRefreshToken(user);
   // Rotation: every issued refresh token immediately overwrites the
   // previous hash. A stolen-but-unused refresh token becomes worthless the
   // moment the real client refreshes, because the hash it would present no
   // longer matches anything stored.
-  await userRepository.setRefreshTokenHash(user._id, hashToken(refreshToken));
+  await userRepository.setRefreshTokenHash(user._id, hashToken(refreshToken), { session });
   return { accessToken, refreshToken };
 }
 
@@ -53,18 +54,25 @@ async function signup({ name, email, password, organizationName, role }) {
   if (existing) throw ApiError.conflict('An account with this email already exists');
 
   const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
-  const user = await userRepository.create({ name, email, passwordHash });
 
   // Signing up always creates the user's own organization — for an
   // org_admin that's their company's hiring workspace; for a seeker it's a
   // personal tenant that scopes their resumes/coaching data. This keeps
   // every document in the system tenant-scoped with no "users without an
   // org" special case threaded through the rest of the app.
-  const organization = await organizationRepository.create({ name: organizationName });
-  await membershipRepository.create({ orgId: organization._id, userId: user._id, role });
+  //
+  // All four writes (user, organization, membership, refresh-token hash) commit
+  // together or not at all (DATA-03): before this, a failure after the user was
+  // saved left an account with no organization, which could never sign in to
+  // anything and could not sign up again.
+  return transaction.run(async (session) => {
+    const user = await userRepository.create({ name, email, passwordHash }, { session });
+    const organization = await organizationRepository.create({ name: organizationName }, { session });
+    await membershipRepository.create({ orgId: organization._id, userId: user._id, role }, { session });
 
-  const tokens = await issueTokenPair(user);
-  return { user: toPublicUser(user), ...tokens };
+    const tokens = await issueTokenPair(user, { session });
+    return { user: toPublicUser(user), ...tokens };
+  });
 }
 
 async function login({ email, password }) {

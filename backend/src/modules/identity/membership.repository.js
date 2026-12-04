@@ -1,8 +1,9 @@
 const Membership = require('./membership.model');
 
 module.exports = {
-  create(data) {
-    return Membership.create(data);
+  async create(data, { session } = {}) {
+    const [membership] = await Membership.create([data], { session });
+    return membership;
   },
 
   // The one legitimately cross-tenant query in the app: a user's own

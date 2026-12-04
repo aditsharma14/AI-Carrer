@@ -8,31 +8,32 @@ const { cursorFilter, buildPage } = require('../../lib/pagination');
 const LIST_PROJECTION = 'title status source createdAt updatedAt';
 
 module.exports = {
-  createResume(orgId, userId, { title, source, status }) {
-    return Resume.create({ orgId, userId, title, source, status });
+  // The write methods take an optional { session } last so a service can group
+  // them in one transaction (lib/transaction.js).
+  async createResume(orgId, userId, { title, source, status }, { session } = {}) {
+    const [resume] = await Resume.create([{ orgId, userId, title, source, status }], { session });
+    return resume;
   },
 
-  createVersion(orgId, resumeId, { rawText, structuredData, security }) {
-    return ResumeVersion.create({ orgId, resumeId, rawText, structuredData, security });
+  async createVersion(orgId, resumeId, { rawText, structuredData, security }, { session } = {}) {
+    const [version] = await ResumeVersion.create([{ orgId, resumeId, rawText, structuredData, security }], { session });
+    return version;
   },
 
-  setCurrentVersion(orgId, resumeId, versionId, status) {
-    return Resume.findOneAndUpdate({ _id: resumeId, orgId }, { currentVersionId: versionId, status }, { new: true });
+  setCurrentVersion(orgId, resumeId, versionId, status, { session } = {}) {
+    return Resume.findOneAndUpdate({ _id: resumeId, orgId }, { currentVersionId: versionId, status }, { new: true, session });
   },
 
-  updateTitle(orgId, resumeId, title) {
-    return Resume.findOneAndUpdate({ _id: resumeId, orgId }, { title }, { new: true });
+  updateTitle(orgId, resumeId, title, { session } = {}) {
+    return Resume.findOneAndUpdate({ _id: resumeId, orgId }, { title }, { new: true, session });
   },
 
-  // Versions are deleted after the resume itself, so a failure part-way leaves
-  // harmless orphan versions rather than a resume with no content. (Making the
-  // pair atomic is milestone M1.4a.)
-  deleteResume(orgId, resumeId) {
-    return Resume.deleteOne({ _id: resumeId, orgId });
+  deleteResume(orgId, resumeId, { session } = {}) {
+    return Resume.deleteOne({ _id: resumeId, orgId }, { session });
   },
 
-  deleteVersionsByResume(orgId, resumeId) {
-    return ResumeVersion.deleteMany({ orgId, resumeId });
+  deleteVersionsByResume(orgId, resumeId, { session } = {}) {
+    return ResumeVersion.deleteMany({ orgId, resumeId }, { session });
   },
 
   markFailed(orgId, resumeId) {

@@ -5,8 +5,11 @@ const User = require('./user.model');
 // need plain data (e.g. checking "does this email exist") — skipping
 // Mongoose document hydration is a small but real win on a hot path like login.
 module.exports = {
-  create(data) {
-    return User.create(data);
+  // Repositories that take part in a transaction accept an optional { session }
+  // last, and pass it to the query (lib/transaction.js). Without one they behave as before.
+  async create(data, { session } = {}) {
+    const [user] = await User.create([data], { session });
+    return user;
   },
   findById(userId) {
     return User.findById(userId);
@@ -20,7 +23,7 @@ module.exports = {
   updateById(userId, updates) {
     return User.findByIdAndUpdate(userId, updates, { new: true });
   },
-  setRefreshTokenHash(userId, refreshTokenHash) {
-    return User.findByIdAndUpdate(userId, { refreshTokenHash });
+  setRefreshTokenHash(userId, refreshTokenHash, { session } = {}) {
+    return User.findByIdAndUpdate(userId, { refreshTokenHash }, { session });
   },
 };

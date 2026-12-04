@@ -2,23 +2,29 @@ const Application = require('./application.model');
 const { cursorFilter, buildPage } = require('../../lib/pagination');
 
 module.exports = {
-  create(orgId, { jobId, candidateUserId, candidateOrgId, resumeId }) {
-    return Application.create({
-      orgId,
-      jobId,
-      candidateUserId,
-      candidateOrgId,
-      resumeId,
-      statusHistory: [{ from: null, to: 'applied', by: candidateUserId, at: new Date() }],
-    });
+  async create(orgId, { jobId, candidateUserId, candidateOrgId, resumeId }, { session } = {}) {
+    const [application] = await Application.create(
+      [
+        {
+          orgId,
+          jobId,
+          candidateUserId,
+          candidateOrgId,
+          resumeId,
+          statusHistory: [{ from: null, to: 'applied', by: candidateUserId, at: new Date() }],
+        },
+      ],
+      { session }
+    );
+    return application;
   },
 
-  findByJobAndCandidate(jobId, candidateUserId) {
+  findByJobAndCandidate(jobId, candidateUserId, { session } = {}) {
     // No orgId in this filter by design — a candidate must never be able to
     // apply twice to the same job, and the unique index on
     // (jobId, candidateUserId) is the real enforcement; this lookup just
     // gives the service layer a friendly error instead of a duplicate-key one.
-    return Application.findOne({ jobId, candidateUserId }, null, { allowCrossTenant: true });
+    return Application.findOne({ jobId, candidateUserId }, null, { allowCrossTenant: true, session });
   },
 
   // True when ANY application, in any organization, still points at this

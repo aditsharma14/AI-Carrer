@@ -4,8 +4,9 @@ const Organization = require('./organization.model');
 // Organization itself isn't tenant-scoped (it IS the tenant), so unlike every
 // other repository in this app, these methods don't take an orgId filter.
 module.exports = {
-  create(data) {
-    return Organization.create(data);
+  async create(data, { session } = {}) {
+    const [organization] = await Organization.create([data], { session });
+    return organization;
   },
   findById(orgId) {
     return Organization.findById(orgId);

@@ -2,6 +2,7 @@ const jobRepository = require('./job.repository');
 const applicationRepository = require('./application.repository');
 const resumeRepository = require('../resumes/resume.repository');
 const ApiError = require('../../lib/ApiError');
+const transaction = require('../../lib/transaction');
 
 // Same lightweight heuristic list used by resumeParser.service.js's stub
 // mode — kept local rather than imported so this module doesn't reach into
@@ -86,13 +87,17 @@ async function applyToJob(candidateUserId, candidateOrgId, jobId) {
   const { items } = await resumeRepository.listByOrgUser(candidateOrgId, candidateUserId, { limit: 1 });
   if (!items[0]) throw ApiError.badRequest('Upload a resume before applying');
 
-  const application = await applicationRepository.create(job.orgId, {
-    jobId: job._id,
-    candidateUserId,
-    candidateOrgId,
-    resumeId: items[0]._id,
+  // The application and the counter move together (DATA-03): a failure between
+  // them used to leave an application the count did not include.
+  const application = await transaction.run(async (session) => {
+    const created = await applicationRepository.create(
+      job.orgId,
+      { jobId: job._id, candidateUserId, candidateOrgId, resumeId: items[0]._id },
+      { session }
+    );
+    await jobRepository.incrementApplicantCount(job.orgId, jobId, { session });
+    return created;
   });
-  await jobRepository.incrementApplicantCount(job.orgId, jobId);
 
   return { id: String(application._id), status: application.status };
 }

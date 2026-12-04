@@ -1,13 +1,22 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const resumeRepository = require('../src/modules/resumes/resume.repository');
 const applicationRepository = require('../src/modules/jobs/application.repository');
 const resumeService = require('../src/modules/resumes/resume.service');
+const transaction = require('../src/lib/transaction');
 const { updateResumeSchema } = require('../src/modules/resumes/resume.validation');
 
 afterEach(() => vi.restoreAllMocks());
+
+// There is no database in a unit test, so the transaction is replaced by a function
+// that hands the callback a fake session. The tests then check the session is passed
+// to every write; the real commit/rollback is covered in test/integration.
+const SESSION = { fake: 'session' };
+beforeEach(() => {
+  vi.spyOn(transaction, 'run').mockImplementation((fn) => fn(SESSION));
+});
 
 // Repositories are stubbed, so these check the service's own rules: ownership,
 // "an edit writes a new version and never changes an old one", and "a resume an
@@ -40,11 +49,12 @@ describe('updateResume', () => {
     expect(createVersion).toHaveBeenCalledTimes(1);
     const [calledOrg, calledResume, content] = createVersion.mock.calls[0];
     expect([calledOrg, calledResume]).toEqual([orgId, resumeId]);
+    expect(createVersion.mock.calls[0][3]).toEqual({ session: SESSION });
     expect(content.structuredData.summary).toBe('new summary');
     expect(content.structuredData.skills).toEqual(['go']); // untouched fields carry over
     expect(content.structuredData.experience).toHaveLength(1);
     expect(content.rawText).toBeNull();
-    expect(setCurrent).toHaveBeenCalledWith(orgId, resumeId, 'version-2', 'parsed');
+    expect(setCurrent).toHaveBeenCalledWith(orgId, resumeId, 'version-2', 'parsed', { session: SESSION });
   });
 
   it('never modifies the previous version object', async () => {
@@ -65,7 +75,7 @@ describe('updateResume', () => {
 
     const shaped = await resumeService.updateResume(orgId, userId, resumeId, { title: 'Renamed' });
 
-    expect(updateTitle).toHaveBeenCalledWith(orgId, resumeId, 'Renamed');
+    expect(updateTitle).toHaveBeenCalledWith(orgId, resumeId, 'Renamed', { session: SESSION });
     expect(createVersion).not.toHaveBeenCalled();
     expect(shaped.title).toBe('Renamed');
   });

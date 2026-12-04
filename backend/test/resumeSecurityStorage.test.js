@@ -29,9 +29,9 @@ describe('resume version security report', () => {
   });
 
   it('passes the report through when a version is created', async () => {
-    const create = vi.spyOn(ResumeVersion, 'create').mockResolvedValue({});
+    const create = vi.spyOn(ResumeVersion, 'create').mockResolvedValue([{}]);
     const security = { suspicious: true, rules: ['tag-breakout'], redactions: 1, droppedSkills: [] };
     await resumeRepository.createVersion(ids.orgId, ids.resumeId, { rawText: 'r', structuredData: { skills: [] }, security });
-    expect(create).toHaveBeenCalledWith({ ...ids, rawText: 'r', structuredData: { skills: [] }, security });
+    expect(create).toHaveBeenCalledWith([{ ...ids, rawText: 'r', structuredData: { skills: [] }, security }], { session: undefined });
   });
 });

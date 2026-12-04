@@ -1,6 +1,7 @@
 const resumeRepository = require('./resume.repository');
 const applicationRepository = require('../jobs/application.repository');
 const ApiError = require('../../lib/ApiError');
+const transaction = require('../../lib/transaction');
 const { enqueueAiJob, QUEUE_NAMES } = require('../../queue/queues');
 const resumeReviewerService = require('../../ai/services/resumeReviewer.service');
 
@@ -30,17 +31,26 @@ const plain = (value) => (value && typeof value.toObject === 'function' ? value.
 // Fast, no AI involved — saved directly, no queue. See resumeParser vs.
 // reviewer/scorer comments below for why uploads take a different path.
 async function createManualResume(orgId, userId, payload) {
-  const resume = await resumeRepository.createResume(orgId, userId, { title: payload.title, source: 'manual', status: 'processing' });
-  const version = await resumeRepository.createVersion(orgId, resume._id, {
-    rawText: null,
-    structuredData: {
-      summary: payload.summary || '',
-      skills: payload.skills,
-      experience: payload.experience,
-      education: payload.education,
-    },
+  // One transaction (DATA-03): never a resume with no version, or a version with no resume.
+  const { updated, version } = await transaction.run(async (session) => {
+    const resume = await resumeRepository.createResume(orgId, userId, { title: payload.title, source: 'manual', status: 'processing' }, { session });
+    const created = await resumeRepository.createVersion(
+      orgId,
+      resume._id,
+      {
+        rawText: null,
+        structuredData: {
+          summary: payload.summary || '',
+          skills: payload.skills,
+          experience: payload.experience,
+          education: payload.education,
+        },
+      },
+      { session }
+    );
+    const current = await resumeRepository.setCurrentVersion(orgId, resume._id, created._id, 'parsed', { session });
+    return { updated: current, version: created };
   });
-  const updated = await resumeRepository.setCurrentVersion(orgId, resume._id, version._id, 'parsed');
   return shapeResume(updated, version);
 }
 
@@ -127,22 +137,35 @@ async function updateResume(orgId, userId, resumeId, updates) {
   const resume = await getOwnedResume(orgId, userId, resumeId);
   if (resume.status === 'processing') throw ApiError.conflict('This resume is still being processed');
 
-  let updated = resume;
-  if (updates.title !== undefined) updated = await resumeRepository.updateTitle(orgId, resumeId, updates.title);
-
-  let version = resume.currentVersionId;
-  if (CONTENT_FIELDS.some((field) => updates[field] !== undefined)) {
-    const current = plain(version?.structuredData) || EMPTY_CONTENT;
-    const structuredData = { ...EMPTY_CONTENT, ...current };
+  const editsContent = CONTENT_FIELDS.some((field) => updates[field] !== undefined);
+  let structuredData;
+  if (editsContent) {
+    const current = plain(resume.currentVersionId?.structuredData) || EMPTY_CONTENT;
+    structuredData = { ...EMPTY_CONTENT, ...current };
     for (const field of CONTENT_FIELDS) if (updates[field] !== undefined) structuredData[field] = updates[field];
-
-    version = await resumeRepository.createVersion(orgId, resume._id, {
-      rawText: null, // the text of an edited resume is the edit, not the original file
-      structuredData,
-      security: plain(version?.security),
-    });
-    updated = await resumeRepository.setCurrentVersion(orgId, resume._id, version._id, 'parsed');
   }
+
+  // The rename, the new version and the pointer move are one transaction (DATA-03),
+  // so a half-applied edit cannot be seen.
+  const { updated, version } = await transaction.run(async (session) => {
+    let doc = resume;
+    let ver = resume.currentVersionId;
+    if (updates.title !== undefined) doc = await resumeRepository.updateTitle(orgId, resumeId, updates.title, { session });
+    if (editsContent) {
+      ver = await resumeRepository.createVersion(
+        orgId,
+        resume._id,
+        {
+          rawText: null, // the text of an edited resume is the edit, not the original file
+          structuredData,
+          security: plain(resume.currentVersionId?.security),
+        },
+        { session }
+      );
+      doc = await resumeRepository.setCurrentVersion(orgId, resume._id, ver._id, 'parsed', { session });
+    }
+    return { updated: doc, version: ver };
+  });
 
   return shapeResume(updated, version);
 }
@@ -154,8 +177,10 @@ async function deleteResume(orgId, userId, resumeId) {
   if (await applicationRepository.existsForResume(resumeId)) {
     throw ApiError.conflict('This resume is attached to a job application and cannot be deleted');
   }
-  await resumeRepository.deleteResume(orgId, resumeId);
-  await resumeRepository.deleteVersionsByResume(orgId, resumeId);
+  await transaction.run(async (session) => {
+    await resumeRepository.deleteResume(orgId, resumeId, { session });
+    await resumeRepository.deleteVersionsByResume(orgId, resumeId, { session });
+  });
 }
 
 async function getLatestAtsScore(orgId, userId) {

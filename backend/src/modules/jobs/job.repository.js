@@ -56,8 +56,8 @@ module.exports = {
     return buildPage(docs, limit);
   },
 
-  incrementApplicantCount(orgId, jobId) {
-    return Job.findOneAndUpdate({ _id: jobId, orgId }, { $inc: { applicantCount: 1 } });
+  incrementApplicantCount(orgId, jobId, { session } = {}) {
+    return Job.findOneAndUpdate({ _id: jobId, orgId }, { $inc: { applicantCount: 1 } }, { session });
   },
 
   // Cheap count, used by analytics.service.js — no reason to pull full
