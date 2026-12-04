@@ -28,6 +28,8 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
+      # ESLint (recommended + no-unused-vars + no-shadow): fails on any error (DEBT-01).
+      - run: npm run lint
       # Tests run on the stub AI provider and fake credentials (test/setup.js),
       # so CI never needs secrets or network access to an AI API.
       - run: npm test

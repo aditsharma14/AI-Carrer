@@ -5,7 +5,7 @@ const ApiError = require('../lib/ApiError');
 // all of it lands here, and the client always gets back the same shape:
 // { code, message, details, requestId }. This must be registered LAST in
 // app.js — Express only treats a 4-argument function as an error handler.
-module.exports = function errorHandler(err, req, res, next) {
+module.exports = function errorHandler(err, req, res, _next) {
   let apiError = err;
 
   if (!(err instanceof ApiError)) {

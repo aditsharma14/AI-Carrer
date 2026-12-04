@@ -38,7 +38,7 @@ async function login(req, res) {
 }
 
 async function refresh(req, res) {
-  const { refreshToken, ...result } = await identityService.refreshTokens(req.cookies[REFRESH_COOKIE], contextOf(req));
+  const { refreshToken, ...result } = await identityService.refreshTokens(req.cookies[REFRESH_COOKIE]);
   setRefreshCookie(res, refreshToken);
   res.status(200).json(result);
 }

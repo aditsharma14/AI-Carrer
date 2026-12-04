@@ -48,7 +48,7 @@ function createOpenAICompatibleProvider(getConfig) {
     let toolCall = null;
     if (call) {
       // OpenAI-format tool arguments are a JSON *string*.
-      let args = {};
+      let args;
       try {
         args = call.function.arguments ? JSON.parse(call.function.arguments) : {};
       } catch {

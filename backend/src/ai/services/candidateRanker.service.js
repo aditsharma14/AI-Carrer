@@ -15,7 +15,7 @@ async function explainRanking(candidateA, candidateB) {
     promptVersion: 'candidateRanker.v2',
     messages: buildCandidateRankerPrompt(candidateA, candidateB),
     mock: () => {
-      const [higher, lower] = candidateA.score >= candidateB.score ? ['A', 'B'] : ['B', 'A'];
+      const higher = candidateA.score >= candidateB.score ? 'A' : 'B';
       const higherScore = Math.max(candidateA.score, candidateB.score);
       const lowerScore = Math.min(candidateA.score, candidateB.score);
       return `Candidate ${higher} ranked higher with a ${higherScore}% match versus ${lowerScore}%.`;

@@ -19,7 +19,7 @@ async function authenticate(req, res, next) {
   try {
     // Pin the algorithm: never let the token's own header choose how it is verified (SEC-06).
     payload = jwt.verify(token, env.jwt.accessSecret, { algorithms: ['HS256'] });
-  } catch (err) {
+  } catch {
     return next(ApiError.unauthorized('Invalid or expired access token'));
   }
 

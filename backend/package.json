@@ -35,13 +35,17 @@
     "eval:data": "node eval/generate-dataset.js",
     "eval": "node eval/run.js",
     "eval:check": "node eval/run.js --provider stub --embedding stub --check",
-    "check:deployment": "node scripts/check-deployment.js"
+    "check:deployment": "node scripts/check-deployment.js",
+    "lint": "eslint ."
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
     "nodemon": "^3.1.14",
     "vitest": "^5.1.1"
   },

@@ -28,8 +28,6 @@ function routeTable() {
 
 describe('authorization against a real database', () => {
   let harness;
-  let ObjectId;
-  let db;
   let orgA;
   let orgB;
   const people = {}; // role -> { id, token }
@@ -39,8 +37,6 @@ describe('authorization against a real database', () => {
     harness = await startHarness();
     await harness.reset();
     const m = harness.mongoose;
-    ObjectId = m.Types.ObjectId;
-    db = (name) => m.model(name).collection;
     orgA = await createOrganization(m, { name: 'Org A' });
     orgB = await createOrganization(m, { name: 'Org B' });
     for (const role of ROLES) {

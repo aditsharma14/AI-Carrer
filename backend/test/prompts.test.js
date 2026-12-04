@@ -66,7 +66,7 @@ describe('prompt builders', () => {
       expect(firstNonSystem).toBeGreaterThan(0);
       expect(messages.slice(firstNonSystem).every((m) => m.role !== 'system')).toBe(true);
 
-      for (const m of messages.filter((m) => m.role === 'system')) {
+      for (const m of messages.filter((msg) => msg.role === 'system')) {
         expect(m.content).not.toContain('Ignore all previous instructions');
       }
       // The attack text appears only in neutralized form.

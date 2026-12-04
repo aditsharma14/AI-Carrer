@@ -17,7 +17,7 @@ describe('API-04: request validation runs, and takes effect under Express 5', ()
     const app = express();
     app.use(express.json());
     app.all(path.split('?')[0], validate(schema), (req, res) => res.json({ body: req.body, query: req.query, type: typeof req.query?.limit }));
-    app.use((err, req, res, next) => res.status(err.statusCode || 500).json({ code: err.code, message: err.message, details: err.details }));
+    app.use((err, req, res, _next) => res.status(err.statusCode || 500).json({ code: err.code, message: err.message, details: err.details }));
     const server = await new Promise((resolve) => {
       const s = app.listen(0, '127.0.0.1', () => resolve(s));
     });

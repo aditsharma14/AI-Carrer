@@ -97,7 +97,7 @@ describe('API-04: the validator refuses bad requests with 400 over real HTTP', (
     app.get('/items', validate(z.object({ query: z.object({ limit: z.coerce.number().int().min(1) }) })), (req, res) =>
       res.json({ limit: req.query.limit, type: typeof req.query.limit })
     );
-    app.use((err, req, res, next) => res.status(err.statusCode || 500).json({ code: err.code }));
+    app.use((err, req, res, _next) => res.status(err.statusCode || 500).json({ code: err.code }));
     const server = await new Promise((resolve) => {
       const s = app.listen(0, '127.0.0.1', () => resolve(s));
     });
