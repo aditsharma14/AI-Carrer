@@ -58,7 +58,7 @@ The `integration` job in `.github/workflows/ci.yml` runs on every pull request a
 - `tenantPlugin.test.js`: scoped, unscoped and opt-out per guarded method, plus TEN-02 (an unmatched populate of a scoped model is refused; the scoped populate joins the tenant's own version and never another's);
 - `isolation.test.js`: the per-endpoint matrix, including `GET /resumes/:id` returning the version (TEN-02 end to end).
 
-TEN-01 and TEN-02 still close **only** when that is true on `main`: merged, and the `integration` job green on `main` with these tests running. Until then they are OPEN, VERIFICATION REQUIRED.
+TEN-01 and TEN-02 close **only** when that is true on `main`: merged, and the `integration` job green on `main` with these tests running. That was shown on 2026-12-04 (runs 46264011923 and 47279969816, 5 files and 54 tests each), so both are CLOSED; see the progress file.
 
 The unit tests `test/tenantScopePlugin.test.js` and `test/populateScoping.test.js` run in `npm test` without a database. They catch most regressions early, but they do not replace the real-database proof.
 

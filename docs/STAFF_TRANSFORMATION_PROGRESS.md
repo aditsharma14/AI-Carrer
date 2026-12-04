@@ -22,8 +22,8 @@ The standard is not lower for audit and documentation tasks; it is different, be
 | --- | --- | --- |
 | Phase 0 audit completion | **COMPLETED** (evidence reproducible from `docs/audit-evidence/`) | Already met |
 | Phase 0 approval | **APPROVED WITH CONDITIONS** (2026-11-25, by the user); see [`PHASE_0_APPROVAL_REVIEW.md`](PHASE_0_APPROVAL_REVIEW.md). Conditions: commit the governance documents and evidence; correct `GAP_ANALYSIS.md`; record D1; keep TEN-01 and TEN-02 open until real-MongoDB and tenant-isolation tests pass; preserve all P0 gates and dependencies | Met once the documentation commit is reviewed and made |
-| Authorization to start Phase 1 | **GRANTED FOR M1.0 and M1.1** (done) **AND M1.3** (2026-11-29: implement locally on branch `m1.3-fast-fixes`; push and PR to be authorized after PR 20 merges); M1.2, M1.4a, M1.4b, M1.5, M1.6 NOT AUTHORIZED | A separate explicit authorization per milestone |
-| Phase 1 completion | **IN PROGRESS** (M1.0 and M1.1 implemented, both VERIFICATION REQUIRED) | Every Phase 1 exit criterion met, with CI evidence |
+| Authorization to start Phase 1 | **GRANTED FOR M1.0, M1.1 and M1.3** (all merged to `main`, 2026-12-04); **M1.2 authorized for the next session (2026-12-04)**; M1.4a, M1.4b, M1.5, M1.6 NOT AUTHORIZED. Landing mode: direct to `main`, merge commits, no pull requests | A separate explicit authorization per milestone |
+| Phase 1 completion | **IN PROGRESS** (M1.0 and M1.1 COMPLETED; M1.3 merged, VERIFICATION REQUIRED; M1.2 next) | Every Phase 1 exit criterion met, with CI evidence |
 | Production readiness | **NOT ASSESSED** | Phase 10; this programme does not claim it |
 
 ## Phase overview
@@ -42,7 +42,7 @@ The standard is not lower for audit and documentation tasks; it is different, be
 | 9 Testing | NOT STARTED | Begins inside Phase 1 (M1.0) |
 | 10 Production readiness | NOT STARTED | Blocked by all |
 
-**Open P0 findings:** TEN-01, TEN-02. Per the gating rule, no phase after Phase 1 may start until both are verified closed by CI against a real MongoDB.
+**Open P0 findings:** none. TEN-01 and TEN-02 were closed on 2026-12-04 (evidence in the M1.1 section). Phase 1 itself is still IN PROGRESS, so phases 2 and later remain gated by Phase 1's exit criteria.
 
 ---
 
@@ -116,10 +116,10 @@ The standard is not lower for audit and documentation tasks; it is different, be
 
 | Milestone | Status | Notes |
 | --- | --- | --- |
-| M1.0 Integration harness | **VERIFICATION REQUIRED** | Branch `m1.0-integration-harness`, pushed; PR #18 **open, not merged**. CI run [45559697420](https://github.com/aditsharma14/AI-Carrer/actions/runs/45559697420) on `fb839b5` passed all five jobs, including `integration` against a real MongoDB replica set (first real-database execution of the suite). Complete once merged and green on `main`. See [`INTEGRATION_TESTING.md`](INTEGRATION_TESTING.md) |
-| M1.1 Tenant safety net (TEN-01, TEN-02) | **VERIFICATION REQUIRED** | Implemented on branch `m1.1-tenant-safety-net` (branched from `m1.0-integration-harness` because PR #18 is not merged; local commits, not pushed). Unit suite executed and passing; the integration tests are **written but not executed** (no MongoDB here). TEN-01 and TEN-02 remain **OPEN** until the closure rule is met. Details below |
+| M1.0 Integration harness | **COMPLETED** | Merged to `main` (PR #18, then PR #20). CI on `main`: run [46264011923](https://github.com/aditsharma14/AI-Carrer/actions/runs/46264011923) (push, `583fc71`), all five jobs green; integration job: 5 test files, 54 tests passed. See [`INTEGRATION_TESTING.md`](INTEGRATION_TESTING.md) |
+| M1.1 Tenant safety net (TEN-01, TEN-02, TEN-03) | **COMPLETED** | Merged to `main` (PR #19, then PR #20). TEN-01, TEN-02 and TEN-03 **CLOSED 2026-12-04** by CI on `main`: run [46264011923](https://github.com/aditsharma14/AI-Carrer/actions/runs/46264011923) and run [47279969816](https://github.com/aditsharma14/AI-Carrer/actions/runs/47279969816). Details below |
 | M1.2 UI/API contract (API-01, PROD-01) | NOT STARTED | Needs decision 2 |
-| M1.3 Fast security and resilience fixes (SEC-01, SEC-03, OPS-01, plus API-04, SEC-07, API-05, API-06, PROD-04) | **VERIFICATION REQUIRED** | Implemented on local branch `m1.3-fast-fixes` (not pushed). Unit and frontend checks executed and passing; the CI `integration` job has not run these changes. See the M1.3 section |
+| M1.3 Fast security and resilience fixes (SEC-01, SEC-03, OPS-01, plus API-04, SEC-07, API-05, API-06, PROD-04) | **VERIFICATION REQUIRED** | Merged to `main` 2026-12-04 (merge `98c55bf`, PR #22 shows MERGED). CI on `main`: run [47279969816](https://github.com/aditsharma14/AI-Carrer/actions/runs/47279969816), all five jobs green. **No M1.3 finding is closed**: see the M1.3 section for what each still lacks |
 | M1.4a Atomic multi-write operations (DATA-03) | NOT STARTED | Needs M1.1 and a replica set from M1.0 |
 | M1.4b Job lifecycle (JOB-01) | NOT STARTED | Needs M1.4a |
 | M1.5 Sessions (SEC-02) | NOT STARTED | |
@@ -129,7 +129,7 @@ The standard is not lower for audit and documentation tasks; it is different, be
 
 ### Milestone M1.1: Tenant safety net (TEN-01, TEN-02)
 - **Type:** B (implementation)
-- **Status:** VERIFICATION REQUIRED. **TEN-01: OPEN, VERIFICATION REQUIRED. TEN-02: OPEN, VERIFICATION REQUIRED.**
+- **Status:** COMPLETED (2026-12-04). **TEN-01: CLOSED. TEN-02: CLOSED. TEN-03: CLOSED.** (Previously VERIFICATION REQUIRED until the CI evidence below existed.)
 - **Branch:** `m1.1-tenant-safety-net`, from `m1.0-integration-harness` at `fb839b5` (PR #18 was open, not merged, on 2026-11-29). Local commits only; push and PR not yet authorized.
 - **Files changed:** `backend/src/plugins/tenantScope.plugin.js` (hooks throw instead of calling `next`; guards added for `findOneAndReplace`, `replaceOne`, `distinct`, `bulkWrite`, `insertMany`, `aggregate`); `backend/src/modules/resumes/resume.repository.js` (populate carries `match: { orgId }`); `backend/test/tenantScopePlugin.test.js` and `backend/test/populateScoping.test.js` (new); `backend/test/integration/tenant.test.js` (M1.0 transition done); `backend/test/integration/tenantPlugin.test.js` and `isolation.test.js` (new); `backend/test/integration/support/factories.js` (`insertRaw`, `seedTenantData`); this file, [`INTEGRATION_TESTING.md`](INTEGRATION_TESTING.md), [`RISK_REGISTER.md`](RISK_REGISTER.md) (R-01 status), `audit-evidence/README.md` (re-run results)
 - **Tests added:** 66 unit tests (62 plugin, 4 populate-scoping); 36 integration tests (19 per-method plugin checks, 17 in the isolation matrix). 4 integration tests converted from `it.fails` to `it`; 5 known-defect tests deleted as prescribed
@@ -141,13 +141,18 @@ The standard is not lower for audit and documentation tasks; it is different, be
   - evidence probe 01: re-run; scoped and opt-out queries now reach the driver, unscoped is refused with the original message. Probe 02: re-run, unchanged (it tests its own corrected copy)
   - backend lint: not applicable (the backend has no linter configured); frontend untouched
 - **Known limitations:** `aggregate` checks only the first stage, so a `$lookup` or `$unionWith` into another scoped collection must scope itself (review rule in [`INTEGRATION_TESTING.md`](INTEGRATION_TESTING.md)). `bulkWrite`, `insertMany` and `aggregate` have no opt-out by design. `save()` and `create()` rely on `orgId: required` in every scoped schema rather than a hook. Two cross-tenant attempts answer 204 or 200 with no effect rather than 404 (recorded in the matrix, not changed here).
-- **Closure (unchanged rule):** TEN-01 and TEN-02 close only when this branch is merged to `main` and the CI `integration` job is green on `main` with `tenant.test.js`, `tenantPlugin.test.js` and `isolation.test.js` running as ordinary tests. Record the CI run link here when that happens.
+- **Closure evidence (2026-12-04), read from the job logs, not inferred from the green tick:**
+  - Run [46264011923](https://github.com/aditsharma14/AI-Carrer/actions/runs/46264011923): `push` to `main`, head `583fc71` (merge of PR #20, which carries M1.0 and M1.1). Job "Integration tests (real MongoDB and Redis)" = success. Log: `tenantPlugin.test.js (19 tests)`, `isolation.test.js (17 tests)`, `auth.test.js (7 tests)`, `tenant.test.js (5 tests)`, `harness.test.js (6 tests)`; **`Test Files  5 passed (5)`**, **`Tests  54 passed (54)`**.
+  - Run [47279969816](https://github.com/aditsharma14/AI-Carrer/actions/runs/47279969816): `push` to `main`, merge commit `98c55bf` (M1.3). Same job = success, same five files and counts: **`Test Files  5 passed (5)`**, **`Tests  54 passed (54)`**.
+  - No `it.fails`, `.skip` or `.todo` in `backend/test/integration` at `583fc71` (`git grep`; the only matches are two comments in `tenant.test.js` describing the old state), so these ran as ordinary tests.
+  - The closure rule (merged to `main`; named regression tests exist; integration job green on `main` against real MongoDB) is met for all three findings. TEN-02 end to end: `isolation.test.js` requests `GET /resumes/:id` through the populate; TEN-03: `tenant.test.js` resolves a tenant and calls `GET /organizations/settings`.
+  - The 403 error lines in the log are the expected cross-tenant refusals the tests assert.
 - **First CI run (PR #19) found a second defect that TEN-01 had masked:** `tenant.middleware.js` used `String(membership.orgId)`, but `findActiveByUserId` populates `orgId`, so the tenant id was the printed Organization document, not an id. Every tenant-scoped request then failed with a CastError (400), and `X-Org-Id` matching never succeeded. Fixed in the middleware (`membership.orgId?._id ?? membership.orgId`) with `test/tenantMiddleware.test.js` (2 of its 4 tests fail against the old code; unit suite now 28 files, 232 tests). This is a real application defect, found only because a real database exposed it; it is now recorded in the audit as **TEN-03** (P1, added 2026-11-29).
-- **Next steps:** your authorization to push `m1.1-tenant-safety-net` and open a PR against `main` (it will include M1.0's commits while PR #18 is unmerged; merging PR #18 first keeps the M1.1 diff small)
+- **Next steps:** none for M1.1.
 
 ### Milestone M1.3: Fast security and resilience fixes
 - **Type:** B (implementation)
-- **Status:** VERIFICATION REQUIRED. Closure of each finding needs CI green on `main`; none is marked closed.
+- **Status:** VERIFICATION REQUIRED. Merged to `main` 2026-12-04 (merge `98c55bf`, PR #22 MERGED). CI on `main`: run [47279969816](https://github.com/aditsharma14/AI-Carrer/actions/runs/47279969816), all five jobs green (backend, frontend, integration 54 of 54, docker, stack smoke test). **No finding is marked closed.**
 - **Authorization:** 2026-11-29 (the user accepted the recommendations: M1.3 before M1.2, with five small verified defects folded in). Local commits only; push and PR to be authorized after PR 20 merges, so the new PR is based on `main` (stacking caused the PR 19 mistake).
 - **Branch:** `m1.3-fast-fixes`, from `m1.0-integration-harness` at `727da3b` (which holds M1.1).
 - **Commits (all aditsharma14):** docs for D2, D3 and six findings; SEC-01 `5be98be`; SEC-03 `f1f529d`; OPS-01 `270bdcb`; API-04 `7332e96`; SEC-07 `b8847f8`; API-05 `7052fb9`; API-06 `b585e72`; PROD-04 `dd1cbf6`.
@@ -159,7 +164,8 @@ The standard is not lower for audit and documentation tasks; it is different, be
   - evidence scripts re-run: 07 (ioredis defaults still pending after 5000 ms; the app's cache options reject in 0 ms), 08 (the app rejects the 150 KB / 150 MB bomb with a 400 in about 100 ms and about 30 MB RSS growth, against about 290 MB and 0.9 s for the old behaviour), 09 (production boot rejects weak secrets with a clear message), governance check
   - integration suite: **not executed** (no MongoDB or Docker here). The new validation behaviour touches every validated route, so the first CI run is the real test of it
 - **Known limitations:** the PDF path has no decompression or page limit of its own; the timeout cannot interrupt CPU-bound PDF parsing. A command already sent to a stalled Redis may complete after the enqueue timeout, so a job marked failed could still run once; the sweeper and idempotency work is M1.4a and M1.4b. The secrets check cannot measure entropy. The compose fallback secrets are public. Enabling validation means any client sending a body that breaks a route's schema now gets 400; the frontend was compared with the schemas by reading, not run.
-- **Next steps:** wait for PR 20 to merge; then authorize pushing `m1.3-fast-fixes` and a PR against `main`.
+- **Why nothing is closed yet (honest gaps, 2026-12-04):** the M1.3 tests are unit tests, and the integration suite contains none for them. SEC-01, SEC-03, SEC-07, API-05, API-06 have unit tests green in the `Backend tests` job on `main`; PROD-04 is covered by the frontend job (lint, tests, build) only, with no test that asserts the testimonials are absent. OPS-01's roadmap verification is a Redis-down integration test, which does not exist. API-04's acceptance criterion (an empty body refused on signup, login, createJob; `?limit=5` arrives as a number) is only partly shown: `auth.test.js` does check that an invalid signup body returns 400 against a real database. Each finding closes when its named test has run green on `main`; deciding whether the unit tests suffice for the small ones is yours.
+- **Next steps:** M1.2 (authorized for the next session); a Redis-down integration test for OPS-01.
 
 Phases 2 to 10 have no tasks recorded yet; they are added when the preceding phase exits.
 
@@ -189,6 +195,7 @@ Recorded so progress can be measured against something real.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-04 | `m1.3-fast-fixes` merged into `main` with a merge commit (`98c55bf`, after fast-forwarding local `main` to `origin/main` `583fc71`); PR #22 shows MERGED; CI run [47279969816](https://github.com/aditsharma14/AI-Carrer/actions/runs/47279969816) green. M1.0 and M1.1 marked COMPLETED; TEN-01, TEN-02, TEN-03 closed on the evidence of runs [46264011923](https://github.com/aditsharma14/AI-Carrer/actions/runs/46264011923) and [47279969816](https://github.com/aditsharma14/AI-Carrer/actions/runs/47279969816). M1.3 stays VERIFICATION REQUIRED, no finding closed. M1.2 authorized for the next session |
 | 2026-11-29 | D2 and D3 decided (accept the recommendations); M1.3 authorized to run before M1.2; six findings added (53 total); M1.3 started on a local branch |
 | 2026-11-29 | M1.1 authorized (local commits only) and implemented on `m1.1-tenant-safety-net`: plugin fixed for Mongoose 9, bulk/insertMany/aggregate guards, populate scoped, M1.0 test transition done, isolation matrix added. Unit suite 228 passing; integration tests not executed locally. TEN-01 and TEN-02 OPEN, VERIFICATION REQUIRED. M1.0 row corrected: PR #18 is open with CI green on `fb839b5` (it said "local, not pushed") |
 | 2026-11-25 | Phase 0 approved with conditions by the user; D1 decided (CI replica-set service containers); `GAP_ANALYSIS.md` Phase 0 status corrected (TD-35, D6). Phase 1 not authorized; TEN-01 and TEN-02 open |
