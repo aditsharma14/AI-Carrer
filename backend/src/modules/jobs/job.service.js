@@ -3,21 +3,11 @@ const applicationRepository = require('./application.repository');
 const resumeRepository = require('../resumes/resume.repository');
 const ApiError = require('../../lib/ApiError');
 const transaction = require('../../lib/transaction');
+const { skillsIn } = require('../../lib/knownSkills');
 
-// Same lightweight heuristic list used by resumeParser.service.js's stub
-// mode — kept local rather than imported so this module doesn't reach into
-// the AI layer for something that isn't an AI decision: pulling known skill
-// names out of free text is plain string matching, not model inference.
-const KNOWN_SKILLS = [
-  'javascript', 'typescript', 'react', 'node.js', 'node', 'express', 'mongodb', 'sql', 'python',
-  'java', 'aws', 'docker', 'kubernetes', 'graphql', 'css', 'html', 'redux', 'next.js', 'vue',
-  'angular', 'c++', 'c#', 'go', 'rust', 'figma', 'project management', 'leadership',
-];
-
-function extractSkillsFromDescription(description) {
-  const lower = description.toLowerCase();
-  return KNOWN_SKILLS.filter((skill) => lower.includes(skill));
-}
+// Pulling known skill names out of free text is plain string matching, not model inference,
+// so the list is shared (lib/knownSkills.js) rather than owned by the AI layer.
+const extractSkillsFromDescription = skillsIn;
 
 // Every service function below hands the frontend `id`, never a raw Mongoose
 // document's `_id` — same convention as resume.service.js's shapeResume().

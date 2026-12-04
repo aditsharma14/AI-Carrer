@@ -66,10 +66,16 @@ async function startMockSession(orgId, userId, interviewSetId) {
   return shapeSession(session);
 }
 
-async function getSession(orgId, userId, sessionId) {
+// The one ownership check for a mock interview session. One that exists but belongs to
+// someone else is reported as not found, so its existence is not revealed.
+async function getOwnedSession(orgId, userId, sessionId) {
   const session = await interviewRepository.findSessionByIdScoped(orgId, sessionId);
   if (!session || String(session.userId) !== String(userId)) throw ApiError.notFound('Mock interview session');
-  return shapeSession(session);
+  return session;
+}
+
+async function getSession(orgId, userId, sessionId) {
+  return shapeSession(await getOwnedSession(orgId, userId, sessionId));
 }
 
 async function listSessions(orgId, userId, query) {
@@ -82,8 +88,7 @@ async function listSessions(orgId, userId, query) {
 // "agent picks the next question" loop. The agent's real work only happens
 // once, on the final answer, grading the whole transcript.
 async function respondToSession(orgId, userId, sessionId, answer) {
-  const session = await interviewRepository.findSessionByIdScoped(orgId, sessionId);
-  if (!session || String(session.userId) !== String(userId)) throw ApiError.notFound('Mock interview session');
+  const session = await getOwnedSession(orgId, userId, sessionId);
   if (session.status === 'completed') throw ApiError.badRequest('This interview session has already finished');
 
   const set = await interviewRepository.findSetByIdScoped(orgId, session.interviewSetId);
