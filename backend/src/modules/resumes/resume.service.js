@@ -4,6 +4,7 @@ const logger = require('../../config/logger');
 const applicationRepository = require('../jobs/application.repository');
 const ApiError = require('../../lib/ApiError');
 const transaction = require('../../lib/transaction');
+const auditService = require('../audit/audit.service');
 const { enqueueAiJob, QUEUE_NAMES } = require('../../queue/queues');
 const resumeReviewerService = require('../../ai/services/resumeReviewer.service');
 
@@ -195,6 +196,7 @@ async function deleteResume(orgId, userId, resumeId) {
     await resumeRepository.deleteResume(orgId, resumeId, { session });
     await resumeRepository.deleteVersionsByResume(orgId, resumeId, { session });
   });
+  await auditService.record(orgId, userId, 'resume.deleted', { targetType: 'Resume', targetId: resumeId });
 }
 
 async function getLatestAtsScore(orgId, userId) {

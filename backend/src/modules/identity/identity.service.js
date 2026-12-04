@@ -101,6 +101,7 @@ async function login({ email, password }, context = {}) {
   if (!user || !passwordMatches) throw ApiError.unauthorized('Invalid email or password');
 
   const tokens = await startSession(user, context);
+  await auditService.record(null, user._id, 'auth.login', { targetType: 'User', targetId: user._id, metadata: { deviceLabel: labelOf(context.deviceLabel) } });
   return { user: toPublicUser(user), ...tokens };
 }
 
@@ -109,7 +110,7 @@ async function login({ email, password }, context = {}) {
 // by a thief or by a stale copy, so the WHOLE family is revoked and whoever holds any of its
 // tokens, the real owner included, must sign in again. Reuse is rare and the cost is one
 // sign-in; the alternative is letting a stolen token keep working.
-async function refreshTokens(refreshToken, context = {}) {
+async function refreshTokens(refreshToken) {
   if (!refreshToken) throw ApiError.unauthorized('Missing refresh token');
 
   let payload;
@@ -154,6 +155,7 @@ async function logout(userId, sessionId) {
 // "Log out everywhere": every device of this user.
 async function logoutEverywhere(userId) {
   await sessionRepository.revokeAllForUser(userId);
+  await auditService.record(null, userId, 'auth.logout_everywhere', { targetType: 'User', targetId: userId });
 }
 
 async function getMe(userId) {
@@ -183,6 +185,7 @@ async function changePassword(userId, { currentPassword, newPassword }) {
   // Whoever held a session before may not be the person who just changed the password,
   // so every session ends, this device's included: all of them sign in again (SEC-02).
   await sessionRepository.revokeAllForUser(userId);
+  await auditService.record(null, userId, 'auth.password_changed', { targetType: 'User', targetId: userId });
 }
 
 // ---- organization -----------------------------------------------------------

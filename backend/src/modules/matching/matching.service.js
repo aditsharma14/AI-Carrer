@@ -3,6 +3,7 @@ const applicationRepository = require('../jobs/application.repository');
 const jobRepository = require('../jobs/job.repository');
 const resumeRepository = require('../resumes/resume.repository');
 const userRepository = require('../identity/user.repository');
+const auditService = require('../audit/audit.service');
 const { resumeTextForMatching } = require('./resumeText');
 const ApiError = require('../../lib/ApiError');
 const { withCache } = require('../../ai/cache/aiCache');
@@ -110,13 +111,16 @@ async function listSeekerMatches(candidateOrgId, candidateUserId, query) {
 // show a placeholder instead of failing the whole list (API-06).
 const FORMER_CANDIDATE_NAME = 'Former candidate';
 
-async function listCandidates(orgId, jobId) {
+async function listCandidates(orgId, jobId, actorUserId) {
   const [matchResults, applications] = await Promise.all([
     matchingRepository.listByJob(orgId, jobId),
     applicationRepository.listAllByJob(orgId, jobId),
   ]);
   const ranked = candidateRankerService.rankByScore(matchResults);
   const statusByApplication = new Map(applications.map((a) => [String(a._id), a.status]));
+
+  // A recruiter looking at people's applications is recorded (AUD-01): who, which job.
+  await auditService.record(orgId, actorUserId, 'candidate.list_viewed', { targetType: 'Job', targetId: jobId, metadata: { count: ranked.length } });
 
   return Promise.all(
     ranked.map(async (result) => {
@@ -136,7 +140,7 @@ async function listCandidates(orgId, jobId) {
   );
 }
 
-async function getCandidateDetail(orgId, jobId, candidateUserId) {
+async function getCandidateDetail(orgId, jobId, candidateUserId, actorUserId) {
   if (!jobId) throw ApiError.badRequest('jobId is required to view a candidate');
 
   const application = await applicationRepository.findByJobAndCandidateScoped(orgId, jobId, candidateUserId);
@@ -147,6 +151,12 @@ async function getCandidateDetail(orgId, jobId, candidateUserId) {
     matchingRepository.findByJobAndApplication(orgId, jobId, application._id),
     resumeRepository.findByIdScoped(application.candidateOrgId, application.resumeId),
   ]);
+
+  await auditService.record(orgId, actorUserId, 'candidate.viewed', {
+    targetType: 'Application',
+    targetId: application._id,
+    metadata: { jobId: String(jobId), candidateUserId: String(candidateUserId) },
+  });
 
   const structuredData = resume?.currentVersionId?.structuredData;
   const security = resume?.currentVersionId?.security;

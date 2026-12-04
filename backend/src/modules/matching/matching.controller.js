@@ -16,13 +16,13 @@ async function getSeekerMatch(req, res) {
 }
 
 async function listCandidates(req, res) {
-  const result = await matchingService.listCandidates(req.tenant.id, req.params.jobId);
+  const result = await matchingService.listCandidates(req.tenant.id, req.params.jobId, req.user.id);
   res.status(200).json({ items: result, nextCursor: null });
 }
 
 async function getCandidate(req, res) {
   const jobId = req.query.jobId;
-  const result = await matchingService.getCandidateDetail(req.tenant.id, jobId, req.params.candidateId);
+  const result = await matchingService.getCandidateDetail(req.tenant.id, jobId, req.params.candidateId, req.user.id);
   res.status(200).json(result);
 }
 

@@ -8,7 +8,9 @@ const tenantScopePlugin = require('../../plugins/tenantScope.plugin');
 // in this build.
 const auditLogSchema = new Schema(
   {
-    orgId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
+    // null for an account-level event (sign-in, password change, log out everywhere): those
+    // belong to a person, not to one organization.
+    orgId: { type: Schema.Types.ObjectId, ref: 'Organization', default: null, index: true },
     actorUserId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     action: { type: String, required: true }, // e.g. 'member.invited', 'org.settings_updated'
     targetType: { type: String, default: null }, // e.g. 'Membership', 'Organization'
@@ -19,6 +21,7 @@ const auditLogSchema = new Schema(
 );
 
 auditLogSchema.index({ orgId: 1, createdAt: -1 });
+auditLogSchema.index({ actorUserId: 1, createdAt: -1 });
 
 auditLogSchema.plugin(tenantScopePlugin);
 
