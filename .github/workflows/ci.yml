@@ -115,7 +115,7 @@ jobs:
   # the package and executes every notebook headless on the stub embedder with small settings, so a
   # notebook that errors fails the build. The export goes to ai_service/out, never over the committed file.
   python-lab:
-    name: Python lab (ruff, pytest, notebooks)
+    name: AI service and lab (ruff, mypy, pytest, notebooks)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -138,6 +138,10 @@ jobs:
       - run: python -m pip install -r requirements-lab.txt
       - run: python -m ruff check .
       - run: python -m ruff format --check .
+      - name: Type-check the service's public API (mypy, strict)
+        run: python -m mypy
+      - name: No openai or anthropic package in any requirements file, dependency or import (repo-wide)
+        run: python tools/check_forbidden.py ..
       - run: python -m pytest
       - name: Execute the notebooks headless (stub embeddings, small settings)
         env:
@@ -186,6 +190,13 @@ jobs:
           push: false
           cache-from: type=gha,scope=backend
           cache-to: type=gha,scope=backend,mode=max
+      - name: Build AI service image
+        uses: docker/build-push-action@v6
+        with:
+          context: ai_service
+          push: false
+          cache-from: type=gha,scope=ai-service
+          cache-to: type=gha,scope=ai-service,mode=max
       - name: Build web image
         uses: docker/build-push-action@v6
         with:
@@ -218,6 +229,39 @@ jobs:
           curl -fsS http://localhost:4000/health
           curl -fsS http://localhost:8080/healthz
           curl -fsS http://localhost:8080/ | grep -qi '<div id="root"'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install the backend (the smoke script uses the real service client)
+        run: npm ci
+        working-directory: backend
+      - name: AI service UP - it is healthy, refuses an unsigned call, and the client is served by it
+        env:
+          AI_SERVICE_URL: http://localhost:5001
+          AI_SERVICE_SECRET: compose-local-ai-service-secret-6b1f0a9d3c8e
+        run: |
+          for i in $(seq 1 20); do
+            curl -fsS http://localhost:5001/ready && break
+            sleep 2
+          done
+          curl -fsS http://localhost:5001/health
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"resumeSkills":[],"jobSkills":[]}' http://localhost:5001/v1/match/skills)
+          [ "$code" = "401" ] || { echo "unsigned call answered $code, expected 401"; exit 1; }
+          node scripts/ai-service-smoke.js up
+        working-directory: backend
+      - name: AI service DOWN - the API stays ready and the capability falls back to JavaScript
+        env:
+          AI_SERVICE_URL: http://localhost:5001
+          AI_SERVICE_SECRET: compose-local-ai-service-secret-6b1f0a9d3c8e
+        run: |
+          docker compose stop ai-service
+          node scripts/ai-service-smoke.js down
+          curl -fsS http://localhost:4000/ready
+          curl -fsS http://localhost:4000/health
+          docker compose start ai-service
+        working-directory: backend
       - name: Security headers on the web container
         run: |
           # The page, an asset path, a SPA route, a 404 and the health check: every kind of

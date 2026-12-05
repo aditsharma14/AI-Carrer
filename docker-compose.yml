@@ -25,6 +25,10 @@ x-backend: &backend
     JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-compose-local-refresh-key-2c8e6a0d4f1b7359e8a2c4f6b0d1}
     # Must match the address the browser uses for the web app (cookies + CORS).
     CLIENT_ORIGIN: http://localhost:8080
+    # The Python AI service (docs/adr/0013). The API works with it down: each capability's flag is off by default
+    # and a capability that is switched on falls back to its JavaScript path while the service is unreachable.
+    AI_SERVICE_URL: http://ai-service:5001
+    AI_SERVICE_SECRET: ${AI_SERVICE_SECRET:-compose-local-ai-service-secret-6b1f0a9d3c8e}
   init: true # reaps zombies and forwards SIGTERM so graceful shutdown runs
   restart: unless-stopped
   depends_on:
@@ -66,6 +70,15 @@ services:
       interval: 10s
       timeout: 3s
       retries: 10
+
+  # Stateless AI capabilities (no database, no tenant data). The API deliberately does NOT depend_on it.
+  ai-service:
+    build: ./ai_service
+    environment:
+      AI_SERVICE_SECRET: ${AI_SERVICE_SECRET:-compose-local-ai-service-secret-6b1f0a9d3c8e} # PUBLIC fallback: set a real one outside a laptop
+    ports: ["5001:5001"]
+    init: true
+    restart: unless-stopped
 
   api:
     <<: *backend
