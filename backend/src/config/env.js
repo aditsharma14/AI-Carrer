@@ -205,6 +205,10 @@ module.exports = {
   // For a host with no free background worker: the worker then sleeps and wakes with the API (docs/DEPLOYMENT.md). Off by default.
   runWorkerInApi: process.env.RUN_WORKER_IN_API === 'true',
 
+  // The API also serves the built React app from FRONTEND_DIST_DIR (same origin; docs/DEPLOYMENT.md, single-service variant). Off by default.
+  serveFrontendFromApi: process.env.SERVE_FRONTEND_FROM_API === 'true',
+  frontendDistDir: process.env.FRONTEND_DIST_DIR || require('node:path').join(__dirname, '..', '..', 'public'),
+
   queue: {
     // Jobs a worker runs at once on each AI queue. 5 suits a dedicated worker; set 1 or 2 when the worker shares a small API container.
     aiConcurrency: Math.max(1, Number(process.env.AI_QUEUE_CONCURRENCY) || 5),

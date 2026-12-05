@@ -25,7 +25,7 @@ const productionEnv = (over = {}) => ({
 describe('describeFeatures', () => {
   it('lists what is enabled and carries no value from the environment', () => {
     const out = describeFeatures(productionEnv());
-    expect(out).toMatchObject({ aiProvider: 'groq', fallbackProviders: ['huggingface'], embeddingProvider: 'huggingface', email: 'smtp', rateLimitStore: 'redis', trustProxy: true, cookieSameSite: 'lax', metrics: 'token-protected', workerInApi: true });
+    expect(out).toMatchObject({ aiProvider: 'groq', fallbackProviders: ['huggingface'], embeddingProvider: 'huggingface', email: 'smtp', rateLimitStore: 'redis', trustProxy: true, cookieSameSite: 'lax', metrics: 'token-protected', workerInApi: true, frontendFromApi: false });
     expect(out.aiService).toEqual({ configured: true, enabledCapabilities: [] });
     expect(out.warnings).toEqual([]);
     const text = JSON.stringify(out);

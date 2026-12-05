@@ -254,6 +254,16 @@ jobs:
           push: false
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,scope=frontend,mode=max
+      - name: Build the single-service image (API + frontend) and check it holds both
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.single
+          push: false
+          load: true
+          tags: single:ci
+      - name: The single-service image contains the built frontend and the API
+        run: docker run --rm --entrypoint sh single:ci -c 'test -f public/index.html && ls public/assets | head -3 && test -f src/server.js'
 
   compose-smoke:
     name: Full stack smoke test

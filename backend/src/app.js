@@ -51,6 +51,11 @@ app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'));
 // verify the service's HMAC, and outside the browser-facing stack: it is not authenticated like a user and 404s unless the agent flag is on.
 app.use('/internal/agent-tools', require('./ai/agentCallback/agentToolCallback').router);
 
+// Optional: serve the built frontend from this process (SERVE_FRONTEND_FROM_API). Existing files only, ahead of body parsing and the rate
+// limit so page loads do not spend the API's budget; the index.html fallback for deep links is registered after the API routes below.
+const frontend = env.serveFrontendFromApi ? require('./lib/frontendFromApi').createFrontend(env.frontendDistDir) : null;
+if (frontend) app.use(frontend.assets);
+
 app.use(express.json());
 app.use(cookieParser());
 
@@ -61,6 +66,9 @@ app.use(rateLimitTier('ip'));
 
 // Matches the frontend's axiosClient baseURL (http://localhost:4000/api/v1).
 app.use('/api/v1', routes);
+
+// After every API route, before the JSON 404: a non-API path that is not a file gets index.html. /api/* never does (see lib/frontendFromApi.js).
+if (frontend) app.use(frontend.fallback);
 
 app.use((req, res, next) => next(ApiError.notFound('Route')));
 

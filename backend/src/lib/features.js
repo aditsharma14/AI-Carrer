@@ -13,6 +13,7 @@ function describeFeatures(env) {
     cookieSameSite: env.cookie?.sameSite,
     metrics: env.metricsToken ? 'token-protected' : env.nodeEnv === 'production' ? 'disabled' : 'open (non-production)',
     workerInApi: Boolean(env.runWorkerInApi),
+    frontendFromApi: Boolean(env.serveFrontendFromApi),
     aiService: {
       configured: Boolean(env.aiService?.url && env.aiService?.secret),
       enabledCapabilities: Object.entries(flags).filter(([, on]) => on).map(([name]) => name),

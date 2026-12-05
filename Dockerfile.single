@@ -1,0 +1,36 @@
+# Single-service image: the API AND the built frontend in one container (SERVE_FRONTEND_FROM_API=true).
+# Build context is the REPOSITORY ROOT (render.single.yaml sets dockerContext: .). Not used by the default two-service setup.
+# VITE_API_URL=/api/v1 is a relative path: the browser calls the same origin it loaded the page from, so the refresh cookie is
+# first-party and COOKIE_SAMESITE=lax works with no proxy.
+
+# ---- web: compile the Vite app ---------------------------------------------------
+FROM node:22-slim AS web
+WORKDIR /app
+COPY frontend/package.json frontend/package-lock.json frontend/.npmrc ./
+RUN npm ci
+COPY frontend/ ./
+ARG VITE_API_URL=/api/v1
+ENV VITE_API_URL=$VITE_API_URL
+RUN npm run build
+
+# ---- deps: production dependencies of the API ------------------------------------
+FROM node:22-slim AS deps
+WORKDIR /app
+COPY backend/package.json backend/package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+
+# ---- runtime ----------------------------------------------------------------------
+FROM node:22-slim AS runtime
+ENV NODE_ENV=production
+ENV SERVE_FRONTEND_FROM_API=true
+ENV FRONTEND_DIST_DIR=/app/public
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY backend/package.json ./
+COPY backend/src ./src
+COPY --from=web /app/dist ./public
+USER node
+EXPOSE 4000
+HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||4000)+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+CMD ["node", "src/server.js"]
