@@ -26,18 +26,19 @@ select = ["E", "F", "I", "B", "UP"]
 ignore = ["UP038"]
 
 [tool.ruff.lint.per-file-ignores]
+"src/ai_service/capabilities/prompts/*.py" = ["E501"]  # prompt text is kept as the JavaScript has it, so it can be compared line for line
 "src/ai_service/lab/render.py" = ["E501"]  # report prose is written as long lines of markdown
 
 [tool.mypy]
 python_version = "3.11"
-files = ["src/ai_service/service", "src/ai_service/capabilities/embeddings", "src/ai_service/capabilities/llm", "tools"]
+files = ["src/ai_service/service", "src/ai_service/capabilities/embeddings", "src/ai_service/capabilities/llm", "src/ai_service/capabilities/security", "src/ai_service/capabilities/prompts", "src/ai_service/capabilities/resume.py", "src/ai_service/capabilities/coach.py", "src/ai_service/capabilities/jsregex.py", "tools"]
 strict = true
 plugins = ["pydantic.mypy"]
 # the two measurement scripts import the (not strictly typed) lab; the service and the CI tools are what the type check guards
 exclude = ["tools/measure_boundary.py", "tools/run_retrieval_eval.py"]
 
 [tool.setuptools.package-data]
-"ai_service.capabilities" = ["skills_taxonomy.json"]
+"ai_service.capabilities" = ["skills_taxonomy.json", "schemas/*.json"]
 
 [[tool.mypy.overrides]]
 module = ["onnxruntime.*", "tokenizers.*", "huggingface_hub.*", "numpy.*"]
