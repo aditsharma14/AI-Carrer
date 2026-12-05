@@ -6,6 +6,8 @@ const { CircuitBreaker } = require('./circuitBreaker');
 const { AiProviderError } = require('./providers/errors');
 const { estimateCostUsd } = require('./pricing');
 const metrics = require('../../lib/metrics');
+const { getClient, AiServiceError } = require('../serviceClient');
+const { serviceChain, buildRequest } = require('./llmWire');
 
 // THE chokepoint. No module service, controller, or repository is allowed to
 // import a provider directly — they all call complete()/embed() here. This
@@ -73,6 +75,16 @@ function providerChain() {
   return [env.ai.provider, ...env.ai.fallbackProviders.filter((name) => name !== env.ai.provider)];
 }
 
+// The caller's result from a provider's content: validated against the prompt's Zod schema (the authority, for every provider
+// and for the Python service alike), and for agents wrapped in the { reply, toolCall } envelope.
+function shapeOutput(promptVersion, content, agent) {
+  if (!agent) return validate(promptVersion, content);
+  // Agent envelope: a tool call has no reply to validate yet.
+  const { reply, toolCall, toolCalls } = content;
+  if (toolCalls?.length) return { reply: null, toolCall: toolCalls[0], toolCalls };
+  return toolCall ? { reply: null, toolCall } : { reply: validate(promptVersion, reply), toolCall: null };
+}
+
 // One attempt against one named provider, including output validation.
 async function completeWith(name, { promptVersion, messages, mock, tools, agent, usage }) {
   const provider = getProvider(name);
@@ -113,15 +125,7 @@ async function completeWith(name, { promptVersion, messages, mock, tools, agent,
   });
 
   try {
-    let output;
-    if (!agent) {
-      output = validate(promptVersion, result.content);
-    } else {
-      // Agent envelope: a tool call has no reply to validate yet.
-      const { reply, toolCall, toolCalls } = result.content;
-      if (toolCalls?.length) output = { reply: null, toolCall: toolCalls[0], toolCalls };
-      else output = toolCall ? { reply: null, toolCall } : { reply: validate(promptVersion, reply), toolCall: null };
-    }
+    const output = shapeOutput(promptVersion, result.content, agent);
     metrics.observeAiCall({
       provider: name, outcome: 'success', latencyMs: Date.now() - start,
       tokensIn: result.tokensIn, tokensOut: result.tokensOut,
@@ -150,6 +154,64 @@ async function completeWith(name, { promptVersion, messages, mock, tools, agent,
   }
 }
 
+// ------------------------------------------------------------ the Python AI service (ADR 0013, group 2a)
+// With AI_SERVICE_LLM on, the leading real providers of the chain (Groq, Hugging Face, Ollama; never the stub, which needs a
+// JavaScript mock()) are tried by the service, which holds the provider keys, the breakers and the repair retry. Anything it cannot
+// serve is finished here by the JavaScript chain below: the whole chain when the service itself failed, or the rest of it (skipping
+// the providers the service already tried) when the service answered but every provider failed. The Node breakers therefore see
+// only the calls Node made itself.
+async function completeViaService({ promptVersion, messages, tools, agent, usage }, chain) {
+  const real = serviceChain(chain);
+  if (!real.length) return { served: false, tried: [] };
+
+  const started = Date.now();
+  let res;
+  try {
+    // A chain waits on providers one after another, so the budget is the per-provider timeout times the chain, plus a margin.
+    res = await getClient().invoke('llm.complete', buildRequest({ promptVersion, messages, tools, agent }, real), { timeoutMs: env.ai.timeoutMs * real.length + 15000 });
+  } catch (err) {
+    if (!(err instanceof AiServiceError)) throw err;
+    logger.warn('ai_service_degraded', { capability: 'llm.complete', reason: err.reason, status: err.status });
+    metrics.observeAiServiceDegraded({ capability: 'llm.complete', reason: err.reason, mode: 'fallback' });
+    return { served: false, tried: [] }; // the service is down or unusable: the JavaScript chain runs in full
+  }
+
+  const attempted = res.tried.filter((t) => t.outcome !== 'breaker_open').map((t) => t.provider);
+  if (!res.ok) {
+    stats.calls += attempted.length;
+    stats.errors += attempted.length;
+    if (res.terminal) throw new AiProviderError(res.error.message, { code: res.error.code }); // our own bug: another provider would fail the same way
+    metrics.observeAiServiceDegraded({ capability: 'llm.complete', reason: 'providers_exhausted', mode: 'fallback' });
+    return { served: false, tried: attempted, error: new AiProviderError(res.error.message, { code: res.error.code }) };
+  }
+
+  let output;
+  try {
+    output = shapeOutput(promptVersion, res.content, agent);
+  } catch (err) {
+    // The service's JSON Schema check passed but Zod refused it: unusable output from that provider, so continue without it.
+    stats.errors += 1;
+    stats.outputErrors += 1;
+    logger.warn('ai.provider_failed', { provider: res.provider, code: err.code || err.name, promptVersion, willTryNext: true });
+    return { served: false, tried: attempted, error: err };
+  }
+
+  stats.calls += 1;
+  stats.tokensIn += res.tokensIn || 0;
+  stats.tokensOut += res.tokensOut || 0;
+  stats.latenciesMs.push(Date.now() - started);
+  if (res.attempts > 1) stats.repaired += 1;
+  logger.info('ai.complete', { provider: res.provider, model: res.model, promptVersion, tokensIn: res.tokensIn, tokensOut: res.tokensOut, latencyMs: Date.now() - started, via: 'aiservice' });
+  metrics.observeAiCall({ provider: res.provider, outcome: 'success', latencyMs: Date.now() - started, tokensIn: res.tokensIn, tokensOut: res.tokensOut });
+  if (usage) Object.assign(usage, { provider: res.provider, model: res.model, tokensIn: res.tokensIn || 0, tokensOut: res.tokensOut || 0, latencyMs: Date.now() - started });
+  if (res.provider !== chain[0]) {
+    stats.fallbacks += 1;
+    metrics.observeFallback();
+    logger.warn('ai.fallback', { served: res.provider, primary: chain[0], promptVersion });
+  }
+  return { served: true, output };
+}
+
 // tools: [{ name, description, parameters }] — only passed by the agent runtime (ai/runtime).
 // agent: true makes the provider return { reply, toolCall }.
 // usage: an optional object the caller passes in; it is filled with the serving provider, model,
@@ -157,8 +219,17 @@ async function completeWith(name, { promptVersion, messages, mock, tools, agent,
 async function complete({ promptVersion, messages, mock, tools = [], agent = false, usage }) {
   const chain = providerChain();
   let lastError = null;
+  const skip = new Set();
+
+  if (env.aiService.flags.llm) {
+    const viaService = await completeViaService({ promptVersion, messages, tools, agent, usage }, chain);
+    if (viaService.served) return viaService.output;
+    viaService.tried.forEach((name) => skip.add(name));
+    lastError = viaService.error || null;
+  }
 
   for (const [index, name] of chain.entries()) {
+    if (skip.has(name)) continue; // the service already tried it, with the same prompt
     const breaker = breakerFor(name);
     if (!breaker.canRequest()) {
       stats.breakerSkips += 1;

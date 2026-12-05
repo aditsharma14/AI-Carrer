@@ -165,7 +165,7 @@ const aiServiceDuration = new client.Histogram({
 });
 const aiServiceDegraded = new client.Counter({
   name: 'ai_service_degraded_total',
-  help: 'Requests a capability served WITHOUT the AI service, by capability, reason and mode (fallback, unavailable)',
+  help: 'Requests a capability served WITHOUT the AI service, by capability, reason and mode (fallback, unavailable); llm.complete also reports providers_exhausted',
   labelNames: ['capability', 'reason', 'mode'],
   ...reg,
 });

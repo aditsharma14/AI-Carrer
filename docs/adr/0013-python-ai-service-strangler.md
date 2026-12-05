@@ -76,3 +76,26 @@ down an `aiservice` deployment gets an error from the embedding call (the circui
 
 **The service never touches the database.** Capabilities that need tenant data (the agent tools, group 2) call back into Node through one narrow authenticated endpoint; the
 service holds no MongoDB (or other database) driver, and a test, run against the built image in CI, proves it.
+
+## Group 2a: the provider layer (flag `AI_SERVICE_LLM`)
+
+**Where the line is.** Node's `aiClient.complete()` stays the only entry point. With `AI_SERVICE_LLM=true` it sends the leading *real* providers of the chain
+(Groq, Hugging Face, Ollama) to `POST /v1/llm/complete`; the service runs the chat loop (JSON instruction, validation, one repair turn), the circuit breaker per
+provider and the ordered fallback, and answers HTTP 200 with `ok` true or false. The **stub is never sent**: it needs a JavaScript `mock()`, so a chain that reaches
+it is finished in Node. If the service cannot serve (down, slow, wrong secret, a response that breaks the contract) Node runs the whole JavaScript chain; if the
+service answered but every provider failed, Node runs the rest of the chain **skipping the providers the service already tried**. A terminal error (a malformed
+prompt) is rethrown, since another provider would fail the same way. Zod in Node remains the authority on the output: the service validates against the JSON Schema
+derived from it, and Node re-validates what comes back.
+
+**Secrets.** The provider keys are configured in the *service's* environment (`GROQ_API_KEY`, `HF_TOKEN`, `OLLAMA_BASE_URL`, `AI_MODEL`...) and are never accepted
+in a request, logged or returned; Node does not send them. Turning the flag on therefore puts the same secrets in two processes (a cost to enter the risk register in group 4, not yet recorded there).
+
+**What parity means here.** A model is not deterministic, so the proof is not identical text. It is **scripted-provider traces**: the JavaScript is driven by a
+stubbed `fetch` with canned provider responses, and every HTTP request it makes, its result or error code and the breaker states after each call are recorded
+(`backend/scripts/record-llm-goldens.js`); the Python chain replays the same scripts on a fake clock and must produce the same trace. The only masked text is the
+hint inside a repair turn, which Zod and JSON Schema word differently. Output validity is checked by schema, not by comparing words.
+
+**Known differences from the JavaScript** (each is a decision, not an accident): a 200 response whose body is not JSON is a *content* failure in Python (try the next
+provider) where the JavaScript lets the parse error escape; error messages never include a provider's response body (it can quote the prompt); breaker state is per
+service worker process and independent of Node's, so the Node breakers only see the calls Node made itself.
+

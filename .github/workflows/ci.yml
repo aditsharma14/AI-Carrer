@@ -116,7 +116,8 @@ jobs:
         working-directory: ai_service
         run: |
           python -m pip install -r requirements.txt
-          AI_SERVICE_SECRET=ci-integration-secret PYTHONPATH=src nohup gunicorn --bind 127.0.0.1:5001 --workers 2 'ai_service.service.app:create_wsgi_app()' > ../ai-service.log 2>&1 &
+          # The service holds its OWN provider key and points at the fake loopback "Groq" that test/integration/llmService.test.js starts.
+          AI_SERVICE_SECRET=ci-integration-secret AI_PROVIDER=groq GROQ_API_KEY=service-side-groq-key GROQ_BASE_URL=http://127.0.0.1:5998/v1             PYTHONPATH=src nohup gunicorn --bind 127.0.0.1:5001 --workers 2 --worker-class gthread --threads 4 'ai_service.service.app:create_wsgi_app()' > ../ai-service.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:5001/ready && break; sleep 1; done
       - name: Integration tests with the AI service flags ON and the service UP
         shell: bash
@@ -128,6 +129,7 @@ jobs:
           AI_SERVICE_SECRET: ci-integration-secret
           AI_SERVICE_MATCH: 'true'
           AI_SERVICE_RETRIEVAL: 'true'
+          AI_SERVICE_LLM: 'true'
           AI_SERVICE_EXPECT: service
       - name: Integration tests with the AI service flags ON and the service DOWN (fallback)
         shell: bash
@@ -139,6 +141,7 @@ jobs:
           AI_SERVICE_SECRET: ci-integration-secret
           AI_SERVICE_MATCH: 'true'
           AI_SERVICE_RETRIEVAL: 'true'
+          AI_SERVICE_LLM: 'true'
           AI_SERVICE_EXPECT: fallback
       # Last on purpose: this test stops the Redis service container (OPS-01), so
       # nothing that needs Redis may run after it.

@@ -12,6 +12,7 @@ process.env.LOG_LEVEL ||= 'error';
 const assert = require('node:assert');
 const { getClient } = require('../src/ai/serviceClient');
 const { diffSkills } = require('../src/ai/services/jobMatcher.service');
+const { buildRequest } = require('../src/ai/client/llmWire');
 
 function isEqual(a, b) {
   try {
@@ -28,7 +29,18 @@ async function main() {
   const out = await getClient().run('match.skills', { enabled: true, payload, requestId: 'smoke-1', fallback: async () => diffSkills(payload.resumeSkills, payload.jobSkills) });
   const correct = isEqual(out.result, { matchedSkills: ['NodeJS', 'React'], gapSkills: ['Docker'] });
   console.log(JSON.stringify({ expected, source: out.source, correct }));
-  process.exit(out.source === expected && correct ? 0 : 1);
+
+  // The provider chain through the same boundary. The compose service has no provider key, so with the service UP the answer is
+  // "ok: false, auth" (the endpoint, the signature and the contract all worked and no provider was called); with it DOWN the call fails.
+  let llm;
+  try {
+    const res = await getClient().invoke('llm.complete', buildRequest({ promptVersion: 'free.text.v1', messages: [{ role: 'user', content: 'hello' }] }, ['groq']), { requestId: 'smoke-2' });
+    llm = res.ok === false && res.error.code === 'auth' ? 'service' : `unexpected:${JSON.stringify(res)}`;
+  } catch (err) {
+    llm = err.name === 'AiServiceError' ? 'fallback' : `error:${err.message}`;
+  }
+  console.log(JSON.stringify({ capability: 'llm.complete', expected, source: llm }));
+  process.exit(out.source === expected && correct && llm === expected ? 0 : 1);
 }
 
 main().catch((err) => {
