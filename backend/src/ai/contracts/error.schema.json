@@ -11,7 +11,7 @@
       "additionalProperties": false,
       "required": ["code", "message"],
       "properties": {
-        "code": { "type": "string", "enum": ["unauthorized", "validation_failed", "payload_too_large", "unsupported_media_type", "bad_request", "not_found", "method_not_allowed", "http_error", "internal_error"] },
+        "code": { "type": "string", "enum": ["unauthorized", "validation_failed", "payload_too_large", "unsupported_media_type", "bad_request", "not_found", "method_not_allowed", "http_error", "internal_error", "embedding_unavailable"] },
         "message": { "type": "string" },
         "requestId": { "type": ["string", "null"] },
         "details": {

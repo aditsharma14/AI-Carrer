@@ -11,6 +11,7 @@ const { validate } = require('../src/lib/jsonSchema');
 const { diffSkills } = require('../src/ai/services/jobMatcher.service');
 const { scoreJobsLocal } = require('../src/modules/retrieval/seekerMatching');
 const { rankHybridLocal } = require('../src/modules/retrieval/hybridRank');
+const stubProvider = require('../src/ai/client/providers/stubProvider');
 const { CAPABILITIES } = require('../src/ai/serviceClient');
 
 // The same files the Python tests read (ai_service/tests/service/test_contracts.py).
@@ -25,6 +26,7 @@ const errorSchema = read(SOURCE, 'error.schema.json');
 const local = {
   'POST /v1/match/skills': (r) => diffSkills(r.resumeSkills, r.jobSkills),
   'POST /v1/match/score-jobs': (r) => ({ results: scoreJobsLocal(r) }),
+  'POST /v1/embed': async (r) => ({ model: 'stub', dimensions: 64, vectors: await stubProvider.embedMany(r.texts) }),
   'POST /v1/retrieval/hybrid': (r) => rankHybridLocal({ query: r.query, chunks: r.chunks, vectorChunkIds: r.vectorHits ? r.vectorHits.map((h) => h.id) : null }),
 };
 
@@ -51,10 +53,10 @@ describe('AI service contracts (shared with the Python tests)', () => {
 
     describe(doc.endpoint, () => {
       for (const c of doc.cases) {
-        it(`valid example conforms and the JavaScript implementation reproduces it: ${c.name}`, () => {
+        it(`valid example conforms and the JavaScript implementation reproduces it: ${c.name}`, async () => {
           expect(validate(requestSchema, c.request)).toEqual([]);
           expect(validate(responseSchema, c.response)).toEqual([]);
-          expect(JSON.parse(JSON.stringify(local[doc.endpoint](c.request)))).toEqual(c.response);
+          expect(JSON.parse(JSON.stringify(await local[doc.endpoint](c.request)))).toEqual(c.response);
         });
       }
       for (const c of doc.invalidRequests) {

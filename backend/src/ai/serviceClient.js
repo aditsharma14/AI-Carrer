@@ -26,6 +26,7 @@ const CONTRACTS_DIR = path.join(__dirname, 'contracts');
 const CAPABILITIES = {
   'match.skills': { path: '/v1/match/skills', request: 'match.skills.request.schema.json', response: 'match.skills.response.schema.json' },
   'match.scoreJobs': { path: '/v1/match/score-jobs', request: 'match.scoreJobs.request.schema.json', response: 'match.scoreJobs.response.schema.json' },
+  'embed.texts': { path: '/v1/embed', request: 'embed.texts.request.schema.json', response: 'embed.texts.response.schema.json', timeoutKey: 'embedTimeoutMs' },
   'retrieval.hybrid': { path: '/v1/retrieval/hybrid', request: 'retrieval.hybrid.request.schema.json', response: 'retrieval.hybrid.response.schema.json' },
 };
 
@@ -74,6 +75,7 @@ function createServiceClient({ config = env.aiService, fetchImpl = (...a) => fet
       metrics.observeAiService({ capability, outcome: 'breaker_open' });
       throw new AiServiceError('breaker_open', 'AI service circuit breaker is open');
     }
+    const timeoutMs = (spec.timeoutKey && config[spec.timeoutKey]) || config.timeoutMs;
     const started = now();
     const finish = (outcome, { failure = false } = {}) => {
       metrics.observeAiService({ capability, outcome, latencyMs: now() - started });
@@ -91,12 +93,12 @@ function createServiceClient({ config = env.aiService, fetchImpl = (...a) => fet
           'X-Service-Auth': sign(config.secret, 'POST', spec.path, body),
           ...(isSafeId(requestId) ? { 'X-Request-Id': requestId } : {}), // forwarded only if it is a plain token (it came from a client header)
         },
-        signal: AbortSignal.timeout(config.timeoutMs),
+        signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (err) {
       const timedOut = err?.name === 'TimeoutError' || err?.name === 'AbortError';
       finish(timedOut ? 'timeout' : 'unreachable', { failure: true });
-      throw new AiServiceError(timedOut ? 'timeout' : 'unreachable', timedOut ? `AI service timed out after ${config.timeoutMs} ms` : 'AI service is unreachable');
+      throw new AiServiceError(timedOut ? 'timeout' : 'unreachable', timedOut ? `AI service timed out after ${timeoutMs} ms` : 'AI service is unreachable');
     }
 
     if (res.status === 401) {

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "embed.texts.response",
+  "title": "POST /v1/embed response",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["model", "dimensions", "vectors"],
+  "properties": {
+    "model": { "type": "string" },
+    "dimensions": { "type": "integer", "minimum": 1 },
+    "vectors": { "type": "array", "items": { "type": "array", "items": { "type": "number" } } }
+  }
+}

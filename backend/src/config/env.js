@@ -42,6 +42,7 @@ const DEFAULT_EMBEDDING_MODELS = {
   stub: 'stub-64',
   huggingface: 'BAAI/bge-small-en-v1.5',
   ollama: 'nomic-embed-text',
+  aiservice: 'all-MiniLM-L6-v2@1110a24', // what the AI service's ONNX backend reports (ai_service/capabilities/embeddings/onnx.py); set EMBEDDING_MODEL=stub for its stub backend
 };
 
 // How to ask for JSON on OpenAI-compatible APIs (see openaiCompatibleProvider.js).
@@ -109,7 +110,7 @@ function buildAiConfig() {
     ollama: {
       baseUrl: process.env.OLLAMA_BASE_URL || 'http://localhost:11434',
     },
-    // Embeddings: 'stub' | 'huggingface' | 'ollama'
+    // Embeddings: 'stub' | 'huggingface' | 'ollama' | 'aiservice'
     embeddingProvider,
     embeddingModel: embeddingModelFor(embeddingProvider),
     embeddingModelFor,
@@ -160,6 +161,7 @@ module.exports = {
     url: (process.env.AI_SERVICE_URL || '').replace(/\/+$/, ''), // empty: the service is not used at all
     secret: process.env.AI_SERVICE_SECRET || '', // shared HMAC secret (the service refuses calls without a valid signature)
     timeoutMs: Number(process.env.AI_SERVICE_TIMEOUT_MS || 2000),
+    embedTimeoutMs: Number(process.env.AI_SERVICE_EMBED_TIMEOUT_MS || 20000), // a CPU model embedding a batch is slower than a dot product
     maxPayloadBytes: Number(process.env.AI_SERVICE_MAX_PAYLOAD_BYTES || 4_000_000), // larger requests are served locally, never sent
     breakerThreshold: Number(process.env.AI_SERVICE_BREAKER_THRESHOLD || 3), // consecutive failures that open the breaker
     breakerCooldownMs: Number(process.env.AI_SERVICE_BREAKER_COOLDOWN_MS || 15000),

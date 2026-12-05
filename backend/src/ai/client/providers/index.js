@@ -17,6 +17,7 @@ const EMBEDDING_PROVIDERS = {
   stub: () => stubProvider,
   huggingface: () => require('./huggingFaceEmbeddings'),
   ollama: () => require('./ollamaProvider'),
+  aiservice: () => require('./aiServiceEmbeddings'), // the Python AI service (ADR 0013)
 };
 
 function resolve(registry, kind, providerName) {
