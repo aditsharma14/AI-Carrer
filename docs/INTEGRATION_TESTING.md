@@ -49,6 +49,27 @@ $env:INTEGRATION_MONGODB_URI = "mongodb://localhost:27017/ai_career_integration?
 npm run test:integration
 ```
 
+### The whole suite, locally, the way CI runs it (use this before every push)
+
+```
+cd backend
+npm run test:integration:local        # add --keep to leave the containers running
+```
+
+`backend/scripts/integration-local.js` brings up `docker-compose.integration.yml` (a MongoDB 7 replica set on host port 27117, Redis 7 on 6380, and the Python AI service
+on 5101 built from `ai_service/`, started with its own provider key aimed at the fake loopback "Groq" the tests start), then runs every pass the CI job runs, in the same order:
+
+1. flags off;
+2. the AI service flags on with the service UP (the service must have served the calls);
+3. the flags on with the service DOWN (the JavaScript fallback must have served them);
+4. the Redis outage test, last, because it shuts Redis down.
+
+It prints each pass's `Test Files` and `Tests` lines, then a summary, and exits non-zero if any pass failed. The ports are not the defaults so it never collides with a MongoDB or Redis you
+already run. It needs Docker; without it the script says so and stops. The first run builds the service image.
+
+Why this exists: a push once reached CI with an integration assertion that a local run of only the new test files could not see (`retrieval.test.js` listed the AI service flags exactly).
+Running the files you touched is not the suite; this is.
+
 `npm test` is unchanged and never needs a database: the integration directory is excluded from the unit config.
 
 Without `INTEGRATION_MONGODB_URI` the suite stops immediately with an explanatory error. This is deliberate: a developer's real `MONGODB_URI` is never used.

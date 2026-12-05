@@ -1,0 +1,46 @@
+# Local stack for the FULL integration suite (docs/INTEGRATION_TESTING.md): the same three things the CI `integration` job starts.
+#   mongo      a single-node replica set (transactions need one), on host port 27117 so it never collides with a MongoDB already on 27017
+#   redis      on host port 6380, likewise
+#   ai-service the Python service, built from ./ai_service, on host port 5101, with ITS OWN provider key pointing at the fake "Groq" that
+#              test/integration/llmService.test.js starts on the host (5998). Nothing here is a real credential.
+# Start it with `npm run test:integration:local` (backend/); it brings this file up, runs every pass CI runs, and takes it down.
+name: ai-career-integration
+services:
+  mongo:
+    image: mongo:7
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    ports: ["127.0.0.1:27117:27017"]
+    healthcheck:
+      # initiates the set once, then reports healthy only when this node is the writable primary
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "try { rs.status() } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }) }; quit(db.hello().isWritablePrimary ? 0 : 1)"
+      interval: 3s
+      timeout: 10s
+      retries: 30
+      start_period: 5s
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:6380:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+  ai-service:
+    build: ./ai_service
+    environment:
+      AI_SERVICE_SECRET: ci-integration-secret
+      AI_PROVIDER: groq
+      GROQ_API_KEY: service-side-groq-key
+      GROQ_BASE_URL: http://host.docker.internal:5998/v1
+    extra_hosts: ["host.docker.internal:host-gateway"] # Linux; Docker Desktop provides the name already
+    ports: ["127.0.0.1:5101:5001"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:5001/ready').status == 200 else 1)"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
