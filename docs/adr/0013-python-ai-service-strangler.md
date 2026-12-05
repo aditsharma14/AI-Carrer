@@ -202,6 +202,15 @@ Python: `capabilities/agent/{loop,replay,callback}.py`, `service/blueprints/agen
 equals the JavaScript verdict in all 32 scenarios, including the four where the JavaScript replay itself reports a mismatch on its own recorded run (an invalid-argument write refusal, `write_blocked`,
 the three-calls boundary, `max_time` with a call in flight): those verdicts are reproduced, not fixed.
 
-**Known limits.** The wall-clock budget is checked after a model call returns (c1 difference 1). The per-provider attempt cap is not applied across agent steps. A fallback after a service failure re-runs
-the tool reads (they are idempotent). Only the careerCoach has a Python definition; its tool set has no write tool today, so the pause and resume path is proven by goldens, unit tests and the endpoint
-tests, not by a product flow.
+**Known limits.** (1) *`max_time` is checked after a model call returns* (owner decision, kept): Python cannot abort an in-flight provider call, so a run can overshoot its wall-clock budget by up to one
+model call, bounded by the provider's own timeout; the late answer is discarded and the run ends on `max_time`, the same verdict as the JavaScript loop. Cancelling the call would need thread-level plumbing the
+timeouts already make unnecessary. (2) *A fallback re-runs tool reads*: if the service cannot finish a run, Node's loop starts it again from the beginning, so the reads run twice and the model is asked again. The
+reads are idempotent and nothing from the aborted attempt was recorded, so the answer is the same; the cost is extra reads and model spend on a failure path (debt TD-42). (3) *The per-provider attempt cap is not
+applied across agent steps*: it bounds one call, not a whole run, so a failing provider can be attempted once per step; the step, token and time budgets bound it (debt TD-43). (4) Only the careerCoach has a Python definition.
+
+**The coach's write tool (`saveGoal`), the product flow that exercises all of it.** `careerCoachAgent.js` defines `saveGoal` (title, optional reason; permission `coaching:save`), a write tool, so a coach turn can end as
+`awaiting_approval`. `coaching.service.js` then answers with the description and a `pendingRun`; the client shows Approve and Reject (`frontend/src/features/coaching/PendingApproval.jsx`) and posts to
+`POST /agent-runs/:id/decision`. The write is `CoachingGoal` (`coachingGoal.model.js`), created by Node in `resumeRun` after the atomic claim, so it happens once: a second or simultaneous approval gets 409 and writes
+nothing, and a different user gets 404 and the run keeps waiting for its owner. A coach run now keeps its input (history and retrieved context, secrets masked) in the `AgentRun` so it can be rebuilt on approval.
+`test/integration/coachGoal.test.js` covers approve, reject, double and concurrent approve, and a different user, in all three modes; in the service mode the first half and the resume both run in Python (asserted by the
+key the model sees and by the `agent.run` counter). Not covered: the reply to the decision is shown in the chat but not appended to the stored session.

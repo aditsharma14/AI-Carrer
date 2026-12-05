@@ -35,6 +35,8 @@ Debt is a cost you carry (**interest**) for a shortcut taken or a task deferred;
 | TD-17 | Code | Path parameters unvalidated; invalid ids surface as a generic cast error | Unclear 400s | S | Later | API-03 | Original |
 | TD-18 | Code | Frontend: unused `Modal` component; one React Compiler warning in `SignupPage`; a 449-line landing page | Noise; minor | S | Later | DEBT-02 | Original |
 | TD-37 | Code | Vector search is exact cosine in the application behind a candidate cap; no index | Past about 8,000 chunks scanned in one query it passes the 200 ms budget measured in ADR 0009 (single local machine; Atlas not measured). `vector_search_truncated_total` shows when the cap is hit | L | Later (when `vector_search_truncated_total` or search p95 says so) | PERF-01, RAG-01 | Recent |
+| TD-42 | Design | When the AI service cannot finish an agent run (call-back refused, service down, every provider failed), Node's JavaScript loop re-runs it from the start, so the tool reads run twice and the model is asked again (ADR 0013, group 2c) | Extra reads and model spend on a failure path; the reads are idempotent so the answer is the same, but a run that fails late pays twice | M | Later | n/a | Recent |
+| TD-43 | Design | The per-provider attempt cap and breaker bookkeeping are applied per call, not across the steps of an agent run, in the Python loop (ADR 0013, group 2c) | A long run against a failing provider can attempt it once per step instead of being cut off sooner; bounded by the step, token and time budgets | S | Later | n/a | Recent |
 
 ## 3. Test debt
 

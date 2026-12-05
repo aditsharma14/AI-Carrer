@@ -227,7 +227,7 @@ Every entry in [`TECHNICAL_DEBT.md`](TECHNICAL_DEBT.md) has a home. "Later" mean
 | TD-11 | M3.2 to M3.4 | TD-23 | M8.1 | TD-36 | M7.5, M8.2, Phase 10 |
 | TD-12 | M7.1 | TD-24 | M6.3 | TD-37 | Later (M3.4 is revisited when `vector_search_truncated_total` says the cap is hit) |
 | TD-38 | M3.5 | TD-39 | M3.5 | TD-40 | Later (with FE-01) |
-| TD-41 | M3.5 | | | | |
+| TD-41 | M3.5 | TD-42 | Later (ADR 0013) | TD-43 | Later (ADR 0013) |
 
 ## Decisions: what is needed, and when
 
