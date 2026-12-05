@@ -1,10 +1,11 @@
 """The budgeted step loop. One run is a sequence of steps; each step is one model call, and the model either answers (the run is done) or
 asks for tools, whose results are folded into the next prompt as data. A port of ``drive`` and ``handleCall`` in
-backend/src/ai/runtime/runtime.js, minus the approval pause and resume (checkpoint c2).
+backend/src/ai/runtime/runtime.js, including the approval pause and the resume after it (checkpoint c2).
 
 What is deliberately not here, because it belongs to Node: executing a tool (argument validation, retries, timeouts, the output size cap,
 the injection scan of the output), reading the caller's role (Node sends each tool with ``permitted`` already decided), the AgentRun
-store, and the deterministic fallback reply when a budget ends the run (Node fills it in from the returned state)."""
+store, the approval itself and the execution of an approved write (Node runs it under its atomic claim and hands the outcome back in the
+state), and the deterministic fallback reply when a budget ends the run (Node fills it in from the returned state)."""
 
 from __future__ import annotations
 
@@ -55,9 +56,10 @@ class ToolSpec:
 class ModelError(Exception):
     """The model call failed. ``code`` is what the AgentRun records (``err.code || err.name`` in the JavaScript)."""
 
-    def __init__(self, code: str) -> None:
-        super().__init__(code)
+    def __init__(self, code: str, message: str | None = None) -> None:
+        super().__init__(message or code)
         self.code = code
+        self.message = message or code
 
 
 @dataclass
@@ -74,6 +76,11 @@ class ModelPort(Protocol):
 class ToolExecutor(Protocol):
     def execute(self, tool: str, args: Any) -> dict[str, Any]:
         """Runs one allowed read call. Never raises: ``{ok: True, data, trace}`` or ``{ok: False, error: {code, message}, trace}``."""
+        ...
+
+    def validate(self, tool: str, args: Any) -> dict[str, Any]:
+        """Checks a write call's arguments against the tool's input schema without running anything: ``{ok: True, args}`` (the parsed
+        arguments) or ``{ok: False, issues: [{path: [...], message}]}``."""
         ...
 
 
@@ -108,6 +115,8 @@ class Outcome:
     steps: list[dict[str, Any]]
     state: LoopState
     error_code: str | None = None
+    error_message: str | None = None
+    pending: dict[str, Any] | None = None  # status awaiting_approval: the write the model asked for ({tool, args})
 
     @property
     def degraded(self) -> bool:
@@ -123,6 +132,22 @@ def fold_results(results: list[dict[str, Any]]) -> Any:
     return [{"tool": r["tool"], "result": r["data"]} if r["ok"] else {"tool": r["tool"], "error": r["error"]} for r in results]
 
 
+@dataclass
+class Resume:
+    """Where a run that Node continues after an approval picks up: the state (with the approved action's outcome already folded in), the
+    usage so far, and the index of the next record step (Node wrote the approval and the write itself)."""
+
+    state: LoopState
+    usage: dict[str, int]
+    step_index: int
+
+
+@dataclass
+class _Pause:
+    tool: str
+    args: Any
+
+
 def _strip_undefined(step: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in step.items() if v is not None and v is not UNDEFINED}
 
@@ -136,6 +161,7 @@ class AgentLoop:
         executor: ToolExecutor,
         budget: Budget,
         now_ms: Callable[[], float] | None = None,
+        allow_writes: bool = False,
     ) -> None:
         self.spec = spec
         self.tools = tools
@@ -143,13 +169,15 @@ class AgentLoop:
         self.executor = executor
         self.budget = budget
         self._now = now_ms or (lambda: time.monotonic() * 1000)
+        self.allow_writes = allow_writes
 
     # -- one run -----------------------------------------------------------------------------------------------------------------
 
-    def run(self) -> Outcome:
+    def run(self, resume: Resume | None = None) -> Outcome:
         budget = self.budget
-        state = LoopState()
-        usage = {"steps": 0, "toolCalls": 0, "tokensIn": 0, "tokensOut": 0, "activeMs": 0}
+        state = resume.state if resume else LoopState()
+        usage = dict(resume.usage) if resume else {"steps": 0, "toolCalls": 0, "tokensIn": 0, "tokensOut": 0, "activeMs": 0}
+        first_index = resume.step_index if resume else 0
         steps: list[dict[str, Any]] = []
         started = self._now()
 
@@ -157,13 +185,20 @@ class AgentLoop:
             return int(usage["activeMs"] + (self._now() - started))
 
         def record(step: dict[str, Any]) -> None:
-            stored = {"index": len(steps), **_strip_undefined(redact_secrets(step))}
+            stored = {"index": first_index + len(steps), **_strip_undefined(redact_secrets(step))}
             stored.pop("validatedArgs", None)
             steps.append(stored)
 
-        def finish(status: str, reason: str, reply: Any = None, error_code: str | None = None) -> Outcome:
+        def finish(
+            status: str,
+            reason: str,
+            reply: Any = None,
+            error_code: str | None = None,
+            pending: dict[str, Any] | None = None,
+            error_message: str | None = None,
+        ) -> Outcome:
             usage["activeMs"] = spent()
-            return Outcome(status, reason, reply, dict(usage), steps, state, error_code)
+            return Outcome(status, reason, reply, dict(usage), steps, state, error_code, error_message, pending)
 
         while True:
             if usage["steps"] >= budget.max_steps:
@@ -174,7 +209,11 @@ class AgentLoop:
             if remaining <= 0:
                 return finish("budget_exceeded", "max_time")
 
-            offered = [t for t in self.tools if not t.write and t.permitted and state.tool_errors.get(t.name, 0) < budget.max_tool_errors]
+            offered = [
+                t
+                for t in self.tools
+                if (self.allow_writes or not t.write) and t.permitted and state.tool_errors.get(t.name, 0) < budget.max_tool_errors
+            ]
             folded = fold_results(state.results)
             call_started = self._now()
             try:
@@ -189,7 +228,7 @@ class AgentLoop:
                         "latencyMs": int(self._now() - call_started),
                     }
                 )
-                return finish("failed", "model_error", None, err.code)
+                return finish("failed", "model_error", None, err.code, None, err.message)
             # A call cannot be aborted from here (the providers' own timeouts bound it), so the time budget is checked when it returns;
             # the JavaScript abandons the call at the deadline. Either way the late answer is discarded and the run ends on max_time.
             if self._now() - call_started >= remaining:
@@ -227,13 +266,17 @@ class AgentLoop:
                 return finish("budget_exceeded", "max_tool_calls_per_step")
 
             for call in calls:
-                state.results.append(self._handle_call(call, state, usage, record))
+                handled = self._handle_call(call, state, usage, record)
+                if isinstance(handled, _Pause):
+                    # The run stops here. Nothing has been written; Node describes the action to the user, who decides.
+                    return finish("awaiting_approval", "approval_needed", None, None, {"tool": handled.tool, "args": handled.args})
+                state.results.append(handled)
 
     # -- one requested tool call -------------------------------------------------------------------------------------------------
 
     def _handle_call(
         self, call: dict[str, Any], state: LoopState, usage: dict[str, int], record: Callable[[dict[str, Any]], None]
-    ) -> dict[str, Any]:
+    ) -> dict[str, Any] | _Pause:
         name = call["name"]
         args = call.get("args", UNDEFINED)
         tool = next((t for t in self.tools if t.name == name), None)
@@ -251,10 +294,23 @@ class AgentLoop:
             return refuse("not_permitted", "You are not permitted to use this tool.")
         if state.tool_errors.get(tool.name, 0) >= self.budget.max_tool_errors:
             return refuse("tool_disabled", "This tool has failed too often in this run and is unavailable.")
-        if tool.write:
-            return refuse("tool_not_available", "This tool is not available in this run.")  # approval pauses arrive with checkpoint c2
+        if tool.write and not self.allow_writes:
+            return refuse("tool_not_available", "This tool is not available in this run.")
         if key in state.calls:
             return refuse("duplicate_call", "You already called this tool with these arguments; use the earlier result.")
+
+        if tool.write:
+            if state.untrusted:
+                return refuse(
+                    "write_blocked", "A write is not allowed in a run that read content flagged as an attempt to steer the assistant."
+                )
+            verdict = self.executor.validate(name, {} if args is UNDEFINED or args is None else args)
+            if not verdict["ok"]:
+                issues = "; ".join(f"{'.'.join(str(p) for p in i['path']) or '(root)'}: {i['message']}" for i in verdict["issues"][:5])
+                return refuse("invalid_arguments", f"The arguments did not match the tool's input: {issues}")
+            state.calls.append(key)
+            record({"type": "tool", "tool": name, "write": True, "outcome": "awaiting_approval", "args": summarize(verdict["args"])})
+            return _Pause(name, verdict["args"])
 
         state.calls.append(key)
         usage["toolCalls"] += 1
