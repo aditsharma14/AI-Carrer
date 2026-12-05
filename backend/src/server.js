@@ -6,6 +6,9 @@ const { queueConnection } = require('./queue/connection');
 const { markShuttingDown } = require('./lib/health');
 const { registerQueueDepth } = require('./lib/metrics');
 const { registerShutdown } = require('./lib/shutdown');
+const { startBackgroundWorkers } = require('./queue/background');
+const { describeFeatures } = require('./lib/features');
+const { apiShutdownSteps } = require('./lib/apiShutdown');
 const app = require('./app');
 
 async function start() {
@@ -17,7 +20,14 @@ async function start() {
 
   const server = app.listen(env.port, () => {
     logger.info('server started', { port: env.port, nodeEnv: env.nodeEnv });
+    const { warnings, ...features } = describeFeatures(env);
+    logger.info('features enabled', features); // names only, never a value
+    warnings.forEach((warning) => logger.warn('production config notice', { notice: warning }));
   });
+
+  // RUN_WORKER_IN_API=true: the queue workers and the sweeper share this process (a host with no free background worker).
+  const background = env.runWorkerInApi ? startBackgroundWorkers() : null;
+  if (background) logger.info('queue workers started inside the API process', { queues: background.queues });
 
   // Order matters:
   //  1. /ready already returns 503 (onStart), so the load balancer stops
@@ -27,20 +37,7 @@ async function start() {
   //  4. Only then close the data connections those requests were using.
   registerShutdown({
     onStart: markShuttingDown,
-    steps: [
-      { name: 'drain', run: () => new Promise((resolve) => setTimeout(resolve, env.shutdownDrainMs)) },
-      {
-        name: 'http',
-        run: () =>
-          new Promise((resolve, reject) => {
-            server.close((err) => (err ? reject(err) : resolve()));
-            server.closeIdleConnections?.();
-          }),
-      },
-      { name: 'mongodb', run: disconnectDb },
-      { name: 'redis-cache', run: () => cacheConnection.quit() },
-      { name: 'redis-queue', run: () => queueConnection.quit() },
-    ],
+    steps: apiShutdownSteps({ drainMs: env.shutdownDrainMs, server, background, disconnectDb, cacheConnection, queueConnection }),
   });
 }
 

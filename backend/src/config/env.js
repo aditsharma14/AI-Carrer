@@ -201,7 +201,13 @@ module.exports = {
     cacheTtlMs: process.env.TENANT_CACHE_TTL_MS !== undefined ? Number(process.env.TENANT_CACHE_TTL_MS) : process.env.NODE_ENV === 'test' ? 0 : 10_000,
   },
 
+  // Run the queue workers and the sweeper inside the API process (RUN_WORKER_IN_API=true) instead of a separate `node src/worker.js`.
+  // For a host with no free background worker: the worker then sleeps and wakes with the API (docs/DEPLOYMENT.md). Off by default.
+  runWorkerInApi: process.env.RUN_WORKER_IN_API === 'true',
+
   queue: {
+    // Jobs a worker runs at once on each AI queue. 5 suits a dedicated worker; set 1 or 2 when the worker shares a small API container.
+    aiConcurrency: Math.max(1, Number(process.env.AI_QUEUE_CONCURRENCY) || 5),
     enqueueTimeoutMs: Number(process.env.QUEUE_ENQUEUE_TIMEOUT_MS) || 3000,
     // The sweeper (queue/sweeper.js) re-adds AiJobs that are still 'queued' after
     // this long, checking every sweepIntervalMs.

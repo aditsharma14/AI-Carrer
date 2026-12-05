@@ -20,7 +20,7 @@ const workerConnection = createConnection();
 // Capped concurrency on every AI queue, not Node's default — each job here
 // makes a billed LLM call (or several), so concurrency is a cost/rate-limit
 // control, not just a performance knob (see docs/ARCHITECTURE.md §9.2).
-const AI_CONCURRENCY = 5;
+const AI_CONCURRENCY = require('../../config/env').queue.aiConcurrency; // 5 by default; AI_QUEUE_CONCURRENCY lowers it for a shared container
 
 function attachLogging(worker, queueName) {
   worker.on('completed', (job) => logger.info('worker.completed', { queue: queueName, jobId: job.id }));

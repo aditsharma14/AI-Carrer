@@ -1,31 +1,26 @@
 // Separate process entrypoint from server.js — run as `node src/worker.js`
-// (or `npm run worker`), never imported by the HTTP server. Workers block
-// waiting for jobs; that has no business sharing a process (or a deploy
-// unit, in production) with the thing answering HTTP requests.
+// (or `npm run worker`). Workers block waiting for jobs; with a dedicated worker
+// that has no business sharing a process with the thing answering HTTP requests.
+// (A host with no free background worker can run the same code inside the API
+// instead: RUN_WORKER_IN_API=true, see queue/background.js and docs/DEPLOYMENT.md.)
 const { connectDb, disconnectDb } = require('./config/db');
 const logger = require('./config/logger');
 const { cacheConnection } = require('./config/redis');
 const { queueConnection } = require('./queue/connection');
 const { registerShutdown } = require('./lib/shutdown');
-const { startAiWorkers } = require('./queue/workers/aiWorker');
-const { startNotificationWorkers } = require('./queue/workers/notificationWorker');
-const { startAnalyticsWorker } = require('./queue/workers/analyticsWorker');
-const { startSweeper } = require('./queue/sweeper');
+const { startBackgroundWorkers } = require('./queue/background');
 
 async function start() {
   await connectDb();
 
-  const workers = [...startAiWorkers(), ...startNotificationWorkers(), startAnalyticsWorker()];
-  const sweeper = startSweeper();
-  logger.info('worker process started', { queues: workers.map((w) => w.name) });
+  const background = startBackgroundWorkers();
+  logger.info('worker process started', { queues: background.queues });
 
-  // worker.close() stops taking new jobs and waits for the job each worker is
-  // running to finish, so a deploy doesn't kill a resume parse half way (BullMQ
-  // would retry it, but that wastes an LLM call). Connections close after.
+  // stop() waits for the job each worker is running, so a deploy doesn't kill a
+  // resume parse half way (BullMQ would retry it, but that wastes an LLM call).
   registerShutdown({
     steps: [
-      { name: 'sweeper', run: async () => sweeper.stop() },
-      { name: 'workers', run: () => Promise.all(workers.map((w) => w.close())) },
+      { name: 'workers', run: () => background.stop() },
       { name: 'mongodb', run: disconnectDb },
       { name: 'redis-cache', run: () => cacheConnection.quit() },
       { name: 'redis-queue', run: () => queueConnection.quit() },
