@@ -1,0 +1,192 @@
+{
+ "airflow": [
+  "Airflow",
+  "Apache Airflow"
+ ],
+ "angular": [
+  "Angular"
+ ],
+ "aws": [
+  "AWS",
+  "Amazon Web Services"
+ ],
+ "ci/cd": [
+  "CI/CD",
+  "CI-CD",
+  "continuous integration"
+ ],
+ "computer vision": [
+  "computer vision"
+ ],
+ "css": [
+  "CSS",
+  "CSS3"
+ ],
+ "deep learning": [
+  "deep learning"
+ ],
+ "docker": [
+  "Docker"
+ ],
+ "excel": [
+  "Excel",
+  "Microsoft Excel"
+ ],
+ "express": [
+  "Express",
+  "Express.js"
+ ],
+ "figma": [
+  "Figma"
+ ],
+ "firebase": [
+  "Firebase"
+ ],
+ "flutter": [
+  "Flutter"
+ ],
+ "git": [
+  "Git",
+  "GitHub"
+ ],
+ "go": [
+  "Golang"
+ ],
+ "graphql": [
+  "GraphQL"
+ ],
+ "html": [
+  "HTML",
+  "HTML5"
+ ],
+ "java": [
+  "Java"
+ ],
+ "javascript": [
+  "JavaScript",
+  "JS",
+  "ES6"
+ ],
+ "jenkins": [
+  "Jenkins"
+ ],
+ "jest": [
+  "Jest"
+ ],
+ "kafka": [
+  "Kafka",
+  "Apache Kafka"
+ ],
+ "kotlin": [
+  "Kotlin"
+ ],
+ "kubernetes": [
+  "Kubernetes",
+  "K8s"
+ ],
+ "linux": [
+  "Linux"
+ ],
+ "machine learning": [
+  "machine learning",
+  "ML"
+ ],
+ "mongodb": [
+  "MongoDB",
+  "Mongo"
+ ],
+ "next.js": [
+  "Next.js",
+  "NextJS"
+ ],
+ "nlp": [
+  "NLP",
+  "natural language processing"
+ ],
+ "node.js": [
+  "Node.js",
+  "NodeJS",
+  "Node"
+ ],
+ "numpy": [
+  "NumPy"
+ ],
+ "pandas": [
+  "Pandas"
+ ],
+ "postgresql": [
+  "PostgreSQL",
+  "Postgres"
+ ],
+ "power bi": [
+  "Power BI"
+ ],
+ "python": [
+  "Python"
+ ],
+ "pytorch": [
+  "PyTorch"
+ ],
+ "react": [
+  "React",
+  "React.js",
+  "ReactJS"
+ ],
+ "redis": [
+  "Redis"
+ ],
+ "redux": [
+  "Redux"
+ ],
+ "rest apis": [
+  "REST APIs",
+  "RESTful APIs",
+  "REST"
+ ],
+ "scikit-learn": [
+  "scikit-learn",
+  "sklearn"
+ ],
+ "selenium": [
+  "Selenium"
+ ],
+ "spark": [
+  "Spark",
+  "Apache Spark"
+ ],
+ "spring boot": [
+  "Spring Boot",
+  "Spring"
+ ],
+ "sql": [
+  "SQL"
+ ],
+ "statistics": [
+  "statistics",
+  "statistical modelling"
+ ],
+ "swift": [
+  "Swift"
+ ],
+ "tableau": [
+  "Tableau"
+ ],
+ "tailwind css": [
+  "Tailwind CSS",
+  "Tailwind"
+ ],
+ "tensorflow": [
+  "TensorFlow"
+ ],
+ "terraform": [
+  "Terraform"
+ ],
+ "typescript": [
+  "TypeScript",
+  "TS"
+ ],
+ "vue": [
+  "Vue",
+  "Vue.js"
+ ]
+}

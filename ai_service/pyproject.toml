@@ -32,3 +32,6 @@ python_version = "3.11"
 files = ["src/ai_service/service", "tools"]
 strict = true
 plugins = ["pydantic.mypy"]
+
+[tool.setuptools.package-data]
+"ai_service.capabilities" = ["skills_taxonomy.json"]
