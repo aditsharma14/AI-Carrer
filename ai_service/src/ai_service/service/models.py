@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from pydantic.alias_generators import to_camel
@@ -23,3 +23,75 @@ class SkillsRequest(Wire):
 class SkillsResponse(Wire):
     matched_skills: list[str]
     gap_skills: list[str]
+
+
+# --- POST /v1/match/score-jobs ------------------------------------------------------------------------------------
+MAX_JOBS = 100
+MAX_CHUNKS = 64
+MAX_DIM = 4096
+Vector = Annotated[list[float], Field(max_length=MAX_DIM)]
+ScoreMethod = Literal["semantic", "keyword"]
+
+
+class ScoreJobsJob(Wire):
+    id: Annotated[str, StringConstraints(min_length=1, max_length=64)]
+    title: Annotated[str, StringConstraints(max_length=500)]
+    description: Annotated[str, StringConstraints(max_length=100_000)] | None = None
+    skills: list[Skill] = Field(max_length=MAX_SKILLS)
+    vectors: list[Vector] = Field(max_length=MAX_CHUNKS)
+
+
+class ScoreJobsRequest(Wire):
+    resume_skills: list[Skill] = Field(max_length=MAX_SKILLS)
+    resume_text: Annotated[str, StringConstraints(max_length=1_000_000)]
+    resume_vectors: list[Vector] = Field(max_length=MAX_CHUNKS * 4)
+    jobs: list[ScoreJobsJob] = Field(max_length=MAX_JOBS)
+
+
+class ScoredJob(Wire):
+    job_id: str
+    score: Annotated[int, Field(ge=0, le=100)]
+    score_method: ScoreMethod
+    matched_skills: list[str]
+    gap_skills: list[str]
+
+
+class ScoreJobsResponse(Wire):
+    results: list[ScoredJob]
+
+
+# --- POST /v1/retrieval/hybrid ------------------------------------------------------------------------------------
+MAX_DOCS = 20_000
+ChunkId = Annotated[str, StringConstraints(min_length=1, max_length=200)]
+
+
+class Chunk(Wire):
+    id: ChunkId
+    text: Annotated[str, StringConstraints(max_length=100_000)]
+
+
+class VectorHit(Wire):
+    id: ChunkId
+    score: float
+
+
+class HybridRequest(Wire):
+    query: Annotated[str, StringConstraints(max_length=10_000)]
+    chunks: list[Chunk] = Field(max_length=MAX_DOCS)
+    vector_hits: list[VectorHit] | None = Field(default=None, max_length=MAX_DOCS)
+
+
+class RankedChunk(Wire):
+    id: str
+    score: float
+
+
+class FusedOwner(Wire):
+    id: str
+    score: float
+    ranks: list[int | None]
+
+
+class HybridResponse(Wire):
+    lexical_chunks: list[RankedChunk]
+    fused: list[FusedOwner]

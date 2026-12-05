@@ -1,0 +1,333 @@
+{
+ "cases": [
+  {
+   "name": "lexical fused with vector hits",
+   "request": {
+    "chunks": [
+     {
+      "id": "v1:0",
+      "text": "Backend engineer. Node.js, Express, MongoDB and Redis. Built REST APIs."
+     },
+     {
+      "id": "v1:1",
+      "text": "Education: BSc Computer Science"
+     },
+     {
+      "id": "v2:0",
+      "text": "Frontend developer. React, TypeScript, CSS and design systems."
+     },
+     {
+      "id": "v3:0",
+      "text": "Node.js and React full-stack developer with Docker and AWS."
+     },
+     {
+      "id": "v3:1",
+      "text": "Led a team of five; mentored juniors; node.js code reviews."
+     },
+     {
+      "id": "v4:0",
+      "text": "Retail manager with inventory and customer service experience."
+     }
+    ],
+    "query": "node.js developer",
+    "vectorHits": [
+     {
+      "id": "v3:0",
+      "score": 0.9
+     },
+     {
+      "id": "v1:0",
+      "score": 0.8
+     },
+     {
+      "id": "v3:1",
+      "score": 0.5
+     }
+    ]
+   },
+   "response": {
+    "fused": [
+     {
+      "id": "v3",
+      "ranks": [
+       1,
+       1
+      ],
+      "score": 0.03278688524590164
+     },
+     {
+      "id": "v1",
+      "ranks": [
+       3,
+       2
+      ],
+      "score": 0.03200204813108039
+     },
+     {
+      "id": "v2",
+      "ranks": [
+       2,
+       null
+      ],
+      "score": 0.016129032258064516
+     }
+    ],
+    "lexicalChunks": [
+     {
+      "id": "v3:0",
+      "score": 1.67020761679307
+     },
+     {
+      "id": "v2:0",
+      "score": 0.9982072993688518
+     },
+     {
+      "id": "v3:1",
+      "score": 0.6720003174242182
+     },
+     {
+      "id": "v1:0",
+      "score": 0.598912669607687
+     }
+    ]
+   }
+  },
+  {
+   "name": "lexical only (semantic unavailable)",
+   "request": {
+    "chunks": [
+     {
+      "id": "v1:0",
+      "text": "Backend engineer. Node.js, Express, MongoDB and Redis. Built REST APIs."
+     },
+     {
+      "id": "v1:1",
+      "text": "Education: BSc Computer Science"
+     },
+     {
+      "id": "v2:0",
+      "text": "Frontend developer. React, TypeScript, CSS and design systems."
+     },
+     {
+      "id": "v3:0",
+      "text": "Node.js and React full-stack developer with Docker and AWS."
+     },
+     {
+      "id": "v3:1",
+      "text": "Led a team of five; mentored juniors; node.js code reviews."
+     },
+     {
+      "id": "v4:0",
+      "text": "Retail manager with inventory and customer service experience."
+     }
+    ],
+    "query": "node.js developer",
+    "vectorHits": null
+   },
+   "response": {
+    "fused": [
+     {
+      "id": "v3",
+      "ranks": [
+       1
+      ],
+      "score": 0.01639344262295082
+     },
+     {
+      "id": "v2",
+      "ranks": [
+       2
+      ],
+      "score": 0.016129032258064516
+     },
+     {
+      "id": "v1",
+      "ranks": [
+       3
+      ],
+      "score": 0.015873015873015872
+     }
+    ],
+    "lexicalChunks": [
+     {
+      "id": "v3:0",
+      "score": 1.67020761679307
+     },
+     {
+      "id": "v2:0",
+      "score": 0.9982072993688518
+     },
+     {
+      "id": "v3:1",
+      "score": 0.6720003174242182
+     },
+     {
+      "id": "v1:0",
+      "score": 0.598912669607687
+     }
+    ]
+   }
+  },
+  {
+   "name": "an empty vector list is still two fused lists",
+   "request": {
+    "chunks": [
+     {
+      "id": "v1:0",
+      "text": "Backend engineer. Node.js, Express, MongoDB and Redis. Built REST APIs."
+     },
+     {
+      "id": "v1:1",
+      "text": "Education: BSc Computer Science"
+     },
+     {
+      "id": "v2:0",
+      "text": "Frontend developer. React, TypeScript, CSS and design systems."
+     },
+     {
+      "id": "v3:0",
+      "text": "Node.js and React full-stack developer with Docker and AWS."
+     },
+     {
+      "id": "v3:1",
+      "text": "Led a team of five; mentored juniors; node.js code reviews."
+     },
+     {
+      "id": "v4:0",
+      "text": "Retail manager with inventory and customer service experience."
+     }
+    ],
+    "query": "react typescript",
+    "vectorHits": []
+   },
+   "response": {
+    "fused": [
+     {
+      "id": "v2",
+      "ranks": [
+       1,
+       null
+      ],
+      "score": 0.01639344262295082
+     },
+     {
+      "id": "v3",
+      "ranks": [
+       2,
+       null
+      ],
+      "score": 0.016129032258064516
+     }
+    ],
+    "lexicalChunks": [
+     {
+      "id": "v2:0",
+      "score": 2.4916557119481215
+     },
+     {
+      "id": "v3:0",
+      "score": 0.9982072993688518
+     }
+    ]
+   }
+  },
+  {
+   "name": "only stopwords in the query, vector hits decide",
+   "request": {
+    "chunks": [
+     {
+      "id": "v1:0",
+      "text": "Backend engineer. Node.js, Express, MongoDB and Redis. Built REST APIs."
+     },
+     {
+      "id": "v1:1",
+      "text": "Education: BSc Computer Science"
+     },
+     {
+      "id": "v2:0",
+      "text": "Frontend developer. React, TypeScript, CSS and design systems."
+     },
+     {
+      "id": "v3:0",
+      "text": "Node.js and React full-stack developer with Docker and AWS."
+     },
+     {
+      "id": "v3:1",
+      "text": "Led a team of five; mentored juniors; node.js code reviews."
+     },
+     {
+      "id": "v4:0",
+      "text": "Retail manager with inventory and customer service experience."
+     }
+    ],
+    "query": "the and of",
+    "vectorHits": [
+     {
+      "id": "v4:0",
+      "score": 0.3
+     }
+    ]
+   },
+   "response": {
+    "fused": [
+     {
+      "id": "v4",
+      "ranks": [
+       null,
+       1
+      ],
+      "score": 0.01639344262295082
+     }
+    ],
+    "lexicalChunks": []
+   }
+  },
+  {
+   "name": "no chunks",
+   "request": {
+    "chunks": [],
+    "query": "node.js",
+    "vectorHits": null
+   },
+   "response": {
+    "fused": [],
+    "lexicalChunks": []
+   }
+  }
+ ],
+ "endpoint": "POST /v1/retrieval/hybrid",
+ "invalidRequests": [
+  {
+   "name": "missing chunks",
+   "request": {
+    "query": "x"
+   }
+  },
+  {
+   "name": "chunk without text",
+   "request": {
+    "chunks": [
+     {
+      "id": "a"
+     }
+    ],
+    "query": "x"
+   }
+  },
+  {
+   "name": "vectorHits entry without score",
+   "request": {
+    "chunks": [],
+    "query": "x",
+    "vectorHits": [
+     {
+      "id": "a"
+     }
+    ]
+   }
+  }
+ ],
+ "note": "Responses are recorded from the JavaScript rankHybridLocal (backend/scripts/record-goldens.js).",
+ "requestSchema": "retrieval.hybrid.request.schema.json",
+ "responseSchema": "retrieval.hybrid.response.schema.json"
+}

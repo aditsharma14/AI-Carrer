@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "retrieval.hybrid.request",
+  "title": "POST /v1/retrieval/hybrid request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["query", "chunks"],
+  "properties": {
+    "query": { "type": "string", "maxLength": 10000 },
+    "chunks": {
+      "type": "array",
+      "maxItems": 20000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text"],
+        "properties": { "id": { "type": "string", "minLength": 1, "maxLength": 200 }, "text": { "type": "string", "maxLength": 100000 } }
+      }
+    },
+    "vectorHits": {
+      "type": ["array", "null"],
+      "maxItems": 20000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "score"],
+        "properties": { "id": { "type": "string", "minLength": 1, "maxLength": 200 }, "score": { "type": "number" } }
+      }
+    }
+  }
+}

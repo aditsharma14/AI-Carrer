@@ -22,7 +22,7 @@ docker build -t ai-service ai_service                          # multi-stage, no
 | `GET /health`, `GET /ready` | open (no secret). `/ready` is 503 until `AI_SERVICE_SECRET` is set. |
 | `POST /v1/match/skills` | the pilot capability: the skills diff, ported from `diffSkills` in the Node API. |
 | auth | `X-Service-Auth: v1.<unix s>.<hex HMAC-SHA256(secret, "<ts>.<METHOD>.<path>.<sha256(body)>")>`, constant-time compare, 60 s skew |
-| limits | body over `AI_SERVICE_MAX_BODY_BYTES` (1 MB): 413. At most 200 skills of 100 characters. Unknown fields: 422. |
+| limits | body over `AI_SERVICE_MAX_BODY_BYTES` (5 MB): 413. At most 200 skills of 100 characters. Unknown fields: 422. |
 | logs | JSON lines: request id, route, status, duration. **Never request or response text**, validation errors carry the field path and error type only. |
 | request id | `X-Request-Id` from Node is propagated (validated), or generated. |
 

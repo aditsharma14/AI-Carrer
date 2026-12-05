@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "match.scoreJobs.response",
+  "title": "POST /v1/match/score-jobs response",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["results"],
+  "properties": {
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["jobId", "score", "scoreMethod", "matchedSkills", "gapSkills"],
+        "properties": {
+          "jobId": { "type": "string" },
+          "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "scoreMethod": { "type": "string", "enum": ["semantic", "keyword"] },
+          "matchedSkills": { "type": "array", "items": { "type": "string" } },
+          "gapSkills": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

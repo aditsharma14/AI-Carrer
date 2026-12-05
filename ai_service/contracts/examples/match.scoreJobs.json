@@ -1,0 +1,353 @@
+{
+ "cases": [
+  {
+   "name": "semantic and keyword jobs on one page",
+   "request": {
+    "jobs": [
+     {
+      "description": "Build node.js APIs with docker",
+      "id": "j1",
+      "skills": [
+       "NodeJS",
+       "Docker"
+      ],
+      "title": "Backend Engineer",
+      "vectors": [
+       [
+        1,
+        0,
+        0
+       ]
+      ]
+     },
+     {
+      "description": "Build node.js APIs with docker",
+      "id": "j2",
+      "skills": [
+       "NodeJS",
+       "Docker"
+      ],
+      "title": "Backend Engineer",
+      "vectors": [
+       [
+        0.6,
+        0.8,
+        0
+       ]
+      ]
+     },
+     {
+      "description": "Build node.js APIs with docker",
+      "id": "j3",
+      "skills": [
+       "NodeJS",
+       "Docker"
+      ],
+      "title": "Backend Engineer",
+      "vectors": []
+     },
+     {
+      "description": null,
+      "id": "j4",
+      "skills": [],
+      "title": "Docker Engineer",
+      "vectors": []
+     }
+    ],
+    "resumeSkills": [
+     "Node.js",
+     "React"
+    ],
+    "resumeText": "Node.js and React developer, docker daily",
+    "resumeVectors": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ]
+   },
+   "response": {
+    "results": [
+     {
+      "gapSkills": [
+       "Docker"
+      ],
+      "jobId": "j1",
+      "matchedSkills": [
+       "NodeJS"
+      ],
+      "score": 100,
+      "scoreMethod": "semantic"
+     },
+     {
+      "gapSkills": [
+       "Docker"
+      ],
+      "jobId": "j2",
+      "matchedSkills": [
+       "NodeJS"
+      ],
+      "score": 80,
+      "scoreMethod": "semantic"
+     },
+     {
+      "gapSkills": [
+       "Docker"
+      ],
+      "jobId": "j3",
+      "matchedSkills": [
+       "NodeJS"
+      ],
+      "score": 50,
+      "scoreMethod": "keyword"
+     },
+     {
+      "gapSkills": [],
+      "jobId": "j4",
+      "matchedSkills": [],
+      "score": 50,
+      "scoreMethod": "keyword"
+     }
+    ]
+   }
+  },
+  {
+   "name": "resume without vectors scores every job by keywords",
+   "request": {
+    "jobs": [
+     {
+      "description": "Build node.js APIs with docker",
+      "id": "j1",
+      "skills": [
+       "NodeJS",
+       "Docker"
+      ],
+      "title": "Backend Engineer",
+      "vectors": [
+       [
+        1,
+        0,
+        0
+       ]
+      ]
+     },
+     {
+      "description": "Build node.js APIs with docker",
+      "id": "j2",
+      "skills": [
+       "React"
+      ],
+      "title": "Backend Engineer",
+      "vectors": [
+       [
+        1,
+        0,
+        0
+       ]
+      ]
+     }
+    ],
+    "resumeSkills": [
+     "Node.js",
+     "React"
+    ],
+    "resumeText": "Node.js and React developer, docker daily",
+    "resumeVectors": []
+   },
+   "response": {
+    "results": [
+     {
+      "gapSkills": [
+       "Docker"
+      ],
+      "jobId": "j1",
+      "matchedSkills": [
+       "NodeJS"
+      ],
+      "score": 50,
+      "scoreMethod": "keyword"
+     },
+     {
+      "gapSkills": [],
+      "jobId": "j2",
+      "matchedSkills": [
+       "React"
+      ],
+      "score": 100,
+      "scoreMethod": "keyword"
+     }
+    ]
+   }
+  },
+  {
+   "name": "no jobs",
+   "request": {
+    "jobs": [],
+    "resumeSkills": [
+     "Node.js",
+     "React"
+    ],
+    "resumeText": "Node.js and React developer, docker daily",
+    "resumeVectors": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ]
+   },
+   "response": {
+    "results": []
+   }
+  },
+  {
+   "name": "a vector that is not axis-aligned",
+   "request": {
+    "jobs": [
+     {
+      "description": "Build node.js APIs with docker",
+      "id": "half",
+      "skills": [
+       "NodeJS",
+       "Docker"
+      ],
+      "title": "Backend Engineer",
+      "vectors": [
+       [
+        0.125,
+        0.99215,
+        0
+       ]
+      ]
+     }
+    ],
+    "resumeSkills": [
+     "Node.js",
+     "React"
+    ],
+    "resumeText": "Node.js and React developer, docker daily",
+    "resumeVectors": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ]
+   },
+   "response": {
+    "results": [
+     {
+      "gapSkills": [
+       "Docker"
+      ],
+      "jobId": "half",
+      "matchedSkills": [
+       "NodeJS"
+      ],
+      "score": 99,
+      "scoreMethod": "semantic"
+     }
+    ]
+   }
+  }
+ ],
+ "endpoint": "POST /v1/match/score-jobs",
+ "invalidRequests": [
+  {
+   "name": "missing jobs",
+   "request": {
+    "resumeSkills": [],
+    "resumeText": "",
+    "resumeVectors": []
+   }
+  },
+  {
+   "name": "a vector holds a string",
+   "request": {
+    "jobs": [],
+    "resumeSkills": [
+     "Node.js",
+     "React"
+    ],
+    "resumeText": "Node.js and React developer, docker daily",
+    "resumeVectors": [
+     [
+      "x"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "job without id",
+   "request": {
+    "jobs": [
+     {
+      "skills": [],
+      "title": "t",
+      "vectors": []
+     }
+    ],
+    "resumeSkills": [
+     "Node.js",
+     "React"
+    ],
+    "resumeText": "Node.js and React developer, docker daily",
+    "resumeVectors": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "unknown field",
+   "request": {
+    "jobs": [],
+    "resume": "text",
+    "resumeSkills": [
+     "Node.js",
+     "React"
+    ],
+    "resumeText": "Node.js and React developer, docker daily",
+    "resumeVectors": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ]
+   }
+  }
+ ],
+ "note": "Responses are recorded from the JavaScript scoreJobsLocal (backend/scripts/record-goldens.js).",
+ "requestSchema": "match.scoreJobs.request.schema.json",
+ "responseSchema": "match.scoreJobs.response.schema.json"
+}
