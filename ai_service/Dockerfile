@@ -8,8 +8,11 @@ FROM python:3.13.1-slim-bookworm AS builder
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
-COPY requirements.txt ./
-RUN pip install -r requirements.txt
+# WITH_ONNX=true also installs the real embedding model's runtime (onnxruntime, tokenizers, huggingface_hub, numpy): about 50 MB more.
+# The default image has none of it, and the model itself is never baked in: it is downloaded on first use.
+ARG WITH_ONNX=false
+COPY requirements.txt requirements-onnx.txt ./
+RUN if [ "$WITH_ONNX" = "true" ]; then pip install -r requirements-onnx.txt; else pip install -r requirements.txt; fi
 
 # ---- runtime ------------------------------------------------------------------
 FROM python:3.13.1-slim-bookworm AS runtime

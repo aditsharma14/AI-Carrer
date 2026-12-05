@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from pydantic.alias_generators import to_camel
 
 Skill = Annotated[str, StringConstraints(min_length=1, max_length=100)]
@@ -95,3 +95,27 @@ class FusedOwner(Wire):
 class HybridResponse(Wire):
     lexical_chunks: list[RankedChunk]
     fused: list[FusedOwner]
+
+
+# --- POST /v1/embed -----------------------------------------------------------------------------------------------
+MAX_EMBED_TEXTS = 64
+MAX_EMBED_TEXT_CHARS = 20_000
+MAX_EMBED_TOTAL_CHARS = 200_000
+InputType = Literal["document", "query"]
+
+
+class EmbedRequest(Wire):
+    texts: list[Annotated[str, StringConstraints(max_length=MAX_EMBED_TEXT_CHARS)]] = Field(min_length=1, max_length=MAX_EMBED_TEXTS)
+    input_type: InputType = "document"
+
+    @model_validator(mode="after")
+    def _total_size(self) -> EmbedRequest:
+        if sum(len(t) for t in self.texts) > MAX_EMBED_TOTAL_CHARS:
+            raise ValueError("too much text in one request")
+        return self
+
+
+class EmbedResponse(Wire):
+    model: str
+    dimensions: int
+    vectors: list[list[float]]

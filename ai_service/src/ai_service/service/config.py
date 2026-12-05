@@ -13,7 +13,8 @@ class Settings:
     skew_seconds: int = 60
     service_version: str = "0.1.0"
     log_level: str = "INFO"
-    capabilities: tuple[str, ...] = field(default_factory=lambda: ("match.skills", "match.scoreJobs", "retrieval.hybrid"))
+    embedding_backend: str = "stub"  # stub (default, no model) | onnx (real model, lazy)
+    capabilities: tuple[str, ...] = field(default_factory=lambda: ("match.skills", "match.scoreJobs", "retrieval.hybrid", "embed.texts"))
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -22,4 +23,5 @@ class Settings:
             max_body_bytes=int(os.environ.get("AI_SERVICE_MAX_BODY_BYTES", "5000000")),
             skew_seconds=int(os.environ.get("AI_SERVICE_SKEW_SECONDS", "60")),
             log_level=os.environ.get("AI_SERVICE_LOG_LEVEL", "INFO"),
+            embedding_backend=os.environ.get("AI_SERVICE_EMBEDDING_BACKEND", "stub"),
         )

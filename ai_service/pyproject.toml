@@ -13,6 +13,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["onnx: needs the real ONNX model (downloads it); runs only with AI_SERVICE_TEST_ONNX=1, never in the default CI job"]
 
 [tool.ruff]
 line-length = 140
@@ -29,9 +30,15 @@ ignore = ["UP038"]
 
 [tool.mypy]
 python_version = "3.11"
-files = ["src/ai_service/service", "tools"]
+files = ["src/ai_service/service", "src/ai_service/capabilities/embeddings", "tools"]
 strict = true
 plugins = ["pydantic.mypy"]
+# the two measurement scripts import the (not strictly typed) lab; the service and the CI tools are what the type check guards
+exclude = ["tools/measure_boundary.py", "tools/run_retrieval_eval.py"]
 
 [tool.setuptools.package-data]
 "ai_service.capabilities" = ["skills_taxonomy.json"]
+
+[[tool.mypy.overrides]]
+module = ["onnxruntime.*", "tokenizers.*", "huggingface_hub.*", "numpy.*"]
+ignore_missing_imports = true

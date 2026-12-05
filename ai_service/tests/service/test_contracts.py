@@ -38,7 +38,7 @@ def _all_invalid() -> list[tuple[str, dict[str, Any]]]:
 
 
 def test_every_endpoint_has_an_example_file():
-    assert {f.stem for f in EXAMPLE_FILES} == {"match.skills", "match.scoreJobs", "retrieval.hybrid"}
+    assert {f.stem for f in EXAMPLE_FILES} == {"match.skills", "match.scoreJobs", "retrieval.hybrid", "embed.texts"}
 
 
 @pytest.mark.parametrize("name,ctx,case", _all_cases(), ids=lambda v: v if isinstance(v, str) else "")

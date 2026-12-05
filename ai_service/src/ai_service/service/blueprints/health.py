@@ -18,7 +18,17 @@ def health() -> Response:
 def ready() -> tuple[Response, int]:
     settings: Settings = current_app.config["SETTINGS"]
     ok = bool(settings.secret)  # without a secret every call would be refused, so the instance is not ready to serve
-    body = {"status": "ready" if ok else "not_ready", "version": settings.service_version, "capabilities": list(settings.capabilities)}
+    embedder = current_app.config["EMBEDDER"]
+    body = {
+        "status": "ready" if ok else "not_ready",
+        "version": settings.service_version,
+        "capabilities": list(settings.capabilities),
+        "embedding": {
+            "backend": embedder.backend,
+            "model": embedder.model,
+            "loaded": embedder.loaded,
+        },  # reading this never loads the model
+    }
     if not ok:
         body["reason"] = "AI_SERVICE_SECRET is not set"
     return jsonify(body), 200 if ok else 503

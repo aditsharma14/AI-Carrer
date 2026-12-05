@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "embed.texts.request",
+  "title": "POST /v1/embed request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["texts"],
+  "properties": {
+    "texts": { "type": "array", "minItems": 1, "maxItems": 64, "items": { "type": "string", "maxLength": 20000 } },
+    "inputType": { "type": "string", "enum": ["document", "query"] }
+  }
+}

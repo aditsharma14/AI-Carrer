@@ -8,8 +8,9 @@ import uuid
 
 from flask import Flask, Response, g, request
 
+from ai_service.capabilities.embeddings import make_embedder
 from ai_service.service import auth, errors, logs
-from ai_service.service.blueprints import health, match, retrieval
+from ai_service.service.blueprints import embed, health, match, retrieval
 from ai_service.service.config import Settings
 
 OPEN_PATHS = {"/health", "/ready"}
@@ -20,6 +21,7 @@ def create_app(settings: Settings | None = None) -> Flask:
     cfg = settings or Settings.from_env()
     app = Flask("ai_service")
     app.config["SETTINGS"] = cfg
+    app.config["EMBEDDER"] = make_embedder(cfg.embedding_backend)  # constructing it loads nothing: the model loads on first use
     app.config["MAX_CONTENT_LENGTH"] = cfg.max_body_bytes  # Werkzeug answers 413 before the body is buffered past the limit
     logs.configure(app.logger, cfg.log_level)
     errors.register(app)
@@ -59,6 +61,7 @@ def create_app(settings: Settings | None = None) -> Flask:
     app.register_blueprint(health.bp)
     app.register_blueprint(match.bp)
     app.register_blueprint(retrieval.bp)
+    app.register_blueprint(embed.bp)
     return app
 
 

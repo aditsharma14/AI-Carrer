@@ -243,6 +243,15 @@ write('taxonomy', { canonical: taxonomyInputs.map((name) => ({ input: name, cano
     invalidRequests: [{ name: 'missing chunks', request: { query: 'x' } }, { name: 'chunk without text', request: { query: 'x', chunks: [{ id: 'a' }] } }, { name: 'vectorHits entry without score', request: { query: 'x', chunks: [], vectorHits: [{ id: 'a' }] } }],
   }), null, 1)}
 `);
+  const embedTexts2 = ['node.js developer', 'Zürich 😀', 'x'];
+  const embedVectors = await Promise.all(embedTexts2.map((t) => embed(t)));
+  fs.writeFileSync(path.join(exampleDir, 'embed.texts.json'), `${JSON.stringify(sortKeys({
+    endpoint: 'POST /v1/embed', requestSchema: 'embed.texts.request.schema.json', responseSchema: 'embed.texts.response.schema.json',
+    note: 'Recorded with the stub embedder (the service default and what CI uses); the real ONNX model has its own, separate tests.',
+    cases: [ex('stub embedder, a document batch', { texts: embedTexts2, inputType: 'document' }, { model: 'stub', dimensions: 64, vectors: embedVectors }), ex('inputType is optional', { texts: ['x'] }, { model: 'stub', dimensions: 64, vectors: [embedVectors[2]] })],
+    invalidRequests: [{ name: 'no texts', request: { texts: [] } }, { name: 'a text is a number', request: { texts: [1] } }, { name: 'unknown inputType', request: { texts: ['x'], inputType: 'other' } }, { name: 'too many texts', request: { texts: Array(65).fill('x') } }],
+  }), null, 1)}
+`);
   console.log('wrote contract examples');
   process.exit(0);
 })().catch((err) => {

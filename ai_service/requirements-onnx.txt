@@ -1,0 +1,6 @@
+# Optional: the real embedding model (docs/adr/0013). Not in the default image and never installed by CI's default jobs.
+-r requirements.txt
+onnxruntime==1.29.0
+tokenizers==0.22.2
+huggingface_hub==1.22.0
+numpy==2.1.3
