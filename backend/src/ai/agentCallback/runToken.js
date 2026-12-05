@@ -1,0 +1,65 @@
+'use strict';
+// The short-lived token that lets the Python service call back into Node for an agent's READ tools (ADR 0013, checkpoint c2).
+//
+// Node mints it when it starts (or resumes) a run and hands it to the service, which presents it on every call-back. The service
+// never builds, reads or changes one: it is an opaque string to Python. What it carries, and what the call-back endpoint trusts:
+//   rid      the AgentRun this token is for (a token for run A is useless for run B)
+//   org/usr  the tenant and the user the run belongs to (the service NEVER supplies either; they come from here)
+//   agent    the agent definition whose read tools may be called
+//   exp      a few minutes at most
+//   purpose  one purpose only: 'agent-tool-read'
+// It is signed with a key only Node knows (AGENT_TOOL_TOKEN_SECRET, or one derived from the service secret), so the service cannot mint
+// or alter one.
+const crypto = require('node:crypto');
+const env = require('../../config/env');
+
+const PURPOSE = 'agent-tool-read';
+const MIN_TTL_S = 30;
+const MAX_TTL_S = 600;
+
+class RunTokenError extends Error {
+  // code: malformed | bad_signature | expired | wrong_purpose | not_configured
+  constructor(code) {
+    super(`run token refused: ${code}`);
+    this.code = code;
+  }
+}
+
+function key() {
+  if (env.aiService.agentTokenSecret) return env.aiService.agentTokenSecret;
+  if (!env.aiService.secret) throw new RunTokenError('not_configured');
+  return crypto.createHmac('sha256', env.aiService.secret).update('agent-tool-token-key').digest();
+}
+
+const sign = (body) => crypto.createHmac('sha256', key()).update(body).digest('base64url');
+
+function mintRunToken({ runId, orgId, userId, agent, ttlSeconds = 300, now = Date.now }) {
+  const ttl = Math.min(MAX_TTL_S, Math.max(MIN_TTL_S, Math.ceil(ttlSeconds)));
+  const claims = { v: 1, rid: String(runId), org: String(orgId), usr: String(userId), agent, purpose: PURPOSE, exp: Math.floor(now() / 1000) + ttl };
+  const body = Buffer.from(JSON.stringify(claims)).toString('base64url');
+  return `${body}.${sign(body)}`;
+}
+
+function verifyRunToken(token, { now = Date.now } = {}) {
+  if (typeof token !== 'string' || token.length > 2048) throw new RunTokenError('malformed');
+  const parts = token.split('.');
+  if (parts.length !== 2 || !parts[0] || !parts[1]) throw new RunTokenError('malformed');
+  const expected = Buffer.from(sign(parts[0]));
+  const given = Buffer.from(parts[1]);
+  if (expected.length !== given.length || !crypto.timingSafeEqual(expected, given)) throw new RunTokenError('bad_signature');
+  let claims;
+  try {
+    claims = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
+  } catch {
+    throw new RunTokenError('malformed');
+  }
+  const text = (v) => typeof v === 'string' && v.length > 0;
+  if (!claims || claims.v !== 1 || !text(claims.rid) || !text(claims.org) || !text(claims.usr) || !text(claims.agent) || !Number.isFinite(claims.exp)) {
+    throw new RunTokenError('malformed');
+  }
+  if (claims.purpose !== PURPOSE) throw new RunTokenError('wrong_purpose');
+  if (Math.floor(now() / 1000) >= claims.exp) throw new RunTokenError('expired');
+  return claims;
+}
+
+module.exports = { mintRunToken, verifyRunToken, RunTokenError, PURPOSE };

@@ -168,10 +168,14 @@ module.exports = {
     maxPayloadBytes: Number(process.env.AI_SERVICE_MAX_PAYLOAD_BYTES || 4_000_000), // larger requests are served locally, never sent
     breakerThreshold: Number(process.env.AI_SERVICE_BREAKER_THRESHOLD || 3), // consecutive failures that open the breaker
     breakerCooldownMs: Number(process.env.AI_SERVICE_BREAKER_COOLDOWN_MS || 15000),
+    // The key that signs the short-lived per-run tokens the service presents when it calls back into Node for an agent's read tools.
+    // It never leaves Node. Empty: derived from AI_SERVICE_SECRET (so one secret is enough to start; a separate one is better).
+    agentTokenSecret: process.env.AGENT_TOOL_TOKEN_SECRET || '',
     // One flag per capability, off by default: the strangler switch (see ADR 0013).
+    // agent: the step loop of an agent whose prompt the service owns (the career coach); its read tools call back into Node, writes run in Node.
     // parse: resume text to structured data (injection defense, prompt, chain, grounding); coach: one career-coach model turn.
     // llm: chat completions through the provider chain (Groq, Hugging Face, Ollama) run by the service; a chain that reaches the stub is finished in Node.
-    flags: { match: process.env.AI_SERVICE_MATCH === 'true', retrieval: process.env.AI_SERVICE_RETRIEVAL === 'true', llm: process.env.AI_SERVICE_LLM === 'true', parse: process.env.AI_SERVICE_PARSE === 'true', coach: process.env.AI_SERVICE_COACH === 'true' },
+    flags: { match: process.env.AI_SERVICE_MATCH === 'true', retrieval: process.env.AI_SERVICE_RETRIEVAL === 'true', llm: process.env.AI_SERVICE_LLM === 'true', parse: process.env.AI_SERVICE_PARSE === 'true', coach: process.env.AI_SERVICE_COACH === 'true', agent: process.env.AI_SERVICE_AGENT === 'true' },
   },
   retrieval: { maxCandidates: Number(process.env.VECTOR_SEARCH_MAX_CANDIDATES) || 5000 },
 

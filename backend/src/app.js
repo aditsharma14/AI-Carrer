@@ -47,6 +47,10 @@ app.use(requestId);
 app.use(httpMetrics);
 app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'));
 
+// The one endpoint the Python AI service calls back into (ADR 0013). Before the general JSON parser, because it reads its own raw body to
+// verify the service's HMAC, and outside the browser-facing stack: it is not authenticated like a user and 404s unless the agent flag is on.
+app.use('/internal/agent-tools', require('./ai/agentCallback/agentToolCallback').router);
+
 app.use(express.json());
 app.use(cookieParser());
 
