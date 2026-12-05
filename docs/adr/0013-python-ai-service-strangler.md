@@ -136,3 +136,37 @@ answers but every provider failed, Node finishes the chain skipping the provider
 
 **Known gaps.** Python's `re` and JavaScript's differ at the edges (non-ASCII whitespace and case folding are matched by construction in `jsregex.py` and probed in the goldens,
 not proven exhaustively); the coach turn contract carries only the text of retrieved chunks, not their scores.
+
+### Decisions recorded after checkpoint (b) (owner, 2026-12-05)
+
+**Raw resume text goes to the service, and that is acceptable because of what the service is.** The parse endpoint receives the unredacted text and redacts it itself, so the
+redactor has one implementation on the service path. This is accepted because the service is internal-only (not exposed to browsers; reached by Node alone), every call is
+HMAC-authenticated (`X-Service-Auth`, constant-time comparison, short clock window), and it never logs request text (a test fails if text reaches the logs, see ADR decision 5).
+The cost is that Node sends text the defense has not yet seen; that only matters if the service itself is compromised, which is why the three properties above are tested.
+
+**A/B runs stay in Node.** `AI_SERVICE_PARSE` applies to the current prompt only. An offline A/B run with another prompt (`scripts/prompt-ab.js`) always uses the JavaScript
+path, so it measures that path; the service would otherwise need a prompt registry for a tool that is not part of serving users.
+
+## Group 2c: the agent runtime (checkpoint c1: the step loop; no flag, no endpoint yet)
+
+**Which state lives where.** *Node keeps everything durable or tenant-bound*: the `AgentRun` records in MongoDB, the caller's role (resolved from the membership), the agent
+definitions (tool handlers, Zod input and output schemas, `describe`, the deterministic `fallback` reply), **every tool execution** (argument validation, retries, timeouts, the output
+size cap and the injection scan of the output), who may approve a paused run and the atomic claim that makes an approval happen once, and in c2 the execution of an approved write.
+*Python keeps only the loop's working state, for the life of one request*: the usage counters, `results`, `calls` (duplicate detection), `toolErrors` (withdrawal), the `untrusted` flag,
+the step index, budget enforcement and the per-call policy order, the folding of results into the next prompt, the careerCoach prompt, and the provider-chain call per step. Python
+persists nothing and holds no tenant id: it returns the state and the recorded steps as plain JSON, and Node stores them (as `stored.pending.state` today).
+
+**c1 scope.** `capabilities/agent/`: `loop.py` (budgets: steps, tokens, wall time, tool calls per step, tool errors; policy order unknown tool, not permitted, withdrawn, write not
+available, duplicate; fold; the run record), `redact.py` (the trace redaction, with JavaScript's `JSON.stringify` and UTF-16 slicing reproduced), `coach_agent.py` (the coach as an agent
+definition and the model port over the provider chain). Node sends each tool with `permitted` already decided, so the role never reaches Python. There is no endpoint and no Node
+wiring in c1; the tool executor is an injected interface, scripted in the tests. Only the career coach is a Python agent definition: the hiring, interview and learning agents keep their
+prompts in JavaScript and stay on the JavaScript loop.
+
+**Parity.** `backend/scripts/record-agent-goldens.js` runs the *real* runtime, tool layer, coach definition and prompt in Node with a scripted model over 25 scenarios and records the prompt
+and tools offered at every model call, the outcome of every tool execution, the steps written to the record, and how the run ended (re-running gives identical bytes).
+`tests/parity/test_agent_loop.py` drives the Python loop with the same script on a fake clock and compares all of it exactly.
+
+**Differences, each a decision.** (1) A model call cannot be aborted from Python, so the wall-clock budget is checked when the call returns; the JavaScript abandons the call at the
+deadline. Either way the late answer is discarded and the run ends on `max_time`; the providers' own timeouts bound the wait. (2) On `budget_exceeded` Python returns no reply: Node
+computes the agent's deterministic fallback from the returned state. (3) `summarize` counts UTF-16 code units like JavaScript; a cut that lands inside a surrogate pair is replaced
+by U+FFFD where JavaScript would keep the lone surrogate.
