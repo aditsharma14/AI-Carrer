@@ -76,6 +76,7 @@ services:
     build: ./ai_service
     environment:
       AI_SERVICE_SECRET: ${AI_SERVICE_SECRET:-compose-local-ai-service-secret-6b1f0a9d3c8e} # PUBLIC fallback: set a real one outside a laptop
+      AI_NODE_CALLBACK_URL: http://api:4000 # where the agent loop's tools call back into Node (AI_SERVICE_AGENT); the API serves /internal/agent-tools
       # Provider keys for AI_SERVICE_LLM (ADR 0013). Placeholders only: no value is committed. Uncomment and pass real values from your
       # shell or an untracked .env file; the keys belong to THIS service, Node never sends one.
       # AI_PROVIDER: groq

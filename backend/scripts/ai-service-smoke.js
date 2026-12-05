@@ -54,7 +54,20 @@ async function main() {
   console.log(JSON.stringify({ capability: 'resume.structure', expected, source: resume }));
   const coach = await probe('coach.complete', buildCoachRequest({ kind: 'careerCoach', message: 'hello', history: [], retrievedContext: [], toolResult: null, earlierSummary: null }, [], ['groq']), 'smoke-4');
   console.log(JSON.stringify({ capability: 'coach.complete', expected, source: coach }));
-  process.exit(out.source === expected && correct && llm === expected && resume === expected && coach === expected ? 0 : 1);
+  // The agent loop: with the service UP and its call-back address configured (compose sets AI_NODE_CALLBACK_URL), the loop starts and its
+  // first model call is refused for lack of a key, so "auth"; no tool call-back is made. With it DOWN the call fails and Node's own loop runs.
+  const agentRequest = {
+    agent: 'careerCoach',
+    input: { message: 'hello' },
+    tools: [],
+    budget: { maxSteps: 2, maxTotalTokens: 1000, maxWallMs: 10000, maxToolCallsPerStep: 1, maxToolErrors: 1 },
+    chain: ['groq'],
+    runId: 'smoke-run',
+    callbackToken: 'smoke-token',
+  };
+  const agent = await probe('agent.run', agentRequest, 'smoke-5');
+  console.log(JSON.stringify({ capability: 'agent.run', expected, source: agent }));
+  process.exit(out.source === expected && correct && llm === expected && resume === expected && coach === expected && agent === expected ? 0 : 1);
 }
 
 main().catch((err) => {
