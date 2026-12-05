@@ -1,0 +1,103 @@
+{
+ "note": "One machine, loopback HTTP, threaded werkzeug server. Costs of the boundary, not production numbers.",
+ "rows": [
+  {
+   "part": "A vectors in",
+   "vectors_from": "stub (64-d)",
+   "dimensions": 64,
+   "jobs": 5,
+   "request_bytes": 17010,
+   "response_bytes": 732,
+   "median_ms": 3.53,
+   "p95_ms": 22.08,
+   "n": 15
+  },
+  {
+   "part": "A vectors in",
+   "vectors_from": "stub (64-d)",
+   "dimensions": 64,
+   "jobs": 14,
+   "request_bytes": 44738,
+   "response_bytes": 2025,
+   "median_ms": 4.22,
+   "p95_ms": 30.22,
+   "n": 15
+  },
+  {
+   "part": "A vectors in",
+   "vectors_from": "onnx all-MiniLM-L6-v2 (384-d)",
+   "dimensions": 384,
+   "jobs": 5,
+   "request_bytes": 95108,
+   "response_bytes": 732,
+   "median_ms": 8.53,
+   "p95_ms": 30.21,
+   "n": 15
+  },
+  {
+   "part": "A vectors in",
+   "vectors_from": "onnx all-MiniLM-L6-v2 (384-d)",
+   "dimensions": 384,
+   "jobs": 14,
+   "request_bytes": 250952,
+   "response_bytes": 2025,
+   "median_ms": 14.87,
+   "p95_ms": 34.27,
+   "n": 15
+  },
+  {
+   "part": "A vectors in",
+   "vectors_from": "ollama nomic-embed-text (768-d)",
+   "dimensions": 768,
+   "jobs": 5,
+   "request_bytes": 115371,
+   "response_bytes": 732,
+   "median_ms": 9.36,
+   "p95_ms": 27.89,
+   "n": 15
+  },
+  {
+   "part": "A vectors in",
+   "vectors_from": "ollama nomic-embed-text (768-d)",
+   "dimensions": 768,
+   "jobs": 14,
+   "request_bytes": 304288,
+   "response_bytes": 2025,
+   "median_ms": 16.9,
+   "p95_ms": 36.3,
+   "n": 15
+  },
+  {
+   "part": "B text in",
+   "backend": "stub",
+   "texts": 21,
+   "request_bytes": 12678,
+   "response_bytes": 26322,
+   "cold_first_call_ms": 8.7,
+   "median_ms": 10.4,
+   "p95_ms": 32.75,
+   "n": 15
+  },
+  {
+   "part": "B text in",
+   "backend": "onnx",
+   "texts": 21,
+   "request_bytes": 12678,
+   "response_bytes": 169169,
+   "cold_first_call_ms": 1517.0,
+   "median_ms": 1313.46,
+   "p95_ms": 1360.44,
+   "n": 5
+  },
+  {
+   "part": "B text in",
+   "backend": "ollama nomic-embed-text (direct, for context)",
+   "texts": 21,
+   "request_bytes": 12682,
+   "response_bytes": 199637,
+   "median_ms": 2308.48,
+   "p95_ms": 4425.28,
+   "n": 5
+  }
+ ]
+}

@@ -15,4 +15,6 @@ ruff==0.8.4
 mypy==2.4.1
 jsonschema==4.26.0
 types-jsonschema==4.26.0.20261006
+
+httpx==0.28.1
 -e .

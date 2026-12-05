@@ -1,0 +1,1245 @@
+{
+ "meta": {
+  "implementation": "python (ai_service.lab.retrieval_eval)",
+  "embedding": "onnx",
+  "embedModel": "all-MiniLM-L6-v2@1110a24",
+  "dataVersion": "c1bf807fb68d",
+  "date": "2026-12-05"
+ },
+ "metrics": {
+  "keyword.ndcg10": 0.8428421108974339,
+  "keyword.recall5": 0.5708191609977324,
+  "keyword.recall10": 0.9261904761904762,
+  "keyword.recall20": 1.0,
+  "keyword.mrr": 0.8095238095238094,
+  "tfidf.ndcg10": 0.8809525618479904,
+  "tfidf.recall5": 0.6398455215419503,
+  "tfidf.recall10": 0.8706986961451249,
+  "tfidf.recall20": 0.967013888888889,
+  "tfidf.mrr": 0.9464285714285714,
+  "bm25.ndcg10": 0.9017028700942216,
+  "bm25.recall5": 0.6428217120181406,
+  "bm25.recall10": 0.8841340702947846,
+  "bm25.recall20": 0.9858630952380951,
+  "bm25.mrr": 0.9553571428571429,
+  "embeddings.ndcg10": 0.8124309909805171,
+  "embeddings.recall5": 0.5935374149659864,
+  "embeddings.recall10": 0.8085671768707483,
+  "embeddings.recall20": 0.9421201814058957,
+  "embeddings.mrr": 0.9535714285714285,
+  "hybrid.ndcg10": 0.890225378110837,
+  "hybrid.recall5": 0.6389597505668936,
+  "hybrid.recall10": 0.8883149092970521,
+  "hybrid.recall20": 0.9733630952380953,
+  "hybrid.mrr": 0.9714285714285714
+ },
+ "queries": 28,
+ "scorableQueries": 28,
+ "chunks": 74,
+ "perQuery": [
+  {
+   "id": "j01:description",
+   "jobId": "j01",
+   "kind": "description",
+   "relevant": 16,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.609559291954276,
+     "recall5": 0.1875,
+     "recall10": 0.5,
+     "recall20": 1.0,
+     "mrr": 0.3333333333333333
+    },
+    "tfidf": {
+     "ndcg10": 0.9602561773067416,
+     "recall5": 0.3125,
+     "recall10": 0.625,
+     "recall20": 0.875,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 1.0,
+     "recall5": 0.3125,
+     "recall10": 0.625,
+     "recall20": 0.875,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.800423430231013,
+     "recall5": 0.3125,
+     "recall10": 0.5,
+     "recall20": 0.8125,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.9427098331832204,
+     "recall5": 0.3125,
+     "recall10": 0.5625,
+     "recall20": 0.875,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j01:skills",
+   "jobId": "j01",
+   "kind": "skills",
+   "relevant": 16,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.609559291954276,
+     "recall5": 0.1875,
+     "recall10": 0.5,
+     "recall20": 1.0,
+     "mrr": 0.3333333333333333
+    },
+    "tfidf": {
+     "ndcg10": 0.6734480059388789,
+     "recall5": 0.25,
+     "recall10": 0.5625,
+     "recall20": 0.8125,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.8161644922630744,
+     "recall5": 0.25,
+     "recall10": 0.5625,
+     "recall20": 0.8125,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.5894740230269908,
+     "recall5": 0.1875,
+     "recall10": 0.4375,
+     "recall20": 0.6875,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.7214969374140864,
+     "recall5": 0.3125,
+     "recall10": 0.5,
+     "recall20": 0.8125,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j02:description",
+   "jobId": "j02",
+   "kind": "description",
+   "relevant": 9,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.9778537632415402,
+     "recall5": 0.5555555555555556,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "tfidf": {
+     "ndcg10": 0.9317279053134557,
+     "recall5": 0.5555555555555556,
+     "recall10": 0.8888888888888888,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.9267781687908447,
+     "recall5": 0.5555555555555556,
+     "recall10": 0.8888888888888888,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.8797356186571779,
+     "recall5": 0.5555555555555556,
+     "recall10": 0.7777777777777778,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.9981666155888351,
+     "recall5": 0.5555555555555556,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j02:skills",
+   "jobId": "j02",
+   "kind": "skills",
+   "relevant": 9,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.9778537632415402,
+     "recall5": 0.5555555555555556,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "tfidf": {
+     "ndcg10": 0.9538741420719156,
+     "recall5": 0.5555555555555556,
+     "recall10": 0.8888888888888888,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.9538741420719156,
+     "recall5": 0.5555555555555556,
+     "recall10": 0.8888888888888888,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.7899737101521398,
+     "recall5": 0.3333333333333333,
+     "recall10": 0.6666666666666666,
+     "recall20": 0.8888888888888888,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.9388904043055615,
+     "recall5": 0.4444444444444444,
+     "recall10": 0.8888888888888888,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j03:description",
+   "jobId": "j03",
+   "kind": "description",
+   "relevant": 6,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.9978329151756763,
+     "recall5": 0.8333333333333334,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "tfidf": {
+     "ndcg10": 0.9705186335890428,
+     "recall5": 0.6666666666666666,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.9657259511843059,
+     "recall5": 0.6666666666666666,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.9656858889768453,
+     "recall5": 0.8333333333333334,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.9752692342369788,
+     "recall5": 0.8333333333333334,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j03:skills",
+   "jobId": "j03",
+   "kind": "skills",
+   "relevant": 6,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.9978329151756763,
+     "recall5": 0.8333333333333334,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "tfidf": {
+     "ndcg10": 0.9705186335890428,
+     "recall5": 0.6666666666666666,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.9794190525857953,
+     "recall5": 0.6666666666666666,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.9122714199722401,
+     "recall5": 0.8333333333333334,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.9584940420483276,
+     "recall5": 0.8333333333333334,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j04:description",
+   "jobId": "j04",
+   "kind": "description",
+   "relevant": 6,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.8160812016783787,
+     "recall5": 0.5,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "tfidf": {
+     "ndcg10": 0.7993743527788397,
+     "recall5": 0.8333333333333334,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.8302614194483156,
+     "recall5": 0.8333333333333334,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.625395386499288,
+     "recall5": 0.5,
+     "recall10": 0.8333333333333334,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.7984449731125772,
+     "recall5": 0.6666666666666666,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j04:skills",
+   "jobId": "j04",
+   "kind": "skills",
+   "relevant": 6,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.8160812016783787,
+     "recall5": 0.5,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "tfidf": {
+     "ndcg10": 0.8465122062179077,
+     "recall5": 0.6666666666666666,
+     "recall10": 0.8333333333333334,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.8966179482549108,
+     "recall5": 0.6666666666666666,
+     "recall10": 0.8333333333333334,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.5666263228339896,
+     "recall5": 0.5,
+     "recall10": 0.6666666666666666,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.8291530189293705,
+     "recall5": 0.6666666666666666,
+     "recall10": 0.8333333333333334,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j05:description",
+   "jobId": "j05",
+   "kind": "description",
+   "relevant": 7,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.9828021532938952,
+     "recall5": 0.7142857142857143,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "tfidf": {
+     "ndcg10": 0.8363717073409558,
+     "recall5": 0.7142857142857143,
+     "recall10": 0.8571428571428571,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.8890200020931324,
+     "recall5": 0.7142857142857143,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.4952354958669765,
+     "recall5": 0.2857142857142857,
+     "recall10": 0.7142857142857143,
+     "recall20": 1.0,
+     "mrr": 0.5
+    },
+    "hybrid": {
+     "ndcg10": 0.7672393158419428,
+     "recall5": 0.5714285714285714,
+     "recall10": 0.8571428571428571,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j05:skills",
+   "jobId": "j05",
+   "kind": "skills",
+   "relevant": 7,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.9828021532938952,
+     "recall5": 0.7142857142857143,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "tfidf": {
+     "ndcg10": 0.8758640288675709,
+     "recall5": 0.5714285714285714,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.8607065413595053,
+     "recall5": 0.7142857142857143,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.5525319768657946,
+     "recall5": 0.5714285714285714,
+     "recall10": 0.7142857142857143,
+     "recall20": 0.8571428571428571,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.7570065809703848,
+     "recall5": 0.5714285714285714,
+     "recall10": 0.8571428571428571,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j06:description",
+   "jobId": "j06",
+   "kind": "description",
+   "relevant": 12,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.8217030869177241,
+     "recall5": 0.25,
+     "recall10": 0.6666666666666666,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "tfidf": {
+     "ndcg10": 0.9939302336059669,
+     "recall5": 0.4166666666666667,
+     "recall10": 0.8333333333333334,
+     "recall20": 0.9166666666666666,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.9616316976134966,
+     "recall5": 0.4166666666666667,
+     "recall10": 0.75,
+     "recall20": 0.9166666666666666,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.8290661536712054,
+     "recall5": 0.3333333333333333,
+     "recall10": 0.6666666666666666,
+     "recall20": 0.9166666666666666,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.9702473758361823,
+     "recall5": 0.4166666666666667,
+     "recall10": 0.75,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j06:skills",
+   "jobId": "j06",
+   "kind": "skills",
+   "relevant": 12,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.8217030869177241,
+     "recall5": 0.25,
+     "recall10": 0.6666666666666666,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "tfidf": {
+     "ndcg10": 0.9725080615079446,
+     "recall5": 0.4166666666666667,
+     "recall10": 0.8333333333333334,
+     "recall20": 0.9166666666666666,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.9663645408761219,
+     "recall5": 0.4166666666666667,
+     "recall10": 0.75,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.7819821537558674,
+     "recall5": 0.3333333333333333,
+     "recall10": 0.6666666666666666,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.9485580976978107,
+     "recall5": 0.4166666666666667,
+     "recall10": 0.75,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j07:description",
+   "jobId": "j07",
+   "kind": "description",
+   "relevant": 3,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.9331530240873536,
+     "recall5": 0.6666666666666666,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "tfidf": {
+     "ndcg10": 0.6085087296382105,
+     "recall5": 0.3333333333333333,
+     "recall10": 0.6666666666666666,
+     "recall20": 0.6666666666666666,
+     "mrr": 0.25
+    },
+    "bm25": {
+     "ndcg10": 0.5320276520638605,
+     "recall5": 0.3333333333333333,
+     "recall10": 0.3333333333333333,
+     "recall20": 1.0,
+     "mrr": 0.25
+    },
+    "embeddings": {
+     "ndcg10": 0.5767325790762111,
+     "recall5": 0.3333333333333333,
+     "recall10": 0.6666666666666666,
+     "recall20": 1.0,
+     "mrr": 0.2
+    },
+    "hybrid": {
+     "ndcg10": 0.7183981429689196,
+     "recall5": 0.3333333333333333,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 0.2
+    }
+   }
+  },
+  {
+   "id": "j07:skills",
+   "jobId": "j07",
+   "kind": "skills",
+   "relevant": 3,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.9331530240873536,
+     "recall5": 0.6666666666666666,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "tfidf": {
+     "ndcg10": 0.5438034994074903,
+     "recall5": 0.3333333333333333,
+     "recall10": 0.3333333333333333,
+     "recall20": 1.0,
+     "mrr": 0.25
+    },
+    "bm25": {
+     "ndcg10": 0.7471676901847084,
+     "recall5": 0.6666666666666666,
+     "recall10": 0.6666666666666666,
+     "recall20": 1.0,
+     "mrr": 0.5
+    },
+    "embeddings": {
+     "ndcg10": 0.6698474460254396,
+     "recall5": 0.3333333333333333,
+     "recall10": 0.3333333333333333,
+     "recall20": 0.6666666666666666,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.7786744303266977,
+     "recall5": 0.3333333333333333,
+     "recall10": 0.6666666666666666,
+     "recall20": 0.6666666666666666,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j08:description",
+   "jobId": "j08",
+   "kind": "description",
+   "relevant": 10,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.8540171716208381,
+     "recall5": 0.3,
+     "recall10": 0.8,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "tfidf": {
+     "ndcg10": 0.9597281629958262,
+     "recall5": 0.5,
+     "recall10": 0.9,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.9311162064211405,
+     "recall5": 0.5,
+     "recall10": 0.8,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.9100294901366296,
+     "recall5": 0.5,
+     "recall10": 0.7,
+     "recall20": 0.9,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.9311162064211405,
+     "recall5": 0.5,
+     "recall10": 0.8,
+     "recall20": 0.9,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j08:skills",
+   "jobId": "j08",
+   "kind": "skills",
+   "relevant": 10,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.8540171716208381,
+     "recall5": 0.3,
+     "recall10": 0.8,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "tfidf": {
+     "ndcg10": 0.9324531295525483,
+     "recall5": 0.5,
+     "recall10": 0.8,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.9215432724707466,
+     "recall5": 0.5,
+     "recall10": 0.8,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.9290453957287826,
+     "recall5": 0.5,
+     "recall10": 0.8,
+     "recall20": 0.9,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.9291196819934399,
+     "recall5": 0.5,
+     "recall10": 0.8,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j09:description",
+   "jobId": "j09",
+   "kind": "description",
+   "relevant": 6,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.6776447887620856,
+     "recall5": 0.5,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 0.3333333333333333
+    },
+    "tfidf": {
+     "ndcg10": 0.9110500020011715,
+     "recall5": 0.8333333333333334,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.9004395781418487,
+     "recall5": 0.6666666666666666,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.9148357027006199,
+     "recall5": 0.8333333333333334,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.8889173285594402,
+     "recall5": 0.8333333333333334,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j09:skills",
+   "jobId": "j09",
+   "kind": "skills",
+   "relevant": 6,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.6776447887620856,
+     "recall5": 0.5,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 0.3333333333333333
+    },
+    "tfidf": {
+     "ndcg10": 0.8229892956077206,
+     "recall5": 0.8333333333333334,
+     "recall10": 0.8333333333333334,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.8849179131254227,
+     "recall5": 0.6666666666666666,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.9337641029139169,
+     "recall5": 0.8333333333333334,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.9148357027006199,
+     "recall5": 0.8333333333333334,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j10:description",
+   "jobId": "j10",
+   "kind": "description",
+   "relevant": 6,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.6870026022398001,
+     "recall5": 0.5,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 0.3333333333333333
+    },
+    "tfidf": {
+     "ndcg10": 0.9619461692027769,
+     "recall5": 0.8333333333333334,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.9555046698594187,
+     "recall5": 0.8333333333333334,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.9229058577404388,
+     "recall5": 0.8333333333333334,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.9385770452417167,
+     "recall5": 0.8333333333333334,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j10:skills",
+   "jobId": "j10",
+   "kind": "skills",
+   "relevant": 6,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.6870026022398001,
+     "recall5": 0.5,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 0.3333333333333333
+    },
+    "tfidf": {
+     "ndcg10": 0.9527715148159743,
+     "recall5": 0.8333333333333334,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.9332214356565708,
+     "recall5": 0.6666666666666666,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.9385770452417167,
+     "recall5": 0.8333333333333334,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.9320805121272412,
+     "recall5": 0.8333333333333334,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j11:description",
+   "jobId": "j11",
+   "kind": "description",
+   "relevant": 7,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.6422277224707471,
+     "recall5": 0.42857142857142855,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 0.3333333333333333
+    },
+    "tfidf": {
+     "ndcg10": 0.7355897488789298,
+     "recall5": 0.7142857142857143,
+     "recall10": 0.8571428571428571,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.7461360542084964,
+     "recall5": 0.7142857142857143,
+     "recall10": 0.8571428571428571,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.7766021580009475,
+     "recall5": 0.7142857142857143,
+     "recall10": 0.8571428571428571,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.7928327934358071,
+     "recall5": 0.7142857142857143,
+     "recall10": 0.8571428571428571,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j11:skills",
+   "jobId": "j11",
+   "kind": "skills",
+   "relevant": 7,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.6422277224707471,
+     "recall5": 0.42857142857142855,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 0.3333333333333333
+    },
+    "tfidf": {
+     "ndcg10": 0.9300241676801705,
+     "recall5": 0.7142857142857143,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.9464230780878288,
+     "recall5": 0.5714285714285714,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.9525410529952462,
+     "recall5": 0.7142857142857143,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.9682482618345551,
+     "recall5": 0.7142857142857143,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j12:description",
+   "jobId": "j12",
+   "kind": "description",
+   "relevant": 4,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.933051694190439,
+     "recall5": 1.0,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "tfidf": {
+     "ndcg10": 0.9004703762160559,
+     "recall5": 1.0,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.9172096938581334,
+     "recall5": 1.0,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.9004703762160559,
+     "recall5": 1.0,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.9149866200567172,
+     "recall5": 1.0,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j12:skills",
+   "jobId": "j12",
+   "kind": "skills",
+   "relevant": 4,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.933051694190439,
+     "recall5": 1.0,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "tfidf": {
+     "ndcg10": 0.8599705127038633,
+     "recall5": 0.75,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.9155874863676937,
+     "recall5": 1.0,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.9004703762160559,
+     "recall5": 1.0,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.9004703762160559,
+     "recall5": 1.0,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j13:description",
+   "jobId": "j13",
+   "kind": "description",
+   "relevant": 4,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.880257487885572,
+     "recall5": 1.0,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "tfidf": {
+     "ndcg10": 0.9529024381849555,
+     "recall5": 1.0,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.9357393326114466,
+     "recall5": 1.0,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.7901311615605712,
+     "recall5": 0.75,
+     "recall10": 0.75,
+     "recall20": 0.75,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.7707042054974859,
+     "recall5": 0.75,
+     "recall10": 0.75,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j13:skills",
+   "jobId": "j13",
+   "kind": "skills",
+   "relevant": 4,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.880257487885572,
+     "recall5": 1.0,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "tfidf": {
+     "ndcg10": 0.9502147997639478,
+     "recall5": 1.0,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.9675957604051622,
+     "recall5": 1.0,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.9268792862606648,
+     "recall5": 0.75,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.9545246456753952,
+     "recall5": 1.0,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j14:description",
+   "jobId": "j14",
+   "kind": "description",
+   "relevant": 9,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.9866026490457492,
+     "recall5": 0.5555555555555556,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "tfidf": {
+     "ndcg10": 0.9019842876961118,
+     "recall5": 0.5555555555555556,
+     "recall10": 0.7777777777777778,
+     "recall20": 0.8888888888888888,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.9675956872943138,
+     "recall5": 0.5555555555555556,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.9318951440759139,
+     "recall5": 0.5555555555555556,
+     "recall10": 0.8888888888888888,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 0.987148204882928,
+     "recall5": 0.5555555555555556,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  },
+  {
+   "id": "j14:skills",
+   "jobId": "j14",
+   "kind": "skills",
+   "relevant": 9,
+   "methods": {
+    "keyword": {
+     "ndcg10": 0.9866026490457492,
+     "recall5": 0.5555555555555556,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "tfidf": {
+     "ndcg10": 0.9573608092697116,
+     "recall5": 0.5555555555555556,
+     "recall10": 0.8888888888888888,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "bm25": {
+     "ndcg10": 0.998890895339993,
+     "recall5": 0.5555555555555556,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "embeddings": {
+     "ndcg10": 0.9849389920557385,
+     "recall5": 0.5555555555555556,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    },
+    "hybrid": {
+     "ndcg10": 1.0,
+     "recall5": 0.5555555555555556,
+     "recall10": 1.0,
+     "recall20": 1.0,
+     "mrr": 1.0
+    }
+   }
+  }
+ ]
+}
