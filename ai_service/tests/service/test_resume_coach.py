@@ -154,6 +154,7 @@ def test_keys_and_request_text_appear_in_no_response_error_or_log(rig):
         r = post(path, payload)
         seen = r.get_data(as_text=True) + json.dumps(dict(r.headers))
         assert KEY not in seen and MARKER not in seen, (path, script)
+        assert "provider error body" not in seen, (path, script)  # what fail() makes the provider answer: never copied into an error
     logged = "\n".join(cap.lines)
     assert KEY not in logged  # the key is never logged
     assert MARKER not in logged and "previous instructions" not in logged  # nor is any request text
