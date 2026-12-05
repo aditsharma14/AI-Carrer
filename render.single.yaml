@@ -1,0 +1,114 @@
+# SINGLE-SERVICE variant of render.yaml (docs/DEPLOYMENT.md, "Single-service variant"). Use it only if the first-deploy check of the
+# two-service layout fails (the static site's /api/* proxy does not forward cookies, bodies, Authorization or the client IP).
+#
+# The API serves the built frontend itself (SERVE_FRONTEND_FROM_API=true, Dockerfile.single), so the browser sees ONE origin:
+# no proxy, no cross-site cookie, COOKIE_SAMESITE=lax, VITE_API_URL=/api/v1. There is no static site and no rewrite rule.
+# Everything else is identical to render.yaml: free plans, autoDeployTrigger off, secrets sync:false, AI_SERVICE_* flags false.
+# Create it with New > Blueprint and choose this file path (Render lets you name the Blueprint file; check the dashboard), or copy
+# the contents over render.yaml. NOT validated against Render's schema from this machine.
+# CLIENT_ORIGIN is this service's own https URL; it is only known after the first deploy, so enter a placeholder, then correct it.
+previews:
+  generation: off
+
+services:
+  # ------------------------------------------------------------------ Key Value (Redis)
+  # Free: 25 MB, may restart and lose data (queued jobs included). maxmemory-policy noeviction so BullMQ is never evicted.
+  - type: keyvalue
+    name: ai-career-redis
+    plan: free
+    region: oregon
+    maxmemoryPolicy: noeviction
+    ipAllowList: [] # private network only: nothing on the public internet can connect
+
+  # ------------------------------------------------------------------ API + frontend in ONE service
+  - type: web
+    name: ai-career-api
+    runtime: docker
+    plan: free # spins down after 15 min idle (about a minute to wake); 512 MB, 0.1 CPU; no disk
+    region: oregon
+    dockerfilePath: ./Dockerfile.single
+    dockerContext: .
+    healthCheckPath: /health # liveness only; /ready also needs Mongo and Redis, which can be asleep or restarting
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY # Render's load balancer is one proxy. See docs/DEPLOYMENT.md on the client IP behind the web proxy
+        value: "1"
+      - key: RUN_WORKER_IN_API # the BullMQ workers and the sweeper start inside this process (no paid worker service)
+        value: "true"
+      - key: AI_QUEUE_CONCURRENCY # low: 0.1 CPU, 512 MB and provider rate limits
+        value: "2"
+      - key: MONGODB_URI # Atlas connection string for a dedicated least-privilege user
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        sync: false
+      - key: JWT_REFRESH_SECRET
+        sync: false
+      - key: METRICS_TOKEN # bearer token for /metrics; the endpoint answers 404 in production without it
+        sync: false
+      - key: REDIS_HOST
+        fromService: { type: keyvalue, name: ai-career-redis, property: host }
+      - key: REDIS_PORT
+        fromService: { type: keyvalue, name: ai-career-redis, property: port }
+      - key: RATE_LIMIT_STORE
+        value: redis
+      - key: CLIENT_ORIGIN # THIS service's own URL exactly, https://..., no trailing slash
+        sync: false
+      - key: COOKIE_SAMESITE # the page and the API are the same origin (the API serves the page), so lax
+        value: lax
+      - key: SERVE_FRONTEND_FROM_API # also set in Dockerfile.single; here so it is visible
+        value: "true"
+      - key: AI_PROVIDER
+        value: groq
+      - key: GROQ_API_KEY
+        sync: false
+      - key: EMBEDDING_PROVIDER
+        value: huggingface
+      - key: HF_TOKEN
+        sync: false
+      - key: AI_FALLBACK_PROVIDERS
+        value: huggingface
+      # The AI service. URL and secret are present so a measurement run only has to flip a flag; every flag is off.
+      - key: AI_SERVICE_URL # the AI service's https://...onrender.com URL
+        sync: false
+      - key: AI_SERVICE_SECRET # the same value as on the AI service
+        sync: false
+      - key: AI_SERVICE_TIMEOUT_MS
+        value: "5000" # free instances answer slowly; the JavaScript fallback still covers a timeout
+      - key: AI_SERVICE_MATCH
+        value: "false"
+      - key: AI_SERVICE_RETRIEVAL
+        value: "false"
+      - key: AI_SERVICE_LLM
+        value: "false"
+      - key: AI_SERVICE_PARSE
+        value: "false"
+      - key: AI_SERVICE_COACH
+        value: "false"
+      - key: AI_SERVICE_AGENT
+        value: "false"
+
+  # ------------------------------------------------------------------ AI service (Python, stateless, never touches MongoDB)
+  - type: web
+    name: ai-career-ai-service
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./ai_service/Dockerfile
+    dockerContext: ./ai_service
+    healthCheckPath: /ready
+    autoDeployTrigger: "off"
+    envVars:
+      - key: WEB_CONCURRENCY # ONE process with threads: chat is I/O-bound and the circuit breakers are per process
+        value: "1"
+      - key: AI_SERVICE_SECRET # the same value as on the API
+        sync: false
+      - key: AI_NODE_CALLBACK_URL # the API's public https://...onrender.com URL (agent tools call back into it)
+        sync: false
+      - key: AI_PROVIDER
+        value: groq
+      - key: GROQ_API_KEY # provider keys belong to THIS service; the API never sends one
+        sync: false
+      - key: HF_TOKEN
+        sync: false

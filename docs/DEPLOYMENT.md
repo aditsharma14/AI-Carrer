@@ -100,7 +100,7 @@ whole internet; only credentials and TLS stand in the way. Mitigations (all **(y
    - set `CLIENT_ORIGIN` on the API to the static site's URL (exact, `https://`, no trailing slash);
    - set `AI_SERVICE_URL` (API) and `AI_NODE_CALLBACK_URL` (AI service).
    - Press **Manual Deploy** on the changed services. Auto-deploy is off on all of them, deliberately.
-6. Run the first-deploy check (section 5), then the verification script (section 8).
+6. Run the first-deploy check ([`FIRST_DEPLOY_CHECK.md`](FIRST_DEPLOY_CHECK.md), section 5), then the verification script (section 8).
 
 ## 5. The same-origin `/api/*` proxy: UNVERIFIED, with a stop rule
 
@@ -115,14 +115,28 @@ methods other than GET, request bodies, cookies (`Set-Cookie` on the way back), 
 client IP or long responses survive. That can only be established by deploying. **First-deploy check**, in the
 browser at the static site's URL, with the network tab open:
 
-1. `POST /api/v1/auth/register` returns JSON from the API (not the SPA's HTML), status 201.
+1. `POST /api/v1/auth/signup` returns JSON from the API (not the SPA's HTML), status 201.
 2. The response has `Set-Cookie` for the refresh token, and a following `POST /api/v1/auth/refresh` succeeds
    without logging in again.
 3. A resume upload (multipart POST) reaches the API.
 
-**If any of them fails: STOP.** Do not switch to `COOKIE_SAMESITE=none` or a custom domain on your own. Tell the
-project owner what failed; the options are a bought domain with `api.` and `app.` under it (cleanest), or
-`SameSite=None` with its browser caveats.
+The exact browser steps (including how to see what the rate limiter keys on) are in
+[`FIRST_DEPLOY_CHECK.md`](FIRST_DEPLOY_CHECK.md).
+
+**If any of them fails: STOP.** Do not switch to `COOKIE_SAMESITE=none` and do not buy a domain. Use the
+single-service variant (section 5a), which needs neither.
+
+### 5a. Single-service variant (`SERVE_FRONTEND_FROM_API`)
+
+With `SERVE_FRONTEND_FROM_API=true` the API serves the built React app itself and falls back to `index.html` for non-API
+GET routes: one origin, no proxy, `COOKIE_SAMESITE=lax`. **Off by default**; nothing changes unless you set it.
+Implementation: [`backend/src/lib/frontendFromApi.js`](../backend/src/lib/frontendFromApi.js), wired in `app.js` at two points:
+existing files before body parsing and the rate limit (page loads do not spend the API's budget), the `index.html` fallback after
+every API route. `/api/*`, `/internal/*` and the probes are never answered with HTML (an unknown `/api/...` is the normal JSON 404), a
+missing file with an extension is a 404, and only GET/HEAD get the fallback. Tests: `backend/test/frontendFromApi.test.js` (against
+the real app). To use it, deploy [`render.single.yaml`](../render.single.yaml) (one API service built from
+[`Dockerfile.single`](../Dockerfile.single), no static site, no rewrite; same free plans, same variables, `CLIENT_ORIGIN` = the API's own URL).
+Build the image locally with `docker build -f Dockerfile.single -t single .` (CI builds it on every push).
 
 **Client IP behind the proxy.** `TRUST_PROXY=1` trusts one hop. Behind Render's load balancer that is the client.
 Behind a static-site proxy in front of it, the API may see the proxy's address for everyone, so the per-IP rate
@@ -213,7 +227,8 @@ Never paste a secret into an issue, a chat or the repository. If one leaks, rota
 
 ## 11. What is not proven
 
-- The Blueprint has not been validated by Render and has never been deployed.
+- The Blueprint has not been validated by Render and has never been deployed. `render.single.yaml` and `Dockerfile.single`
+  are the same: CI builds the image and checks it contains the frontend and the API, but nothing has run it on Render.
 - The `/api/*` proxy (section 5) and the client-IP behaviour behind it are unverified.
 - Atlas M0 transaction support is not stated by Atlas's page; it is proven (or not) by the first signup.
 - No latency, throughput or capacity number exists for the deployed system. None may be quoted until the
