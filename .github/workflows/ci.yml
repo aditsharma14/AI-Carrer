@@ -130,6 +130,8 @@ jobs:
           AI_SERVICE_MATCH: 'true'
           AI_SERVICE_RETRIEVAL: 'true'
           AI_SERVICE_LLM: 'true'
+          AI_SERVICE_PARSE: 'true'
+          AI_SERVICE_COACH: 'true'
           AI_SERVICE_EXPECT: service
       - name: Integration tests with the AI service flags ON and the service DOWN (fallback)
         shell: bash
@@ -142,6 +144,8 @@ jobs:
           AI_SERVICE_MATCH: 'true'
           AI_SERVICE_RETRIEVAL: 'true'
           AI_SERVICE_LLM: 'true'
+          AI_SERVICE_PARSE: 'true'
+          AI_SERVICE_COACH: 'true'
           AI_SERVICE_EXPECT: fallback
       # Last on purpose: this test stops the Redis service container (OPS-01), so
       # nothing that needs Redis may run after it.

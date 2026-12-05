@@ -28,6 +28,8 @@ const CAPABILITIES = {
   'match.scoreJobs': { path: '/v1/match/score-jobs', request: 'match.scoreJobs.request.schema.json', response: 'match.scoreJobs.response.schema.json' },
   'embed.texts': { path: '/v1/embed', request: 'embed.texts.request.schema.json', response: 'embed.texts.response.schema.json', timeoutKey: 'embedTimeoutMs' },
   'llm.complete': { path: '/v1/llm/complete', request: 'llm.complete.request.schema.json', response: 'llm.complete.response.schema.json' }, // the caller sets timeoutMs: a chain waits on providers
+  'resume.structure': { path: '/v1/resume/structure', request: 'resume.structure.request.schema.json', response: 'resume.structure.response.schema.json' }, // timeouts set by the caller, like llm.complete
+  'coach.complete': { path: '/v1/coach/complete', request: 'coach.complete.request.schema.json', response: 'llm.complete.response.schema.json' },
   'retrieval.hybrid': { path: '/v1/retrieval/hybrid', request: 'retrieval.hybrid.request.schema.json', response: 'retrieval.hybrid.response.schema.json' },
 };
 

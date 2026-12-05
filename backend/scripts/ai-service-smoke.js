@@ -12,7 +12,7 @@ process.env.LOG_LEVEL ||= 'error';
 const assert = require('node:assert');
 const { getClient } = require('../src/ai/serviceClient');
 const { diffSkills } = require('../src/ai/services/jobMatcher.service');
-const { buildRequest } = require('../src/ai/client/llmWire');
+const { buildRequest, buildResumeRequest, buildCoachRequest } = require('../src/ai/client/llmWire');
 
 function isEqual(a, b) {
   try {
@@ -40,7 +40,21 @@ async function main() {
     llm = err.name === 'AiServiceError' ? 'fallback' : `error:${err.message}`;
   }
   console.log(JSON.stringify({ capability: 'llm.complete', expected, source: llm }));
-  process.exit(out.source === expected && correct && llm === expected ? 0 : 1);
+
+  // Parse and coach: the same shape of check (endpoint, signature and contract work; no provider key, so "auth" with the service up).
+  const probe = async (capability, request, requestId) => {
+    try {
+      const res = await getClient().invoke(capability, request, { requestId });
+      return res.ok === false && res.error.code === 'auth' ? 'service' : `unexpected:${JSON.stringify(res)}`;
+    } catch (err) {
+      return err.name === 'AiServiceError' ? 'fallback' : `error:${err.message}`;
+    }
+  };
+  const resume = await probe('resume.structure', buildResumeRequest('Node.js developer.', ['groq']), 'smoke-3');
+  console.log(JSON.stringify({ capability: 'resume.structure', expected, source: resume }));
+  const coach = await probe('coach.complete', buildCoachRequest({ kind: 'careerCoach', message: 'hello', history: [], retrievedContext: [], toolResult: null, earlierSummary: null }, [], ['groq']), 'smoke-4');
+  console.log(JSON.stringify({ capability: 'coach.complete', expected, source: coach }));
+  process.exit(out.source === expected && correct && llm === expected && resume === expected && coach === expected ? 0 : 1);
 }
 
 main().catch((err) => {

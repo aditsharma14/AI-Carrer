@@ -161,6 +161,7 @@ async function drive({ agent, input, run, state, budget, options }) {
           mock: () => def.mock(folded),
           tools: offered.map(toolForModel),
           agent: true,
+          turn: def.turn ? def.turn(folded) : undefined, // an agent may describe its turn so the AI service can build the prompt (ADR 0013)
           usage,
         }),
         remainingMs

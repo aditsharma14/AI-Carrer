@@ -33,6 +33,8 @@ const agent = {
     promptVersion: 'careerCoach.v2',
     buildMessages: (toolResult) => careerCoachService.buildMessages({ message, history, retrievedContext, toolResult, earlierSummary }),
     mock: () => careerCoachService.mockReply({ message, retrievedContext }),
+    // The same inputs as buildMessages, for the AI service (AI_SERVICE_COACH), which builds the careerCoach.v2 prompt itself.
+    turn: (toolResult) => ({ kind: 'careerCoach', message, history, retrievedContext, toolResult, earlierSummary }),
     fallback: () => careerCoachService.mockReply({ message, retrievedContext }).reply,
   }),
 };

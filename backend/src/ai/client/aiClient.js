@@ -7,7 +7,7 @@ const { AiProviderError } = require('./providers/errors');
 const { estimateCostUsd } = require('./pricing');
 const metrics = require('../../lib/metrics');
 const { getClient, AiServiceError } = require('../serviceClient');
-const { serviceChain, buildRequest } = require('./llmWire');
+const { serviceChain, buildRequest, buildCoachRequest } = require('./llmWire');
 
 // THE chokepoint. No module service, controller, or repository is allowed to
 // import a provider directly — they all call complete()/embed() here. This
@@ -160,46 +160,29 @@ async function completeWith(name, { promptVersion, messages, mock, tools, agent,
 // serve is finished here by the JavaScript chain below: the whole chain when the service itself failed, or the rest of it (skipping
 // the providers the service already tried) when the service answered but every provider failed. The Node breakers therefore see
 // only the calls Node made itself.
-async function completeViaService({ promptVersion, messages, tools, agent, usage }, chain) {
-  const real = serviceChain(chain);
-  if (!real.length) return { served: false, tried: [], assumed: [] };
 
-  const started = Date.now();
-  let res;
+// Call one provider-backed capability of the service. Resolves to { res } when the service answered (res.ok may still be false), or
+// to { prior } when it could not serve: the providers it may already have asked, for the per-request attempt cap.
+async function invokeChainCapability(capability, request, real) {
   try {
     // A chain waits on providers one after another, so the budget is the per-provider timeout times the chain, plus a margin.
-    res = await getClient().invoke('llm.complete', buildRequest({ promptVersion, messages, tools, agent }, real), { timeoutMs: env.ai.timeoutMs * real.length + 15000 });
+    return { res: await getClient().invoke(capability, request, { timeoutMs: env.ai.timeoutMs * real.length + 15000 }) };
   } catch (err) {
     if (!(err instanceof AiServiceError)) throw err;
-    logger.warn('ai_service_degraded', { capability: 'llm.complete', reason: err.reason, status: err.status });
-    metrics.observeAiServiceDegraded({ capability: 'llm.complete', reason: err.reason, mode: 'fallback' });
-    // The service is down or unusable: the JavaScript chain runs in full. If it failed AFTER reaching the providers (a timeout, a bad
-    // answer) we cannot know which it asked, so each counts as one attempt against the per-request cap. A refusal before any provider
-    // was asked (not configured, a breaker, an oversize or invalid request) made none.
-    const reachedProviders = ['timeout', 'unreachable', 'bad_response', 'unauthorized'].includes(err.reason);
-    return { served: false, tried: [], assumed: reachedProviders ? real : [] };
+    logger.warn('ai_service_degraded', { capability, reason: err.reason, status: err.status });
+    metrics.observeAiServiceDegraded({ capability, reason: err.reason, mode: 'fallback' });
+    // The service is down or unusable. If it failed AFTER reaching the providers (a timeout, a bad answer) we cannot know which it
+    // asked, so each counts as one attempt against the cap. A refusal before any provider was asked (not configured, a breaker, an
+    // oversize or invalid request) made none.
+    const reached = ['timeout', 'unreachable', 'bad_response', 'unauthorized'].includes(err.reason);
+    return { prior: { tried: [], assumed: reached ? real : [] } };
   }
+}
 
-  const attempted = res.tried.filter((t) => t.outcome !== 'breaker_open').map((t) => t.provider);
-  if (!res.ok) {
-    stats.calls += attempted.length;
-    stats.errors += attempted.length;
-    if (res.terminal) throw new AiProviderError(res.error.message, { code: res.error.code }); // our own bug: another provider would fail the same way
-    metrics.observeAiServiceDegraded({ capability: 'llm.complete', reason: 'providers_exhausted', mode: 'fallback' });
-    return { served: false, tried: attempted, assumed: [], error: new AiProviderError(res.error.message, { code: res.error.code }) };
-  }
+const attemptedProviders = (res) => res.tried.filter((t) => t.outcome !== 'breaker_open').map((t) => t.provider);
 
-  let output;
-  try {
-    output = shapeOutput(promptVersion, res.content, agent);
-  } catch (err) {
-    // The service's JSON Schema check passed but Zod refused it: unusable output from that provider, so continue without it.
-    stats.errors += 1;
-    stats.outputErrors += 1;
-    logger.warn('ai.provider_failed', { provider: res.provider, code: err.code || err.name, promptVersion, willTryNext: true });
-    return { served: false, tried: attempted, assumed: [], error: err };
-  }
-
+// The service answered ok: book the call like a local one (stats, metrics, usage, fallback accounting).
+function recordServiceSuccess(res, { promptVersion, chain, usage, started }) {
   stats.calls += 1;
   stats.tokensIn += res.tokensIn || 0;
   stats.tokensOut += res.tokensOut || 0;
@@ -213,6 +196,49 @@ async function completeViaService({ promptVersion, messages, tools, agent, usage
     metrics.observeFallback();
     logger.warn('ai.fallback', { served: res.provider, primary: chain[0], promptVersion });
   }
+}
+
+// The service could answer but not usefully (every provider failed): count what it spent.
+function recordServiceExhausted(capability, attempted) {
+  stats.calls += attempted.length;
+  stats.errors += attempted.length;
+  metrics.observeAiServiceDegraded({ capability, reason: 'providers_exhausted', mode: 'fallback' });
+}
+
+async function completeViaService({ promptVersion, messages, tools, agent, usage, turn }, chain) {
+  const real = serviceChain(chain);
+  if (!real.length) return { served: false, tried: [], assumed: [] };
+  const coach = env.aiService.flags.coach && turn?.kind === 'careerCoach';
+  const capability = coach ? 'coach.complete' : 'llm.complete';
+  const request = coach ? buildCoachRequest(turn, tools, real) : buildRequest({ promptVersion, messages, tools, agent }, real);
+
+  const started = Date.now();
+  const call = await invokeChainCapability(capability, request, real);
+  if (call.prior) return { served: false, ...call.prior };
+  const res = call.res;
+
+  const attempted = attemptedProviders(res);
+  if (!res.ok) {
+    if (res.terminal) {
+      stats.calls += attempted.length;
+      stats.errors += attempted.length;
+      throw new AiProviderError(res.error.message, { code: res.error.code }); // our own bug: another provider would fail the same way
+    }
+    recordServiceExhausted(capability, attempted);
+    return { served: false, tried: attempted, assumed: [], error: new AiProviderError(res.error.message, { code: res.error.code }) };
+  }
+
+  let output;
+  try {
+    output = shapeOutput(promptVersion, res.content, agent);
+  } catch (err) {
+    // The service's JSON Schema check passed but Zod refused it: unusable output from that provider, so continue without it.
+    stats.errors += 1;
+    stats.outputErrors += 1;
+    logger.warn('ai.provider_failed', { provider: res.provider, code: err.code || err.name, promptVersion, willTryNext: true });
+    return { served: false, tried: attempted, assumed: [], error: err };
+  }
+  recordServiceSuccess(res, { promptVersion, chain, usage, started });
   return { served: true, output };
 }
 
@@ -220,21 +246,28 @@ async function completeViaService({ promptVersion, messages, tools, agent, usage
 // agent: true makes the provider return { reply, toolCall }.
 // usage: an optional object the caller passes in; it is filled with the serving provider, model,
 // tokens and latency of the call that succeeded.
-async function complete({ promptVersion, messages, mock, tools = [], agent = false, usage }) {
+// turn: the structured input of an agent turn (the career coach), so the service can build the prompt itself.
+// prior: what an earlier service call already spent ({ tried, assumed } provider names); skipService: do not route through the service.
+async function complete({ promptVersion, messages, mock, tools = [], agent = false, usage, turn, prior, skipService = false }) {
   const chain = providerChain();
   let lastError = null;
   const skip = new Set();
   const attempts = new Map(); // provider -> attempts made for THIS request, by the service or by Node
   const bump = (name) => attempts.set(name, (attempts.get(name) || 0) + 1);
 
-  if (env.aiService.flags.llm) {
-    const viaService = await completeViaService({ promptVersion, messages, tools, agent, usage }, chain);
-    if (viaService.served) return viaService.output;
-    viaService.tried.forEach((name) => {
+  const spent = (p) => {
+    (p.tried || []).forEach((name) => {
       skip.add(name);
       bump(name);
     });
-    viaService.assumed.forEach(bump);
+    (p.assumed || []).forEach(bump);
+  };
+  if (prior) spent(prior);
+  const coach = env.aiService.flags.coach && turn?.kind === 'careerCoach';
+  if (!skipService && (env.aiService.flags.llm || coach)) {
+    const viaService = await completeViaService({ promptVersion, messages, tools, agent, usage, turn }, chain);
+    if (viaService.served) return viaService.output;
+    spent(viaService);
     lastError = viaService.error || null;
   }
 
@@ -324,4 +357,4 @@ async function embedMany(texts, { inputType } = {}) {
   return vectors;
 }
 
-module.exports = { complete, embed, embedMany, AiOutputError, getStats, resetStats, getBreakerStates, resetBreakers };
+module.exports = { complete, embed, embedMany, AiOutputError, getStats, resetStats, getBreakerStates, resetBreakers, providerChain, invokeChainCapability, attemptedProviders, recordServiceSuccess, recordServiceExhausted };

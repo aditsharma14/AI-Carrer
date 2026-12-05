@@ -37,4 +37,21 @@ function buildRequest({ promptVersion, messages, tools = [], agent = false }, ch
   };
 }
 
-module.exports = { outputJsonSchema, serviceChain, buildRequest, REAL_PROVIDERS };
+const buildResumeRequest = (text, chain) => ({ text, chain });
+
+// One career-coach turn: the service builds the careerCoach.v2 prompt from these fields (it owns the prompt text and the data-block defense).
+function buildCoachRequest(turn, tools, chain) {
+  return {
+    message: String(turn.message),
+    ...(turn.history?.length ? { history: turn.history.map((m) => ({ role: String(m.role), text: String(m.text ?? '') })) } : {}),
+    ...(turn.retrievedContext?.length ? { retrievedContext: turn.retrievedContext.map((c) => ({ text: String(c.text ?? '') })) } : {}),
+    ...(turn.toolResult !== undefined && turn.toolResult !== null ? { toolResult: turn.toolResult } : {}),
+    ...(turn.earlierSummary !== undefined && turn.earlierSummary !== null ? { earlierSummary: turn.earlierSummary } : {}),
+    ...(tools.length
+      ? { tools: tools.map((t) => ({ name: t.name, ...(t.description ? { description: t.description } : {}), ...(t.parameters ? { parameters: t.parameters } : {}) })) }
+      : {}),
+    chain,
+  };
+}
+
+module.exports = { outputJsonSchema, serviceChain, buildRequest, buildResumeRequest, buildCoachRequest, REAL_PROVIDERS };

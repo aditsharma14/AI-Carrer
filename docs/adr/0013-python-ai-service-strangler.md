@@ -116,3 +116,23 @@ measuring, and accept that each worker then has its own breaker state. The break
 
 **Plain httpx, no provider SDKs; `AI_SERVICE_LLM` stays off by default** until checkpoints (b) and (c) are green.
 
+## Group 2b: resume parsing and the coach turn (flags `AI_SERVICE_PARSE`, `AI_SERVICE_COACH`)
+
+**What moved.** `POST /v1/resume/structure` runs the whole parse pipeline in Python: the prompt-injection redactor (9 rules), the `resumeParser.v2` prompt, the provider
+chain, and skill grounding, and returns the structured data plus a `security` report (`suspicious`, `rules`, `redactions`, `droppedSkills`). `POST /v1/coach/complete`
+runs one coach model turn: Node sends the *turn* (message, history, retrieved text, tool result, earlier summary), not a built prompt, so the prompt text has one owner
+per path; the response is the `llm.complete` envelope (a reply or a tool call). The agent loop, its tools and budgets stay in Node until checkpoint (c).
+Both use the provider chain of 2a, so the same breaker, the same keys (only in the service) and the same attempt cap (`AI_MAX_ATTEMPTS_PER_PROVIDER`) apply.
+
+**Parity.** Deterministic logic is compared exactly against goldens recorded from the JavaScript (`backend/scripts/record-parse-goldens.js`): the redactor and grounding
+on the JS unit-test cases plus `eval/data/injections.json` and `resumes.json`, boundary probes for the bounded-gap windows, both prompts byte for byte, and Node's
+derived JSON Schema for the parse output (Zod stays the authority; Node re-validates what comes back). The model-backed paths are compared as scripted-provider traces and
+schema validity, not identical text. Re-running the recorder gives identical bytes.
+
+**Decisions.** The raw resume text is sent to the service and redacted there (one implementation of the redactor on the service path); the parse flag applies only to the
+current prompt, an A/B run with another prompt stays in Node; a chain that reaches the stub is finished in Node, whose keyword heuristic is not ported; if the service
+answers but every provider failed, Node finishes the chain skipping the providers already tried; with `AI_SERVICE_COACH` off but `AI_SERVICE_LLM` on, a coach turn goes through
+`llm.complete` with the prompt Node built. Flags stay off by default until (c) is green.
+
+**Known gaps.** Python's `re` and JavaScript's differ at the edges (non-ASCII whitespace and case folding are matched by construction in `jsregex.py` and probed in the goldens,
+not proven exhaustively); the coach turn contract carries only the text of retrieved chunks, not their scores.

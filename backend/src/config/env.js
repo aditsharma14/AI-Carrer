@@ -169,8 +169,9 @@ module.exports = {
     breakerThreshold: Number(process.env.AI_SERVICE_BREAKER_THRESHOLD || 3), // consecutive failures that open the breaker
     breakerCooldownMs: Number(process.env.AI_SERVICE_BREAKER_COOLDOWN_MS || 15000),
     // One flag per capability, off by default: the strangler switch (see ADR 0013).
+    // parse: resume text to structured data (injection defense, prompt, chain, grounding); coach: one career-coach model turn.
     // llm: chat completions through the provider chain (Groq, Hugging Face, Ollama) run by the service; a chain that reaches the stub is finished in Node.
-    flags: { match: process.env.AI_SERVICE_MATCH === 'true', retrieval: process.env.AI_SERVICE_RETRIEVAL === 'true', llm: process.env.AI_SERVICE_LLM === 'true' },
+    flags: { match: process.env.AI_SERVICE_MATCH === 'true', retrieval: process.env.AI_SERVICE_RETRIEVAL === 'true', llm: process.env.AI_SERVICE_LLM === 'true', parse: process.env.AI_SERVICE_PARSE === 'true', coach: process.env.AI_SERVICE_COACH === 'true' },
   },
   retrieval: { maxCandidates: Number(process.env.VECTOR_SEARCH_MAX_CANDIDATES) || 5000 },
 

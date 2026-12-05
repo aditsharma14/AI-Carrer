@@ -7,6 +7,10 @@ const { skillsIn } = require('../../lib/knownSkills');
 const { redactInjection } = require('../security/injectionGuard');
 const { groundSkills } = require('../security/grounding');
 const logger = require('../../config/logger');
+const env = require('../../config/env');
+const { getSchema } = require('../schemas');
+const { serviceChain, buildResumeRequest } = require('../client/llmWire');
+const { AiProviderError } = require('../client/providers/errors');
 
 const PDF_MAGIC = Buffer.from('%PDF');
 const ZIP_MAGIC = Buffer.from([0x50, 0x4b, 0x03, 0x04]); // .docx files are zip archives
@@ -163,13 +167,54 @@ function heuristicStructure(rawText) {
 //
 // `prompt` selects the prompt for an offline A/B (backend/scripts/prompt-ab.js); the product always
 // uses the default, the current version.
-async function structureResumeDetailed(rawText, { prompt = { version: 'resumeParser.v2', build: buildResumeParserPrompt } } = {}) {
+async function structureResumeDetailed(rawText, { prompt } = {}) {
+  // AI_SERVICE_PARSE: the whole pipeline (redaction, prompt, provider chain, grounding) runs in the Python service, for the current prompt
+  // only (an A/B run with another prompt stays here). What it cannot serve is finished below, skipping the providers it already asked.
+  let prior;
+  if (!prompt && env.aiService.flags.parse) {
+    const attempt = await structureViaService(rawText);
+    if (attempt.served) return attempt.value;
+    prior = attempt.prior;
+  }
+  return structureLocally(rawText, prompt || { version: 'resumeParser.v2', build: buildResumeParserPrompt }, prior);
+}
+
+// Returns { served: true, value } or { served: false, prior } (what the service already spent, for the per-request attempt cap).
+async function structureViaService(rawText) {
+  const real = serviceChain(aiClient.providerChain());
+  if (!real.length) return { served: false }; // a chain that starts at the stub never leaves Node
+  const started = Date.now();
+  const call = await aiClient.invokeChainCapability('resume.structure', buildResumeRequest(rawText, real), real);
+  if (call.prior) return { served: false, prior: call.prior };
+  const res = call.res;
+  const attempted = aiClient.attemptedProviders(res);
+  if (!res.ok) {
+    if (res.terminal) throw new AiProviderError(res.error.message, { code: res.error.code });
+    aiClient.recordServiceExhausted('resume.structure', attempted);
+    return { served: false, prior: { tried: attempted, assumed: [] } };
+  }
+  const checked = getSchema('resumeParser.v2').safeParse(res.structuredData); // Zod stays the authority on the shape
+  if (!checked.success) {
+    logger.warn('resumeParser: the service answer failed validation, continuing locally', { provider: res.provider });
+    return { served: false, prior: { tried: attempted, assumed: [] } };
+  }
+  aiClient.recordServiceSuccess(res, { promptVersion: 'resumeParser.v2', chain: aiClient.providerChain(), started });
+  const security = res.security;
+  if (security.suspicious || security.droppedSkills.length > 0) {
+    logger.warn('resumeParser: defenses acted on this resume', { rules: security.rules, redactions: security.redactions, droppedSkillCount: security.droppedSkills.length });
+  }
+  return { served: true, value: { structuredData: checked.data, security } };
+}
+
+async function structureLocally(rawText, prompt, prior) {
   const guarded = redactInjection(rawText);
 
   const data = await aiClient.complete({
     promptVersion: prompt.version,
     messages: prompt.build(guarded.text),
     mock: () => heuristicStructure(guarded.text),
+    prior,
+    skipService: Boolean(prior), // the service already had its chance with these providers
   });
 
   const { kept, dropped } = groundSkills(data.skills, guarded.text);
