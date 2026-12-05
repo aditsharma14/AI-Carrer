@@ -1,9 +1,10 @@
 """The Python step loop against traces recorded from the JavaScript runtime (backend/scripts/record-agent-goldens.js).
 
 Each scenario ran the real runtime.js, tool.js, careerCoach agent and prompt in Node with a scripted model. Here the same model script
-drives the Python loop on a fake clock, and the tool executions Node recorded are replayed (Python never executes a tool). Compared exactly: the
-prompt and the tools offered at every model call, the steps written to the run record, and how the run ended. Not compared: wall-clock
-fields (the goldens fix them), and the reply when a budget ended the run (Node computes that fallback from the state)."""
+drives the Python loop on a fake clock, and the tool executions Node recorded are replayed (Python never executes a tool). Compared
+exactly: the prompt and the tools offered at every model call, the steps written to the run record, and how the run ended. Not
+compared: wall-clock fields (the goldens fix them), and the reply when a budget ended the run (Node computes that fallback from the
+state)."""
 
 from __future__ import annotations
 
