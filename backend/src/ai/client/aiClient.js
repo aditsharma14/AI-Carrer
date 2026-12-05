@@ -162,7 +162,7 @@ async function completeWith(name, { promptVersion, messages, mock, tools, agent,
 // only the calls Node made itself.
 async function completeViaService({ promptVersion, messages, tools, agent, usage }, chain) {
   const real = serviceChain(chain);
-  if (!real.length) return { served: false, tried: [] };
+  if (!real.length) return { served: false, tried: [], assumed: [] };
 
   const started = Date.now();
   let res;
@@ -173,7 +173,11 @@ async function completeViaService({ promptVersion, messages, tools, agent, usage
     if (!(err instanceof AiServiceError)) throw err;
     logger.warn('ai_service_degraded', { capability: 'llm.complete', reason: err.reason, status: err.status });
     metrics.observeAiServiceDegraded({ capability: 'llm.complete', reason: err.reason, mode: 'fallback' });
-    return { served: false, tried: [] }; // the service is down or unusable: the JavaScript chain runs in full
+    // The service is down or unusable: the JavaScript chain runs in full. If it failed AFTER reaching the providers (a timeout, a bad
+    // answer) we cannot know which it asked, so each counts as one attempt against the per-request cap. A refusal before any provider
+    // was asked (not configured, a breaker, an oversize or invalid request) made none.
+    const reachedProviders = ['timeout', 'unreachable', 'bad_response', 'unauthorized'].includes(err.reason);
+    return { served: false, tried: [], assumed: reachedProviders ? real : [] };
   }
 
   const attempted = res.tried.filter((t) => t.outcome !== 'breaker_open').map((t) => t.provider);
@@ -182,7 +186,7 @@ async function completeViaService({ promptVersion, messages, tools, agent, usage
     stats.errors += attempted.length;
     if (res.terminal) throw new AiProviderError(res.error.message, { code: res.error.code }); // our own bug: another provider would fail the same way
     metrics.observeAiServiceDegraded({ capability: 'llm.complete', reason: 'providers_exhausted', mode: 'fallback' });
-    return { served: false, tried: attempted, error: new AiProviderError(res.error.message, { code: res.error.code }) };
+    return { served: false, tried: attempted, assumed: [], error: new AiProviderError(res.error.message, { code: res.error.code }) };
   }
 
   let output;
@@ -193,7 +197,7 @@ async function completeViaService({ promptVersion, messages, tools, agent, usage
     stats.errors += 1;
     stats.outputErrors += 1;
     logger.warn('ai.provider_failed', { provider: res.provider, code: err.code || err.name, promptVersion, willTryNext: true });
-    return { served: false, tried: attempted, error: err };
+    return { served: false, tried: attempted, assumed: [], error: err };
   }
 
   stats.calls += 1;
@@ -220,22 +224,33 @@ async function complete({ promptVersion, messages, mock, tools = [], agent = fal
   const chain = providerChain();
   let lastError = null;
   const skip = new Set();
+  const attempts = new Map(); // provider -> attempts made for THIS request, by the service or by Node
+  const bump = (name) => attempts.set(name, (attempts.get(name) || 0) + 1);
 
   if (env.aiService.flags.llm) {
     const viaService = await completeViaService({ promptVersion, messages, tools, agent, usage }, chain);
     if (viaService.served) return viaService.output;
-    viaService.tried.forEach((name) => skip.add(name));
+    viaService.tried.forEach((name) => {
+      skip.add(name);
+      bump(name);
+    });
+    viaService.assumed.forEach(bump);
     lastError = viaService.error || null;
   }
 
   for (const [index, name] of chain.entries()) {
     if (skip.has(name)) continue; // the service already tried it, with the same prompt
+    if ((attempts.get(name) || 0) >= env.ai.maxAttemptsPerProvider) {
+      stats.breakerSkips += 1;
+      continue; // the cap: one request never makes more than this many attempts at one provider
+    }
     const breaker = breakerFor(name);
     if (!breaker.canRequest()) {
       stats.breakerSkips += 1;
       continue;
     }
 
+    bump(name);
     try {
       const output = await completeWith(name, { promptVersion, messages, mock, tools, agent, usage });
       breaker.recordSuccess();

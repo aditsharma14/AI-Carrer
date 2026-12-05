@@ -91,6 +91,9 @@ function buildAiConfig() {
     fallbackProviders: (process.env.AI_FALLBACK_PROVIDERS || '').split(',').map((p) => p.trim()).filter(Boolean),
     // A provider's circuit breaker opens after this many consecutive outage
     // failures, and lets one trial request through again after the cooldown.
+    // A request makes at most this many attempts at any one provider, counting the service's attempt and Node's replay of the chain
+    // after a mid-call service failure (ADR 0013). An attempt is one visit to the provider, including its one JSON repair turn.
+    maxAttemptsPerProvider: Number(process.env.AI_MAX_ATTEMPTS_PER_PROVIDER) || 2,
     breakerThreshold: Number(process.env.AI_BREAKER_THRESHOLD) || 5,
     breakerCooldownMs: Number(process.env.AI_BREAKER_COOLDOWN_MS) || 30000,
     pricing: parsePricing(process.env.AI_PRICING),

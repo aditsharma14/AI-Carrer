@@ -99,3 +99,20 @@ hint inside a repair turn, which Zod and JSON Schema word differently. Output va
 provider) where the JavaScript lets the parse error escape; error messages never include a provider's response body (it can quote the prompt); breaker state is per
 service worker process and independent of Node's, so the Node breakers only see the calls Node made itself.
 
+### Decisions recorded after checkpoint (a) (owner, 2026-12-05)
+
+**At most two attempts per provider per request.** Node replays the whole JavaScript chain when the service fails in the middle of a call, so a provider could be
+asked once by the service and once by Node. That is the cap: `AI_MAX_ATTEMPTS_PER_PROVIDER`, default 2, counted per request. An *attempt* is one visit to a provider, including
+its one JSON repair turn, so a visit can make up to two HTTP calls. When the service failed after it may have reached the providers (a timeout, an unreachable or
+unauthorized answer, a body that broke the contract) every provider it was sent counts as one attempt, because Node cannot know which it asked; a refusal before any provider
+was asked (not configured, breaker open, an invalid or oversize request) counts as none. When the service answered, the providers it tried are skipped and count as one. Tests:
+`the per-request attempt cap` in `backend/test/aiServiceLlm.test.js` (a replay is allowed once; with the cap at one it is refused and the error is `unavailable`).
+
+**One worker process, with threads.** The service runs `WEB_CONCURRENCY=1` with `gthread` workers (8 threads). Chat completions wait on providers, so the load is I/O-bound and
+threads serve it; the circuit breakers are per process, so one process keeps one view of each provider's health instead of several that disagree. Breaker state is deliberately
+not shared (no Redis, no database driver in the service). The cost: the CPU-bound scoring capabilities share one interpreter lock, so raise the worker count only after
+measuring, and accept that each worker then has its own breaker state. The breaker is guarded by a lock, and `tests/service/test_llm_concurrency.py` drives it from 32 threads released together
+(exactly one half-open trial; no lost failure counts; a consistent state through the chain).
+
+**Plain httpx, no provider SDKs; `AI_SERVICE_LLM` stays off by default** until checkpoints (b) and (c) are green.
+

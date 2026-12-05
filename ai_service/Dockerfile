@@ -31,7 +31,9 @@ EXPOSE 5001
 HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
   CMD python -c "import os,sys,urllib.request as u; sys.exit(0 if u.urlopen('http://127.0.0.1:'+os.environ.get('PORT','5001')+'/health', timeout=2).status==200 else 1)"
 
-# Workers are processes with a few threads each: the scoring capabilities are CPU-bound, but a chat completion waits on a provider
-# for up to AI_TIMEOUT_MS (120 s by default per provider), so one slow call must not hold a whole worker. The gunicorn timeout is
+# ONE worker process with threads (WEB_CONCURRENCY=1). A chat completion waits on a provider for up to AI_TIMEOUT_MS (120 s by default), so
+# the load is I/O-bound and threads serve it; and the circuit breakers are per process, so one process keeps one view of each provider's
+# health (ADR 0013). The scoring capabilities are CPU-bound Python and share the one process's interpreter lock: raise WEB_CONCURRENCY only
+# after measuring, and accept that each worker then keeps its own breaker state. The gunicorn timeout is
 # above a three-provider chain; the Node client cuts a slow request first and a stuck worker is still reclaimed.
-CMD ["sh", "-c", "exec gunicorn --bind 0.0.0.0:${PORT} --workers ${WEB_CONCURRENCY:-2} --worker-class gthread --threads ${GUNICORN_THREADS:-4} --timeout ${GUNICORN_TIMEOUT:-400} --graceful-timeout 20 --access-logfile - --access-logformat '%(h)s %(m)s %(U)s %(s)s %(D)s' 'ai_service.service.app:create_wsgi_app()'"]
+CMD ["sh", "-c", "exec gunicorn --bind 0.0.0.0:${PORT} --workers ${WEB_CONCURRENCY:-1} --worker-class gthread --threads ${GUNICORN_THREADS:-8} --timeout ${GUNICORN_TIMEOUT:-400} --graceful-timeout 20 --access-logfile - --access-logformat '%(h)s %(m)s %(U)s %(s)s %(D)s' 'ai_service.service.app:create_wsgi_app()'"]

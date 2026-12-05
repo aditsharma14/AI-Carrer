@@ -38,7 +38,7 @@ const fakeClock = { t: 1_000_000 };
 
 beforeEach(() => {
   saved = {
-    ai: { provider: env.ai.provider, fallbackProviders: env.ai.fallbackProviders, groqKey: env.ai.groq.apiKey, hfToken: env.ai.huggingface.token },
+    ai: { cap: env.ai.maxAttemptsPerProvider, provider: env.ai.provider, fallbackProviders: env.ai.fallbackProviders, groqKey: env.ai.groq.apiKey, hfToken: env.ai.huggingface.token },
     svc: { ...env.aiService, flags: { ...env.aiService.flags } },
     registry: { ...COMPLETION_PROVIDERS },
     fetch: globalThis.fetch,
@@ -67,7 +67,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  Object.assign(env.ai, { provider: saved.ai.provider, fallbackProviders: saved.ai.fallbackProviders });
+  Object.assign(env.ai, { provider: saved.ai.provider, fallbackProviders: saved.ai.fallbackProviders, maxAttemptsPerProvider: saved.ai.cap });
   env.ai.groq.apiKey = saved.ai.groqKey;
   env.ai.huggingface.token = saved.ai.hfToken;
   Object.assign(env.aiService, saved.svc);
@@ -214,5 +214,42 @@ describe('the JavaScript chain finishes what the service cannot', () => {
     await call();
     expect(serviceCalls()).toHaveLength(1);
     expect(getClient().breaker.snapshot().state).toBe('closed');
+  });
+});
+
+describe('the per-request attempt cap (at most two attempts per provider, ADR 0013)', () => {
+  it('defaults to two', () => {
+    expect(env.ai.maxAttemptsPerProvider).toBe(2);
+  });
+
+  it('a mid-call service failure may replay the chain once: one attempt by the service plus one by Node is two, never three', async () => {
+    service({ throw: 'timeout' }); // the service may already have asked groq and huggingface
+    groq({ status: 500, body: {} });
+    hf({ status: 500, body: {} });
+    await expect(call()).rejects.toMatchObject({ code: 'http_error' });
+    const perProvider = (prefix) => providerCalls().filter((u) => u.startsWith(prefix)).length;
+    expect(perProvider(env.ai.groq.baseUrl)).toBe(1); // Node's one; with the service's assumed one, two in total
+    expect(perProvider(env.ai.huggingface.baseUrl)).toBe(1);
+  });
+
+  it('with the cap at one, a service that failed after reaching the providers is not replayed: the cap is enforced', async () => {
+    env.ai.maxAttemptsPerProvider = 1;
+    service({ throw: 'timeout' });
+    await expect(call()).rejects.toMatchObject({ name: 'AiProviderError', code: 'unavailable' });
+    expect(providerCalls()).toEqual([]);
+  });
+
+  it('the cap counts the attempts of the service when it answered: a provider the service tried is never asked again', async () => {
+    service({ status: 200, body: exhausted(['groq']) });
+    hf({ status: 500, body: {} });
+    await expect(call()).rejects.toBeTruthy();
+    expect(providerCalls().filter((u) => u.startsWith(env.ai.groq.baseUrl))).toHaveLength(0);
+  });
+
+  it('a refusal before any provider was asked (an invalid request) made no attempt, so even a cap of one allows the replay', async () => {
+    env.ai.maxAttemptsPerProvider = 1;
+    groq(chatOk(VALID));
+    const messages = [{ role: 'system', content: 's' }, ...Array.from({ length: 300 }, () => ({ role: 'user', content: 'u' }))];
+    expect(await call({ messages })).toEqual(VALID);
   });
 });
