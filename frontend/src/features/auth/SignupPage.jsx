@@ -1,4 +1,4 @@
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, useWatch, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
@@ -22,14 +22,13 @@ export function SignupPage() {
     register,
     handleSubmit,
     control,
-    watch,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(signupSchema),
     defaultValues: { role: 'seeker' },
   });
 
-  const role = watch('role');
+  const role = useWatch({ control, name: 'role' });
 
   async function onSubmit(values) {
     try {

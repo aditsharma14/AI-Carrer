@@ -81,6 +81,32 @@ services:
       - key: AI_FALLBACK_PROVIDERS
         value: huggingface
 
+  # ------------------------------------------------------------------ AI service (NOT deployed: placeholder only)
+  # ADR 0013. Deployment of the Python AI service is out of scope for now, so this block stays commented out. It records which
+  # variables the service needs when it is deployed. Every secret is `sync: false` (typed in the dashboard), never a value here.
+  # The provider keys belong to THIS service; the API never sends one. Run it as ONE worker process with threads
+  # (WEB_CONCURRENCY=1): chat calls are I/O-bound and the circuit breakers are per process.
+  #
+  # - type: web
+  #   name: ai-career-ai-service
+  #   runtime: docker
+  #   dockerfilePath: ./ai_service/Dockerfile
+  #   dockerContext: ./ai_service
+  #   healthCheckPath: /ready
+  #   envVars:
+  #     - key: WEB_CONCURRENCY
+  #       value: "1"
+  #     - key: AI_SERVICE_SECRET # the same value as on the API
+  #       sync: false
+  #     - key: AI_PROVIDER
+  #       value: groq
+  #     - key: GROQ_API_KEY
+  #       sync: false
+  #     - key: HF_TOKEN
+  #       sync: false
+  #     - key: OLLAMA_BASE_URL
+  #       sync: false
+
   # ------------------------------------------------------------------ web
   - type: web
     name: ai-career-web
