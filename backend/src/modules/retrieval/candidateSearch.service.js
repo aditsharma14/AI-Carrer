@@ -9,8 +9,8 @@ const metrics = require('../../lib/metrics');
 const vectorStore = require('./vectorStore.instance');
 const { embedQuery } = require('./queryEmbedding');
 const { chunkResumeVersion } = require('../../ai/rag/chunking');
-const { tokenize, termSpans, bm25Rank } = require('../../ai/rag/lexical');
-const { reciprocalRankFusion } = require('../../ai/rag/fusion');
+const { tokenize, termSpans } = require('../../ai/rag/lexical');
+const { rankHybrid } = require('./hybridRank');
 const { rerankByRecency } = require('../../ai/rag/rerank');
 const { groundSkills, isSupported } = require('../../ai/security/grounding');
 const { canonicalSkill } = require('../../ai/skills/taxonomy');
@@ -72,13 +72,12 @@ async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
   }
   const ownerIds = [...pool.keys()];
 
-  // --- lexical: always available
+  // --- the chunks to rank: ONLY those of candidates in the tenant-scoped pool above (BM25 and fusion run in rankHybrid)
   const lexicalDocs = [];
   for (const [versionId, { chunks }] of pool) chunks.forEach((chunk, index) => lexicalDocs.push({ id: `${versionId}:${index}`, text: chunk.text }));
-  const lexicalChunks = bm25Rank(q, lexicalDocs);
-  const lexicalByOwner = groupChunks(lexicalChunks);
 
   // --- semantic: best effort
+  let vectorChunkHits = null; // [{ id: 'versionId:chunkIndex', score }], best first; null when semantic ranking is unavailable
   let vectorByOwner = new Map();
   try {
     const indexed = new Set(await vectorStore.ownersWithVectors({ acrossOrgs: true, ownerType: 'resumeVersion', ownerIds }));
@@ -96,7 +95,8 @@ async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
       });
       response.scanned = scanned;
       response.truncated = truncated;
-      vectorByOwner = groupChunks(hits.map((hit) => ({ id: `${hit.ownerId}:${hit.chunkIndex}`, score: hit.score })));
+      vectorChunkHits = hits.map((hit) => ({ id: `${hit.ownerId}:${hit.chunkIndex}`, score: hit.score }));
+      vectorByOwner = groupChunks(vectorChunkHits);
       response.mode = 'hybrid';
     }
   } catch (err) {
@@ -107,9 +107,10 @@ async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
 
   if (response.degraded) metrics.observeRetrievalDegraded('candidate_search', response.degraded.reason);
 
-  const lexicalOrder = [...lexicalByOwner.keys()];
-  const rankings = response.mode === 'hybrid' ? [lexicalOrder, [...vectorByOwner.keys()]] : [lexicalOrder];
-  const fused = reciprocalRankFusion(rankings);
+  // Lexical ranking (always available) fused with the vector ranking: in JavaScript, or in the Python service behind
+  // AI_SERVICE_RETRIEVAL, falling back to JavaScript if the service is down.
+  const { lexicalChunks, fused } = await rankHybrid({ query: q, chunks: lexicalDocs, vectorHits: response.mode === 'hybrid' ? vectorChunkHits : null });
+  const lexicalByOwner = groupChunks(lexicalChunks);
 
   const reranked = rerankByRecency(fused.map((f) => ({ ...f, createdAt: pool.get(f.id).application.createdAt })))
     .sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : 1))

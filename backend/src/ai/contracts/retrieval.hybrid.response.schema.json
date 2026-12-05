@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "retrieval.hybrid.response",
+  "title": "POST /v1/retrieval/hybrid response",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["lexicalChunks", "fused"],
+  "properties": {
+    "lexicalChunks": {
+      "type": "array",
+      "items": { "type": "object", "additionalProperties": false, "required": ["id", "score"], "properties": { "id": { "type": "string" }, "score": { "type": "number" } } }
+    },
+    "fused": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "score", "ranks"],
+        "properties": { "id": { "type": "string" }, "score": { "type": "number" }, "ranks": { "type": "array", "items": { "type": ["integer", "null"] } } }
+      }
+    }
+  }
+}

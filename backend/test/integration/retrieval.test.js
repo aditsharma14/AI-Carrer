@@ -1,4 +1,4 @@
-﻿import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
+﻿import { describe, it, expect, beforeAll, afterAll, afterEach, beforeEach, vi } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -335,6 +335,81 @@ describe('retrieval in the product (RAG-01, PERF-01)', () => {
       expect(row).toMatchObject({ rawScore: 62, score: platt(62), rank: 1 });
       const detail = await recruiter.session.request('GET', `/candidates/${candidates.react.user.id}?jobId=${jobA._id}`);
       expect(detail.body).toMatchObject({ rawScore: 62, score: platt(62) });
+    });
+  });
+
+  // ADR 0013: the Python AI service behind per-capability flags. The same suite runs three ways in CI: flags off (default),
+  // flags on with the service up (AI_SERVICE_EXPECT=service) and flags on with the service down (AI_SERVICE_EXPECT=fallback).
+  // Whatever the mode, the product's answers above are identical; this block checks WHICH path served them and what was sent.
+  describe('AI service boundary (ADR 0013)', () => {
+    const expected = process.env.AI_SERVICE_EXPECT || 'off';
+    const flags = () => require('../../src/config/env').aiService.flags;
+    const counter = async (name, labels) => {
+      const metric = (await require('../../src/lib/metrics').registry.getMetricsAsJSON()).find((m) => m.name === name);
+      return (metric?.values || []).filter((v) => Object.entries(labels).every(([k, val]) => v.labels[k] === val)).reduce((n, v) => n + v.value, 0);
+    };
+    let sent;
+    let seekerSession;
+
+    beforeAll(async () => {
+      const u = await seedCandidate({ name: 'Boundary Seeker', summary: 'Frontend engineer', skills: ['react'], description: 'react interfaces' });
+      seekerSession = await login(harness, u);
+    });
+    beforeEach(() => {
+      sent = [];
+      const real = globalThis.fetch;
+      vi.spyOn(globalThis, 'fetch').mockImplementation((url, init) => {
+        if (String(url).includes('/v1/')) sent.push({ url: String(url), body: String(init?.body || '') });
+        return real(url, init);
+      });
+    });
+
+    it('is configured the way this CI pass says it is', () => {
+      if (expected === 'off') expect(flags()).toEqual({ match: false, retrieval: false });
+      else expect(flags()).toEqual({ match: true, retrieval: true });
+    });
+
+    it('candidate search is served by the path the flags select, with identical answers', async () => {
+      const ok = () => counter('ai_service_calls_total', { capability: 'retrieval.hybrid', outcome: 'success' });
+      const fb = () => counter('ai_service_degraded_total', { capability: 'retrieval.hybrid', mode: 'fallback' });
+      const [okBefore, fbBefore] = [await ok(), await fb()];
+      const res = await search({ q: unique('react typescript') });
+      expect(res.status).toBe(200);
+      expect(names(res)).toEqual(expect.arrayContaining(['Ada React', 'Fran Fresh']));
+      expect(names(res)).not.toContain('Olive Outsider');
+      expect(res.body.mode).toBe('hybrid');
+      const calls = sent.filter((c) => c.url.endsWith('/v1/retrieval/hybrid'));
+      if (expected === 'off') {
+        expect(calls).toHaveLength(0);
+      } else {
+        // With the service down the circuit breaker may already be open (earlier calls in this run failed), so no request need leave at all.
+        if (expected === 'service') expect(calls).toHaveLength(1);
+        expect(calls.length).toBeLessThanOrEqual(1);
+      }
+      for (const call of calls) {
+        // Tenant filtering happens in Node BEFORE the call: nothing about the outsider (another organization's applicant) is sent.
+        const body = JSON.parse(call.body);
+        const sentOwners = new Set(body.chunks.map((c) => c.id.slice(0, c.id.lastIndexOf(':'))));
+        expect(sentOwners).toEqual(new Set([String(candidates.react.version._id), String(candidates.python.version._id), String(candidates.fresh.version._id)]));
+        expect(call.body).not.toContain(String(candidates.outsider.version._id));
+        expect(call.body).not.toContain('decade of react');
+      }
+      expect(await ok()).toBe(okBefore + (expected === 'service' ? 1 : 0));
+      expect(await fb()).toBe(fbBefore + (expected === 'fallback' ? 1 : 0));
+    });
+
+    it('the seeker feed is served by the path the flags select, with identical answers', async () => {
+      const ok = () => counter('ai_service_calls_total', { capability: 'match.scoreJobs', outcome: 'success' });
+      const fb = () => counter('ai_service_degraded_total', { capability: 'match.scoreJobs', mode: 'fallback' });
+      const [okBefore, fbBefore] = [await ok(), await fb()];
+      const res = await seekerSession.request('GET', '/jobs/matches');
+      expect(res.status).toBe(200);
+      expect(res.body.items.length).toBeGreaterThan(0);
+      const calls = sent.filter((c) => c.url.endsWith('/v1/match/score-jobs'));
+      if (expected === 'off') expect(calls).toHaveLength(0);
+      if (expected === 'service') expect(calls).toHaveLength(1);
+      expect(await ok()).toBe(okBefore + (expected === 'service' ? 1 : 0));
+      expect(await fb()).toBe(fbBefore + (expected === 'fallback' ? 1 : 0));
     });
   });
 });

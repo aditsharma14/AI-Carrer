@@ -160,6 +160,7 @@ module.exports = {
     url: (process.env.AI_SERVICE_URL || '').replace(/\/+$/, ''), // empty: the service is not used at all
     secret: process.env.AI_SERVICE_SECRET || '', // shared HMAC secret (the service refuses calls without a valid signature)
     timeoutMs: Number(process.env.AI_SERVICE_TIMEOUT_MS || 2000),
+    maxPayloadBytes: Number(process.env.AI_SERVICE_MAX_PAYLOAD_BYTES || 4_000_000), // larger requests are served locally, never sent
     breakerThreshold: Number(process.env.AI_SERVICE_BREAKER_THRESHOLD || 3), // consecutive failures that open the breaker
     breakerCooldownMs: Number(process.env.AI_SERVICE_BREAKER_COOLDOWN_MS || 15000),
     // One flag per capability, off by default: the strangler switch (see ADR 0013).

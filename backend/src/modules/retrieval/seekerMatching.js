@@ -6,6 +6,8 @@ const { tokenize, coverage } = require('../../ai/rag/lexical');
 const { diffSkills } = require('../../ai/services/jobMatcher.service');
 const logger = require('../../config/logger');
 const metrics = require('../../lib/metrics');
+const env = require('../../config/env');
+const { getClient, AiServiceError } = require('../../ai/serviceClient');
 
 const REQUEST_THROTTLE_SECONDS = 5 * 60;
 
@@ -22,7 +24,7 @@ const REQUEST_THROTTLE_SECONDS = 5 * 60;
 // request never waits for an embedding.
 async function scoreJobsForResume({ resumeOrgId, resumeVersion, userId, jobs }) {
   const versionId = String(resumeVersion._id);
-  let resumeChunks = [];
+  let resumeChunks;
   let jobChunksByOwner = new Map();
 
   try {
@@ -44,18 +46,56 @@ async function scoreJobsForResume({ resumeOrgId, resumeVersion, userId, jobs }) 
   if (resumeChunks.length === 0) requestOnce(`resumeVersion:${versionId}`, () => embeddingJobs.requestResumeVersionEmbedding(resumeOrgId, versionId, userId));
 
   const resumeSkills = resumeVersion.structuredData?.skills || [];
+  const resumeVectors = resumeChunks.map((c) => c.vector);
+  const jobInputs = jobs.map((job) => ({
+    id: String(job._id),
+    title: job.title,
+    description: job.description ?? null,
+    skills: job.requirements?.skills || [],
+    vectors: (jobChunksByOwner.get(String(job._id)) || []).map((c) => c.vector),
+  }));
+  // The resume's text is only read for a keyword score, so it is only built (and sent) when some job needs one.
+  const needsText = resumeVectors.length === 0 || jobInputs.some((j) => j.vectors.length === 0);
+  const resumeText = needsText ? [resumeVersion.rawText, JSON.stringify(resumeVersion.structuredData || {})].filter(Boolean).join(' ') : '';
+  const input = { resumeSkills, resumeText, resumeVectors, jobs: jobInputs };
+
+  // Scoring is pure arithmetic over the vectors read above: in JavaScript, or, behind AI_SERVICE_MATCH, in the Python service
+  // (one call for the whole page). The service is only ever sent vectors and texts Node already read for THIS caller.
+  const { result } = await getClient().run('match.scoreJobs', {
+    enabled: env.aiService.flags.match,
+    payload: () => toWire(input),
+    fallback: async () => ({ results: scoreJobsLocal(input) }),
+    check: (response) => {
+      const ids = new Set(response.results.map((r) => r.jobId));
+      if (response.results.length !== jobInputs.length || jobInputs.some((j) => !ids.has(j.id))) throw new AiServiceError('bad_response', 'AI service returned results for a different set of jobs');
+    },
+  });
+
+  const byJob = new Map(result.results.map((r) => [r.jobId, r]));
   return jobs.map((job) => {
     const jobId = String(job._id);
-    const jobChunks = jobChunksByOwner.get(jobId) || [];
-    const { matchedSkills, gapSkills } = diffSkills(resumeSkills, job.requirements?.skills || []);
-
-    if (resumeChunks.length > 0 && jobChunks.length > 0) {
-      return { jobId, score: semanticScore(jobChunks.map((c) => c.vector), resumeChunks.map((c) => c.vector)), scoreMethod: 'semantic', matchedSkills, gapSkills };
+    const scored = byJob.get(jobId);
+    if (scored.scoreMethod === 'keyword') {
+      // Without vectors for this job or resume: a keyword-only score, flagged, and the missing embedding is requested.
+      metrics.observeRetrievalDegraded('seeker_matching', 'no_vectors');
+      if ((jobChunksByOwner.get(jobId) || []).length === 0) requestOnce(`job:${jobId}`, () => embeddingJobs.requestJobEmbedding(job.orgId, jobId, job.createdBy));
     }
+    return scored;
+  });
+}
 
-    metrics.observeRetrievalDegraded('seeker_matching', 'no_vectors');
-    if (jobChunks.length === 0) requestOnce(`job:${jobId}`, () => embeddingJobs.requestJobEmbedding(job.orgId, jobId, job.createdBy));
-    return { jobId, score: keywordScore(job, resumeVersion, matchedSkills, gapSkills), scoreMethod: 'keyword', matchedSkills, gapSkills };
+// Stored vectors are Float32Arrays; JSON needs plain arrays (the values are the same doubles, so the Python side computes on exactly what JavaScript would).
+const toWire = (input) => ({ ...input, resumeVectors: input.resumeVectors.map((v) => Array.from(v)), jobs: input.jobs.map((j) => ({ ...j, vectors: j.vectors.map((v) => Array.from(v)) })) });
+
+// The scoring of one page of jobs against one resume, in JavaScript. Pure: vectors and texts in, scores out. The Python service
+// implements the same function (ai_service/service/blueprints/match.py) and parity tests compare the two.
+function scoreJobsLocal({ resumeSkills, resumeText, resumeVectors, jobs }) {
+  return jobs.map((job) => {
+    const { matchedSkills, gapSkills } = diffSkills(resumeSkills, job.skills);
+    if (resumeVectors.length > 0 && job.vectors.length > 0) {
+      return { jobId: job.id, score: semanticScore(job.vectors, resumeVectors), scoreMethod: 'semantic', matchedSkills, gapSkills };
+    }
+    return { jobId: job.id, score: keywordScoreFromText(job, resumeText, matchedSkills, gapSkills), scoreMethod: 'keyword', matchedSkills, gapSkills };
   });
 }
 
@@ -71,10 +111,9 @@ const toPercent = (similarity) => Math.max(0, Math.min(100, Math.round(similarit
 
 // Listed skills when the job has them (the share the resume has); otherwise how many of the
 // job text's words appear in the resume.
-function keywordScore(job, resumeVersion, matchedSkills, gapSkills) {
+function keywordScoreFromText(job, resumeText, matchedSkills, gapSkills) {
   const listed = matchedSkills.length + gapSkills.length;
   if (listed > 0) return Math.round((matchedSkills.length / listed) * 100);
-  const resumeText = [resumeVersion.rawText, JSON.stringify(resumeVersion.structuredData || {})].filter(Boolean).join(' ');
   return Math.round(coverage(tokenize(`${job.title} ${job.description || ''}`), resumeText) * 100);
 }
 
@@ -88,4 +127,4 @@ function requestOnce(key, request) {
   }).catch((err) => logger.warn('could not request an embedding', { key, error: err.message }));
 }
 
-module.exports = { scoreJobsForResume, semanticScore };
+module.exports = { scoreJobsForResume, scoreJobsLocal, semanticScore, keywordScoreFromText };

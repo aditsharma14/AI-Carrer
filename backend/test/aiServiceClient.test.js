@@ -48,7 +48,7 @@ describe('AI service client', () => {
   it('refuses to send a request that breaks the contract (our bug, not an outage)', async () => {
     const fetchImpl = vi.fn();
     const c = createServiceClient({ config: config(), fetchImpl, log });
-    await expect(c.invoke('match.skills', { resumeSkills: 'x', jobSkills: [] })).rejects.toThrow(/invalid match.skills request/);
+    await expect(c.invoke('match.skills', { resumeSkills: 'x', jobSkills: [] })).rejects.toMatchObject({ reason: 'invalid_request' });
     expect(fetchImpl).not.toHaveBeenCalled();
     expect(c.breaker.snapshot().consecutiveFailures).toBe(0);
   });
@@ -148,6 +148,41 @@ describe('AI service client', () => {
     expect(log.lines.join('\n')).not.toContain(MARKER);
     expect(errors.join('\n')).not.toContain(MARKER);
     expect(await metrics.registry.metrics()).not.toContain(MARKER);
+  });
+
+  it('a request that breaks the contract degrades to the fallback instead of failing the feature', async () => {
+    const fetchImpl = vi.fn();
+    const c = createServiceClient({ config: config(), fetchImpl, log });
+    const out = await c.run('match.skills', { enabled: true, payload: { resumeSkills: 'not an array', jobSkills: [] }, fallback: async () => 'js' });
+    expect(out).toEqual({ source: 'fallback', result: 'js' });
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(log.lines.join('\n')).toContain('invalid_request');
+  });
+
+  it('a payload over the size cap is never sent and is served locally', async () => {
+    const fetchImpl = vi.fn();
+    const c = createServiceClient({ config: config({ maxPayloadBytes: 50 }), fetchImpl, log });
+    const out = await c.run('match.skills', { enabled: true, payload, fallback: async () => 'js' });
+    expect(out.source).toBe('fallback');
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(c.breaker.snapshot().consecutiveFailures).toBe(0); // our own cap is not an outage
+  });
+
+  it('a response that fails the caller\'s consistency check falls back and counts against the breaker', async () => {
+    const c = createServiceClient({ config: config(), fetchImpl: async () => json(200, good), log });
+    const out = await c.run('match.skills', { enabled: true, payload, fallback: async () => 'js', check: () => { throw new AiServiceError('bad_response', 'wrong set'); } });
+    expect(out.source).toBe('fallback');
+    expect(c.breaker.snapshot().consecutiveFailures).toBe(1);
+  });
+
+  it('forwards the request id of the current request, and only when it is a plain token', async () => {
+    const { runWithRequestId } = require('../src/lib/requestContext');
+    const seen = [];
+    const fetchImpl = async (_url, init) => { seen.push(init.headers['X-Request-Id']); return json(200, good); };
+    const c = createServiceClient({ config: config(), fetchImpl, log });
+    await runWithRequestId('req-from-als-1', () => c.invoke('match.skills', payload));
+    await runWithRequestId('bad id\nwith newline', () => c.invoke('match.skills', payload));
+    expect(seen).toEqual(['req-from-als-1', undefined]);
   });
 
   it('AiServiceError carries a reason', () => {

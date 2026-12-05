@@ -18,15 +18,19 @@ const { CircuitBreaker } = require('./client/circuitBreaker');
 const metrics = require('../lib/metrics');
 const { makeLogger } = require('../config/logger');
 
+const { currentRequestId } = require('../lib/requestContext');
+
 const CONTRACTS_DIR = path.join(__dirname, 'contracts');
 
 // capability name -> endpoint and the schema files that govern it
 const CAPABILITIES = {
   'match.skills': { path: '/v1/match/skills', request: 'match.skills.request.schema.json', response: 'match.skills.response.schema.json' },
+  'match.scoreJobs': { path: '/v1/match/score-jobs', request: 'match.scoreJobs.request.schema.json', response: 'match.scoreJobs.response.schema.json' },
+  'retrieval.hybrid': { path: '/v1/retrieval/hybrid', request: 'retrieval.hybrid.request.schema.json', response: 'retrieval.hybrid.response.schema.json' },
 };
 
 class AiServiceError extends Error {
-  // reason: not_configured | breaker_open | timeout | unreachable | rejected | bad_response | unauthorized
+  // reason: not_configured | invalid_request | payload_too_large | breaker_open | timeout | unreachable | rejected | bad_response | unauthorized
   constructor(reason, message, { status } = {}) {
     super(message);
     this.name = 'AiServiceError';
@@ -35,6 +39,7 @@ class AiServiceError extends Error {
   }
 }
 
+const isSafeId = (id) => typeof id === 'string' && /^[A-Za-z0-9._-]{1,128}$/.test(id);
 const schemaCache = new Map();
 function loadSchema(file) {
   if (!schemaCache.has(file)) schemaCache.set(file, JSON.parse(fs.readFileSync(path.join(CONTRACTS_DIR, file), 'utf8')));
@@ -52,20 +57,23 @@ function createServiceClient({ config = env.aiService, fetchImpl = (...a) => fet
   const enabled = () => Boolean(config.url && config.secret);
 
   // Call one capability. Resolves to the validated response body or throws AiServiceError.
-  async function invoke(capability, payload, { requestId } = {}) {
+  async function invoke(capability, payload, { requestId = currentRequestId(), check } = {}) {
     const spec = CAPABILITIES[capability];
     if (!spec) throw new Error(`unknown AI service capability: ${capability}`); // a programming error, not a runtime degradation
     if (!enabled()) throw new AiServiceError('not_configured', 'AI service URL or secret is not set');
 
+    // A request that breaks the contract is OUR bug (or data the contract does not allow): the capability must still work, so it
+    // degrades to the JavaScript path like any other failure, and the metric and the log make the bug visible.
     const requestErrors = validate(loadSchema(spec.request), payload);
-    if (requestErrors.length) throw new Error(`invalid ${capability} request: ${requestErrors.map((e) => `${e.path} ${e.message}`).join('; ')}`); // our bug
+    if (requestErrors.length) throw new AiServiceError('invalid_request', `invalid ${capability} request: ${requestErrors.slice(0, 5).map((e) => `${e.path} ${e.message}`).join('; ')}`);
+
+    const body = JSON.stringify(payload);
+    if (Buffer.byteLength(body) > config.maxPayloadBytes) throw new AiServiceError('payload_too_large', `request is larger than ${config.maxPayloadBytes} bytes`);
 
     if (!theBreaker.canRequest()) {
       metrics.observeAiService({ capability, outcome: 'breaker_open' });
       throw new AiServiceError('breaker_open', 'AI service circuit breaker is open');
     }
-
-    const body = JSON.stringify(payload);
     const started = now();
     const finish = (outcome, { failure = false } = {}) => {
       metrics.observeAiService({ capability, outcome, latencyMs: now() - started });
@@ -81,7 +89,7 @@ function createServiceClient({ config = env.aiService, fetchImpl = (...a) => fet
         headers: {
           'Content-Type': 'application/json',
           'X-Service-Auth': sign(config.secret, 'POST', spec.path, body),
-          ...(requestId ? { 'X-Request-Id': requestId } : {}),
+          ...(isSafeId(requestId) ? { 'X-Request-Id': requestId } : {}), // forwarded only if it is a plain token (it came from a client header)
         },
         signal: AbortSignal.timeout(config.timeoutMs),
       });
@@ -117,16 +125,23 @@ function createServiceClient({ config = env.aiService, fetchImpl = (...a) => fet
       finish('bad_response', { failure: true });
       throw new AiServiceError('bad_response', `AI service response broke the ${capability} contract: ${problems.map((p) => `${p.path} ${p.message}`).join('; ')}`);
     }
+    try {
+      check?.(json); // a caller's own consistency check on a schema-valid response (for example "the same set of jobs came back")
+    } catch (err) {
+      finish('bad_response', { failure: true });
+      throw err instanceof AiServiceError ? err : new AiServiceError('bad_response', 'AI service response failed a consistency check');
+    }
     finish('success');
     return json;
   }
 
   // Run a capability on the service when its flag is on; on any service failure use `fallback` (the JavaScript
   // implementation) or, with none, answer 503. `source` tells the caller, a test or a metric which path served.
-  async function run(capability, { enabled: flag, payload, requestId, fallback }) {
+  // `payload` may be a function, so the (possibly large) wire form is only built when the flag is on.
+  async function run(capability, { enabled: flag, payload, requestId, fallback, check }) {
     if (!flag) return { source: 'local', result: await fallback() };
     try {
-      return { source: 'service', result: await invoke(capability, payload, { requestId }) };
+      return { source: 'service', result: await invoke(capability, typeof payload === 'function' ? payload() : payload, { requestId, check }) };
     } catch (err) {
       if (!(err instanceof AiServiceError)) throw err;
       log.warn('ai_service_degraded', { requestId, capability, reason: err.reason, status: err.status });

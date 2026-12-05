@@ -103,6 +103,33 @@ jobs:
           echo "MongoDB replica set is ready"
       - run: npm ci
       - run: npm run test:integration
+      # ADR 0013: the same integration suite again with the Python AI service behind the flags, first with the service UP
+      # (the answers must be identical and the service must have served them), then with it DOWN (JavaScript fallback).
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Start the AI service
+        working-directory: ai_service
+        run: |
+          python -m pip install -r requirements.txt
+          AI_SERVICE_SECRET=ci-integration-secret PYTHONPATH=src nohup gunicorn --bind 127.0.0.1:5001 --workers 2 'ai_service.service.app:create_wsgi_app()' > ../ai-service.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:5001/ready && break; sleep 1; done
+      - name: Integration tests with the AI service flags ON and the service UP
+        run: npm run test:integration
+        env:
+          AI_SERVICE_URL: http://127.0.0.1:5001
+          AI_SERVICE_SECRET: ci-integration-secret
+          AI_SERVICE_MATCH: 'true'
+          AI_SERVICE_RETRIEVAL: 'true'
+          AI_SERVICE_EXPECT: service
+      - name: Integration tests with the AI service flags ON and the service DOWN (fallback)
+        run: npm run test:integration
+        env:
+          AI_SERVICE_URL: http://127.0.0.1:5999
+          AI_SERVICE_SECRET: ci-integration-secret
+          AI_SERVICE_MATCH: 'true'
+          AI_SERVICE_RETRIEVAL: 'true'
+          AI_SERVICE_EXPECT: fallback
       # Last on purpose: this test stops the Redis service container (OPS-01), so
       # nothing that needs Redis may run after it.
       - name: Redis outage test (stops the Redis service)
