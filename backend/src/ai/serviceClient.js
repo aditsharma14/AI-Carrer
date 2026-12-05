@@ -30,6 +30,7 @@ const CAPABILITIES = {
   'llm.complete': { path: '/v1/llm/complete', request: 'llm.complete.request.schema.json', response: 'llm.complete.response.schema.json' }, // the caller sets timeoutMs: a chain waits on providers
   'resume.structure': { path: '/v1/resume/structure', request: 'resume.structure.request.schema.json', response: 'resume.structure.response.schema.json' }, // timeouts set by the caller, like llm.complete
   'coach.complete': { path: '/v1/coach/complete', request: 'coach.complete.request.schema.json', response: 'llm.complete.response.schema.json' },
+  'agent.run': { path: '/v1/agent/run', request: 'agent.run.request.schema.json', response: 'agent.run.response.schema.json' }, // the caller sets timeoutMs: a run waits on providers and on the call-backs into Node
   'retrieval.hybrid': { path: '/v1/retrieval/hybrid', request: 'retrieval.hybrid.request.schema.json', response: 'retrieval.hybrid.response.schema.json' },
 };
 

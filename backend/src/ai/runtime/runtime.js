@@ -4,6 +4,7 @@ const logger = require('../../config/logger');
 const metrics = require('../../lib/metrics');
 const { toolForModel, executeTool, permitted } = require('./tool');
 const { redactSecrets, summarize } = require('./redact');
+const { driveViaService } = require('./serviceDriver');
 
 // The agent runtime (AGT-01): ONE budgeted step loop that every agent runs through, replacing the
 // loop each agent used to copy. An agent is data:
@@ -139,6 +140,15 @@ async function drive({ agent, input, run, state, budget, options }) {
     if (status === 'budget_exceeded') logger.warn('agent run ended on a budget', { agent: agent.name, reason, runId: run.id });
     return result(run, { status, reason, reply: finalReply, degraded, ...extra });
   };
+
+  // ADR 0013 (c2): an agent with a Python definition runs its step loop in the AI service, which reads through the call-back into
+  // Node. Anything the service cannot serve (flag off, service down, call-back refused, every provider failed) returns null and
+  // this same loop below runs it, so the JavaScript path stays the permanent fallback.
+  const served = await driveViaService({
+    agent, run, state, budget, options, def, spent,
+    helpers: { finish, recordStep, safely, store, metrics, logger },
+  });
+  if (served) return served;
 
   for (;;) {
     if (run.usage.steps >= budget.maxSteps) return finish('budget_exceeded', 'max_steps');

@@ -46,6 +46,7 @@ def test_every_endpoint_has_an_example_file():
         "llm.complete",
         "resume.structure",
         "coach.complete",
+        "agent.run",
     }
 
 

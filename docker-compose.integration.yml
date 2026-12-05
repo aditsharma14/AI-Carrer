@@ -37,6 +37,7 @@ services:
       AI_PROVIDER: groq
       GROQ_API_KEY: service-side-groq-key
       GROQ_BASE_URL: http://host.docker.internal:5998/v1
+      AI_NODE_CALLBACK_URL: http://host.docker.internal:5997 # the call-back test (test/integration/agentService.test.js) serves Node here
     extra_hosts: ["host.docker.internal:host-gateway"] # Linux; Docker Desktop provides the name already
     ports: ["127.0.0.1:5101:5001"]
     healthcheck:

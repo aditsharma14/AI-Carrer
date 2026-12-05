@@ -28,6 +28,7 @@ const getLatestSkillGap = defineTool({
 
 const agent = {
   name: 'careerCoach',
+  pythonAgent: true, // ai_service has this agent's step loop and prompt (AI_SERVICE_AGENT); the JavaScript loop stays the fallback
   tools: [getLatestSkillGap],
   build: ({ message, history, retrievedContext, earlierSummary }) => ({
     promptVersion: 'careerCoach.v2',

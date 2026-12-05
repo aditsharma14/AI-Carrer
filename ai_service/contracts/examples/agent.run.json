@@ -1,0 +1,52 @@
+{
+  "endpoint": "POST /v1/agent/run",
+  "requestSchema": "agent.run.request.schema.json",
+  "responseSchema": "agent.run.response.schema.json",
+  "reproducedBy": "tests/parity/test_agent_loop.py (the loop against goldens recorded from the JavaScript) and tests/service/test_agent.py (this endpoint with a scripted provider and a scripted call-back)",
+  "cases": [
+    {
+      "name": "a run that paused for approval",
+      "request": {
+        "agent": "careerCoach",
+        "input": { "message": "Save this plan." },
+        "tools": [
+          { "name": "getLatestSkillGap", "description": "Fetch the latest analysis", "parameters": { "type": "object" }, "write": false, "permitted": true },
+          { "name": "saveGoal", "description": "Save a goal", "parameters": { "type": "object" }, "write": true, "permitted": true }
+        ],
+        "budget": { "maxSteps": 6, "maxTotalTokens": 20000, "maxWallMs": 60000, "maxToolCallsPerStep": 3, "maxToolErrors": 3 },
+        "chain": ["groq"],
+        "runId": "64b000000000000000000001",
+        "callbackToken": "opaque-token",
+        "allowWrites": true
+      },
+      "response": {
+        "ok": true,
+        "status": "awaiting_approval",
+        "reason": null,
+        "degraded": false,
+        "usage": { "steps": 1, "toolCalls": 1, "tokensIn": 120, "tokensOut": 12, "activeMs": 40 },
+        "steps": [{ "type": "tool", "tool": "saveGoal", "write": true, "outcome": "awaiting_approval", "args": { "title": "Learn testing" } }],
+        "state": { "results": [], "calls": ["saveGoal:{\"title\":\"Learn testing\"}"], "toolErrors": {}, "untrusted": false },
+        "pending": { "tool": "saveGoal", "args": { "title": "Learn testing" } }
+      }
+    },
+    {
+      "name": "the run cannot be served here, finish it on the JavaScript loop",
+      "request": {
+        "agent": "careerCoach",
+        "input": { "message": "Hi" },
+        "tools": [],
+        "budget": { "maxSteps": 6, "maxTotalTokens": 20000, "maxWallMs": 60000, "maxToolCallsPerStep": 3, "maxToolErrors": 3 },
+        "chain": ["groq"],
+        "runId": "64b000000000000000000001",
+        "callbackToken": "opaque-token"
+      },
+      "response": { "ok": false, "error": { "code": "callback_failed", "message": "The tool call-back could not be reached." } }
+    }
+  ],
+  "invalidRequests": [
+    { "name": "no call-back token", "request": { "agent": "careerCoach", "input": { "message": "Hi" }, "tools": [], "budget": { "maxSteps": 6, "maxTotalTokens": 20000, "maxWallMs": 60000, "maxToolCallsPerStep": 3, "maxToolErrors": 3 }, "chain": ["groq"], "runId": "r" } },
+    { "name": "a tenant id is not part of the contract", "request": { "agent": "careerCoach", "input": { "message": "Hi" }, "tools": [], "budget": { "maxSteps": 6, "maxTotalTokens": 20000, "maxWallMs": 60000, "maxToolCallsPerStep": 3, "maxToolErrors": 3 }, "chain": ["groq"], "runId": "r", "callbackToken": "t", "orgId": "other" } },
+    { "name": "an unknown agent", "request": { "agent": "hiringAssistant", "input": { "message": "Hi" }, "tools": [], "budget": { "maxSteps": 6, "maxTotalTokens": 20000, "maxWallMs": 60000, "maxToolCallsPerStep": 3, "maxToolErrors": 3 }, "chain": ["groq"], "runId": "r", "callbackToken": "t" } }
+  ]
+}

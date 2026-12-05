@@ -20,7 +20,7 @@ const BASE = {
   REDIS_HOST: 'localhost',
   REDIS_PORT: '6380',
 };
-const FLAGS = { AI_SERVICE_SECRET: 'ci-integration-secret', AI_SERVICE_MATCH: 'true', AI_SERVICE_RETRIEVAL: 'true', AI_SERVICE_LLM: 'true', AI_SERVICE_PARSE: 'true', AI_SERVICE_COACH: 'true' };
+const FLAGS = { AI_SERVICE_SECRET: 'ci-integration-secret', AI_SERVICE_MATCH: 'true', AI_SERVICE_RETRIEVAL: 'true', AI_SERVICE_LLM: 'true', AI_SERVICE_PARSE: 'true', AI_SERVICE_COACH: 'true', AI_SERVICE_AGENT: 'true' };
 
 function run(cmd, args, { env = {}, cwd = backend, capture = false, shell = false } = {}) {
   return spawnSync(cmd, args, { cwd, env: { ...process.env, ...env }, encoding: 'utf8', stdio: capture ? ['ignore', 'pipe', 'pipe'] : 'inherit', shell, maxBuffer: 1 << 28 });

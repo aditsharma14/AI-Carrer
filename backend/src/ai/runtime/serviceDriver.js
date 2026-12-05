@@ -1,0 +1,137 @@
+const env = require('../../config/env');
+const { toolForModel, permitted } = require('./tool');
+const { summarize } = require('./redact');
+const serviceClient = require('../serviceClient');
+const { AiServiceError } = serviceClient;
+const { serviceChain } = require('../client/llmWire');
+const aiClient = require('../client/aiClient');
+const { mintRunToken } = require('../agentCallback/runToken');
+
+// Runs an agent's step loop in the Python AI service (ADR 0013, group 2c). What stays here, and why:
+//   - the AgentRun record (the service holds no state and has no database): every step it returns is appended HERE, the pause is
+//     stored HERE, the run is finished HERE
+//   - the caller's role and the tool list: Node decides which tools are permitted and sends only that verdict
+//   - every tool execution: the service reads through POST /internal/agent-tools/execute (agentCallback/), authenticated by a
+//     short-lived token minted below, bound to this run, this tenant and this user. The service never sends a tenant or user id.
+//   - approved writes: never executed by the service. It returns the pause; resumeRun executes the write under the atomic claim.
+// Returns the run result, or null when the service could not serve it and the caller must run its own JavaScript loop. Nothing has
+// been recorded when it returns null, so the fallback starts from the same state.
+
+const TOKEN_HEADROOM_S = 60; // the token must outlive the longest run the budget allows
+
+function eligible({ agent, def, run, options }) {
+  return Boolean(
+    env.aiService.flags.agent &&
+      agent.pythonAgent &&
+      typeof def.turn === 'function' &&
+      !options.complete && // a test that injects its own model keeps the JavaScript loop
+      run.id &&
+      serviceClient.getClient().enabled()
+  );
+}
+
+const stripKnownUndefined = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
+
+function buildRequest({ agent, def, run, state, budget, options, chain, token }) {
+  const ctx = run.ctx;
+  const turn = def.turn(null);
+  const resumed = run.usage.steps > 0 || state.results.length > 0 || state.calls.length > 0;
+  return {
+    agent: agent.name,
+    input: {
+      message: String(turn.message),
+      ...(turn.history?.length ? { history: turn.history.map((m) => ({ role: String(m.role), text: String(m.text ?? '') })) } : {}),
+      ...(turn.retrievedContext?.length ? { retrievedContext: turn.retrievedContext.map((c) => ({ text: String(c.text ?? '') })) } : {}),
+      ...(typeof turn.earlierSummary === 'string' ? { earlierSummary: turn.earlierSummary } : {}),
+    },
+    tools: agent.tools.map((t) => ({ ...toolForModel(t), write: Boolean(t.write), permitted: Boolean(permitted(ctx.role, t)) })),
+    budget: {
+      maxSteps: budget.maxSteps,
+      maxTotalTokens: budget.maxTotalTokens,
+      maxWallMs: Math.max(0, Math.floor(budget.maxWallMs)),
+      maxToolCallsPerStep: budget.maxToolCallsPerStep,
+      maxToolErrors: budget.maxToolErrors,
+    },
+    chain,
+    runId: String(run.id),
+    callbackToken: token,
+    ...(options.allowWrites ? { allowWrites: true } : {}),
+    ...(resumed
+      ? {
+          resume: {
+            state: { results: state.results, calls: state.calls, toolErrors: state.toolErrors, untrusted: state.untrusted },
+            usage: {
+              steps: run.usage.steps,
+              toolCalls: run.usage.toolCalls,
+              tokensIn: run.usage.tokensIn,
+              tokensOut: run.usage.tokensOut,
+              activeMs: Math.floor(run.usage.activeMs),
+            },
+            stepIndex: run.stepIndex,
+          },
+        }
+      : {}),
+  };
+}
+
+async function driveViaService({ agent, run, state, budget, options, def, spent, helpers }) {
+  if (!eligible({ agent, def, run, options })) return null;
+  const { finish, recordStep, safely, store, metrics, logger } = helpers;
+  const ctx = run.ctx;
+  const chain = serviceChain(aiClient.providerChain());
+  if (!chain.length) return null;
+
+  const remainingMs = budget.maxWallMs - spent();
+  if (remainingMs <= 0) return null; // the JavaScript loop ends it with max_time and the right accounting
+
+  let res;
+  try {
+    const token = mintRunToken({ runId: run.id, orgId: ctx.orgId, userId: ctx.userId, agent: agent.name, ttlSeconds: remainingMs / 1000 + TOKEN_HEADROOM_S });
+    const request = buildRequest({ agent, def, run, state, budget, options, chain, token });
+    res = await serviceClient.getClient().invoke('agent.run', request, { timeoutMs: remainingMs + 15000 });
+  } catch (err) {
+    if (!(err instanceof AiServiceError)) throw err;
+    logger.warn('ai_service_degraded', { capability: 'agent.run', reason: err.reason, runId: run.id, agent: agent.name });
+    metrics.observeAiServiceDegraded({ capability: 'agent.run', reason: err.reason, mode: 'fallback' });
+    return null;
+  }
+  if (!res.ok) {
+    logger.warn('ai_service_degraded', { capability: 'agent.run', reason: res.error?.code || 'unavailable', runId: run.id, agent: agent.name });
+    metrics.observeAiServiceDegraded({ capability: 'agent.run', reason: res.error?.code || 'unavailable', mode: 'fallback' });
+    return null;
+  }
+
+  // The service served it: record what it did, exactly as the JavaScript loop would have.
+  for (const raw of res.steps) {
+    const { index, ...step } = raw; // Node numbers the steps of the stored run
+    await recordStep(run, options, stripKnownUndefined(step));
+    if (step.type === 'tool' && step.outcome !== 'awaiting_approval') {
+      metrics.observeAgentTool({ agent: agent.name, tool: step.tool, outcome: step.outcome === 'ok' ? 'ok' : step.errorCode || 'error' });
+    }
+  }
+  Object.assign(run.usage, { steps: res.usage.steps, toolCalls: res.usage.toolCalls, tokensIn: res.usage.tokensIn, tokensOut: res.usage.tokensOut });
+  state.results = res.state.results;
+  state.calls = res.state.calls;
+  state.toolErrors = res.state.toolErrors;
+  state.untrusted = res.state.untrusted;
+
+  if (res.status === 'completed') return finish('completed', res.reason ?? 'answered', res.reply);
+  if (res.status === 'budget_exceeded') return finish('budget_exceeded', res.reason); // Node computes the deterministic fallback reply from the state
+  // awaiting_approval: the service never writes. Describe the action, store the pause and stop.
+  const tool = agent.tools.find((t) => t.name === res.pending.tool);
+  const pause = { tool: res.pending.tool, args: res.pending.args, description: tool ? tool.describe(res.pending.args) : summarize(res.pending.args, 200), state };
+  run.usage.activeMs = spent();
+  await safely(() => store.setAwaiting(ctx.orgId, run.id, { pending: pause, usage: run.usage }));
+  metrics.observeAgentRun({ agent: agent.name, status: 'awaiting_approval', reason: 'approval_needed', steps: run.usage.steps });
+  return {
+    runId: run.id,
+    usage: { ...run.usage },
+    status: 'awaiting_approval',
+    reason: 'approval_needed',
+    reply: null,
+    degraded: false,
+    pending: { tool: pause.tool, description: pause.description, args: pause.args },
+  };
+}
+
+module.exports = { driveViaService };

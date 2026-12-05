@@ -365,8 +365,8 @@ describe('retrieval in the product (RAG-01, PERF-01)', () => {
     });
 
     it('is configured the way this CI pass says it is', () => {
-      if (expected === 'off') expect(flags()).toEqual({ match: false, retrieval: false, llm: false, parse: false, coach: false });
-      else expect(flags()).toEqual({ match: true, retrieval: true, llm: true, parse: true, coach: true });
+      if (expected === 'off') expect(flags()).toEqual({ match: false, retrieval: false, llm: false, parse: false, coach: false, agent: false });
+      else expect(flags()).toEqual({ match: true, retrieval: true, llm: true, parse: true, coach: true, agent: true });
     });
 
     it('candidate search is served by the path the flags select, with identical answers', async () => {

@@ -17,6 +17,8 @@ class Settings:
     log_level: str = "INFO"
     embedding_backend: str = "stub"  # stub (default, no model) | onnx (real model, lazy)
     llm: LlmSettings = field(default_factory=LlmSettings.from_env)  # provider keys come from this process's environment only
+    node_callback_url: str = ""  # where the agent tools call back into Node (AI_NODE_CALLBACK_URL); never taken from a request
+    callback_timeout_ms: int = 30000
     capabilities: tuple[str, ...] = field(
         default_factory=lambda: (
             "match.skills",
@@ -26,6 +28,7 @@ class Settings:
             "llm.complete",
             "resume.structure",
             "coach.complete",
+            "agent.run",
         )
     )
 
@@ -37,4 +40,6 @@ class Settings:
             skew_seconds=int(os.environ.get("AI_SERVICE_SKEW_SECONDS", "60")),
             log_level=os.environ.get("AI_SERVICE_LOG_LEVEL", "INFO"),
             embedding_backend=os.environ.get("AI_SERVICE_EMBEDDING_BACKEND", "stub"),
+            node_callback_url=os.environ.get("AI_NODE_CALLBACK_URL", "").rstrip("/"),
+            callback_timeout_ms=int(os.environ.get("AI_NODE_CALLBACK_TIMEOUT_MS", "30000")),
         )

@@ -147,14 +147,17 @@ The cost is that Node sends text the defense has not yet seen; that only matters
 **A/B runs stay in Node.** `AI_SERVICE_PARSE` applies to the current prompt only. An offline A/B run with another prompt (`scripts/prompt-ab.js`) always uses the JavaScript
 path, so it measures that path; the service would otherwise need a prompt registry for a tool that is not part of serving users.
 
-## Group 2c: the agent runtime (checkpoint c1: the step loop; no flag, no endpoint yet)
+## Group 2c: the agent runtime (flag `AI_SERVICE_AGENT`; c1 the step loop, c2 approvals, replay and the call-back)
 
-**Which state lives where.** *Node keeps everything durable or tenant-bound*: the `AgentRun` records in MongoDB, the caller's role (resolved from the membership), the agent
-definitions (tool handlers, Zod input and output schemas, `describe`, the deterministic `fallback` reply), **every tool execution** (argument validation, retries, timeouts, the output
-size cap and the injection scan of the output), who may approve a paused run and the atomic claim that makes an approval happen once, and in c2 the execution of an approved write.
-*Python keeps only the loop's working state, for the life of one request*: the usage counters, `results`, `calls` (duplicate detection), `toolErrors` (withdrawal), the `untrusted` flag,
-the step index, budget enforcement and the per-call policy order, the folding of results into the next prompt, the careerCoach prompt, and the provider-chain call per step. Python
-persists nothing and holds no tenant id: it returns the state and the recorded steps as plain JSON, and Node stores them (as `stored.pending.state` today).
+**Which state lives where.** *Node keeps everything durable or tenant-bound*: the `AgentRun` records in MongoDB (`backend/src/modules/agentRuns/agentRun.repository.js`: `create`, `appendStep`,
+`setAwaiting`, `claimAwaiting`, `finish`; `agentRun.service.js` for who may decide a run; `backend/src/ai/runtime/memoryStore.js` is the in-memory twin the unit tests use), the caller's role (resolved
+from the membership in `backend/src/ai/runtime/runtime.js`), the agent definitions (`backend/src/ai/agents/*.js`: tool handlers, Zod input and output schemas, `describe`, the deterministic
+`fallback` reply), **every tool execution** (`backend/src/ai/runtime/tool.js` `executeTool`: argument validation, retries, timeouts, the 8000-character output cap and the injection scan of the output),
+who may approve a paused run and the atomic claim that makes an approval happen once (`claimAwaiting`), and the execution of an approved write (`resumeRun` in `runtime.js`). *Python keeps only
+the loop's working state, for the life of one request* (`ai_service/src/ai_service/capabilities/agent/loop.py`): the usage counters, `results`, `calls` (duplicate detection), `toolErrors` (withdrawal),
+the `untrusted` flag, the step index, budget enforcement and the per-call policy order, the folding of results into the next prompt, the careerCoach prompt (`coach_agent.py`), and the provider-chain
+call per step. Python persists nothing and holds no tenant id: it returns the state and the recorded steps as plain JSON (`service/blueprints/agent.py`), and Node stores them (as `stored.pending.state`
+when paused). The state's JSON shape (`{results, calls, toolErrors, untrusted}`) is identical in both engines, so either can resume a run the other started.
 
 **c1 scope.** `capabilities/agent/`: `loop.py` (budgets: steps, tokens, wall time, tool calls per step, tool errors; policy order unknown tool, not permitted, withdrawn, write not
 available, duplicate; fold; the run record), `redact.py` (the trace redaction, with JavaScript's `JSON.stringify` and UTF-16 slicing reproduced), `coach_agent.py` (the coach as an agent
@@ -170,3 +173,35 @@ and tools offered at every model call, the outcome of every tool execution, the 
 deadline. Either way the late answer is discarded and the run ends on `max_time`; the providers' own timeouts bound the wait. (2) On `budget_exceeded` Python returns no reply: Node
 computes the agent's deterministic fallback from the returned state. (3) `summarize` counts UTF-16 code units like JavaScript; a cut that lands inside a surrogate pair is replaced
 by U+FFFD where JavaScript would keep the lone surrogate.
+
+### Group 2c, checkpoint c2: approval pauses, replay and the tool call-back into Node
+
+**Decisions (owner).** (1) *Approved writes execute in Node under the existing atomic claim.* The Python loop returns the pause (`status: awaiting_approval`, the tool and its validated arguments);
+Node stores it, and when the owner approves, `resumeRun` claims the run, records the approval, runs the write through its own `executeTool` and sends the outcome back inside the state. The service
+is then called again to continue from that state (`resume: {state, usage, stepIndex}`). The service has no way to run a write: the call-back refuses write tools on `execute`.
+(2) *Read tools go through one call-back endpoint*, `POST /internal/agent-tools/execute` (`backend/src/ai/agentCallback/agentToolCallback.js`), read-only and single-purpose.
+(3) *A short-lived per-run token*, minted by Node (`runToken.js`) and bound to the run id, tenant id and user id, expiring with the run's time budget plus a minute (clamped to 30 to 600 seconds).
+The service forwards it as an opaque string. **Python never supplies a tenant or user id**: the body is exactly `{runId, tool, args, mode}` and is validated `.strict()`, so a body naming an `orgId`,
+`userId`, `tenantId` or `role` is refused with 400.
+
+**What the endpoint checks, in order.** The service HMAC over timestamp, method, path and body digest (`serviceAuth.js`; the path is part of what is signed, so a signature for another endpoint
+cannot be replayed here; clock skew 60 s). The token (signature, expiry, purpose, shape). `runId` equals the token's run (a token for run A is refused for run B). The agent comes from the token.
+The run exists in the token's tenant, belongs to the token's user and agent, and is still `running`. The role comes from the membership lookup, never from the request. The tool is permitted for that
+role. Arguments pass through the tool's input schema, which strips unknown keys, so an argument naming another tenant's id never reaches the handler; the handler's context is `{orgId, userId, role}`
+from the token and the membership. `mode: 'validate'` checks arguments (used before a pause) and runs no handler. The log line carries the run id, agent, tool and outcome, never arguments or results.
+
+**Failure is Node's loop, not the model's problem.** Any answer from the call-back other than a well-formed 200 aborts the Python run (`ok: false`, `callback_failed`) and Node finishes the run on its
+own JavaScript loop. Nothing from the aborted attempt has been recorded, so the fallback starts from the same state. The same happens for a service that is down, slow, unauthorised or returns a body
+that breaks the contract. The JavaScript loop is a permanent fallback, exercised in CI with the flag off, on with the service up, and on with the service down. The call-back address comes only from
+`AI_NODE_CALLBACK_URL` in the service's environment, never from a request.
+
+**Where the code is.** Node: `backend/src/ai/runtime/serviceDriver.js` (called from `drive` in `runtime.js` for an agent that declares `pythonAgent`; the careerCoach is the only one), `backend/src/ai/agentCallback/`.
+Python: `capabilities/agent/{loop,replay,callback}.py`, `service/blueprints/agent.py`. Contracts: `ai_service/contracts/agent.run.*.json` (mirrored byte for byte into `backend/src/ai/contracts/`).
+
+**Replay.** `capabilities/agent/replay.py` ports the JavaScript replay of a stored run (same stub tool layer, including how it pulls the next recorded outcome inside a retry). Over the goldens the Python verdict
+equals the JavaScript verdict in all 32 scenarios, including the four where the JavaScript replay itself reports a mismatch on its own recorded run (an invalid-argument write refusal, `write_blocked`,
+the three-calls boundary, `max_time` with a call in flight): those verdicts are reproduced, not fixed.
+
+**Known limits.** The wall-clock budget is checked after a model call returns (c1 difference 1). The per-provider attempt cap is not applied across agent steps. A fallback after a service failure re-runs
+the tool reads (they are idempotent). Only the careerCoach has a Python definition; its tool set has no write tool today, so the pause and resume path is proven by goldens, unit tests and the endpoint
+tests, not by a product flow.

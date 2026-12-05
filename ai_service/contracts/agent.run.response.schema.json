@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent.run.response",
+  "title": "POST /v1/agent/run response (HTTP 200 whether or not the run could be served; `ok: false` means finish it on the JavaScript loop)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ok"],
+  "properties": {
+    "ok": { "type": "boolean" },
+    "status": { "type": "string", "enum": ["completed", "budget_exceeded", "awaiting_approval"] },
+    "reason": {},
+    "degraded": { "type": "boolean" },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["steps", "toolCalls", "tokensIn", "tokensOut", "activeMs"],
+      "properties": {
+        "steps": { "type": "integer", "minimum": 0 },
+        "toolCalls": { "type": "integer", "minimum": 0 },
+        "tokensIn": { "type": "integer", "minimum": 0 },
+        "tokensOut": { "type": "integer", "minimum": 0 },
+        "activeMs": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "steps": { "type": "array", "items": { "type": "object" } },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["results", "calls", "toolErrors", "untrusted"],
+      "properties": {
+        "results": { "type": "array", "items": { "type": "object" } },
+        "calls": { "type": "array", "items": { "type": "string" } },
+        "toolErrors": { "type": "object" },
+        "untrusted": { "type": "boolean" }
+      }
+    },
+    "reply": { "type": "string" },
+    "pending": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool"],
+      "properties": { "tool": { "type": "string" }, "args": {} }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": { "code": { "type": "string" }, "message": { "type": "string" } }
+    }
+  }
+}

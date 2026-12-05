@@ -68,6 +68,7 @@ def test_health_and_ready_are_open(client):
         "llm.complete",
         "resume.structure",
         "coach.complete",
+        "agent.run",
     ]
 
 

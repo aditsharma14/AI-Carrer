@@ -14,15 +14,21 @@ from flask import Flask, Response, g, request
 from ai_service.capabilities.embeddings import make_embedder
 from ai_service.capabilities.llm.chain import LlmChain
 from ai_service.service import auth, errors, logs
-from ai_service.service.blueprints import coach, embed, health, llm, match, resume, retrieval
+from ai_service.service.blueprints import agent, coach, embed, health, llm, match, resume, retrieval
 from ai_service.service.config import Settings
 
 OPEN_PATHS = {"/health", "/ready"}
 _REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
 
 
-def create_app(settings: Settings | None = None, *, http: httpx.Client | None = None, now_ms: Callable[[], float] | None = None) -> Flask:
-    """``http`` and ``now_ms`` are injection points for tests (a scripted transport and a fake clock); production uses the defaults."""
+def create_app(
+    settings: Settings | None = None,
+    *,
+    http: httpx.Client | None = None,
+    now_ms: Callable[[], float] | None = None,
+    callback_http: httpx.Client | None = None,
+) -> Flask:
+    """``http``, ``callback_http`` and ``now_ms`` are test injection points (scripted transports, fake clock); production uses defaults."""
     cfg = settings or Settings.from_env()
     app = Flask("ai_service")
     app.config["SETTINGS"] = cfg
@@ -33,6 +39,9 @@ def create_app(settings: Settings | None = None, *, http: httpx.Client | None = 
     def observe(event: str, fields: dict[str, Any]) -> None:  # provider names and error codes only, never text
         app.logger.warning(f"llm.{event}", extra={"fields": {"requestId": g.get("request_id"), **fields}})
 
+    app.config["CALLBACK_HTTP"] = (
+        callback_http or httpx.Client()
+    )  # the agent tools' call-back into Node, kept apart from the providers' client
     app.config["LLM"] = LlmChain(cfg.llm, http or httpx.Client(), now_ms, observe)
     errors.register(app)
 
@@ -75,6 +84,7 @@ def create_app(settings: Settings | None = None, *, http: httpx.Client | None = 
     app.register_blueprint(llm.bp)
     app.register_blueprint(resume.bp)
     app.register_blueprint(coach.bp)
+    app.register_blueprint(agent.bp)
     return app
 
 

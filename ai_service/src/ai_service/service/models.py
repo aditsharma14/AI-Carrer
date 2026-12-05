@@ -189,3 +189,66 @@ class CoachRequest(Wire):
         if len(set(self.chain)) != len(self.chain):
             raise ValueError("chain lists a provider twice")
         return self
+
+
+# --- POST /v1/agent/run ---------------------------------------------------------------------------------------------
+class AgentTool(Wire):
+    name: Annotated[str, StringConstraints(min_length=1, max_length=100)]
+    description: Annotated[str, StringConstraints(max_length=5000)] = ""
+    parameters: dict[str, Any]
+    write: bool = False
+    permitted: bool  # Node decided this from the caller's role; the role itself never reaches the service
+
+
+class AgentInput(Wire):
+    message: Annotated[str, StringConstraints(max_length=100_000)]
+    history: list[CoachHistoryItem] = Field(default_factory=list, max_length=200)
+    retrieved_context: list[CoachContextItem] = Field(default_factory=list, max_length=100)
+    earlier_summary: Annotated[str, StringConstraints(max_length=100_000)] | None = None
+
+
+class AgentBudget(Wire):
+    max_steps: int = Field(ge=1, le=50)
+    max_total_tokens: int = Field(ge=1, le=1_000_000)
+    max_wall_ms: int = Field(ge=0, le=600_000)
+    max_tool_calls_per_step: int = Field(ge=1, le=20)
+    max_tool_errors: int = Field(ge=1, le=20)
+
+
+class AgentState(Wire):
+    results: list[dict[str, Any]] = Field(max_length=500)
+    calls: list[str] = Field(max_length=500)
+    tool_errors: dict[str, int]
+    untrusted: bool
+
+
+class AgentUsage(Wire):
+    steps: int = Field(ge=0)
+    tool_calls: int = Field(ge=0)
+    tokens_in: int = Field(ge=0)
+    tokens_out: int = Field(ge=0)
+    active_ms: int = Field(ge=0)
+
+
+class AgentResume(Wire):
+    state: AgentState
+    usage: AgentUsage
+    step_index: int = Field(ge=0)
+
+
+class AgentRunRequest(Wire):
+    agent: Literal["careerCoach"]
+    input: AgentInput
+    tools: list[AgentTool] = Field(max_length=32)
+    budget: AgentBudget
+    chain: list[Provider] = Field(min_length=1, max_length=3)
+    run_id: Annotated[str, StringConstraints(min_length=1, max_length=128)]
+    callback_token: Annotated[str, StringConstraints(min_length=1, max_length=2048)]
+    allow_writes: bool = False
+    resume: AgentResume | None = None
+
+    @model_validator(mode="after")
+    def _distinct(self) -> AgentRunRequest:
+        if len(set(self.chain)) != len(self.chain):
+            raise ValueError("chain lists a provider twice")
+        return self
