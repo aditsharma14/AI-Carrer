@@ -11,7 +11,7 @@ lines with a `requestId`, so one request can be followed end to end with
 1. **Is it up?** `npm run check:deployment -- <api-url> <web-url>` (in `backend/`).
    It names what is broken: liveness, readiness (and which dependency), headers, CORS.
 2. **What changed?** Last deploy time, last config change. Most incidents are a change.
-   Roll back first, investigate after (`docs/DEPLOYMENT.md`, section 8).
+   Roll back first, investigate after (`docs/DEPLOYMENT.md`, section 9).
 3. **Which layer?** `/ready` failing means a dependency (MongoDB or Redis). `/ready`
    fine but errors high means the app or the AI provider. Latency high with CPU low means
    waiting on something external.

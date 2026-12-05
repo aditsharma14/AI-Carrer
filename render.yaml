@@ -1,40 +1,70 @@
-# Render Blueprint: creates the API, the queue worker and the web app, plus Redis,
-# from this repository. In the Render dashboard: New > Blueprint > pick the repo.
+# Render Blueprint for the PUBLIC DEMO on free resources only (docs/DEPLOYMENT.md explains every value).
+#   web service  ai-career-api        Node API, the queue worker runs INSIDE it (RUN_WORKER_IN_API), free plan
+#   web service  ai-career-ai-service Python AI service, free plan; no API flag points at it until you turn one on
+#   static site  ai-career-web        the React app; /api/* is proxied to the API so the browser sees ONE origin
+#   keyvalue     ai-career-redis      BullMQ queues, cache and rate-limit counters, free plan
 #
-# NOT validated against Render's schema from this machine (no Render account or
-# CLI here). Validate it first with `render blueprints validate` or by creating
-# the Blueprint in the dashboard, which reports any error before spending
-# anything. docs/DEPLOYMENT.md explains every value and the manual alternative.
+# NOT validated against Render's schema from this machine (no Render account or CLI here). Syntax was checked against
+# Render's Blueprint documentation only. Creating the Blueprint in the dashboard reports schema errors before anything
+# is created; `render blueprints validate` does the same offline.
 #
-# Values marked `sync: false` are secrets you type into the dashboard; they are
-# deliberately NOT in this file.
+# - Every secret is `sync: false`: YOU type it in the dashboard. No secret value is in this file, and none is generated
+#   here, so you know every value and can rotate it (docs/DEPLOYMENT.md, "Rotating secrets").
+# - autoDeployTrigger is `off` on every service: nothing deploys on a push; you press "Manual Deploy".
+# - Every AI_SERVICE_* flag is "false": the demo runs the JavaScript paths. They are turned on only for measurement runs.
+# - UNVERIFIED until the first deploy: the `/api/*` proxy rule below. Render's docs say a rewrite destination may be a
+#   full public URL but do not say whether methods, bodies, Set-Cookie and the client IP survive. docs/DEPLOYMENT.md
+#   section 4 has the first-deploy check; if it fails STOP, do not switch to SameSite=None without deciding.
+previews:
+  generation: off
+
 services:
+  # ------------------------------------------------------------------ Key Value (Redis)
+  # Free: 25 MB, may restart and lose data (queued jobs included). maxmemory-policy noeviction so BullMQ is never evicted.
+  - type: keyvalue
+    name: ai-career-redis
+    plan: free
+    region: oregon
+    maxmemoryPolicy: noeviction
+    ipAllowList: [] # private network only: nothing on the public internet can connect
+
   # ------------------------------------------------------------------ API
   - type: web
     name: ai-career-api
     runtime: docker
+    plan: free # spins down after 15 min idle (about a minute to wake); 512 MB, 0.1 CPU; no disk
+    region: oregon
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
-    healthCheckPath: /ready
+    healthCheckPath: /health # liveness only; /ready also needs Mongo and Redis, which can be asleep or restarting
+    autoDeployTrigger: "off"
     envVars:
       - key: NODE_ENV
         value: production
-      - key: TRUST_PROXY # Render's load balancer is one proxy in front of the app
+      - key: TRUST_PROXY # Render's load balancer is one proxy. See docs/DEPLOYMENT.md on the client IP behind the web proxy
         value: "1"
-      - key: MONGODB_URI # MongoDB Atlas connection string
+      - key: RUN_WORKER_IN_API # the BullMQ workers and the sweeper start inside this process (no paid worker service)
+        value: "true"
+      - key: AI_QUEUE_CONCURRENCY # low: 0.1 CPU, 512 MB and provider rate limits
+        value: "2"
+      - key: MONGODB_URI # Atlas connection string for a dedicated least-privilege user
         sync: false
       - key: JWT_ACCESS_SECRET
-        generateValue: true
+        sync: false
       - key: JWT_REFRESH_SECRET
-        generateValue: true
+        sync: false
+      - key: METRICS_TOKEN # bearer token for /metrics; the endpoint answers 404 in production without it
+        sync: false
       - key: REDIS_HOST
         fromService: { type: keyvalue, name: ai-career-redis, property: host }
       - key: REDIS_PORT
         fromService: { type: keyvalue, name: ai-career-redis, property: port }
-      - key: CLIENT_ORIGIN # the web app's URL, exactly (cookies and CORS depend on it)
+      - key: RATE_LIMIT_STORE
+        value: redis
+      - key: CLIENT_ORIGIN # the static site's URL exactly, https://..., no trailing slash
         sync: false
-      - key: COOKIE_SAMESITE # none when the web app and API are on different sites
-        value: none
+      - key: COOKIE_SAMESITE # same-origin through the web proxy, so lax. UNVERIFIED until the first deploy
+        value: lax
       - key: AI_PROVIDER
         value: groq
       - key: GROQ_API_KEY
@@ -45,86 +75,86 @@ services:
         sync: false
       - key: AI_FALLBACK_PROVIDERS
         value: huggingface
-      - key: METRICS_TOKEN
-        generateValue: true
+      # The AI service. URL and secret are present so a measurement run only has to flip a flag; every flag is off.
+      - key: AI_SERVICE_URL # the AI service's https://...onrender.com URL
+        sync: false
+      - key: AI_SERVICE_SECRET # the same value as on the AI service
+        sync: false
+      - key: AI_SERVICE_TIMEOUT_MS
+        value: "5000" # free instances answer slowly; the JavaScript fallback still covers a timeout
+      - key: AI_SERVICE_MATCH
+        value: "false"
+      - key: AI_SERVICE_RETRIEVAL
+        value: "false"
+      - key: AI_SERVICE_LLM
+        value: "false"
+      - key: AI_SERVICE_PARSE
+        value: "false"
+      - key: AI_SERVICE_COACH
+        value: "false"
+      - key: AI_SERVICE_AGENT
+        value: "false"
 
-  # --------------------------------------------------------------- worker
-  # The same image as the API, started as the queue worker. It has no HTTP port.
-  - type: worker
-    name: ai-career-worker
+  # ------------------------------------------------------------------ AI service (Python, stateless, never touches MongoDB)
+  - type: web
+    name: ai-career-ai-service
     runtime: docker
-    dockerfilePath: ./backend/Dockerfile
-    dockerContext: ./backend
-    dockerCommand: node src/worker.js
+    plan: free
+    region: oregon
+    dockerfilePath: ./ai_service/Dockerfile
+    dockerContext: ./ai_service
+    healthCheckPath: /ready
+    autoDeployTrigger: "off"
     envVars:
-      - key: NODE_ENV
-        value: production
-      - key: MONGODB_URI
+      - key: WEB_CONCURRENCY # ONE process with threads: chat is I/O-bound and the circuit breakers are per process
+        value: "1"
+      - key: AI_SERVICE_SECRET # the same value as on the API
         sync: false
-      - key: REDIS_HOST
-        fromService: { type: keyvalue, name: ai-career-redis, property: host }
-      - key: REDIS_PORT
-        fromService: { type: keyvalue, name: ai-career-redis, property: port }
-      # The worker verifies and signs nothing, but config/env.js requires these at boot.
-      - key: JWT_ACCESS_SECRET
-        sync: false
-      - key: JWT_REFRESH_SECRET
+      - key: AI_NODE_CALLBACK_URL # the API's public https://...onrender.com URL (agent tools call back into it)
         sync: false
       - key: AI_PROVIDER
         value: groq
-      - key: GROQ_API_KEY
+      - key: GROQ_API_KEY # provider keys belong to THIS service; the API never sends one
         sync: false
-      - key: EMBEDDING_PROVIDER
-        value: huggingface
       - key: HF_TOKEN
         sync: false
-      - key: AI_FALLBACK_PROVIDERS
-        value: huggingface
 
-  # ------------------------------------------------------------------ AI service (NOT deployed: placeholder only)
-  # ADR 0013. Deployment of the Python AI service is out of scope for now, so this block stays commented out. It records which
-  # variables the service needs when it is deployed. Every secret is `sync: false` (typed in the dashboard), never a value here.
-  # The provider keys belong to THIS service; the API never sends one. Run it as ONE worker process with threads
-  # (WEB_CONCURRENCY=1): chat calls are I/O-bound and the circuit breakers are per process.
-  #
-  # - type: web
-  #   name: ai-career-ai-service
-  #   runtime: docker
-  #   dockerfilePath: ./ai_service/Dockerfile
-  #   dockerContext: ./ai_service
-  #   healthCheckPath: /ready
-  #   envVars:
-  #     - key: WEB_CONCURRENCY
-  #       value: "1"
-  #     - key: AI_SERVICE_SECRET # the same value as on the API
-  #       sync: false
-  #     - key: AI_PROVIDER
-  #       value: groq
-  #     - key: GROQ_API_KEY
-  #       sync: false
-  #     - key: HF_TOKEN
-  #       sync: false
-  #     - key: OLLAMA_BASE_URL
-  #       sync: false
-
-  # ------------------------------------------------------------------ web
+  # ------------------------------------------------------------------ web (static site)
   - type: web
     name: ai-career-web
     runtime: static
+    region: oregon
     buildCommand: cd frontend && npm ci && npm run build
     staticPublishPath: ./frontend/dist
+    autoDeployTrigger: "off"
     envVars:
-      - key: VITE_API_URL # baked in at BUILD time; include /api/v1
-        sync: false
+      - key: VITE_API_URL # baked in at BUILD time. A relative path = same origin as the site, via the /api/* rule below
+        value: /api/v1
+    # Same security headers as frontend/security-headers.conf, for a same-origin API (connect-src 'self').
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=(), payment=()
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    # Rules match in order: the API proxy MUST come before the single-page-app catch-all.
     routes:
-      # Single-page app: any path that is not a file is a client-side route.
+      - type: rewrite # UNVERIFIED (see the header). Edit the host if Render gave the API a different URL (a name suffix)
+        source: /api/*
+        destination: https://ai-career-api.onrender.com/api/*
       - type: rewrite
         source: /*
         destination: /index.html
-
-# ---------------------------------------------------------------- Redis
-keyvalues:
-  - name: ai-career-redis
-    plan: free
-    ipAllowList: [] # private network only: nothing on the public internet can connect
-    maxmemoryPolicy: noeviction # BullMQ must never have queued jobs evicted

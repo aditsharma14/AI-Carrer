@@ -1,158 +1,233 @@
 # Deployment guide
 
-How to run AI-Carrer in production. Everything here is prepared in the repository;
-the steps that need **your own accounts and secrets** are marked **(you)**, because
-they cannot be done from code.
+How to run AI-Carrer as a **public demo on free resources** (Render + MongoDB Atlas), and what changes for a
+real production setup. Everything is prepared in the repository; steps that need **your own accounts, secrets or a
+click** are marked **(you)**. No secret is ever committed or sent to anyone but its service: you type each one in
+the host's dashboard.
 
-## What gets deployed
+> **This is a demo environment.** Synthetic data only. Uploaded resumes are sent to third-party AI providers
+> (Groq, Hugging Face). Do not upload real personal data. Nothing here has been load-tested or measured yet; see
+> "What is not proven".
+
+## 1. What gets deployed
 
 ```
-                     ┌──────────────┐        ┌────────────────────┐
-   browser ────────► │  web (static)│        │  MongoDB Atlas     │
-      │              └──────────────┘        └─────────▲──────────┘
-      │ HTTPS + cookie                                  │
-      └─────────────► ┌──────────┐  jobs  ┌──────────┐  │
-                      │   API    │───────►│  Redis   │  │
-                      │ (Express)│        └────▲─────┘  │
-                      └────┬─────┘             │ jobs   │
-                           │             ┌─────┴────┐   │
-                           └────────────►│  worker  │───┘
-                              Groq / HF  │ (BullMQ) │
-                                         └──────────┘
+ browser ──HTTPS──► ai-career-web (Render static site)
+                       │  /api/*  proxied (same origin for the browser)   <- UNVERIFIED, see section 5
+                       ▼
+                  ai-career-api (Render free web service, Docker)
+                   ├─ Express API
+                   ├─ BullMQ workers + sweeper IN THE SAME PROCESS (RUN_WORKER_IN_API=true)
+                   ├──► MongoDB Atlas (free M0)
+                   ├──► ai-career-redis (Render free Key Value, private network)
+                   └──► Groq / Hugging Face (hosted APIs)
+                  ai-career-ai-service (Render free web service, Docker, Python)
+                       reached only when an AI_SERVICE_* flag is on (all OFF in the demo)
 ```
 
-| Part | What it is | Scales by |
+| Part | Render type and plan | Why |
 | --- | --- | --- |
-| **API** | `node src/server.js`, stateless | more instances (see "Before running more than one API instance") |
-| **Worker** | same image, `node src/worker.js`, no HTTP port | more instances; lower AI-queue concurrency if providers rate-limit you |
-| **Web** | static files built by Vite (`VITE_API_URL` is baked in at build time) | CDN |
-| **MongoDB** | managed (Atlas) | tier / replica set |
-| **Redis** | managed, **persistence on and no eviction**: BullMQ stores queued jobs here | tier |
-| **AI** | Groq for chat, Hugging Face for embeddings (hosted APIs) | provider limits |
+| API + worker | web service, **free** | `type: worker` is not free, so the workers run inside the API |
+| AI service | web service, **free** | stateless Flask; no flag points at it in the demo |
+| Web | static site | free |
+| Redis | Key Value, **free** | queues, cache, rate-limit counters |
+| MongoDB | Atlas **M0** (outside Render) | free |
 
-## 1. Accounts you need (you)
+No paid resource is used. If a free tier cannot satisfy something below, the answer is to stop and decide, not to
+upgrade silently.
 
-| Service | Used for | Note |
+## 2. Limits of the free setup (read these before relying on it)
+
+**Render free web services** (from Render's documentation, checked while preparing this file; they change):
+spin down after 15 minutes without traffic and take about a minute to wake (the first request after idle is
+slow, and a health check may see a timeout); 512 MB RAM and 0.1 CPU; no persistent disk; no fixed outbound IPs;
+750 free instance hours per month across free services in the workspace.
+
+**The worker sleeps with the API.** The BullMQ workers run in the API process. While the API is asleep nothing is
+processed. A resume uploaded just before the API sleeps is processed when it wakes. If the process restarts, a job
+that was running is retried by BullMQ and the **sweeper** (`backend/src/queue/sweeper.js`, every 60 s) re-enqueues
+any AI job still `queued` after 5 minutes with no queue entry. That recovery is covered by
+`backend/test/integration/sweeper.test.js` and, for the in-API start, by
+`backend/test/integration/backgroundWorkers.test.js` (both need Redis and run in CI only).
+
+**Key Value restarts can drop queued jobs.** The free Key Value instance is not persistent (25 MB, 50
+connections; it may restart and lose its data). Queued jobs, cached values and rate-limit counters can vanish.
+Jobs whose database record is still `queued` are recovered by the sweeper; a job lost between "removed from the
+queue" and "database updated" is not. Resumes can be re-uploaded; nothing is only in Redis.
+
+**MongoDB Atlas free (M0)**, from Atlas's own free-cluster page: 0.5 GB storage; 500 connections; **100
+operations per second** (excess operations are queued and throttled); 10 GB data in and 10 GB out per rolling 7
+days (throttled beyond that); the cluster is paused after 30 days with no connections; one free cluster per
+project; no private endpoints or VPC peering. The page does not state whether multi-document transactions work on
+M0; the smoke script in Step 2 of the deployment task proves it by registering a user, which uses one. Vector
+retrieval is computed in the application (exact cosine, `docs/TECHNICAL_DEBT.md` TD-37), so no Atlas Vector Search
+is needed.
+
+**Consequence for measurements:** the 100 ops/s ceiling is shared by everything, so load tests stay at low
+concurrency and the results document says so.
+
+## 3. Atlas network exposure (0.0.0.0/0) and how it is reduced
+
+Free Render services have no fixed outbound IPs, and Atlas M0 has no private networking, so the only way for the API
+to reach Atlas is to allow `0.0.0.0/0` in Atlas "Network Access". That makes the database port reachable from the
+whole internet; only credentials and TLS stand in the way. Mitigations (all **(you)**, in Atlas):
+
+1. A **dedicated database user** for this app with the `readWrite` role on this one database only, never an Atlas
+   admin or `atlasAdmin` user.
+2. A **long random password you generate and type yourself** in Atlas, then paste into `MONGODB_URI` in the Render
+   dashboard. Use 32+ random characters; URL-encode special characters in the URI.
+3. **TLS only**: use the `mongodb+srv://` string (TLS is on by default on Atlas).
+4. **A cluster with nothing else in it**: no other databases, no real data. If it is ever exposed, the loss is
+   synthetic data.
+5. Remove `0.0.0.0/0` and tighten to real IPs the moment the app moves to a host with a fixed egress IP.
+
+## 4. Deploy, step by step
+
+1. **(you)** Create accounts: Render, MongoDB Atlas (free M0 cluster, project dedicated to this app), Groq key
+   (console.groq.com/keys), Hugging Face token (permission "Make calls to Inference Providers").
+2. **(you)** Atlas: create the database user and Network Access entry described in section 3. Copy the connection
+   string.
+3. **(you)** Render: **New > Blueprint**, pick this repository. Render reads [`render.yaml`](../render.yaml) and
+   shows what it will create: four free resources (Key Value, API, AI service, static site). The Blueprint was
+   written without Render's validator; if the dashboard names a schema error, fix that line and continue.
+4. **(you)** When asked for secrets (`sync: false`), fill in the checklist in section 6. For values that depend on
+   URLs Render assigns (`CLIENT_ORIGIN`, `AI_SERVICE_URL`, `AI_NODE_CALLBACK_URL`), enter a placeholder, then
+   correct them after the first deploy.
+5. After the first deploy, note each service's real `https://...onrender.com` URL. **The URLs may carry a suffix**
+   (for example `ai-career-api-x1y2.onrender.com`) if the name was taken. Then:
+   - edit the `/api/*` rewrite `destination` in `render.yaml` (and push) if the API's host differs from
+     `ai-career-api.onrender.com`;
+   - set `CLIENT_ORIGIN` on the API to the static site's URL (exact, `https://`, no trailing slash);
+   - set `AI_SERVICE_URL` (API) and `AI_NODE_CALLBACK_URL` (AI service).
+   - Press **Manual Deploy** on the changed services. Auto-deploy is off on all of them, deliberately.
+6. Run the first-deploy check (section 5), then the verification script (section 8).
+
+## 5. The same-origin `/api/*` proxy: UNVERIFIED, with a stop rule
+
+The refresh-token cookie is `httpOnly` and is sent only when the request is same-site with the page. `*.onrender.com`
+sites count as different sites from each other, so a static site on one subdomain and an API on another would need
+`COOKIE_SAMESITE=none`, which some browsers block as a third-party cookie. The Blueprint therefore routes
+`/api/*` through the static site (`VITE_API_URL=/api/v1`, `COOKIE_SAMESITE=lax`), so the browser only talks to one
+origin.
+
+Render's documentation says a rewrite destination can be a full public URL. It does **not** say whether HTTP
+methods other than GET, request bodies, cookies (`Set-Cookie` on the way back), `Authorization` headers, the
+client IP or long responses survive. That can only be established by deploying. **First-deploy check**, in the
+browser at the static site's URL, with the network tab open:
+
+1. `POST /api/v1/auth/register` returns JSON from the API (not the SPA's HTML), status 201.
+2. The response has `Set-Cookie` for the refresh token, and a following `POST /api/v1/auth/refresh` succeeds
+   without logging in again.
+3. A resume upload (multipart POST) reaches the API.
+
+**If any of them fails: STOP.** Do not switch to `COOKIE_SAMESITE=none` or a custom domain on your own. Tell the
+project owner what failed; the options are a bought domain with `api.` and `app.` under it (cleanest), or
+`SameSite=None` with its browser caveats.
+
+**Client IP behind the proxy.** `TRUST_PROXY=1` trusts one hop. Behind Render's load balancer that is the client.
+Behind a static-site proxy in front of it, the API may see the proxy's address for everyone, so the per-IP rate
+limit would count all users together. Check it once (section 8 prints rate-limit headers; a second browser on
+another network must not share the first one's remaining count). If they are shared, the rate limit protects the
+demo as one bucket, which is acceptable for a demo but must be written down in the results.
+
+## 6. Variable checklist (which variable goes in which service)
+
+Set in the Render dashboard. **S** = secret you type; **auto** = set by the Blueprint (shown for completeness).
+
+**ai-career-api**
+
+| Variable | How | Value |
 | --- | --- | --- |
-| **GitHub** | source, CI, container images | already set up |
-| **MongoDB Atlas** | database | create a cluster and a database user; allow your hosts' IPs (or `0.0.0.0/0` while testing, then tighten) |
-| **Hosting** | API, worker, web | Render has a blueprint in this repo ([`render.yaml`](../render.yaml)); any container host works (see section 4) |
-| **Redis** | queues and cache | Render Key Value (in the blueprint), Upstash, or ElastiCache. If it requires TLS set `REDIS_TLS=true` |
-| **Groq** | chat model | key at console.groq.com/keys |
-| **Hugging Face** | embeddings | token with the "Make calls to Inference Providers" permission |
-| **SMTP service** *(optional)* | invitation emails | Resend, SES, Postmark or Mailgun; without it emails are logged, not sent |
+| `MONGODB_URI` | S | Atlas string for the dedicated user (section 3) |
+| `JWT_ACCESS_SECRET` | S | random 48+ chars (`openssl rand -base64 48`), different from the next |
+| `JWT_REFRESH_SECRET` | S | random 48+ chars |
+| `METRICS_TOKEN` | S | random; `/metrics` answers 404 in production without it |
+| `CLIENT_ORIGIN` | S | static site URL, exact |
+| `GROQ_API_KEY` | S | Groq key |
+| `HF_TOKEN` | S | Hugging Face token |
+| `AI_SERVICE_URL` | S | AI service URL (used only when a flag is on) |
+| `AI_SERVICE_SECRET` | S | random; **identical** on the AI service |
+| `NODE_ENV=production`, `TRUST_PROXY=1`, `RUN_WORKER_IN_API=true`, `AI_QUEUE_CONCURRENCY=2`, `RATE_LIMIT_STORE=redis`, `COOKIE_SAMESITE=lax`, `AI_PROVIDER=groq`, `EMBEDDING_PROVIDER=huggingface`, `AI_FALLBACK_PROVIDERS=huggingface`, `AI_SERVICE_TIMEOUT_MS=5000` | auto | |
+| `REDIS_HOST`, `REDIS_PORT` | auto | from the Key Value service |
+| `AI_SERVICE_MATCH`, `_RETRIEVAL`, `_LLM`, `_PARSE`, `_COACH`, `_AGENT` | auto | all `false` |
 
-Free tiers and limits change often. Check each provider's current limits before
-relying on them; in particular, background workers are not offered on every free plan.
+**ai-career-ai-service**
 
-## 2. Configuration reference
-
-Set these on the **API**. The **worker** needs the same database, Redis, JWT and AI values.
-
-| Variable | Required | Value |
+| Variable | How | Value |
 | --- | --- | --- |
-| `NODE_ENV` | yes | `production` (turns on Secure cookies and disables `/metrics` unless a token is set) |
-| `MONGODB_URI` | yes | Atlas connection string |
-| `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | yes | two different random strings: `openssl rand -base64 48` |
-| `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` | yes | from your Redis provider; `REDIS_TLS=true` if it needs encryption |
-| `CLIENT_ORIGIN` | yes | the web app's exact URL, e.g. `https://app.example.com` (CORS and cookies depend on it) |
-| `TRUST_PROXY` | **yes, behind a host** | `1` behind one load balancer. If it is left at `0`, every user shares one rate limit |
-| `COOKIE_SAMESITE` | see section 3 | `lax` (default) or `none` |
-| `AI_PROVIDER`, `GROQ_API_KEY` | yes for real AI | `groq` and your key. `stub` runs with canned answers and meaningless match scores |
-| `EMBEDDING_PROVIDER`, `HF_TOKEN` | yes for real AI | `huggingface` and your token |
-| `AI_FALLBACK_PROVIDERS` | recommended | `huggingface`: used when Groq is down or rate-limiting you |
-| `AI_PRICING` | optional | `{"groq":{"in":0.59,"out":0.79}}` USD per million tokens, to report estimated spend |
-| `METRICS_TOKEN` | optional | bearer token for `GET /metrics`; the endpoint is off in production without it |
-| `EMAIL_PROVIDER`, `SMTP_URL`, `EMAIL_FROM` | optional | `smtp` plus an SMTP URL to really send email |
-| `LOG_LEVEL` | optional | `warn` hides routine info lines; the default prints everything |
+| `AI_SERVICE_SECRET` | S | same as the API |
+| `AI_NODE_CALLBACK_URL` | S | the API's public URL, no trailing slash |
+| `GROQ_API_KEY`, `HF_TOKEN` | S | the provider keys live on this service too (it calls the providers) |
+| `WEB_CONCURRENCY=1`, `AI_PROVIDER=groq` | auto | |
 
-Never put secrets in the repository. `.env` files are git-ignored; use your host's secret store.
+**ai-career-web** (build-time): `VITE_API_URL=/api/v1` (auto). Nothing secret.
 
-## 3. Domains and cookies (read this before going live)
+The startup log of the API prints one `features enabled` line (names only, never values) and a
+`production config notice` for risky settings (proxy trust off, in-memory rate limit, stub provider, log-only
+email). Read it after every deploy.
 
-Sign-in uses a `httpOnly` refresh-token cookie. Browsers only send it when the
-request is **same-site** with the page, so the domain layout decides what works:
+## 7. The AI service is OFF in the demo
 
-| Layout | Example | Setting |
-| --- | --- | --- |
-| **Same parent domain** (recommended) | `app.example.com` + `api.example.com` | `COOKIE_SAMESITE=lax` |
-| **Different sites** | `my-web.onrender.com` + `my-api.onrender.com` | `COOKIE_SAMESITE=none` (HTTPS only) |
+All `AI_SERVICE_*` flags are `false`: every capability runs its JavaScript path. They are enabled only for a
+measurement run:
 
-Hosts' shared domains such as `onrender.com` count as different sites for every
-customer, so the second layout needs `none`. Buying a domain and putting both
-under it is cleaner and avoids third-party-cookie blocking in some browsers.
+1. **Warm up**: the free AI service sleeps. Call `GET <ai-service>/ready` and one capability call first, and record
+   the warm-up in the results.
+2. Set one flag (for example `AI_SERVICE_MATCH=true`) on the API and redeploy; run the measurement.
+3. **To turn the AI service off again**: set every `AI_SERVICE_*` flag back to `false` (or just clear
+   `AI_SERVICE_URL`) and redeploy the API. Capabilities fall back to JavaScript on their own if the service is slow
+   or down, so a stopped AI service never breaks the product.
 
-`CLIENT_ORIGIN` must equal the web origin exactly (scheme, host, no trailing slash).
-
-## 4. Deploy
-
-### Option A: Render Blueprint
-
-1. **(you)** Create the accounts above, a MongoDB Atlas database, and a Groq key and Hugging Face token.
-2. **(you)** In Render: **New > Blueprint**, select this repository. It reads
-   [`render.yaml`](../render.yaml) and creates the API, the worker, the web app and Redis.
-3. **(you)** When prompted, fill in the values marked as secrets: `MONGODB_URI`,
-   `CLIENT_ORIGIN`, `GROQ_API_KEY`, `HF_TOKEN`, and `VITE_API_URL`
-   (`https://<your-api>/api/v1`). Copy the generated `JWT_*` secrets to the worker.
-4. After the first deploy, set `CLIENT_ORIGIN` to the web app's real URL and redeploy the API.
-5. Run the verification script (section 5).
-
-The blueprint was written without access to Render's validator; the dashboard reports
-any schema error before creating anything, so fix what it names and continue.
-
-### Option B: any container host (Fly.io, Railway, Cloud Run, ECS, a VM)
-
-Release images are built by GitHub Actions ([`release.yml`](../.github/workflows/release.yml)):
-
-```bash
-git tag v0.1.0 && git push origin v0.1.0     # builds and publishes the images
-```
-
-They are published to `ghcr.io/<owner>/ai-career-api` (used for the API **and** the
-worker) and `ghcr.io/<owner>/ai-career-web`. Run the API image as is, the worker image
-with the command `node src/worker.js`, and give both the variables from section 2.
-The API listens on `PORT` (default 4000) and exposes `/health` (liveness) and
-`/ready` (readiness) for your platform's health checks.
-
-Or locally with the whole stack: `docker compose up --build`.
-
-## 5. Verify the deployment
+## 8. Verify the deployment
 
 ```bash
 cd backend
-npm run check:deployment -- https://api.example.com https://app.example.com
+npm run check:deployment -- https://<api-host> https://<web-host>
 ```
 
-It checks liveness and readiness, HTTPS, security headers, that unknown routes return
-a clean JSON 404, that protected routes refuse anonymous requests, that `/metrics`
-is not public, that CORS rejects other origins, and that the web app and its deep
-links load. Fix anything it reports before sending real users.
+It checks liveness and readiness, HTTPS, security headers, clean JSON 404s, that protected routes refuse anonymous
+requests, that `/metrics` is not public, that CORS rejects other origins, and that the web app and its deep links
+load. Then, by hand: sign up, upload a synthetic resume, confirm it parses (this exercises the queue, the worker,
+the AI provider and the database). The first request after idle takes about a minute; that is the free plan, not a
+failure.
 
-Then, by hand: sign up, upload a PDF resume, confirm it parses (this exercises the
-queue, the worker, the AI provider and the database), and read
-[`RUNBOOK.md`](RUNBOOK.md) so you know what to do when something fails.
+## 9. Rolling back
 
-## 6. Before running more than one API instance
+- **Code:** in Render, open the service > **Events** and redeploy the previous successful deploy; or `git revert`
+  the commit and press Manual Deploy. Auto-deploy is off, so a bad push does nothing until you deploy.
+- **Config:** each environment variable change is its own deploy; set the old value back.
+- **Database:** schema changes are not migrated automatically, so keep them backward compatible (add fields with
+  defaults; never repurpose or drop them in the same release).
 
-Two things are per-process today:
+## 10. Rotating secrets (all **(you)**, in the dashboards)
 
-- **Rate-limit counters live in memory.** With N instances each client effectively
-  gets N times the limit, and the 20-per-15-minutes login limit becomes weaker.
-  A Redis-backed store (`rate-limit-redis`) is the fix; until then run a single API instance.
-- **Refresh tokens: one session per user.** Signing in on a second device signs out the first.
+| Secret | How to rotate | Effect |
+| --- | --- | --- |
+| `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | set new random values on the API, deploy | everyone is signed out |
+| `AI_SERVICE_SECRET` | set the **same** new value on the API and the AI service, deploy both | calls fail (and fall back to JavaScript) between the two deploys |
+| `METRICS_TOKEN` | set a new value, deploy | old bearer token stops working |
+| Atlas password | change it in Atlas, update `MONGODB_URI`, deploy the API | brief outage; the API reconnects |
+| `GROQ_API_KEY`, `HF_TOKEN` | create a new key at the provider, set it on the API **and** the AI service, deploy, then revoke the old key | none if done in that order |
 
-## 7. Backups and recovery
+Never paste a secret into an issue, a chat or the repository. If one leaks, rotate it first.
 
-- **MongoDB:** enable Atlas backups (continuous or scheduled snapshots). A backup you have
-  never restored is a hope, not a backup: restore one into a scratch cluster and run
-  `check:deployment` against it before you rely on it.
-- **Redis:** holds queued jobs and cache only. Keep persistence on, but a loss costs
-  at most in-flight jobs (uploaded resumes can be re-uploaded); nothing is only in Redis.
-- **Secrets:** keep `JWT_*` in your host's secret store. Rotating them signs everyone out.
+## 11. What is not proven
 
-## 8. Rolling back
+- The Blueprint has not been validated by Render and has never been deployed.
+- The `/api/*` proxy (section 5) and the client-IP behaviour behind it are unverified.
+- Atlas M0 transaction support is not stated by Atlas's page; it is proven (or not) by the first signup.
+- No latency, throughput or capacity number exists for the deployed system. None may be quoted until the
+  measurement step produces `docs/DEPLOYED_RESULTS.md` from raw JSON in `docs/measurements/`.
 
-- **Render / most hosts:** redeploy the previous successful deploy from the dashboard.
-- **Containers:** deploy the previous tag (`ghcr.io/<owner>/ai-career-api:v0.1.0`).
-- Database changes are not migrated automatically, so keep schema changes backward
-  compatible (add fields with defaults, never repurpose or drop them in the same release).
+## 12. Beyond the demo (a real production)
+
+- **Several API instances:** rate limits already live in Redis (`RATE_LIMIT_STORE=redis`), so they are shared.
+  Refresh tokens remain one session per user (a second device signs the first out).
+- **A separate worker:** the same image runs `node src/worker.js` (no HTTP port), with `RUN_WORKER_IN_API=false` on the
+  API. Needs a paid worker service or any container host.
+- **Persistent Redis and a fixed-IP host** remove the Key Value data-loss limit and the `0.0.0.0/0` Atlas rule.
+- **Backups:** enable Atlas backups and restore one into a scratch cluster before relying on it (M0 has none).
+- **Other hosts:** release images are built by [`release.yml`](../.github/workflows/release.yml)
+  (`git tag v0.1.0 && git push origin v0.1.0`) and published to `ghcr.io/<owner>/ai-career-api` and
+  `ghcr.io/<owner>/ai-career-web`. The API listens on `PORT` (default 4000) with `/health` and `/ready`. Or run
+  everything locally with `docker compose up --build`.
