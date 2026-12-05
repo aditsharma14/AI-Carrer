@@ -17,8 +17,7 @@ The reasons are the owner's direction and the maturity of the Python ecosystem f
    single call carries. Tenant filtering and authorization happen in Node **before** any call; a text or vector sent to the service was chosen by Node.
 2. **Strangler pattern, one capability at a time.** For each: (1) record golden inputs and outputs from the existing JavaScript, (2) implement it in Python,
    (3) prove parity against the goldens (exact for deterministic logic; a documented tolerance for scores), (4) switch Node to the service behind a per-capability
-   flag (`AI_SERVICE_MATCH`, `AI_SERVICE_RETRIEVAL`, ...), (5) keep the JavaScript path as the fallback until parity has been green on `main` for the group, then delete it
-   in its own commit. A capability with no JavaScript fallback answers **503 with a clear error** when the service is down.
+   flag (`AI_SERVICE_MATCH`, `AI_SERVICE_RETRIEVAL`, ...), (5) keep the JavaScript path as the permanent fallback (see "Decisions recorded after Group 1": it is not deleted). A capability with no JavaScript fallback answers **503 with a clear error** when the service is down.
 3. **Flask, not FastAPI.** The service is a few synchronous, CPU-bound or outbound-HTTP endpoints behind gunicorn workers; it needs no async framework and no automatic
    OpenAPI generation, because the contracts are written first (`ai_service/contracts/`, one JSON Schema per endpoint) and both sides test against the same files. Flask is
    smaller and the owner's stated choice. Pydantic validates requests and responses.
@@ -43,9 +42,29 @@ fallback; that is tested, not assumed.
 
 ## Rollback
 
-Per capability: turn its flag off (the JavaScript path serves it; deleted only after parity has been green on `main`). Whole service: unset `AI_SERVICE_URL`. Per group:
-`git revert` the group. Deleting a JavaScript implementation is its own commit so it can be reverted alone.
+Per capability: turn its flag off (the JavaScript path serves it). Whole service: unset `AI_SERVICE_URL`. Per group: `git revert` the group.
 
 ## Revisit when
 
 Parity or a tolerance cannot be met for a capability (keep it in JavaScript and record why); the service's latency or memory does not fit the host; or the owner's direction changes.
+
+## Decisions recorded after Group 1 (owner, 2026-12-05)
+
+**Graceful degradation: the JavaScript implementations are kept, permanently.** This replaces the earlier plan to delete a capability's JavaScript once its
+parity had been green on `main`. The JavaScript path is the fallback that lets the product work with the service down, slow, mis-keyed or refusing an input,
+so deleting it would turn every outage of the service into an outage of the feature. CI therefore keeps running the integration suite three ways, and all three
+must pass: with the flags off, with the flags on and the service up (the service must have served the calls), and with the flags on and the service down (the
+fallback must have served them, counted in `ai_service_degraded_total`). Capabilities that have no JavaScript path (none yet) answer `503 AI_SERVICE_UNAVAILABLE`.
+The cost is two implementations to maintain; the parity suite against goldens recorded from the JavaScript is what keeps them from drifting.
+
+**Calibration stays in Node.** Applying a fitted calibration is a few arithmetic operations on one number, called synchronously where a score is displayed; a
+network hop per displayed score would add latency and a failure mode for no benefit. The Python port (`ai_service/capabilities/calibration.py`) and its parity test
+remain, because the lab (notebook 02) fits calibrations and must apply them with the same arithmetic. There is no `/v1/match/calibrate` endpoint.
+
+**Embeddings: ONNX Runtime, not torch.** The real model is `sentence-transformers/all-MiniLM-L6-v2` at a pinned revision, run with ONNX Runtime and the
+`tokenizers` library, loaded lazily on the first `POST /v1/embed` so `/health` stays fast. PyTorch is not used: its CPU wheel is several hundred MB and slow to
+import, which on a free-tier host costs image size, cold start and memory for a model of 22M parameters. The default backend is the deterministic stub, which is what tests
+and the default CI jobs use, so CI never downloads a model; a manual/weekly workflow runs the real one. Node can use it as `EMBEDDING_PROVIDER=aiservice` (text in,
+vectors out, no fallback because vectors from two models must never be mixed in one index; the provider refuses a response from a model other than the configured one).
+What this costs in bytes and milliseconds, and how the ONNX and the earlier Ollama figures compare, is in `docs/EMBEDDING_MODELS.md`: measured, not assumed, and
+with no speed-up claimed for the boundary.
