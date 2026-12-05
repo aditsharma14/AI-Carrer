@@ -60,7 +60,13 @@ def test_unconfigured_secret_refuses_everything(client, app):
 def test_health_and_ready_are_open(client):
     assert client.get("/health").status_code == 200
     r = client.get("/ready")
-    assert r.status_code == 200 and r.get_json()["capabilities"] == ["match.skills", "match.scoreJobs", "retrieval.hybrid", "embed.texts"]
+    assert r.status_code == 200 and r.get_json()["capabilities"] == [
+        "match.skills",
+        "match.scoreJobs",
+        "retrieval.hybrid",
+        "embed.texts",
+        "llm.complete",
+    ]
 
 
 def test_oversized_body_is_refused_before_it_is_parsed(post):

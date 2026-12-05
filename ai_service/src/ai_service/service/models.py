@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from pydantic.alias_generators import to_camel
@@ -119,3 +119,36 @@ class EmbedResponse(Wire):
     model: str
     dimensions: int
     vectors: list[list[float]]
+
+
+# --- POST /v1/llm/complete ------------------------------------------------------------------------------------------
+Provider = Literal["groq", "huggingface", "ollama"]
+
+
+class LlmMessage(Wire):
+    role: Annotated[str, StringConstraints(max_length=20)]
+    content: Annotated[str, StringConstraints(max_length=1_000_000)]
+
+
+class LlmTool(Wire):
+    name: Annotated[str, StringConstraints(max_length=100)]
+    description: Annotated[str, StringConstraints(max_length=5000)] | None = None
+    parameters: dict[str, Any] | None = None
+
+
+class LlmRequest(Wire):
+    prompt_version: Annotated[str, StringConstraints(min_length=1, max_length=100)]
+    messages: list[LlmMessage] = Field(min_length=1, max_length=200)
+    chain: list[Provider] = Field(min_length=1, max_length=3)
+    structured: bool = False
+    output_schema: dict[str, Any] | None = Field(default=None, alias="schema")
+    tools: list[LlmTool] = Field(default_factory=list, max_length=32)
+    agent: bool = False
+
+    @model_validator(mode="after")
+    def _consistent(self) -> LlmRequest:
+        if len(set(self.chain)) != len(self.chain):
+            raise ValueError("chain lists a provider twice")
+        if self.structured and self.output_schema is None:
+            raise ValueError("structured output needs a schema")
+        return self

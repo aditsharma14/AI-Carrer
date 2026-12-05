@@ -30,7 +30,7 @@ ignore = ["UP038"]
 
 [tool.mypy]
 python_version = "3.11"
-files = ["src/ai_service/service", "src/ai_service/capabilities/embeddings", "tools"]
+files = ["src/ai_service/service", "src/ai_service/capabilities/embeddings", "src/ai_service/capabilities/llm", "tools"]
 strict = true
 plugins = ["pydantic.mypy"]
 # the two measurement scripts import the (not strictly typed) lab; the service and the CI tools are what the type check guards

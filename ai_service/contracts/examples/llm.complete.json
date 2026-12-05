@@ -1,0 +1,45 @@
+{
+ "endpoint": "POST /v1/llm/complete",
+ "requestSchema": "llm.complete.request.schema.json",
+ "responseSchema": "llm.complete.response.schema.json",
+ "reproducedBy": "tests/parity/test_llm_parity.py (provider calls need a scripted transport, so the shape is checked here and the behaviour against goldens recorded from the JavaScript)",
+ "cases": [
+  {
+   "name": "served by the first provider",
+   "request": {
+    "promptVersion": "interviewGenerator.v1",
+    "messages": [{ "role": "system", "content": "You write interview questions." }, { "role": "user", "content": "Role: backend engineer" }],
+    "chain": ["groq", "huggingface"],
+    "structured": true,
+    "schema": { "type": "object", "properties": { "questions": { "type": "array", "items": { "type": "string" } } }, "required": ["questions"] }
+   },
+   "response": {
+    "ok": true,
+    "content": { "questions": ["Describe an outage you debugged."] },
+    "provider": "groq",
+    "model": "llama-3.3-70b-versatile",
+    "tokensIn": 120,
+    "tokensOut": 30,
+    "attempts": 1,
+    "latencyMs": 412,
+    "tried": [{ "provider": "groq", "outcome": "served" }]
+   }
+  },
+  {
+   "name": "every provider failed",
+   "request": { "promptVersion": "free-text.v1", "messages": [{ "role": "user", "content": "hello" }], "chain": ["groq", "ollama"] },
+   "response": {
+    "ok": false,
+    "error": { "code": "http_error", "provider": "ollama", "message": "The provider answered with an error status." },
+    "terminal": false,
+    "tried": [{ "provider": "groq", "outcome": "timeout" }, { "provider": "ollama", "outcome": "http_error" }]
+   }
+  }
+ ],
+ "invalidRequests": [
+  { "name": "unknown provider in the chain", "request": { "promptVersion": "x", "messages": [{ "role": "user", "content": "hi" }], "chain": ["stub"] } },
+  { "name": "empty chain", "request": { "promptVersion": "x", "messages": [{ "role": "user", "content": "hi" }], "chain": [] } },
+  { "name": "no messages", "request": { "promptVersion": "x", "messages": [], "chain": ["groq"] } },
+  { "name": "an API key in the body is a field the contract does not have", "request": { "promptVersion": "x", "messages": [{ "role": "user", "content": "hi" }], "chain": ["groq"], "apiKey": "k" } }
+ ]
+}

@@ -56,6 +56,7 @@ describe('AI service contracts (shared with the Python tests)', () => {
         it(`valid example conforms and the JavaScript implementation reproduces it: ${c.name}`, async () => {
           expect(validate(requestSchema, c.request)).toEqual([]);
           expect(validate(responseSchema, c.response)).toEqual([]);
+          if (doc.reproducedBy) return; // provider-backed: scripted traces prove the behaviour (test/aiLlm*.test.js), the shape is proved here
           expect(JSON.parse(JSON.stringify(await local[doc.endpoint](c.request)))).toEqual(c.response);
         });
       }

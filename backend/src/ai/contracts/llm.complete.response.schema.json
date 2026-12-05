@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "llm.complete.response",
+  "title": "POST /v1/llm/complete response (HTTP 200 whether or not a provider served it; see `ok`)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ok", "tried"],
+  "properties": {
+    "ok": { "type": "boolean" },
+    "content": {},
+    "provider": { "type": "string" },
+    "model": { "type": "string" },
+    "tokensIn": { "type": "integer", "minimum": 0 },
+    "tokensOut": { "type": "integer", "minimum": 0 },
+    "attempts": { "type": "integer", "minimum": 1 },
+    "latencyMs": { "type": "integer", "minimum": 0 },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": { "code": { "type": "string" }, "provider": { "type": "string" }, "message": { "type": "string" } }
+    },
+    "terminal": { "type": "boolean" },
+    "tried": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["provider", "outcome"],
+        "properties": { "provider": { "type": "string" }, "outcome": { "type": "string" } }
+      }
+    }
+  }
+}

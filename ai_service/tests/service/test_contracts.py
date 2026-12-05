@@ -38,13 +38,15 @@ def _all_invalid() -> list[tuple[str, dict[str, Any]]]:
 
 
 def test_every_endpoint_has_an_example_file():
-    assert {f.stem for f in EXAMPLE_FILES} == {"match.skills", "match.scoreJobs", "retrieval.hybrid", "embed.texts"}
+    assert {f.stem for f in EXAMPLE_FILES} == {"match.skills", "match.scoreJobs", "retrieval.hybrid", "embed.texts", "llm.complete"}
 
 
 @pytest.mark.parametrize("name,ctx,case", _all_cases(), ids=lambda v: v if isinstance(v, str) else "")
 def test_examples_conform_and_the_service_reproduces_them(name, ctx, case, post):
     jsonschema.validate(case["request"], load_schema(ctx["requestSchema"]))
     jsonschema.validate(case["response"], load_schema(ctx["responseSchema"]))
+    if "reproducedBy" in ctx:  # a provider-backed endpoint: scripted traces in tests/parity prove the behaviour, the shape is proved here
+        return
     r = post(ctx["path"], case["request"])
     assert r.status_code == 200, r.get_data(as_text=True)[:300]
     jsonschema.validate(r.get_json(), load_schema(ctx["responseSchema"]))

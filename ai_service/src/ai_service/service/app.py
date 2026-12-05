@@ -5,25 +5,35 @@ from __future__ import annotations
 import re
 import time
 import uuid
+from collections.abc import Callable
+from typing import Any
 
+import httpx
 from flask import Flask, Response, g, request
 
 from ai_service.capabilities.embeddings import make_embedder
+from ai_service.capabilities.llm.chain import LlmChain
 from ai_service.service import auth, errors, logs
-from ai_service.service.blueprints import embed, health, match, retrieval
+from ai_service.service.blueprints import embed, health, llm, match, retrieval
 from ai_service.service.config import Settings
 
 OPEN_PATHS = {"/health", "/ready"}
 _REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
 
 
-def create_app(settings: Settings | None = None) -> Flask:
+def create_app(settings: Settings | None = None, *, http: httpx.Client | None = None, now_ms: Callable[[], float] | None = None) -> Flask:
+    """``http`` and ``now_ms`` are injection points for tests (a scripted transport and a fake clock); production uses the defaults."""
     cfg = settings or Settings.from_env()
     app = Flask("ai_service")
     app.config["SETTINGS"] = cfg
     app.config["EMBEDDER"] = make_embedder(cfg.embedding_backend)  # constructing it loads nothing: the model loads on first use
     app.config["MAX_CONTENT_LENGTH"] = cfg.max_body_bytes  # Werkzeug answers 413 before the body is buffered past the limit
     logs.configure(app.logger, cfg.log_level)
+
+    def observe(event: str, fields: dict[str, Any]) -> None:  # provider names and error codes only, never text
+        app.logger.warning(f"llm.{event}", extra={"fields": {"requestId": g.get("request_id"), **fields}})
+
+    app.config["LLM"] = LlmChain(cfg.llm, http or httpx.Client(), now_ms, observe)
     errors.register(app)
 
     @app.before_request
@@ -62,6 +72,7 @@ def create_app(settings: Settings | None = None) -> Flask:
     app.register_blueprint(match.bp)
     app.register_blueprint(retrieval.bp)
     app.register_blueprint(embed.bp)
+    app.register_blueprint(llm.bp)
     return app
 
 

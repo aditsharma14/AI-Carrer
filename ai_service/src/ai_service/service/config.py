@@ -5,6 +5,8 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 
+from ai_service.capabilities.llm.config import LlmSettings
+
 
 @dataclass(frozen=True)
 class Settings:
@@ -14,7 +16,10 @@ class Settings:
     service_version: str = "0.1.0"
     log_level: str = "INFO"
     embedding_backend: str = "stub"  # stub (default, no model) | onnx (real model, lazy)
-    capabilities: tuple[str, ...] = field(default_factory=lambda: ("match.skills", "match.scoreJobs", "retrieval.hybrid", "embed.texts"))
+    llm: LlmSettings = field(default_factory=LlmSettings.from_env)  # provider keys come from this process's environment only
+    capabilities: tuple[str, ...] = field(
+        default_factory=lambda: ("match.skills", "match.scoreJobs", "retrieval.hybrid", "embed.texts", "llm.complete")
+    )
 
     @classmethod
     def from_env(cls) -> Settings:

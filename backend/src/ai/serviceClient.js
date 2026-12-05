@@ -27,6 +27,7 @@ const CAPABILITIES = {
   'match.skills': { path: '/v1/match/skills', request: 'match.skills.request.schema.json', response: 'match.skills.response.schema.json' },
   'match.scoreJobs': { path: '/v1/match/score-jobs', request: 'match.scoreJobs.request.schema.json', response: 'match.scoreJobs.response.schema.json' },
   'embed.texts': { path: '/v1/embed', request: 'embed.texts.request.schema.json', response: 'embed.texts.response.schema.json', timeoutKey: 'embedTimeoutMs' },
+  'llm.complete': { path: '/v1/llm/complete', request: 'llm.complete.request.schema.json', response: 'llm.complete.response.schema.json' }, // the caller sets timeoutMs: a chain waits on providers
   'retrieval.hybrid': { path: '/v1/retrieval/hybrid', request: 'retrieval.hybrid.request.schema.json', response: 'retrieval.hybrid.response.schema.json' },
 };
 
@@ -58,7 +59,7 @@ function createServiceClient({ config = env.aiService, fetchImpl = (...a) => fet
   const enabled = () => Boolean(config.url && config.secret);
 
   // Call one capability. Resolves to the validated response body or throws AiServiceError.
-  async function invoke(capability, payload, { requestId = currentRequestId(), check } = {}) {
+  async function invoke(capability, payload, { requestId = currentRequestId(), check, timeoutMs: timeoutOverride } = {}) {
     const spec = CAPABILITIES[capability];
     if (!spec) throw new Error(`unknown AI service capability: ${capability}`); // a programming error, not a runtime degradation
     if (!enabled()) throw new AiServiceError('not_configured', 'AI service URL or secret is not set');
@@ -75,7 +76,7 @@ function createServiceClient({ config = env.aiService, fetchImpl = (...a) => fet
       metrics.observeAiService({ capability, outcome: 'breaker_open' });
       throw new AiServiceError('breaker_open', 'AI service circuit breaker is open');
     }
-    const timeoutMs = (spec.timeoutKey && config[spec.timeoutKey]) || config.timeoutMs;
+    const timeoutMs = timeoutOverride || (spec.timeoutKey && config[spec.timeoutKey]) || config.timeoutMs;
     const started = now();
     const finish = (outcome, { failure = false } = {}) => {
       metrics.observeAiService({ capability, outcome, latencyMs: now() - started });
