@@ -8,7 +8,7 @@ import http from 'node:http';
 // blocks (AI_SERVICE_EXPECT = off | service | fallback); the answers and the stored records must be the same in all three.
 const require = createRequire(import.meta.url);
 const { startHarness } = require('./support/harness');
-const { createUserWithOrg } = require('./support/factories');
+const { createUserWithOrg, createUser, createMembership } = require('./support/factories');
 const { login } = require('./support/session');
 const env = require('../../src/config/env');
 const aiClient = require('../../src/ai/client/aiClient');
@@ -35,6 +35,7 @@ describe('the coach saves a goal only after the owner approves it (ADR 0013, gro
     return (metric?.values || []).filter((v) => Object.entries(labels).every(([k, val]) => v.labels[k] === val)).reduce((n, v) => n + v.value, 0);
   };
   const goals = (tenant) => db('CoachingGoal').countDocuments({ userId: tenant.user.id });
+  const stored = async (sessionId) => (await db('CoachingSession').findOne({ _id: oid(sessionId) })).messages.map((m) => `${m.role}: ${m.text}`);
   const oid = (id) => new harness.mongoose.Types.ObjectId(id);
 
   beforeAll(async () => {
@@ -42,7 +43,11 @@ describe('the coach saves a goal only after the owner approves it (ADR 0013, gro
     await harness.reset();
     db = (name) => harness.mongoose.model(name).collection;
     tenants = { A: await createUserWithOrg(harness.mongoose, { role: 'seeker', name: 'Seeker A' }), B: await createUserWithOrg(harness.mongoose, { role: 'seeker', name: 'Seeker B' }) };
-    sessions = { A: await login(harness, tenants.A), B: await login(harness, tenants.B) };
+    // A colleague in the SAME organization as A, even an org_admin: tenant scoping alone does not stop them, only ownership does.
+    const colleagueUser = await createUser(harness.mongoose, { name: 'Colleague A' });
+    await createMembership(harness.mongoose, { orgId: tenants.A.organization.id, userId: colleagueUser.id, role: 'org_admin' });
+    tenants.C = { user: colleagueUser, organization: tenants.A.organization };
+    sessions = { A: await login(harness, tenants.A), B: await login(harness, tenants.B), C: await login(harness, tenants.C) };
     groq = http.createServer((req, res) => {
       let raw = '';
       req.on('data', (c) => (raw += c));
@@ -128,11 +133,12 @@ describe('the coach saves a goal only after the owner approves it (ADR 0013, gro
     expect(done.pending).toBeNull();
     expect(seen.every((s) => s.auth === expectedAuth())).toBe(true); // the resumed loop ran in the same process as the first half
     expect(await calls()).toBe(before + (expected === 'service' ? 2 : 0)); // the first half and the resume
-    expect(sessionId).toBeTruthy();
+    // the stored conversation: the question, the proposal, and then the reply to the decision
+    expect(await stored(sessionId)).toEqual(['user: Please save a goal for me.', expect.stringContaining(`assistant: I can do this for you, if you approve: Save the goal "${title}"`), 'assistant: I saved your goal.']);
   });
 
   it('a rejected proposal writes nothing and the run tells the model', async () => {
-    const { sent } = await propose(sessions.A);
+    const { sent, sessionId } = await propose(sessions.A);
     const runId = sent.body.pendingRun.runId;
     const before = await goals(tenants.A);
     const rejected = await decide(sessions.A, runId, 'reject');
@@ -142,10 +148,11 @@ describe('the coach saves a goal only after the owner approves it (ADR 0013, gro
     const done = await db('AgentRun').findOne({ _id: oid(runId) });
     expect(done.steps.map((s) => s.type)).toEqual(['model', 'tool', 'approval', 'model']);
     expect(done.steps[2]).toMatchObject({ decision: 'reject' });
+    expect((await stored(sessionId)).slice(-1)).toEqual(['assistant: Understood, I did not save it.']);
   });
 
   it('a second approval is a no-op (409) and writes nothing more; two at the same moment write once', async () => {
-    const { sent } = await propose(sessions.A);
+    const { sent, sessionId } = await propose(sessions.A);
     const runId = sent.body.pendingRun.runId;
     const before = await goals(tenants.A);
     const [one, two] = await Promise.all([decide(sessions.A, runId, 'approve'), decide(sessions.A, runId, 'approve')]);
@@ -155,17 +162,22 @@ describe('the coach saves a goal only after the owner approves it (ADR 0013, gro
     expect((await decide(sessions.A, runId, 'reject')).status).toBe(409);
     expect(await goals(tenants.A)).toBe(before + 1);
     expect(await db('AgentRun').countDocuments({ _id: oid(runId), 'steps.type': 'approval' })).toBe(1);
+    expect((await stored(sessionId)).filter((m) => m === 'assistant: I saved your goal.')).toHaveLength(1); // the reply is stored once, not once per request
   });
 
-  it('another user cannot decide it: refused as not found, nothing written, and the owner can still approve', async () => {
-    const { sent } = await propose(sessions.A);
+  it('another user cannot decide it, from another organization or from the same one (even an org_admin): refused as not found, nothing written, and the owner can still approve', async () => {
+    const { sent, sessionId } = await propose(sessions.A);
     const runId = sent.body.pendingRun.runId;
     const before = await goals(tenants.A);
+    const messagesBefore = await stored(sessionId);
     for (const decision of ['approve', 'reject']) {
-      expect((await decide(sessions.B, runId, decision)).status).toBe(404);
+      expect((await decide(sessions.B, runId, decision)).status).toBe(404); // another organization
+      expect((await decide(sessions.C, runId, decision)).status).toBe(404); // a colleague in the same organization
     }
     expect(await goals(tenants.A)).toBe(before);
     expect(await goals(tenants.B)).toBe(0);
+    expect(await goals(tenants.C)).toBe(0);
+    expect(await stored(sessionId)).toEqual(messagesBefore); // a refused decision adds nothing to the conversation
     expect(await db('AgentRun').findOne({ _id: oid(runId) })).toMatchObject({ status: 'awaiting_approval' }); // still waiting for its owner
     expect((await decide(sessions.A, runId, 'approve')).status).toBe(200);
     expect(await goals(tenants.A)).toBe(before + 1);

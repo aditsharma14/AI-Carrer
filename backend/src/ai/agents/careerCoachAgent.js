@@ -56,13 +56,21 @@ const agent = {
     turn: (toolResult) => ({ kind: 'careerCoach', message, history, retrievedContext, toolResult, earlierSummary }),
     fallback: () => careerCoachService.mockReply({ message, retrievedContext }).reply,
   }),
+  // After the owner decides a paused run, what the coach says next belongs in the conversation the run came from.
+  recordDecisionReply: async ({ orgId, userId, input, decision, outcome }) => {
+    if (!input?.sessionId) return;
+    const session = await coachingRepository.findSessionScoped(orgId, input.sessionId);
+    if (!session || String(session.userId) !== String(userId)) return;
+    const text = outcome.reply || (outcome.pending ? `I can do this for you, if you approve: ${outcome.pending.description}` : decision === 'approve' ? 'Done.' : 'Okay, I will not do that.');
+    await coachingRepository.appendMessage(orgId, input.sessionId, { role: 'assistant', text });
+  },
 };
 
 // This is the part that makes Career Coach an AGENT and not just an AI service: it gathers context
 // (RAG) and runs the budgeted tool loop. ai/services/careerCoach.service.js stays a single-call
 // building block.
 // Returns the whole run result: a reply, or a pause with what the user is asked to approve.
-async function converseDetailed({ orgId, userId, message, history }) {
+async function converseDetailed({ orgId, userId, message, history, sessionId }) {
   // The conversation is cut to a token budget before anything is built from it (AI-01).
   const window = fitHistory(history, { maxTokens: env.agents.contextMaxTokens });
 
@@ -78,7 +86,7 @@ async function converseDetailed({ orgId, userId, message, history }) {
 
   return runAgent({
     agent,
-    input: { message, history: window.history, retrievedContext, earlierSummary: window.earlierSummary },
+    input: { message, history: window.history, retrievedContext, earlierSummary: window.earlierSummary, sessionId: sessionId ? String(sessionId) : null }, // sessionId: where the decision's reply is stored
     ctx: { orgId, userId },
     options: { allowWrites: true },
   });

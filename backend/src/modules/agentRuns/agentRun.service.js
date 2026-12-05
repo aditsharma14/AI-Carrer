@@ -52,6 +52,8 @@ async function decide(orgId, userId, runId, decision) {
   });
 
   const outcome = await resumeRun({ agent, run: claimed, decision, ctx: { orgId, userId } });
+  // An agent may keep the outcome somewhere the user will look for it (the coach: the conversation the run came from).
+  if (typeof agent.recordDecisionReply === 'function') await agent.recordDecisionReply({ orgId, userId, input: claimed.input, decision, outcome });
   return { runId: outcome.runId, status: outcome.status, reason: outcome.reason, reply: outcome.reply, pending: outcome.pending || null };
 }
 
