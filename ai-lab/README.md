@@ -17,7 +17,7 @@ Rules of the lab:
 | path | what |
 |---|---|
 | `ai_lab/` | importable package: `data` (loading), `metrics` (Brier, ECE), `stats` (bootstrap, permutation tests), `calibration`, `bridge` (scoring CLI), `report`/`render` (generated report) |
-| `notebooks/` | `01_retrieval_statistics`, `02_score_calibration` |
+| `notebooks/` | `01_retrieval_statistics`, `02_score_calibration`, `03_fairness_proxies`, `04_prompt_ab`, `05_agent_traces` |
 | `tests/` | pytest with known-answer cases |
 | `data/` | saved pair scores from a real embedding model, so a notebook can rerun without calling one |
 
@@ -77,10 +77,39 @@ python -m ai_lab.render
 
 Notebook 01 analyses the newest committed retrieval measurement that used a real embedding model (`docs/measurements/retrieval-*.json`).
 
+## Fairness, prompt A/B and agent traces
+
+```bash
+# 03: counterfactual copies of every synthetic resume, scored by the production code (real embeddings; about two minutes)
+python -m ai_lab.fairness --provider ollama --model nomic-embed-text --out data/fairness-scores.ollama.json
+AI_LAB_FAIRNESS_SCORES=data/fairness-scores.ollama.json python -m jupyter nbconvert --to notebook --execute --output-dir out/executed notebooks/03_fairness_proxies.ipynb
+```
+
+### Prompt A/B with a real model (manual)
+
+On the stub both arms are identical by construction (its output ignores the prompt). To compare `resumeParser.v1` and `v2` on a real model,
+from `backend/` (Groq shown; Hugging Face or a local Ollama model work the same way, see `backend/.env.example`):
+
+```bash
+AI_PROVIDER=groq GROQ_API_KEY=<your key> node scripts/prompt-ab.js --out ../ai-lab/data/ab.groq.json
+cd ../ai-lab && AI_LAB_AB_FILE=data/ab.groq.json python -m jupyter nbconvert --to notebook --execute --output-dir out/executed notebooks/04_prompt_ab.ipynb
+python -m ai_lab.render
+```
+
+A local model on CPU is slow (a few seconds per resume per arm; 73 resumes, two arms). Repeat runs before acting on a difference: sampling noise is not separated from the prompt effect.
+
+### Agent traces
+
+`backend/scripts/export-agent-runs.js` drives the real agent runtime with a scripted model through a seeded scenario mix (the default; synthetic traces, not model
+measurements) or, with `--source mongo` and `MONGODB_URI`, exports real AgentRun documents from a test or staging database. Use `AI_LAB_TRACES_FILE=<file>` to analyse an export.
+
 ## Environment variables
 
 | variable | effect |
 |---|---|
 | `AI_LAB_FAST` | small bootstrap sizes, for CI |
 | `AI_LAB_SCORES` | path (relative to `ai-lab/`) of a saved score file; without it, notebook 02 scores live on the stub |
+| `AI_LAB_FAIRNESS_SCORES` | saved counterfactual scores for notebook 03 (otherwise scored live on the stub) |
+| `AI_LAB_AB_FILE` | a `prompt-ab.js` output for notebook 04 (otherwise run live with the environment's provider) |
+| `AI_LAB_TRACES_FILE` | an `export-agent-runs.js` output for notebook 05 (otherwise generated live) |
 | `AI_LAB_EXPORT` | where notebook 02 writes the calibration JSON (default: the backend path the app reads) |

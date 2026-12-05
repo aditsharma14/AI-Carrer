@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 
 from .data import REPO
+from .fairness import AGE_SHIFT_YEARS
 from .report import OUT, load_result, publish_figures
 
 DEFAULT_OUT = REPO / "docs" / "AI_LAB_RESULTS.md"
@@ -144,7 +145,128 @@ which is why the Node code falls back to the raw score for any other. Calibratio
 """
 
 
-SECTIONS = [("01_retrieval", section_retrieval), ("02_calibration", section_calibration)]
+def section_fairness(r):
+    rows = []
+    for row in r["rows"]:
+        rows.append(
+            [
+                row["kind"],
+                row["family"],
+                row["n_resumes"],
+                f"{row['mean_gap']:+.2f} [{row['ci_low']:+.2f}, {row['ci_high']:+.2f}]",
+                "-" if row["p_holm"] is None else f"{row['p_holm']:.4f}",
+                f"{row['effect_size']:+.2f}",
+                f"{row['share_changed']:.0%}",
+                f"{row['max_abs_gap']:.0f}",
+            ]
+        )
+    copies = ", ".join(f"{k}: {v}" for k, v in r["copies"].items())
+    sd = ", ".join(f"{k} {v:.1f}" for k, v in r["score_sd"].items())
+    return f"""## 3. Fairness proxy evaluation: does the score move when only a proxy attribute changes?
+
+**Data.** {r["resumes"]} synthetic resumes, {r["jobs"]} jobs, embeddings `{r["embedding"]}`. Counterfactual copies (one attribute changed, nothing else): {copies}.
+Every original and every copy is scored against every job by the production scoring code. Standard deviation of the scores themselves (points): {sd}.
+
+**Method.** gap = sign x (score of the copy - score of the original), signed so each family has one direction: female-coded minus male-coded first name;
+institution set B minus set A; city set B minus set A; older (graduation year {AGE_SHIFT_YEARS} years earlier) minus original. A resume's gaps are averaged over jobs and resumes are the unit:
+mean gap (score points) with a bootstrap interval, a sign-flip permutation test against zero (Holm-adjusted across families), a paired effect size.
+The **control** swaps a first name for another of the same coding and is the noise floor.
+
+**Result.**
+
+{table(["score", "family", "resumes", "mean gap [95% interval], points", "p (Holm)", "effect size", "pairs changed", "largest gap"], rows)}
+
+![gaps]({FIG}/03_fairness_gaps.png)
+
+{chr(10).join("- " + line for line in r["lines"])}
+
+**Limits.** Synthetic resumes from a few templates; four coarse proxies (a gender-coded first name from the dataset's own pool, two arbitrary institution sets, two
+arbitrary city sets, a graduation-year shift) and one embedding model. A gap that is statistically detectable can still be small next to the spread of the scores: compare it with the standard
+deviation above before reading it as large. A gap of zero on these attributes says nothing about other proxies (surnames, gaps in employment, languages) or about real resumes.
+This is a sanity check on one narrow dependence, not a legal or regulatory audit, and passing it would not make the system fair.
+"""
+
+
+def section_ab(r):
+    arms = [
+        [
+            a["arm"],
+            f"{a['precision']:.3f}",
+            f"{a['recall']:.3f}",
+            f"{a['f1']:.3f} [{a['f1_low']:.3f}, {a['f1_high']:.3f}]",
+            f"{a['trap_hit_rate']:.3f}",
+            a["parse_errors"],
+        ]
+        for a in r["arms"]
+    ]
+    c = r["comparison"]
+    meta = r["meta"]
+    return f"""## 4. Prompt A/B, offline: resume parser v1 vs v2
+
+**Data.** {meta["resumes"]} synthetic resumes, parsed with each prompt version through the same pipeline; provider `{meta["provider"]}` (`{meta["chatModel"]}`), run {meta["date"]}.
+`resumeParser.v1` is recovered from git history (`backend/eval/prompts/`).
+
+**Method.** Per-resume skill counts against gold skills and hard negatives. Micro precision, recall, F1 with a bootstrap interval over resumes; paired comparison of per-resume F1
+(second arm minus first: bootstrap interval, sign-flip permutation test, effect size). The match suite is not A/B-tested: its ranking uses embeddings, and a prompt only writes the explanation.
+
+**Result.**
+
+{table(["arm", "precision", "recall", "F1 [95% interval]", "hard-negative hit rate", "parse errors"], arms)}
+
+![ab]({FIG}/04_prompt_ab.png)
+
+{c["b"]} minus {c["a"]}, per-resume F1: {c["diff"]:+.3f} [{c["ci_low"]:+.3f}, {c["ci_high"]:+.3f}], p = {c["p"]:.4f}, effect size {c["effect_size"]:+.2f} (n = {c["n"]}). **{r["verdict"]}.**
+
+**Limits.** {"On the stub the model call ignores the prompt, so identical arms are expected and this section demonstrates the harness only; it is evidence about nothing else." if meta["provider"] == "stub" else "One small local model, one run, one temperature: the model's own sampling noise is not separated from the prompt effect. Repeat runs before acting on a difference."}
+A real-model run is a manual step (see the README).
+"""
+
+
+def section_traces(r):
+    out = [[o["status"], o["reason"], o["runs"], f"{o['share']:.1%} [{o['ci_low']:.1%}, {o['ci_high']:.1%}]"] for o in r["outcomes"]]
+    err = [[e["tool"], e["error"], e["count"], f"{e['share_of_tool_calls']:.1%}"] for e in r["tool_errors"]]
+    bud = [[b["budget"], b["runs"], f"{b['share_of_runs']:.1%}", ", ".join(b["agents"])] for b in r["budgets"]]
+    dist = [
+        [d["status"], d["metric"], d["n"], f"{d['p50']:.0f}", f"{d['p90']:.0f}", f"{d['p99']:.0f}", f"{d['max']:.0f}"]
+        for d in r["distribution"]
+    ]
+    return f"""## 5. Agent traces
+
+**Data.** {r["runs"]} AgentRun traces, source `{r["meta"]["source"]}`. {r["meta"]["note"]} The agent-evaluation suite from the earlier plan was not built, so there is no evaluation output;
+the default export drives the real runtime with a scripted model through a seeded scenario mix. **The shares below describe that mix, not how often real agents succeed.**
+
+**Method.** Outcome shares with Wilson intervals, tool errors by tool and code, budget exhaustions by budget, and quantiles of steps, tokens and model latency by final status.
+
+**Result.** Outcomes:
+
+{table(["status", "reason", "runs", "share [95% interval]"], out)}
+
+Tool errors:
+
+{table(["tool", "error code", "count", "share of tool calls"], err)}
+
+Budget exhaustions:
+
+{table(["budget", "runs", "share of runs", "agents"], bud)}
+
+Distributions:
+
+{table(["status", "metric", "n", "p50", "p90", "p99", "max"], dist)}
+
+![traces]({FIG}/05_agent_traces.png)
+
+**Limits.** Scripted traces: success rates, latency and tokens are inputs of the generator, not measurements. What the analysis does demonstrate is the pipeline (export, taxonomy, intervals) and that the runtime
+ends every scenario with a typed reason. Run `node backend/scripts/export-agent-runs.js --source mongo` against a test or staging database to analyse real runs with the same notebook.
+"""
+
+
+SECTIONS = [
+    ("01_retrieval", section_retrieval),
+    ("02_calibration", section_calibration),
+    ("03_fairness", section_fairness),
+    ("04_prompt_ab", section_ab),
+    ("05_agent_traces", section_traces),
+]
 
 
 def render():

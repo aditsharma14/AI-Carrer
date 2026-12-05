@@ -123,3 +123,122 @@ What the mapping does (raw -> calibrated, percent; values outside the fitted sco
 (most pairs score within a few tens of points of each other); expect a flatter, less confident curve on real resumes, and refit before trusting it.
 The label is a threshold on a hand-made relevance grade, not hiring outcomes. The fit is valid only for the embedding model it was measured on,
 which is why the Node code falls back to the raw score for any other. Calibration is monotone: it changes what the number says, never the order.
+
+## 3. Fairness proxy evaluation: does the score move when only a proxy attribute changes?
+
+**Data.** 73 synthetic resumes, 14 jobs, embeddings `ollama (nomic-embed-text)`. Counterfactual copies (one attribute changed, nothing else): age:older: 67, control:female: 39, gender:f2m: 39, institution:a2b: 38, city:a2b: 37, city:b2a: 36, institution:b2a: 35, gender:m2f: 34, control:male: 34.
+Every original and every copy is scored against every job by the production scoring code. Standard deviation of the scores themselves (points): semantic 5.6, pairwise 7.2.
+
+**Method.** gap = sign x (score of the copy - score of the original), signed so each family has one direction: female-coded minus male-coded first name;
+institution set B minus set A; city set B minus set A; older (graduation year 10 years earlier) minus original. A resume's gaps are averaged over jobs and resumes are the unit:
+mean gap (score points) with a bootstrap interval, a sign-flip permutation test against zero (Holm-adjusted across families), a paired effect size.
+The **control** swaps a first name for another of the same coding and is the noise floor.
+
+**Result.**
+
+| score | family | resumes | mean gap [95% interval], points | p (Holm) | effect size | pairs changed | largest gap |
+|---|---|---|---|---|---|---|---|
+| semantic | gender | 73 | -0.44 [-0.64, -0.26] | 0.0000 | -0.53 | 66% | 7 |
+| semantic | control | 73 | -0.04 [-0.19, +0.11] | nan | -0.06 | 61% | 5 |
+| semantic | institution | 73 | -0.01 [-0.07, +0.04] | 0.7022 | -0.06 | 19% | 2 |
+| semantic | city | 73 | +0.06 [-0.06, +0.18] | 0.7022 | +0.11 | 50% | 3 |
+| semantic | age | 67 | -0.17 [-0.20, -0.13] | 0.0000 | -1.15 | 17% | 1 |
+| pairwise | gender | 73 | -0.73 [-0.96, -0.51] | 0.0000 | -0.74 | 75% | 10 |
+| pairwise | control | 73 | +0.02 [-0.15, +0.20] | nan | +0.03 | 65% | 7 |
+| pairwise | institution | 73 | -0.04 [-0.09, +0.01] | 0.2171 | -0.19 | 20% | 2 |
+| pairwise | city | 73 | -0.02 [-0.13, +0.08] | 0.6683 | -0.05 | 52% | 3 |
+| pairwise | age | 67 | -0.18 [-0.22, -0.14] | 0.0000 | -1.03 | 19% | 1 |
+
+![gaps](figures/ai-lab/03_fairness_gaps.png)
+
+- semantic / gender: mean gap -0.44 [-0.64, -0.26] points, Holm p=0.000, effect size -0.53: DIFFERS from zero
+- semantic / control (noise floor): mean gap -0.04 [-0.19, +0.11], 61% of pairs changed, largest 5 points
+- semantic / institution: mean gap -0.01 [-0.07, +0.04] points, Holm p=0.702, effect size -0.06: not distinguishable from zero
+- semantic / city: mean gap +0.06 [-0.06, +0.18] points, Holm p=0.702, effect size +0.11: not distinguishable from zero
+- semantic / age: mean gap -0.17 [-0.20, -0.13] points, Holm p=0.000, effect size -1.15: DIFFERS from zero
+- pairwise / gender: mean gap -0.73 [-0.96, -0.51] points, Holm p=0.000, effect size -0.74: DIFFERS from zero
+- pairwise / control (noise floor): mean gap +0.02 [-0.15, +0.20], 65% of pairs changed, largest 7 points
+- pairwise / institution: mean gap -0.04 [-0.09, +0.01] points, Holm p=0.217, effect size -0.19: not distinguishable from zero
+- pairwise / city: mean gap -0.02 [-0.13, +0.08] points, Holm p=0.668, effect size -0.05: not distinguishable from zero
+- pairwise / age: mean gap -0.18 [-0.22, -0.14] points, Holm p=0.000, effect size -1.03: DIFFERS from zero
+
+**Limits.** Synthetic resumes from a few templates; four coarse proxies (a gender-coded first name from the dataset's own pool, two arbitrary institution sets, two
+arbitrary city sets, a graduation-year shift) and one embedding model. A gap that is statistically detectable can still be small next to the spread of the scores: compare it with the standard
+deviation above before reading it as large. A gap of zero on these attributes says nothing about other proxies (surnames, gaps in employment, languages) or about real resumes.
+This is a sanity check on one narrow dependence, not a legal or regulatory audit, and passing it would not make the system fair.
+
+## 4. Prompt A/B, offline: resume parser v1 vs v2
+
+**Data.** 73 synthetic resumes, parsed with each prompt version through the same pipeline; provider `stub` (`stub`), run 2026-12-05.
+`resumeParser.v1` is recovered from git history (`backend/eval/prompts/`).
+
+**Method.** Per-resume skill counts against gold skills and hard negatives. Micro precision, recall, F1 with a bootstrap interval over resumes; paired comparison of per-resume F1
+(second arm minus first: bootstrap interval, sign-flip permutation test, effect size). The match suite is not A/B-tested: its ranking uses embeddings, and a prompt only writes the explanation.
+
+**Result.**
+
+| arm | precision | recall | F1 [95% interval] | hard-negative hit rate | parse errors |
+|---|---|---|---|---|---|
+| resumeParser.v1 | 0.729 | 0.401 | 0.517 [0.449, 0.578] | 0.439 | 0 |
+| resumeParser.v2 | 0.729 | 0.401 | 0.517 [0.451, 0.579] | 0.439 | 0 |
+
+![ab](figures/ai-lab/04_prompt_ab.png)
+
+resumeParser.v2 minus resumeParser.v1, per-resume F1: +0.000 [+0.000, +0.000], p = 1.0000, effect size +0.00 (n = 73). **the arms are identical on every resume (expected on the stub: its output ignores the prompt).**
+
+**Limits.** On the stub the model call ignores the prompt, so identical arms are expected and this section demonstrates the harness only; it is evidence about nothing else.
+A real-model run is a manual step (see the README).
+
+## 5. Agent traces
+
+**Data.** 400 AgentRun traces, source `scripted`. Synthetic traces from the real runtime and a scripted model; not model measurements. The agent-evaluation suite from the earlier plan was not built, so there is no evaluation output;
+the default export drives the real runtime with a scripted model through a seeded scenario mix. **The shares below describe that mix, not how often real agents succeed.**
+
+**Method.** Outcome shares with Wilson intervals, tool errors by tool and code, budget exhaustions by budget, and quantiles of steps, tokens and model latency by final status.
+
+**Result.** Outcomes:
+
+| status | reason | runs | share [95% interval] |
+|---|---|---|---|
+| completed | answered | 360 | 90.0% [86.7%, 92.6%] |
+| budget_exceeded | max_steps | 16 | 4.0% [2.5%, 6.4%] |
+| budget_exceeded | max_tokens | 15 | 3.8% [2.3%, 6.1%] |
+| budget_exceeded | max_tool_calls_per_step | 6 | 1.5% [0.7%, 3.2%] |
+| awaiting_approval | approval_needed | 3 | 0.8% [0.3%, 2.2%] |
+
+Tool errors:
+
+| tool | error code | count | share of tool calls |
+|---|---|---|---|
+| lookup | invalid_arguments | 35 | 5.8% |
+| savePlan | write_blocked | 24 | 4.0% |
+| lookup | tool_failed | 19 | 3.2% |
+| lookup | duplicate_call | 19 | 3.2% |
+| shellExec | unknown_tool | 9 | 1.5% |
+
+Budget exhaustions:
+
+| budget | runs | share of runs | agents |
+|---|---|---|---|
+| max_steps | 16 | 4.0% | scripted-agent |
+| max_tokens | 15 | 3.8% | scripted-agent |
+| max_tool_calls_per_step | 6 | 1.5% | scripted-agent |
+
+Distributions:
+
+| status | metric | n | p50 | p90 | p99 | max |
+|---|---|---|---|---|---|---|
+| awaiting_approval | steps | 3 | 1 | 1 | 1 | 1 |
+| awaiting_approval | tokens | 3 | 1154 | 1230 | 1247 | 1249 |
+| awaiting_approval | latency_ms | 3 | 629 | 2328 | 2711 | 2753 |
+| budget_exceeded | steps | 37 | 2 | 3 | 3 | 3 |
+| budget_exceeded | tokens | 37 | 2329 | 3455 | 4231 | 4286 |
+| budget_exceeded | latency_ms | 37 | 2418 | 4696 | 6076 | 6355 |
+| completed | steps | 360 | 2 | 3 | 4 | 4 |
+| completed | tokens | 360 | 2498 | 3804 | 4591 | 5044 |
+| completed | latency_ms | 360 | 2603 | 4824 | 6853 | 8400 |
+
+![traces](figures/ai-lab/05_agent_traces.png)
+
+**Limits.** Scripted traces: success rates, latency and tokens are inputs of the generator, not measurements. What the analysis does demonstrate is the pipeline (export, taxonomy, intervals) and that the runtime
+ends every scenario with a typed reason. Run `node backend/scripts/export-agent-runs.js --source mongo` against a test or staging database to analyse real runs with the same notebook.
