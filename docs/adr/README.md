@@ -14,6 +14,10 @@ our minds**. The code shows what was built; these show what was rejected and why
 | [0006](0006-tenant-isolation.md) | Tenant isolation by convention, with a safety net and known gaps | Accepted |
 | [0007](0007-synthetic-evaluation-and-gate.md) | Evaluate AI quality on labeled synthetic data and gate merges on it | Accepted |
 | [0008](0008-embeddings-on-demand.md) | Embed on demand now; add a vector store when measured limits are hit | Accepted (deferred) |
+| [0009](0009-persisted-embeddings-and-mongodb-vector-search.md) | Persist embeddings; search them in MongoDB until measured size says otherwise | Accepted |
+| [0010](0010-no-python-ml-service-yet.md) | No Python ML service yet; Python stays in an offline lab | Accepted (a decision not to build) |
+| [0011](0011-agent-runtime-budgets-and-approval.md) | One agent runtime: a tool registry, a budgeted loop, and approval for writes | Accepted |
+| [0012](0012-offline-python-lab-and-score-calibration.md) | An offline Python lab; the Node app consumes one calibration artifact | Accepted |
 
 ## Template
 

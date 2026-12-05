@@ -45,6 +45,9 @@ Debt is a cost you carry (**interest**) for a shortcut taken or a task deferred;
 | TD-21 | No load, chaos or security-abuse tests (duplicate delivery, worker crash, zip bomb, cross-tenant matrix) | Reliability claims unverified | L | Next | JOB-01, SEC-03 |
 | TD-22 | The AI quality gate runs only the deterministic stub in CI; the real-model baselines and the post-hardening injection measurement do not exist | The gate protects code, not model behavior | M | Next | AI-04 |
 | TD-38 | Retrieval quality has only been measured on a local model (Ollama) and on synthetic data with generated labels; the CI gate on the stub cannot see semantic regressions | A change that hurts real-model retrieval passes CI | M | Next | AI-05, RAG-01 |
+| TD-39 | Match-score calibration and the fairness check are fitted and run on synthetic data with generated labels and one local embedding model; real feedback labels do not exist | The calibrated numbers can be over-confident on real resumes; a model change turns calibration off until refit | M | Next | AI-05 |
+| TD-40 | The agent approval flow has an API but no user interface, and `rawScore` and `calibrated` are returned but not shown | A write approval cannot be used by a person; users still see one number | M | Next | AGT-01, AI-05 |
+| TD-41 | No measured agent evaluation on a real model (task success, tool choice); the lab's trace analysis uses scripted-provider traces; the real-model prompt A/B was not run | Agent and prompt quality claims rest on scenario tests only | M | Next | AGT-01 |
 
 ## 4. Operational and infrastructure debt
 

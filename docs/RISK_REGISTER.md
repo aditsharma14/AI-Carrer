@@ -20,8 +20,8 @@ Risks to the product, its users and the transformation programme, scored from th
 | --- | --- | --- | --- | --- | --- |
 | **L=5** | | | | | **R-01** |
 | **L=4** | | | R-07, R-16, R-17 | **R-28** | R-06 |
-| **L=3** | | R-09, R-18, R-30 | R-08, R-12, R-13, R-20, R-21, R-23, R-24 | R-04, R-05, R-10, R-15, R-19, R-22 | R-02, R-03, R-11 |
-| **L=2** | | | R-25, R-26, R-27 | | R-14, R-29 |
+| **L=3** | | R-09, R-18, R-30 | R-08, R-12, R-13, R-20, R-21, R-23, R-24, R-32 | R-33, R-04, R-05, R-10, R-15, R-19, R-22 | R-02, R-03, R-11 |
+| **L=2** | | | R-25, R-26, R-27, R-31 | | R-14, R-29 |
 
 ## Closure plan for Critical and High-15+ risks
 
@@ -84,11 +84,14 @@ Risks to the product, its users and the transformation programme, scored from th
 | R-23 | Real-model output quality degrades unnoticed: only the stub is gated in CI and no real-model baselines exist | 3 | 3 | 9 Medium | A provider or model change alters outputs with no failing check | Record real-model baselines; run the evaluation manually before a model change | AI-04, TD-22 | Open |
 | R-24 | A queue backlog or a stopped worker leaves jobs queued with no one noticing | 3 | 3 | 9 Medium | `AiJob` rows stay `queued`; worker has no health or metrics | Worker metrics and alert; a sweeper that re-enqueues old `queued` jobs | OBS-01, DATA-03, JOB-01 | Open |
 | R-25 | Two concurrent requests modify the same resume or job and one write is lost | 2 | 3 | 6 Medium | Duplicate or inconsistent rows | Compare-and-set state transitions; ownership checks in one helper | JOB-01, DEBT-01 | Open |
-| R-26 | An agent runs a tool it should not. Tools are read-only and tenant-bound and the loop is capped, so the exposure today is low | 2 | 3 | 6 Medium | A new tool is added without a policy | Tool allow-list per agent and an authorization check per tool before adding write tools | AGT-01 | Open (low) |
+| R-26 | An agent runs a tool it should not. Tools are read-only and tenant-bound and the loop is capped, so the exposure today is low | 2 | 3 | 6 Medium | A new tool is added without a policy | Tool allow-list per agent and an authorization check per tool before adding write tools | AGT-01 | Mitigating (permission per tool, approval for writes, flagged output blocks writes; ADR 0011) |
 | R-27 | API and worker are deployed out of step and a worker receives a job payload shape it does not understand | 2 | 3 | 6 Medium | Jobs fail right after a deploy | Versioned job payloads; deploy workers first; failure-injection test | JOB-01 | Open |
 | R-28 | Resume content, which is personal data, is sent to third-party AI providers with no documented consent, data-processing terms or opt-out | 4 | 4 | **16 High** | A user or customer asks where their data goes | Document providers and terms; add a consent notice and a provider opt-out (Ollama) before real users; include in the retention policy | DATA-02, AI-02 | Open |
 | R-29 | Recruiter candidate search reads resumes and vectors across tenants; a mistake in the scope list would show a recruiter people who never applied to them | 2 | 5 | 10 Medium | A search result naming a candidate with no application to the caller's organization | The pool is the caller's own application list (read with the caller's orgId); resume and vector reads are restricted to those (resumeId, candidateOrgId) pairs; the store refuses a cross-tenant search without an owner list (at most 2,000); `retrieval.test.js` proves an embedded, strongest-match candidate who applied elsewhere is never returned; searches are audited without the query text | RAG-01 | Mitigating |
 | R-30 | The embedding provider is down, or the embedding model was changed and vectors are not yet re-embedded, so search and job matching run without semantic ranking | 3 | 2 | 6 Medium | `retrieval_degraded_total` rising; search responses with `degraded` set; `embedding_calls_total{outcome="error"}` | Lexical-only search flagged `degraded`, keyword-only job scores flagged `scoreMethod: "keyword"`, embed jobs retried, `scripts/backfill-embeddings.js` after a model change; vectors of different models are never compared (a deliberate choice: no cross-provider fallback) | RAG-01 | Mitigating |
+| R-31 | A second runtime (Python) enters the repository, and a Python service is later added without the isolation rules | 2 | 3 | 6 Medium | A Python dependency or service in the request path; an image growing by hundreds of MB | Python is offline only (`ai-lab/`), produces JSON the app may read, and a CI job pins and lints it; a service is a recorded non-decision with isolation rules (ADR 0010, 0012) | AI-05 | Accepted |
+| R-32 | Calibrated scores look like probabilities but were fitted on easy synthetic data, so real candidates may be judged on over-confident numbers | 3 | 3 | 9 Medium | Calibrated scores far from observed outcomes once real labels exist; very steep calibration curve | Identity fallback for any other embedding model; raw score returned beside it; limits stated in the report and ADR 0012; refit with real labels before relying on it | AI-05 | Open |
+| R-33 | The fairness check found small but statistically detectable score gaps for a gender-coded first name and an older graduation year; real resumes may differ in size and direction | 3 | 4 | 12 High | Gaps in `docs/AI_LAB_RESULTS.md` section 3 that grow with a model change | Ranking uses the score, so the gap is real; mitigation not yet built: strip or mask names and years before embedding, then re-run the lab; not a legal audit | AI-05 | Open |
 
 ## Risks accepted on purpose
 
@@ -96,6 +99,7 @@ Risks to the product, its users and the transformation programme, scored from th
 | --- | --- | --- |
 | R-09 provider outage degrading features | Fallback and breakers already bound the impact; embeddings failing hard is deliberate (mixing models would silently corrupt rankings) | Embedding availability becomes a measured problem |
 | R-18 free-tier throttling | Acceptable for a pilot; the system degrades through backoff and fallback | Real users or a paid tier |
+| R-31 a Python runtime in the repository | Offline only, pinned, linted and tested in CI; the service is a recorded non-decision (ADR 0010) | A feature needs Python at request time |
 | R-21 synthetic-data overconfidence | The limit is documented; real labeled data is a later investment | The first customer data or a published accuracy claim |
 
 ## Review cadence
