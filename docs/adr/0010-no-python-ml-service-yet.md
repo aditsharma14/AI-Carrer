@@ -1,6 +1,6 @@
 # 0010. No Python ML service yet; Python stays in an offline lab
 
-Status: Accepted (a decision not to build)   ·   Date: 2026-12-05
+Status: Superseded by [0013](0013-python-ai-service-strangler.md)   ·   Date: 2026-12-05 (superseded the same day by the owner's decision)
 
 ## Context
 
