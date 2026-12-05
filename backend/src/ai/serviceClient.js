@@ -1,0 +1,149 @@
+// Client for the Python AI service (docs/adr/0013). Node stays the product API; this is the only place that talks
+// to the service, so the rules live here once:
+//   - every call is signed (HMAC over timestamp, method, path and body digest; the service refuses anything else)
+//   - a timeout bounds every call, and a circuit breaker fails fast while the service is down
+//   - the X-Request-Id of the incoming request is forwarded, so one request is one story across both processes
+//   - the request and the response are validated against the shared JSON Schema contracts (src/ai/contracts, a
+//     mirror of ai_service/contracts that a test keeps identical)
+//   - nothing here logs or labels a metric with request text; outcomes, capability names and ids only
+//   - when a call cannot be served the capability falls back to its JavaScript implementation (counted in
+//     ai_service_degraded_total), or, with no fallback, answers 503 AI_SERVICE_UNAVAILABLE.
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const env = require('../config/env');
+const ApiError = require('../lib/ApiError');
+const { validate } = require('../lib/jsonSchema');
+const { CircuitBreaker } = require('./client/circuitBreaker');
+const metrics = require('../lib/metrics');
+const { makeLogger } = require('../config/logger');
+
+const CONTRACTS_DIR = path.join(__dirname, 'contracts');
+
+// capability name -> endpoint and the schema files that govern it
+const CAPABILITIES = {
+  'match.skills': { path: '/v1/match/skills', request: 'match.skills.request.schema.json', response: 'match.skills.response.schema.json' },
+};
+
+class AiServiceError extends Error {
+  // reason: not_configured | breaker_open | timeout | unreachable | rejected | bad_response | unauthorized
+  constructor(reason, message, { status } = {}) {
+    super(message);
+    this.name = 'AiServiceError';
+    this.reason = reason;
+    this.status = status;
+  }
+}
+
+const schemaCache = new Map();
+function loadSchema(file) {
+  if (!schemaCache.has(file)) schemaCache.set(file, JSON.parse(fs.readFileSync(path.join(CONTRACTS_DIR, file), 'utf8')));
+  return schemaCache.get(file);
+}
+
+function sign(secret, method, requestPath, body, timestamp = Math.floor(Date.now() / 1000)) {
+  const digest = crypto.createHash('sha256').update(body).digest('hex');
+  const mac = crypto.createHmac('sha256', secret).update(`${timestamp}.${method.toUpperCase()}.${requestPath}.${digest}`).digest('hex');
+  return `v1.${timestamp}.${mac}`;
+}
+
+function createServiceClient({ config = env.aiService, fetchImpl = (...a) => fetch(...a), breaker, now = () => Date.now(), log = makeLogger() } = {}) {
+  const theBreaker = breaker || new CircuitBreaker({ threshold: config.breakerThreshold, cooldownMs: config.breakerCooldownMs, now });
+  const enabled = () => Boolean(config.url && config.secret);
+
+  // Call one capability. Resolves to the validated response body or throws AiServiceError.
+  async function invoke(capability, payload, { requestId } = {}) {
+    const spec = CAPABILITIES[capability];
+    if (!spec) throw new Error(`unknown AI service capability: ${capability}`); // a programming error, not a runtime degradation
+    if (!enabled()) throw new AiServiceError('not_configured', 'AI service URL or secret is not set');
+
+    const requestErrors = validate(loadSchema(spec.request), payload);
+    if (requestErrors.length) throw new Error(`invalid ${capability} request: ${requestErrors.map((e) => `${e.path} ${e.message}`).join('; ')}`); // our bug
+
+    if (!theBreaker.canRequest()) {
+      metrics.observeAiService({ capability, outcome: 'breaker_open' });
+      throw new AiServiceError('breaker_open', 'AI service circuit breaker is open');
+    }
+
+    const body = JSON.stringify(payload);
+    const started = now();
+    const finish = (outcome, { failure = false } = {}) => {
+      metrics.observeAiService({ capability, outcome, latencyMs: now() - started });
+      if (failure) theBreaker.recordFailure();
+      else theBreaker.recordSuccess();
+    };
+
+    let res;
+    try {
+      res = await fetchImpl(`${config.url}${spec.path}`, {
+        method: 'POST',
+        body,
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Service-Auth': sign(config.secret, 'POST', spec.path, body),
+          ...(requestId ? { 'X-Request-Id': requestId } : {}),
+        },
+        signal: AbortSignal.timeout(config.timeoutMs),
+      });
+    } catch (err) {
+      const timedOut = err?.name === 'TimeoutError' || err?.name === 'AbortError';
+      finish(timedOut ? 'timeout' : 'unreachable', { failure: true });
+      throw new AiServiceError(timedOut ? 'timeout' : 'unreachable', timedOut ? `AI service timed out after ${config.timeoutMs} ms` : 'AI service is unreachable');
+    }
+
+    if (res.status === 401) {
+      finish('unauthorized', { failure: true }); // a wrong secret is an outage of this capability, not a bad request
+      throw new AiServiceError('unauthorized', 'AI service rejected the credentials', { status: 401 });
+    }
+    if (res.status >= 500) {
+      finish('unreachable', { failure: true });
+      throw new AiServiceError('unreachable', `AI service answered ${res.status}`, { status: res.status });
+    }
+    if (res.status >= 400) {
+      // 413/422: the service is healthy and refused this input. Not an outage; do not trip the breaker.
+      finish('rejected');
+      throw new AiServiceError('rejected', `AI service refused the request (${res.status})`, { status: res.status });
+    }
+
+    let json;
+    try {
+      json = await res.json();
+    } catch {
+      finish('bad_response', { failure: true });
+      throw new AiServiceError('bad_response', 'AI service returned a body that is not JSON');
+    }
+    const problems = validate(loadSchema(spec.response), json);
+    if (problems.length) {
+      finish('bad_response', { failure: true });
+      throw new AiServiceError('bad_response', `AI service response broke the ${capability} contract: ${problems.map((p) => `${p.path} ${p.message}`).join('; ')}`);
+    }
+    finish('success');
+    return json;
+  }
+
+  // Run a capability on the service when its flag is on; on any service failure use `fallback` (the JavaScript
+  // implementation) or, with none, answer 503. `source` tells the caller, a test or a metric which path served.
+  async function run(capability, { enabled: flag, payload, requestId, fallback }) {
+    if (!flag) return { source: 'local', result: await fallback() };
+    try {
+      return { source: 'service', result: await invoke(capability, payload, { requestId }) };
+    } catch (err) {
+      if (!(err instanceof AiServiceError)) throw err;
+      log.warn('ai_service_degraded', { requestId, capability, reason: err.reason, status: err.status });
+      if (fallback) {
+        metrics.observeAiServiceDegraded({ capability, reason: err.reason, mode: 'fallback' });
+        return { source: 'fallback', result: await fallback() };
+      }
+      metrics.observeAiServiceDegraded({ capability, reason: err.reason, mode: 'unavailable' });
+      throw new ApiError(503, 'AI_SERVICE_UNAVAILABLE', 'This feature needs the AI service, which is temporarily unavailable. Try again shortly.');
+    }
+  }
+
+  return { invoke, run, breaker: theBreaker, enabled, sign: (m, p, b, t) => sign(config.secret, m, p, b, t) };
+}
+
+let shared;
+const getClient = () => (shared ||= createServiceClient());
+const getBreakerState = () => (shared ? shared.breaker.snapshot().state : null);
+
+module.exports = { createServiceClient, getClient, getBreakerState, AiServiceError, CAPABILITIES, sign };

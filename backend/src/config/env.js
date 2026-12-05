@@ -154,6 +154,17 @@ module.exports = {
     maxToolErrors: Number(process.env.AGENT_MAX_TOOL_ERRORS || 2), // failures before a tool is withdrawn for the run
     contextMaxTokens: Number(process.env.COACH_CONTEXT_MAX_TOKENS || 3000), // conversation history sent to the model (AI-01)
   },
+  // The Python AI service (docs/adr/0013). Node stays the product API; a capability moves to the service only
+  // when its flag is on, and always keeps its JavaScript path as the fallback while the service is down or slow.
+  aiService: {
+    url: (process.env.AI_SERVICE_URL || '').replace(/\/+$/, ''), // empty: the service is not used at all
+    secret: process.env.AI_SERVICE_SECRET || '', // shared HMAC secret (the service refuses calls without a valid signature)
+    timeoutMs: Number(process.env.AI_SERVICE_TIMEOUT_MS || 2000),
+    breakerThreshold: Number(process.env.AI_SERVICE_BREAKER_THRESHOLD || 3), // consecutive failures that open the breaker
+    breakerCooldownMs: Number(process.env.AI_SERVICE_BREAKER_COOLDOWN_MS || 15000),
+    // One flag per capability, off by default: the strangler switch (see ADR 0013).
+    flags: { match: process.env.AI_SERVICE_MATCH === 'true', retrieval: process.env.AI_SERVICE_RETRIEVAL === 'true' },
+  },
   retrieval: { maxCandidates: Number(process.env.VECTOR_SEARCH_MAX_CANDIDATES) || 5000 },
 
   // Outbound email. 'log' (default) sends nothing; 'smtp' delivers via SMTP_URL.

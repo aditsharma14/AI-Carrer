@@ -147,6 +147,43 @@ function observeVectorSearch({ store, seconds, truncated }) {
 }
 const observeRetrievalDegraded = (feature, reason) => retrievalDegraded.inc({ feature, reason });
 
+// ----------------------------------------------------------- AI service
+// Calls to the Python AI service (docs/adr/0013), by capability and outcome, and how often a capability was
+// answered WITHOUT it (the JavaScript fallback, or a 503): the number to alert on when the service is unhealthy.
+const aiServiceCalls = new client.Counter({
+  name: 'ai_service_calls_total',
+  help: 'Calls to the AI service by capability and outcome (success, timeout, unreachable, unauthorized, rejected, bad_response, breaker_open)',
+  labelNames: ['capability', 'outcome'],
+  ...reg,
+});
+const aiServiceDuration = new client.Histogram({
+  name: 'ai_service_call_duration_seconds',
+  help: 'AI service call latency by capability',
+  labelNames: ['capability'],
+  buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2, 5],
+  ...reg,
+});
+const aiServiceDegraded = new client.Counter({
+  name: 'ai_service_degraded_total',
+  help: 'Requests a capability served WITHOUT the AI service, by capability, reason and mode (fallback, unavailable)',
+  labelNames: ['capability', 'reason', 'mode'],
+  ...reg,
+});
+new client.Gauge({
+  name: 'ai_service_circuit_breaker_state',
+  help: 'AI service circuit breaker: 0 closed, 1 half-open, 2 open',
+  ...reg,
+  collect() {
+    const state = require('../ai/serviceClient').getBreakerState();
+    if (state) this.set(BREAKER_STATE[state] ?? 0);
+  },
+});
+function observeAiService({ capability, outcome, latencyMs }) {
+  aiServiceCalls.inc({ capability, outcome });
+  if (latencyMs !== undefined) aiServiceDuration.observe({ capability }, latencyMs / 1000);
+}
+const observeAiServiceDegraded = ({ capability, reason, mode }) => aiServiceDegraded.inc({ capability, reason, mode });
+
 // ---------------------------------------------------------------- agents
 // The agent runtime (ai/runtime) reports every run and tool call. "Why did that run stop" is the
 // `reason` label: answered, a budget (max_steps, max_tokens, max_time, max_tool_calls_per_step),
@@ -242,6 +279,6 @@ async function metricsHandler(req, res) {
 
 module.exports = {
   registry, httpMetrics, metricsHandler, observeAiCall, observeFallback, registerQueueDepth,
-  observeEmbedding, observeVectorSearch, observeRetrievalDegraded,
+  observeEmbedding, observeVectorSearch, observeRetrievalDegraded, observeAiService, observeAiServiceDegraded,
   observeAgentRun, observeAgentTool,
 };
