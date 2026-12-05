@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "resume.structure.request",
+  "title": "POST /v1/resume/structure request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "text",
+    "chain"
+  ],
+  "properties": {
+    "text": {
+      "type": "string",
+      "maxLength": 1000000
+    },
+    "chain": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "string",
+        "enum": [
+          "groq",
+          "huggingface",
+          "ollama"
+        ]
+      }
+    }
+  }
+}

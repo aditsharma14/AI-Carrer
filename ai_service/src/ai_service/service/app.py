@@ -14,7 +14,7 @@ from flask import Flask, Response, g, request
 from ai_service.capabilities.embeddings import make_embedder
 from ai_service.capabilities.llm.chain import LlmChain
 from ai_service.service import auth, errors, logs
-from ai_service.service.blueprints import embed, health, llm, match, retrieval
+from ai_service.service.blueprints import coach, embed, health, llm, match, resume, retrieval
 from ai_service.service.config import Settings
 
 OPEN_PATHS = {"/health", "/ready"}
@@ -73,6 +73,8 @@ def create_app(settings: Settings | None = None, *, http: httpx.Client | None = 
     app.register_blueprint(retrieval.bp)
     app.register_blueprint(embed.bp)
     app.register_blueprint(llm.bp)
+    app.register_blueprint(resume.bp)
+    app.register_blueprint(coach.bp)
     return app
 
 

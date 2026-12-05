@@ -18,7 +18,15 @@ class Settings:
     embedding_backend: str = "stub"  # stub (default, no model) | onnx (real model, lazy)
     llm: LlmSettings = field(default_factory=LlmSettings.from_env)  # provider keys come from this process's environment only
     capabilities: tuple[str, ...] = field(
-        default_factory=lambda: ("match.skills", "match.scoreJobs", "retrieval.hybrid", "embed.texts", "llm.complete")
+        default_factory=lambda: (
+            "match.skills",
+            "match.scoreJobs",
+            "retrieval.hybrid",
+            "embed.texts",
+            "llm.complete",
+            "resume.structure",
+            "coach.complete",
+        )
     )
 
     @classmethod

@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "resume.structure.response",
+  "title": "POST /v1/resume/structure response (HTTP 200 whether or not a provider served it; see `ok`)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ok",
+    "tried"
+  ],
+  "properties": {
+    "ok": {
+      "type": "boolean"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "model": {
+      "type": "string"
+    },
+    "tokensIn": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tokensOut": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "attempts": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "latencyMs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "terminal": {
+      "type": "boolean"
+    },
+    "tried": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "provider",
+          "outcome"
+        ],
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "structuredData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "summary",
+        "skills",
+        "experience",
+        "education"
+      ],
+      "properties": {
+        "summary": {
+          "type": "string"
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "experience": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "company",
+              "startDate",
+              "endDate",
+              "description"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "company": {
+                "type": "string"
+              },
+              "startDate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "endDate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "education": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "school",
+              "degree",
+              "year"
+            ],
+            "properties": {
+              "school": {
+                "type": "string"
+              },
+              "degree": {
+                "type": "string"
+              },
+              "year": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "suspicious",
+        "rules",
+        "redactions",
+        "droppedSkills"
+      ],
+      "properties": {
+        "suspicious": {
+          "type": "boolean"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "redactions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "droppedSkills": {
+          "type": "array"
+        }
+      }
+    }
+  }
+}

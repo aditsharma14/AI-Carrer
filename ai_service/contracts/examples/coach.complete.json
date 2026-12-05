@@ -1,0 +1,116 @@
+{
+  "endpoint": "POST /v1/coach/complete",
+  "requestSchema": "coach.complete.request.schema.json",
+  "responseSchema": "llm.complete.response.schema.json",
+  "reproducedBy": "tests/parity/test_security_parse.py (provider calls need a scripted transport, so the shape is checked here and the behaviour against goldens recorded from the JavaScript)",
+  "cases": [
+    {
+      "name": "a reply",
+      "request": {
+        "message": "What should I learn next?",
+        "retrievedContext": [
+          {
+            "text": "Built APIs with Node.js."
+          }
+        ],
+        "chain": [
+          "groq"
+        ]
+      },
+      "response": {
+        "ok": true,
+        "content": {
+          "reply": "Focus on testing.",
+          "toolCall": null
+        },
+        "provider": "groq",
+        "model": "llama-3.3-70b-versatile",
+        "tokensIn": 200,
+        "tokensOut": 20,
+        "attempts": 1,
+        "latencyMs": 600,
+        "tried": [
+          {
+            "provider": "groq",
+            "outcome": "served"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a tool call",
+      "request": {
+        "message": "Where am I weak?",
+        "toolResult": {
+          "targetRole": "Backend"
+        },
+        "tools": [
+          {
+            "name": "getLatestSkillGap",
+            "description": "Fetch the latest analysis",
+            "parameters": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        ],
+        "chain": [
+          "groq"
+        ]
+      },
+      "response": {
+        "ok": true,
+        "content": {
+          "reply": null,
+          "toolCall": {
+            "name": "getLatestSkillGap",
+            "args": {}
+          }
+        },
+        "provider": "groq",
+        "model": "m",
+        "tokensIn": 10,
+        "tokensOut": 5,
+        "attempts": 1,
+        "latencyMs": 300,
+        "tried": [
+          {
+            "provider": "groq",
+            "outcome": "served"
+          }
+        ]
+      }
+    }
+  ],
+  "invalidRequests": [
+    {
+      "name": "no message",
+      "request": {
+        "chain": [
+          "groq"
+        ]
+      }
+    },
+    {
+      "name": "empty chain",
+      "request": {
+        "message": "hi",
+        "chain": []
+      }
+    },
+    {
+      "name": "history item without text",
+      "request": {
+        "message": "hi",
+        "history": [
+          {
+            "role": "user"
+          }
+        ],
+        "chain": [
+          "groq"
+        ]
+      }
+    }
+  ]
+}

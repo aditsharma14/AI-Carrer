@@ -152,3 +152,40 @@ class LlmRequest(Wire):
         if self.structured and self.output_schema is None:
             raise ValueError("structured output needs a schema")
         return self
+
+
+# --- POST /v1/resume/structure and POST /v1/coach/complete ----------------------------------------------------------
+class ResumeStructureRequest(Wire):
+    text: Annotated[str, StringConstraints(max_length=1_000_000)]
+    chain: list[Provider] = Field(min_length=1, max_length=3)
+
+    @model_validator(mode="after")
+    def _distinct(self) -> ResumeStructureRequest:
+        if len(set(self.chain)) != len(self.chain):
+            raise ValueError("chain lists a provider twice")
+        return self
+
+
+class CoachHistoryItem(Wire):
+    role: Annotated[str, StringConstraints(max_length=20)]
+    text: Annotated[str, StringConstraints(max_length=100_000)]
+
+
+class CoachContextItem(Wire):
+    text: Annotated[str, StringConstraints(max_length=100_000)]
+
+
+class CoachRequest(Wire):
+    message: Annotated[str, StringConstraints(max_length=100_000)]
+    history: list[CoachHistoryItem] = Field(default_factory=list, max_length=200)
+    retrieved_context: list[CoachContextItem] = Field(default_factory=list, max_length=100)
+    tool_result: Any = None
+    earlier_summary: Any = None
+    tools: list[LlmTool] = Field(default_factory=list, max_length=32)
+    chain: list[Provider] = Field(min_length=1, max_length=3)
+
+    @model_validator(mode="after")
+    def _distinct(self) -> CoachRequest:
+        if len(set(self.chain)) != len(self.chain):
+            raise ValueError("chain lists a provider twice")
+        return self

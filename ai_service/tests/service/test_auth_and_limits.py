@@ -66,6 +66,8 @@ def test_health_and_ready_are_open(client):
         "retrieval.hybrid",
         "embed.texts",
         "llm.complete",
+        "resume.structure",
+        "coach.complete",
     ]
 
 

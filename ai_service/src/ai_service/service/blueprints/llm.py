@@ -4,11 +4,10 @@ server error, so Node can tell "the service is down" from "every provider is dow
 
 from __future__ import annotations
 
-from typing import Any
-
 from flask import Blueprint, Response, current_app, jsonify, request
 
 from ai_service.capabilities.llm.chain import LlmChain
+from ai_service.service.blueprints._chain import chain_body
 from ai_service.service.errors import ApiError
 from ai_service.service.models import LlmRequest
 
@@ -29,22 +28,4 @@ def complete() -> Response:
         tools=[t.model_dump(exclude_none=True) for t in payload.tools],
         agent=payload.agent,
     )
-    body: dict[str, Any]
-    if result.ok:
-        body = {
-            "ok": True,
-            "content": result.content,
-            "provider": result.provider,
-            "model": result.model,
-            "tokensIn": result.tokens_in,
-            "tokensOut": result.tokens_out,
-            "attempts": result.attempts,
-            "latencyMs": result.latency_ms,
-            "tried": result.tried,
-        }
-    else:
-        error: dict[str, str] = {"code": result.error_code, "message": result.error_message}
-        if result.error_provider:
-            error["provider"] = result.error_provider
-        body = {"ok": False, "error": error, "terminal": result.terminal, "tried": result.tried}
-    return jsonify(body)
+    return jsonify(chain_body(result, {"content": result.content} if result.ok else None))
