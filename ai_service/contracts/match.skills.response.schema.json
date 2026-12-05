@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "match.skills.response",
+  "title": "POST /v1/match/skills response",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["matchedSkills", "gapSkills"],
+  "properties": {
+    "matchedSkills": { "type": "array", "items": { "type": "string" } },
+    "gapSkills": { "type": "array", "items": { "type": "string" } }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "endpoint": "POST /v1/match/skills",
+  "requestSchema": "match.skills.request.schema.json",
+  "responseSchema": "match.skills.response.schema.json",
+  "cases": [
+    {
+      "name": "normalised overlap keeps the job's spelling and order",
+      "request": { "resumeSkills": ["Node.js", "react", "PostgreSQL"], "jobSkills": ["NodeJS", "React", "Docker", "postgre-sql"] },
+      "response": { "matchedSkills": ["NodeJS", "React", "postgre-sql"], "gapSkills": ["Docker"] }
+    },
+    {
+      "name": "empty resume leaves every job skill a gap",
+      "request": { "resumeSkills": [], "jobSkills": ["Go", "Rust"] },
+      "response": { "matchedSkills": [], "gapSkills": ["Go", "Rust"] }
+    },
+    {
+      "name": "empty job has nothing to match",
+      "request": { "resumeSkills": ["Go"], "jobSkills": [] },
+      "response": { "matchedSkills": [], "gapSkills": [] }
+    }
+  ],
+  "invalidRequests": [
+    { "name": "missing jobSkills", "request": { "resumeSkills": ["Go"] } },
+    { "name": "unknown field", "request": { "resumeSkills": [], "jobSkills": [], "resumeText": "x" } },
+    { "name": "skill is not a string", "request": { "resumeSkills": [1], "jobSkills": [] } },
+    { "name": "empty skill", "request": { "resumeSkills": [""], "jobSkills": [] } }
+  ]
+}

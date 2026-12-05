@@ -1,0 +1,14 @@
+**/__pycache__
+.mypy_cache
+.ruff_cache
+.pytest_cache
+*.egg-info
+notebooks
+tests
+tools
+data
+out
+contracts/examples
+README.md
+Dockerfile
+.dockerignore

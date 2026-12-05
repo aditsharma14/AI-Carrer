@@ -1,5 +1,48 @@
 # ai_service
 
+One Python package, two entry points (docs/adr/0013):
+
+- `ai_service.service`: the stateless **Flask service** the Node API calls for AI capabilities. No database, no tenant
+  knowledge; Node filters by tenant before it calls.
+- `ai_service.lab`: the **evaluation lab** (statistics, calibration, fairness; notebooks in `notebooks/`) that measures
+  the same code the service runs.
+
+## The service
+
+```
+cd ai_service
+python -m pip install -r requirements-lab.txt                  # runtime + dev pins, installs ai_service editable
+AI_SERVICE_SECRET=dev-secret python -m flask --app "ai_service.service.app:create_wsgi_app()" run -p 5001
+python -m pytest && python -m ruff check . && python -m mypy   # tests, lint, strict types on the service
+docker build -t ai-service ai_service                          # multi-stage, non-root, gunicorn
+```
+
+| | |
+|---|---|
+| `GET /health`, `GET /ready` | open (no secret). `/ready` is 503 until `AI_SERVICE_SECRET` is set. |
+| `POST /v1/match/skills` | the pilot capability: the skills diff, ported from `diffSkills` in the Node API. |
+| auth | `X-Service-Auth: v1.<unix s>.<hex HMAC-SHA256(secret, "<ts>.<METHOD>.<path>.<sha256(body)>")>`, constant-time compare, 60 s skew |
+| limits | body over `AI_SERVICE_MAX_BODY_BYTES` (1 MB): 413. At most 200 skills of 100 characters. Unknown fields: 422. |
+| logs | JSON lines: request id, route, status, duration. **Never request or response text**, validation errors carry the field path and error type only. |
+| request id | `X-Request-Id` from Node is propagated (validated), or generated. |
+
+### Contracts
+
+`contracts/*.schema.json` (JSON Schema) plus `contracts/examples/*.json` (cases both sides must agree on) are the single
+source of truth. Python validates against them (`tests/service/test_contracts.py`); Node validates every request and
+response against a mirror in `backend/src/ai/contracts` (`node scripts/sync-contracts.js` refreshes it, and
+`backend/test/aiServiceContract.test.js` fails if the mirror drifts or if the JavaScript implementation disagrees with an example).
+
+### Forbidden packages
+
+`python tools/check_forbidden.py ..` fails if `openai` or `anthropic` (or `@openai/*`, `@anthropic-ai/*`) appears in any
+requirements file, `pyproject.toml`, `package.json` or import, anywhere in the repo. Providers are called over plain HTTP or
+through `groq`, `huggingface_hub`, `ollama`.
+
+---
+
+# ai_service
+
 The evaluation lab for AI-Carrer. **Python produces analyses and artifacts; the Node application consumes them** and stays
 the system of record. Nothing here is needed at runtime: the one artifact the app reads is a small JSON file
 (`backend/src/ai/calibration/match-calibration.json`), and the app falls back to the raw score if it is missing.
