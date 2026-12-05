@@ -25,10 +25,18 @@ async function sendMessage(orgId, userId, sessionId, message) {
   await coachingRepository.appendMessage(orgId, sessionId, { role: 'user', text: message });
 
   const history = session.messages.map((m) => ({ role: m.role, text: m.text }));
-  const reply = await careerCoachAgent.converse({ orgId, userId, message, history });
+  const run = await careerCoachAgent.converseDetailed({ orgId, userId, message, history });
+  const pending = run.status === 'awaiting_approval' ? run.pending : null;
+  // A paused run has no reply yet: the assistant says what it is asking permission for, and the client shows approve and reject
+  // (POST /agent-runs/:id/decision). Nothing has been saved at this point.
+  const reply = pending ? `I can do this for you, if you approve: ${pending.description}` : run.reply;
 
   const updated = await coachingRepository.appendMessage(orgId, sessionId, { role: 'assistant', text: reply });
-  return { message: reply, sessionId: String(updated._id) };
+  return {
+    message: reply,
+    sessionId: String(updated._id),
+    ...(pending ? { pendingRun: { runId: run.runId, tool: pending.tool, description: pending.description } } : {}),
+  };
 }
 
 async function requestSkillGap(orgId, userId, targetRole) {

@@ -20,6 +20,7 @@ export function useCoachingChat() {
   const queryClient = useQueryClient();
   const [sessionId, setSessionId] = useState(null);
   const [messages, setMessages] = useState([]);
+  const [pending, setPending] = useState(null); // { runId, description }: an action the coach is waiting for the user to approve or reject
 
   const ensureSession = useMutation({
     mutationFn: coachingApi.createSession,
@@ -40,9 +41,27 @@ export function useCoachingChat() {
     onError: (err) => toast.error(err.message || 'The coach could not answer. Please try again.'),
     onSuccess: (reply) => {
       setMessages((prev) => [...prev, { role: 'assistant', text: reply.message }]);
+      setPending(reply.pendingRun ?? null);
       queryClient.invalidateQueries({ queryKey: ['coaching', 'sessions'] });
     },
   });
 
-  return { messages, sendMessage: send.mutate, isSending: send.isPending };
+  const decide = useMutation({
+    mutationFn: ({ runId, decision }) => coachingApi.decideRun(runId, decision),
+    onError: (err) => toast.error(err.message || 'Your decision could not be saved. Please try again.'),
+    onSuccess: (outcome, { decision }) => {
+      setPending(null);
+      const fallback = decision === 'approve' ? 'Done.' : 'Okay, I will not do that.';
+      setMessages((prev) => [...prev, { role: 'assistant', text: outcome.reply || fallback }]);
+    },
+  });
+
+  return {
+    messages,
+    sendMessage: send.mutate,
+    isSending: send.isPending,
+    pending,
+    decide: (decision) => pending && decide.mutate({ runId: pending.runId, decision }),
+    isDeciding: decide.isPending,
+  };
 }

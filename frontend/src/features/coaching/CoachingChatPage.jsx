@@ -6,11 +6,12 @@ import { EmptyState } from '../../shared/components/EmptyState';
 import { cn } from '../../shared/lib/cn';
 import { fadeUp } from '../../shared/lib/motion';
 import { useCoachingChat } from './hooks';
+import { PendingApproval } from './PendingApproval';
 
 // A plain request/response chat with the career coach. useCoachingChat creates the
 // session on the first message, so opening the page costs nothing.
 export function CoachingChatPage() {
-  const { messages, sendMessage, isSending } = useCoachingChat();
+  const { messages, sendMessage, isSending, pending, decide, isDeciding } = useCoachingChat();
   const [draft, setDraft] = useState('');
   const bottomRef = useRef(null);
 
@@ -57,6 +58,8 @@ export function CoachingChatPage() {
         {isSending && <p className="text-sm text-slate-400">The coach is typing…</p>}
         <div ref={bottomRef} />
       </div>
+
+      {pending && <PendingApproval description={pending.description} onDecide={decide} isDeciding={isDeciding} />}
 
       <form onSubmit={submit} className="flex items-end gap-2">
         <label htmlFor="coach-message" className="sr-only">

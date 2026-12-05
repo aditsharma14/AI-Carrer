@@ -26,10 +26,28 @@ const getLatestSkillGap = defineTool({
   },
 });
 
+// The coach's one WRITE tool. It never runs on the model's say-so: the run pauses as 'awaiting_approval' with the description below,
+// and Node writes the goal once, only if the owner approves (POST /agent-runs/:id/decision). The goal's owner and tenant come from the
+// run's context, never from the arguments.
+const saveGoal = defineTool({
+  name: 'saveGoal',
+  description: "Save a career goal for the user (a short title and optionally why it matters). The user must approve this before anything is saved. Use it only when the user asks to set or save a goal.",
+  permission: 'coaching:save',
+  write: true,
+  input: z.object({ title: z.string().min(1).max(200), why: z.string().max(500).optional() }),
+  output: z.object({ saved: z.literal(true), goalId: z.string() }),
+  describe: ({ title, why }) => `Save the goal "${title}"${why ? ` (${why})` : ''}`,
+  handler: async ({ title, why }, ctx) => {
+    const goal = await coachingRepository.createGoal(ctx.orgId, ctx.userId, { title, why });
+    return { saved: true, goalId: String(goal._id) };
+  },
+});
+
 const agent = {
   name: 'careerCoach',
   pythonAgent: true, // ai_service has this agent's step loop and prompt (AI_SERVICE_AGENT); the JavaScript loop stays the fallback
-  tools: [getLatestSkillGap],
+  resumable: true, // its input is kept in the AgentRun (secrets masked) so a run that paused for approval can be rebuilt when the user decides
+  tools: [getLatestSkillGap, saveGoal],
   build: ({ message, history, retrievedContext, earlierSummary }) => ({
     promptVersion: 'careerCoach.v2',
     buildMessages: (toolResult) => careerCoachService.buildMessages({ message, history, retrievedContext, toolResult, earlierSummary }),
@@ -43,7 +61,8 @@ const agent = {
 // This is the part that makes Career Coach an AGENT and not just an AI service: it gathers context
 // (RAG) and runs the budgeted tool loop. ai/services/careerCoach.service.js stays a single-call
 // building block.
-async function converse({ orgId, userId, message, history }) {
+// Returns the whole run result: a reply, or a pause with what the user is asked to approve.
+async function converseDetailed({ orgId, userId, message, history }) {
   // The conversation is cut to a token budget before anything is built from it (AI-01).
   const window = fitHistory(history, { maxTokens: env.agents.contextMaxTokens });
 
@@ -57,12 +76,16 @@ async function converse({ orgId, userId, message, history }) {
   const conversationChunks = chunkConversation(window.history);
   const retrievedContext = await retrieveTopChunks([...resumeChunks, ...conversationChunks], message);
 
-  const run = await runAgent({
+  return runAgent({
     agent,
     input: { message, history: window.history, retrievedContext, earlierSummary: window.earlierSummary },
     ctx: { orgId, userId },
+    options: { allowWrites: true },
   });
-  return run.reply;
 }
 
-module.exports = { converse, agent, tools: { getLatestSkillGap } };
+async function converse(args) {
+  return (await converseDetailed(args)).reply;
+}
+
+module.exports = { converse, converseDetailed, agent, tools: { getLatestSkillGap, saveGoal } };

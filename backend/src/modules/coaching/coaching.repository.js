@@ -1,5 +1,6 @@
 const CoachingSession = require('./coachingSession.model');
 const SkillGapReport = require('./skillGapReport.model');
+const CoachingGoal = require('./coachingGoal.model');
 
 module.exports = {
   createSession(orgId, userId) {
@@ -20,6 +21,14 @@ module.exports = {
 
   listSessionsByUser(orgId, userId) {
     return CoachingSession.find({ orgId, userId }).sort({ createdAt: -1 }).select('createdAt messages');
+  },
+
+  createGoal(orgId, userId, { title, why }) {
+    return CoachingGoal.create({ orgId, userId, title, why: why ?? null });
+  },
+
+  listGoalsByUser(orgId, userId) {
+    return CoachingGoal.find({ orgId, userId }).sort({ createdAt: -1 });
   },
 
   createSkillGapReport(orgId, userId, data) {
