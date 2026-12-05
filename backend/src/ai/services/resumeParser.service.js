@@ -160,12 +160,15 @@ function heuristicStructure(rawText) {
 //
 // Split out from parseResume so the evaluation suite (backend/eval) can measure
 // extraction quality on plain text without building PDF or DOCX files.
-async function structureResumeDetailed(rawText) {
+//
+// `prompt` selects the prompt for an offline A/B (backend/scripts/prompt-ab.js); the product always
+// uses the default, the current version.
+async function structureResumeDetailed(rawText, { prompt = { version: 'resumeParser.v2', build: buildResumeParserPrompt } } = {}) {
   const guarded = redactInjection(rawText);
 
   const data = await aiClient.complete({
-    promptVersion: 'resumeParser.v2',
-    messages: buildResumeParserPrompt(guarded.text),
+    promptVersion: prompt.version,
+    messages: prompt.build(guarded.text),
     mock: () => heuristicStructure(guarded.text),
   });
 
