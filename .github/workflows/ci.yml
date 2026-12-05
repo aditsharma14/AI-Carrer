@@ -232,8 +232,12 @@ jobs:
         with:
           context: ai_service
           push: false
+          load: true
+          tags: ai-service:ci
           cache-from: type=gha,scope=ai-service
           cache-to: type=gha,scope=ai-service,mode=max
+      - name: The AI service image holds no database driver (ADR 0013)
+        run: docker run --rm --entrypoint python ai-service:ci -m ai_service.service.guards
       - name: Build web image
         uses: docker/build-push-action@v6
         with:

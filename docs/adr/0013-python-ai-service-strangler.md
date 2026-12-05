@@ -68,3 +68,11 @@ and the default CI jobs use, so CI never downloads a model; a manual/weekly work
 vectors out, no fallback because vectors from two models must never be mixed in one index; the provider refuses a response from a model other than the configured one).
 What this costs in bytes and milliseconds, and how the ONNX and the earlier Ollama figures compare, is in `docs/EMBEDDING_MODELS.md`: measured, not assumed, and
 with no speed-up claimed for the boundary.
+
+**`EMBEDDING_PROVIDER=aiservice` has no fallback, and the other providers stay selectable.** Embeddings are the one capability that is never routed through the strangler
+flags and never falls back to another implementation: vectors from different models live in different spaces and must not be mixed in one index, so when the service is
+down an `aiservice` deployment gets an error from the embedding call (the circuit breaker keeps that error fast), exactly as it does with any single embedding provider.
+`stub`, `huggingface` and `ollama` remain selectable in `EMBEDDING_PROVIDER`; choosing the service as the embedding provider is a deployment decision, not a degradation path.
+
+**The service never touches the database.** Capabilities that need tenant data (the agent tools, group 2) call back into Node through one narrow authenticated endpoint; the
+service holds no MongoDB (or other database) driver, and a test, run against the built image in CI, proves it.
