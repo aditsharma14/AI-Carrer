@@ -6,8 +6,8 @@ import hashlib
 import json
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
-LAB = REPO / "ai-lab"
+REPO = Path(__file__).resolve().parents[4]
+LAB = REPO / "ai_service"
 EVAL_DATA = REPO / "backend" / "eval" / "data"
 # Committed measurements (backend/eval/results is git-ignored scratch space; a run worth keeping is copied here)
 MEASUREMENTS = REPO / "docs" / "measurements"

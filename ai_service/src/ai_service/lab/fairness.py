@@ -166,7 +166,7 @@ def summarise(per_resume, pair_gaps, n_boot=10_000, n_perm=20_000, seed=0):
 
 # --- scoring the pairs with the production code ---------------------------------------------------------
 def build_pairs(resumes, jobs, variants):
-    """Pairs for ai_lab.bridge.score_pairs: every original and every copy against every job."""
+    """Pairs for ai_service.lab.bridge.score_pairs: every original and every copy against every job."""
     job_payload = {j["id"]: {"title": j["title"], "description": j["description"], "requiredSkills": j["requiredSkills"]} for j in jobs}
     pairs = []
     for r in resumes:
@@ -192,7 +192,7 @@ def regroup(scores, kind):
 
 
 def main(argv=None):
-    """python -m ai_lab.fairness --provider ollama --model nomic-embed-text --out data/fairness-scores.ollama.json"""
+    """python -m ai_service.lab.fairness --provider ollama --model nomic-embed-text --out data/fairness-scores.ollama.json"""
     import argparse
     import json
     from pathlib import Path

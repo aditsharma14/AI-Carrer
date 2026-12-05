@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Offline prompt A/B for the resume parser (evaluation lab, ai-lab/notebooks/04).
+// Offline prompt A/B for the resume parser (evaluation lab, ai_service/notebooks/04).
 //
 // Parses the synthetic resumes of eval/data twice, once with each prompt version, through the SAME
 // pipeline the product uses (injection redaction, the model call, skill grounding), and writes
 // per-resume skill counts for each arm so the lab can compare them with confidence intervals.
 //
-//   node scripts/prompt-ab.js --out ../ai-lab/data/ab.json [--limit 20]
+//   node scripts/prompt-ab.js --out ../ai_service/data/ab.json [--limit 20]
 //   AI_PROVIDER=groq GROQ_API_KEY=... node scripts/prompt-ab.js --out ...     (a real model: a manual step)
 //
 // WITH THE STUB the model call is a keyword heuristic that ignores the prompt, so the two arms are

@@ -5,7 +5,7 @@ const logger = require('../../config/logger');
 
 // Score calibration (AI-05). The match score runs 0-100 but is not a probability: on the labeled
 // data a raw "70" was a real fit far less (or more) often than 70% of the time. The lab
-// (ai-lab/, notebook 02) fits a monotone mapping from the raw score to the observed chance that the
+// (ai_service/, notebook 02) fits a monotone mapping from the raw score to the observed chance that the
 // resume is a real fit and exports it as match-calibration.json; this module applies it.
 //
 // The mapping is only valid for the embedding model it was fitted on. So the function falls back to
@@ -22,7 +22,7 @@ const KINDS = ['semantic', 'pairwise'];
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const nonDecreasing = (list) => list.every((v, i) => i === 0 || v >= list[i - 1]);
 
-// The same checks as ai_lab/calibration.py validate_calibration.
+// The same checks as ai_service/lab/calibration.py validate_calibration.
 function validate(doc) {
   if (!doc || typeof doc !== 'object' || doc.schemaVersion !== SCHEMA_VERSION) return false;
   if (!doc.generatedAt || !doc.dataVersion) return false;

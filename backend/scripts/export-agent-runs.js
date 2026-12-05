@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Exports AgentRun traces as JSON for the evaluation lab (ai-lab/notebooks/05).
+// Exports AgentRun traces as JSON for the evaluation lab (ai_service/notebooks/05).
 //
-//   node scripts/export-agent-runs.js --out ../ai-lab/data/traces.json [--runs 400] [--seed 1]
+//   node scripts/export-agent-runs.js --out ../ai_service/data/traces.json [--runs 400] [--seed 1]
 //       SCRIPTED (default): drives the REAL agent runtime (ai/runtime) with the scripted model provider through a
 //       seeded mix of scenarios, with seeded token and latency figures. These are SYNTHETIC traces of how the
 //       runtime behaves (budgets, tool errors, approval pauses, poisoned outputs). They say nothing about how any

@@ -1,0 +1,7 @@
+# Runtime dependencies of the service (what the Docker image installs). Pinned.
+# Python 3.11 or newer (developed on 3.13). NEVER add the `openai` or `anthropic` packages: a CI check
+# (tools/check_forbidden.py) fails if either appears in any requirements file or import. Providers are
+# called over plain HTTP (httpx) or their own SDKs.
+flask==3.1.3
+pydantic==2.10.4
+gunicorn==27.0.1

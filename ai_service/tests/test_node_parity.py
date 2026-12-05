@@ -8,8 +8,8 @@ import subprocess
 import numpy as np
 import pytest
 
-from ai_lab.calibration import PREDICT
-from ai_lab.data import REPO
+from ai_service.lab.calibration import PREDICT
+from ai_service.lab.data import REPO
 
 FILE = REPO / "backend" / "src" / "ai" / "calibration" / "match-calibration.json"
 

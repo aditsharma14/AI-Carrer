@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from ai_lab.stats import (
+from ai_service.lab.stats import (
     bootstrap_ci,
     compare_paired,
     holm_adjust,

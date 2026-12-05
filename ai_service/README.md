@@ -1,4 +1,4 @@
-# ai-lab
+# ai_service
 
 The evaluation lab for AI-Carrer. **Python produces analyses and artifacts; the Node application consumes them** and stays
 the system of record. Nothing here is needed at runtime: the one artifact the app reads is a small JSON file
@@ -9,14 +9,14 @@ Rules of the lab:
 - **Synthetic data only** (`backend/eval/data` and data generated from it). No real personal data, ever.
 - **Every number in a report comes from a script or an executed notebook** in this repo. `docs/AI_LAB_RESULTS.md` is generated, not typed.
 - **The real scoring code is measured, not re-implemented**: `backend/scripts/score-cli.js` is a Node CLI that prints the production match
-  scores for (resume, job) pairs read as JSON lines, and `ai_lab.bridge` calls it.
+  scores for (resume, job) pairs read as JSON lines, and `ai_service.lab.bridge` calls it.
 - Dependencies are pinned in `requirements.txt`. Python 3.11 or newer (developed on 3.13). Node 22 is needed for the scoring bridge.
 
 ## Layout
 
 | path | what |
 |---|---|
-| `ai_lab/` | importable package: `data` (loading), `metrics` (Brier, ECE), `stats` (bootstrap, permutation tests), `calibration`, `bridge` (scoring CLI), `report`/`render` (generated report) |
+| `src/ai_service/lab/` | importable package: `data` (loading), `metrics` (Brier, ECE), `stats` (bootstrap, permutation tests), `calibration`, `bridge` (scoring CLI), `report`/`render` (generated report) |
 | `notebooks/` | `01_retrieval_statistics`, `02_score_calibration`, `03_fairness_proxies`, `04_prompt_ab`, `05_agent_traces` |
 | `tests/` | pytest with known-answer cases |
 | `data/` | saved pair scores from a real embedding model, so a notebook can rerun without calling one |
@@ -26,19 +26,19 @@ Rules of the lab:
 Windows PowerShell:
 
 ```powershell
-cd ai-lab
+cd ai_service
 py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt     # also installs ai_lab itself (editable)
+python -m pip install -r requirements-lab.txt     # also installs ai_service itself (editable)
 cd ..\backend; npm ci; cd ..\ai-lab           # the scoring bridge needs the backend's node_modules
 ```
 
 Linux / macOS:
 
 ```bash
-cd ai-lab
+cd ai_service
 python3 -m venv .venv && source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-lab.txt
 (cd ../backend && npm ci)
 ```
 
@@ -67,12 +67,12 @@ The committed calibration and report were produced with a local Ollama embedding
 
 ```bash
 # 1. score every labeled pair with the production code and save the scores (about a minute)
-python -m ai_lab.bridge --provider ollama --model nomic-embed-text --out data/pair-scores.ollama.json
+python -m ai_service.lab.bridge --provider ollama --model nomic-embed-text --out data/pair-scores.ollama.json
 # 2. execute the notebooks against them; notebook 02 writes backend/src/ai/calibration/match-calibration.json
 AI_LAB_SCORES=data/pair-scores.ollama.json python -m jupyter nbconvert --to notebook --execute --output-dir out/executed notebooks/01_retrieval_statistics.ipynb
 AI_LAB_SCORES=data/pair-scores.ollama.json python -m jupyter nbconvert --to notebook --execute --output-dir out/executed notebooks/02_score_calibration.ipynb
 # 3. regenerate the report from the results the notebooks saved
-python -m ai_lab.render
+python -m ai_service.lab.render
 ```
 
 Notebook 01 analyses the newest committed retrieval measurement that used a real embedding model (`docs/measurements/retrieval-*.json`).
@@ -81,7 +81,7 @@ Notebook 01 analyses the newest committed retrieval measurement that used a real
 
 ```bash
 # 03: counterfactual copies of every synthetic resume, scored by the production code (real embeddings; about two minutes)
-python -m ai_lab.fairness --provider ollama --model nomic-embed-text --out data/fairness-scores.ollama.json
+python -m ai_service.lab.fairness --provider ollama --model nomic-embed-text --out data/fairness-scores.ollama.json
 AI_LAB_FAIRNESS_SCORES=data/fairness-scores.ollama.json python -m jupyter nbconvert --to notebook --execute --output-dir out/executed notebooks/03_fairness_proxies.ipynb
 ```
 
@@ -91,9 +91,9 @@ On the stub both arms are identical by construction (its output ignores the prom
 from `backend/` (Groq shown; Hugging Face or a local Ollama model work the same way, see `backend/.env.example`):
 
 ```bash
-AI_PROVIDER=groq GROQ_API_KEY=<your key> node scripts/prompt-ab.js --out ../ai-lab/data/ab.groq.json
-cd ../ai-lab && AI_LAB_AB_FILE=data/ab.groq.json python -m jupyter nbconvert --to notebook --execute --output-dir out/executed notebooks/04_prompt_ab.ipynb
-python -m ai_lab.render
+AI_PROVIDER=groq GROQ_API_KEY=<your key> node scripts/prompt-ab.js --out ../ai_service/data/ab.groq.json
+cd ../ai_service && AI_LAB_AB_FILE=data/ab.groq.json python -m jupyter nbconvert --to notebook --execute --output-dir out/executed notebooks/04_prompt_ab.ipynb
+python -m ai_service.lab.render
 ```
 
 A local model on CPU is slow (a few seconds per resume per arm; 73 resumes, two arms). Repeat runs before acting on a difference: sampling noise is not separated from the prompt effect.
@@ -108,7 +108,7 @@ measurements) or, with `--source mongo` and `MONGODB_URI`, exports real AgentRun
 | variable | effect |
 |---|---|
 | `AI_LAB_FAST` | small bootstrap sizes, for CI |
-| `AI_LAB_SCORES` | path (relative to `ai-lab/`) of a saved score file; without it, notebook 02 scores live on the stub |
+| `AI_LAB_SCORES` | path (relative to `ai_service/`) of a saved score file; without it, notebook 02 scores live on the stub |
 | `AI_LAB_FAIRNESS_SCORES` | saved counterfactual scores for notebook 03 (otherwise scored live on the stub) |
 | `AI_LAB_AB_FILE` | a `prompt-ab.js` output for notebook 04 (otherwise run live with the environment's provider) |
 | `AI_LAB_TRACES_FILE` | an `export-agent-runs.js` output for notebook 05 (otherwise generated live) |

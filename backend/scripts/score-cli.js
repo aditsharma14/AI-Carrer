@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Scoring bridge for the evaluation lab (ai-lab/). Reads JSON lines from stdin, one pair per line,
+// Scoring bridge for the evaluation lab (ai_service/). Reads JSON lines from stdin, one pair per line,
 //   {"id": "...", "resume": "<resume text>", "job": {"title": "...", "description": "...", "requiredSkills": [...]}}
 // and prints one JSON line per pair with the PRODUCTION match scores:
 //   {"id": "...", "semantic": 71, "pairwise": 64}

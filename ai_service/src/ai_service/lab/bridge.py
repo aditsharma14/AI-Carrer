@@ -51,7 +51,7 @@ def load_scores(path):
 
 
 def main(argv=None):
-    """python -m ai_lab.bridge --provider ollama --model nomic-embed-text --out data/pair-scores.json
+    """python -m ai_service.lab.bridge --provider ollama --model nomic-embed-text --out data/pair-scores.json
 
     Scores every labeled (job, resume) pair with the production code and saves the scores, so a
     notebook can be rerun without calling an embedding model again.

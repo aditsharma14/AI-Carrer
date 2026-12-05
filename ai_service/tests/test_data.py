@@ -1,4 +1,4 @@
-from ai_lab.data import RELEVANT_GRADE, data_version, labeled_pairs, latest_retrieval_result, load_dataset
+from ai_service.lab.data import RELEVANT_GRADE, data_version, labeled_pairs, latest_retrieval_result, load_dataset
 
 
 def test_dataset_shape_and_labels():

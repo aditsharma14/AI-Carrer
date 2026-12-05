@@ -1,8 +1,8 @@
 import pytest
 
-from ai_lab.ab import arm_table, compare_arms, f1_from
-from ai_lab.stats import wilson_interval
-from ai_lab.traces import budget_exhaustions, distribution, outcome_table, runs_frame, tool_error_taxonomy
+from ai_service.lab.ab import arm_table, compare_arms, f1_from
+from ai_service.lab.stats import wilson_interval
+from ai_service.lab.traces import budget_exhaustions, distribution, outcome_table, runs_frame, tool_error_taxonomy
 
 
 def arm(rows):

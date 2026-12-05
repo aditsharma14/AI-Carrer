@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .data import REPO
 
-OUT = Path(__file__).resolve().parents[1] / "out"
+OUT = Path(__file__).resolve().parents[3] / "out"
 FIGURES = REPO / "docs" / "figures" / "ai-lab"
 
 

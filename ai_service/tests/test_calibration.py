@@ -3,7 +3,7 @@ import json
 import numpy as np
 import pytest
 
-from ai_lab.calibration import (
+from ai_service.lab.calibration import (
     calibrate_kind,
     choose_method,
     fit_isotonic,
@@ -12,7 +12,7 @@ from ai_lab.calibration import (
     platt_predict,
     validate_calibration,
 )
-from ai_lab.metrics import brier_score, expected_calibration_error, reliability_table
+from ai_service.lab.metrics import brier_score, expected_calibration_error, reliability_table
 
 
 def test_brier_known_answers():
@@ -103,7 +103,7 @@ def test_validate_accepts_a_good_document_and_rejects_bad_ones():
 
 
 def test_the_committed_calibration_file_matches_its_schema():
-    from ai_lab.data import REPO
+    from ai_service.lab.data import REPO
 
     path = REPO / "backend" / "src" / "ai" / "calibration" / "match-calibration.json"
     if not path.exists():

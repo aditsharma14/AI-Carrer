@@ -3,8 +3,8 @@ import re
 import numpy as np
 import pytest
 
-from ai_lab.data import load_dataset
-from ai_lab.fairness import (
+from ai_service.lab.data import load_dataset
+from ai_service.lab.fairness import (
     CITIES_A,
     CITIES_B,
     FEMALE_CODED,
