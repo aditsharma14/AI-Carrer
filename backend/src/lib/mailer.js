@@ -6,12 +6,35 @@ const logger = require('../config/logger');
 //   log   (default) nothing leaves the process; the send is logged with the
 //         recipient MASKED and without the body, so local development and tests
 //         never email anyone and no link or token lands in a log
+//   dev   development and tests only (refused in production by config/env.js):
+//         nothing leaves the process, the WHOLE message is logged and kept in an
+//         in-memory outbox, so a developer can open the reset link and a test can read it
 //   smtp  real delivery through any SMTP service (Resend, SES, Postmark,
 //         Mailgun...) using SMTP_URL, e.g. smtps://user:pass@smtp.example.com:465
 //
-// Email bodies can carry sign-in or invite links, so they are never logged.
+// The transport interface is nodemailer's: an object with sendMail({ from, to, subject, text,
+// html }) that resolves to { messageId }. Email bodies can carry sign-in, invite or reset
+// links, so in 'log' and 'smtp' mode they are never logged.
+const OUTBOX_LIMIT = 100;
+const outbox = [];
+let devCounter = 0;
+const devTransport = {
+  async sendMail(message) {
+    devCounter += 1;
+    const messageId = `dev-${devCounter}`;
+    outbox.push({ messageId, at: new Date().toISOString(), ...message });
+    if (outbox.length > OUTBOX_LIMIT) outbox.shift();
+    logger.info('email (dev transport: not sent; the whole message follows)', { messageId, to: message.to, subject: message.subject, text: message.text });
+    return { messageId };
+  },
+};
+
+// What the dev transport has "sent", newest last. A test reads it; clear() empties it.
+const devOutbox = { messages: () => outbox.map((m) => ({ ...m })), clear: () => { outbox.length = 0; } };
+
 let cachedTransport = null;
 function getTransport() {
+  if (env.email.provider === 'dev') return devTransport;
   if (env.email.provider !== 'smtp') return null;
   if (!cachedTransport) {
     if (!env.email.smtpUrl) throw new Error('EMAIL_PROVIDER=smtp requires SMTP_URL');
@@ -38,4 +61,4 @@ async function sendEmail({ to, subject, text, html }, { transport = getTransport
   return { delivered: true, messageId: info.messageId };
 }
 
-module.exports = { sendEmail, maskEmail };
+module.exports = { sendEmail, maskEmail, devOutbox, devTransport };

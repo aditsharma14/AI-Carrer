@@ -138,8 +138,9 @@ async function enqueueAiJob({ orgId, type, queueName, jobName, createdBy, payloa
 // For the non-AI queues above — no AiJob document, nothing for a client to
 // poll, just "do this work in the background." Plain BullMQ add, no
 // aiJobRepository involved.
-async function enqueueJob(queueName, jobName, data) {
-  await addBounded(queueName, jobName, withVersion(data));
+// `opts` are BullMQ job options (for example removeOnComplete, for a payload that holds a secret).
+async function enqueueJob(queueName, jobName, data, opts) {
+  await addBounded(queueName, jobName, withVersion(data), opts);
 }
 
 module.exports = { QUEUE_NAMES, AI_JOB_ROUTES, queues, enqueueAiJob, enqueueJob, addBounded, bullJobId };

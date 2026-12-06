@@ -61,7 +61,9 @@ function parsePricing(raw) {
 
 function buildEmailConfig() {
   const provider = process.env.EMAIL_PROVIDER || 'log';
-  if (!['log', 'smtp'].includes(provider)) throw new Error(`EMAIL_PROVIDER must be 'log' or 'smtp', got '${provider}'`);
+  if (!['log', 'smtp', 'dev'].includes(provider)) throw new Error(`EMAIL_PROVIDER must be 'log', 'smtp' or 'dev', got '${provider}'`);
+  // 'dev' logs the WHOLE message, links and tokens included, so it exists for a developer's machine and for tests only.
+  if (provider === 'dev' && process.env.NODE_ENV === 'production') throw new Error("EMAIL_PROVIDER=dev logs message bodies (reset links) and is refused in production; use 'smtp'");
   if (provider === 'smtp' && !process.env.SMTP_URL) throw new Error('EMAIL_PROVIDER=smtp requires SMTP_URL');
   return {
     provider,
@@ -179,8 +181,19 @@ module.exports = {
   },
   retrieval: { maxCandidates: Number(process.env.VECTOR_SEARCH_MAX_CANDIDATES) || 5000 },
 
-  // Outbound email. 'log' (default) sends nothing; 'smtp' delivers via SMTP_URL.
+  // Outbound email. 'log' (default) sends nothing and logs a masked address; 'dev' also keeps and logs the whole message
+  // locally (never in production); 'smtp' delivers via SMTP_URL.
   email: buildEmailConfig(),
+
+  // Email-verification and password-reset tokens (AUTH-01): single-use, hashed at rest, expiring.
+  accountTokens: {
+    verifyTtlMs: Number(process.env.VERIFY_TOKEN_TTL_MS) || 24 * 60 * 60 * 1000,
+    resetTtlMs: Number(process.env.RESET_TOKEN_TTL_MS) || 30 * 60 * 1000,
+    // At most this many tokens per user and purpose in an hour; a further request is answered like any other and sends nothing.
+    maxPerHour: Number(process.env.ACCOUNT_TOKEN_MAX_PER_HOUR) || 3,
+    // The "forgot password" answer is never sent sooner than this, so a known and an unknown address take the same time.
+    responseFloorMs: process.env.AUTH_TOKEN_RESPONSE_FLOOR_MS !== undefined ? Number(process.env.AUTH_TOKEN_RESPONSE_FLOOR_MS) : 250,
+  },
 
   // Bearer token required to read GET /metrics. In production the endpoint is
   // disabled entirely unless this is set.

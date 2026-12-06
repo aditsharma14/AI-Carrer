@@ -40,4 +40,41 @@ function orgInvite({ inviterName, orgName, role, loginUrl }) {
   };
 }
 
-module.exports = { orgInvite, escapeHtml };
+// Account emails (AUTH-01). The link carries the token in the URL fragment (after #), which a browser
+// never sends to a server or in a Referer header, so the token does not land in an access log.
+function verifyEmail({ name, link, hours }) {
+  const who = oneLine(name || 'there');
+  return {
+    subject: 'Confirm your email address',
+    text:
+      `Hi ${who},\n\nConfirm that this is your email address by opening this link (valid for ${hours} hours, single use):\n${link}\n\n` +
+      'If you did not create an account, ignore this email.',
+    html:
+      `<p>Hi ${escapeHtml(who)},</p><p><a href="${escapeHtml(link)}">Confirm your email address</a> (valid for ${hours} hours, single use).</p>` +
+      '<p style="color:#666">If you did not create an account, ignore this email.</p>',
+  };
+}
+
+function passwordReset({ name, link, minutes }) {
+  const who = oneLine(name || 'there');
+  return {
+    subject: 'Reset your password',
+    text:
+      `Hi ${who},\n\nUse this link to choose a new password (valid for ${minutes} minutes, single use). Using it signs you out everywhere:\n${link}\n\n` +
+      'If you did not ask for this, ignore this email; your password has not changed.',
+    html:
+      `<p>Hi ${escapeHtml(who)},</p><p><a href="${escapeHtml(link)}">Choose a new password</a> (valid for ${minutes} minutes, single use). Using it signs you out everywhere.</p>` +
+      '<p style="color:#666">If you did not ask for this, ignore this email; your password has not changed.</p>',
+  };
+}
+
+function passwordChanged({ name }) {
+  const who = oneLine(name || 'there');
+  return {
+    subject: 'Your password was changed',
+    text: `Hi ${who},\n\nYour password was just changed and every device was signed out. If this was not you, reset your password now and contact support.`,
+    html: `<p>Hi ${escapeHtml(who)},</p><p>Your password was just changed and every device was signed out. If this was not you, reset your password now and contact support.</p>`,
+  };
+}
+
+module.exports = { orgInvite, verifyEmail, passwordReset, passwordChanged, escapeHtml };
