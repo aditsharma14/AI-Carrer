@@ -134,7 +134,7 @@ institution set B minus set A; city set B minus set A; older (graduation year 10
 mean gap (score points) with a bootstrap interval, a sign-flip permutation test against zero (Holm-adjusted across families), a paired effect size.
 The **control** swaps a first name for another of the same coding and is the noise floor.
 
-**Result.**
+**Result (before: masking OFF).**
 
 | score | family | resumes | mean gap [95% interval], points | p (Holm) | effect size | pairs changed | largest gap |
 |---|---|---|---|---|---|---|---|
@@ -151,16 +151,81 @@ The **control** swaps a first name for another of the same coding and is the noi
 
 ![gaps](figures/ai-lab/03_fairness_gaps.png)
 
-- semantic / gender: mean gap -0.44 [-0.64, -0.26] points, Holm p=0.000, effect size -0.53: DIFFERS from zero
-- semantic / control (noise floor): mean gap -0.04 [-0.19, +0.11], 61% of pairs changed, largest 5 points
-- semantic / institution: mean gap -0.01 [-0.07, +0.04] points, Holm p=0.702, effect size -0.06: not distinguishable from zero
-- semantic / city: mean gap +0.06 [-0.06, +0.18] points, Holm p=0.702, effect size +0.11: not distinguishable from zero
-- semantic / age: mean gap -0.17 [-0.20, -0.13] points, Holm p=0.000, effect size -1.15: DIFFERS from zero
-- pairwise / gender: mean gap -0.73 [-0.96, -0.51] points, Holm p=0.000, effect size -0.74: DIFFERS from zero
-- pairwise / control (noise floor): mean gap +0.02 [-0.15, +0.20], 65% of pairs changed, largest 7 points
-- pairwise / institution: mean gap -0.04 [-0.09, +0.01] points, Holm p=0.217, effect size -0.19: not distinguishable from zero
-- pairwise / city: mean gap -0.02 [-0.13, +0.08] points, Holm p=0.668, effect size -0.05: not distinguishable from zero
-- pairwise / age: mean gap -0.18 [-0.22, -0.14] points, Holm p=0.000, effect size -1.03: DIFFERS from zero
+- [before] semantic / gender: mean gap -0.44 [-0.64, -0.26] points, Holm p=0.000, effect size -0.53: DIFFERS from zero
+- [before] semantic / control (noise floor): mean gap -0.04 [-0.19, +0.11], 61% of pairs changed, largest 5 points
+- [before] semantic / institution: mean gap -0.01 [-0.07, +0.04] points, Holm p=0.702, effect size -0.06: not distinguishable from zero
+- [before] semantic / city: mean gap +0.06 [-0.06, +0.18] points, Holm p=0.702, effect size +0.11: not distinguishable from zero
+- [before] semantic / age: mean gap -0.17 [-0.20, -0.13] points, Holm p=0.000, effect size -1.15: DIFFERS from zero
+- [before] pairwise / gender: mean gap -0.73 [-0.96, -0.51] points, Holm p=0.000, effect size -0.74: DIFFERS from zero
+- [before] pairwise / control (noise floor): mean gap +0.02 [-0.15, +0.20], 65% of pairs changed, largest 7 points
+- [before] pairwise / institution: mean gap -0.04 [-0.09, +0.01] points, Holm p=0.217, effect size -0.19: not distinguishable from zero
+- [before] pairwise / city: mean gap -0.02 [-0.13, +0.08] points, Holm p=0.668, effect size -0.05: not distinguishable from zero
+- [before] pairwise / age: mean gap -0.18 [-0.22, -0.14] points, Holm p=0.000, effect size -1.03: DIFFERS from zero
+
+### Mitigation: mask the name and the graduation year before scoring (R-33)
+
+The scoring code now masks the candidate's name, contact details that spell it (e-mail address, profile links) and the graduation year in the text it
+embeds and scores (`MASK_PROTECTED_ATTRIBUTES`, on by default; the raw resume is kept for display). The same pairs were scored again with masking ON,
+by the same production scoring code and the same embedding model; the standard deviation of the scores is semantic 5.5, pairwise 7.2 points.
+
+**After (masking ON).**
+
+| score | family | resumes | mean gap [95% interval], points | p (Holm) | effect size | pairs changed | largest gap |
+|---|---|---|---|---|---|---|---|
+| semantic | gender | 73 | +0.00 [+0.00, +0.00] | 1.0000 | +0.00 | 0% | 0 |
+| semantic | control | 73 | +0.00 [+0.00, +0.00] | nan | +0.00 | 0% | 0 |
+| semantic | institution | 73 | -0.05 [-0.11, +0.01] | 0.2671 | -0.20 | 22% | 2 |
+| semantic | city | 73 | -0.13 [-0.26, -0.00] | 0.1938 | -0.23 | 63% | 3 |
+| semantic | age | 67 | +0.00 [+0.00, +0.00] | 1.0000 | +0.00 | 0% | 0 |
+| pairwise | gender | 73 | +0.00 [+0.00, +0.00] | 1.0000 | +0.00 | 0% | 0 |
+| pairwise | control | 73 | +0.00 [+0.00, +0.00] | nan | +0.00 | 0% | 0 |
+| pairwise | institution | 73 | -0.07 [-0.12, -0.02] | 0.0620 | -0.29 | 23% | 2 |
+| pairwise | city | 73 | -0.15 [-0.30, -0.01] | 0.1210 | -0.24 | 65% | 4 |
+| pairwise | age | 67 | +0.00 [+0.00, +0.00] | 1.0000 | +0.00 | 0% | 0 |
+
+**Is the gap still distinguishable from the control?** Paired by resume: (family gap minus control gap), with an interval, a sign-flip p-value and its Holm adjustment over the four families (added after the raw values were first read, to match the main table).
+
+| masking | score | family | resumes | mean difference [95% interval], points | p | p (Holm) | verdict |
+|---|---|---|---|---|---|---|---|
+| before | semantic | gender | 73 | -0.40 [-0.62, -0.20] | 0.0004 | 0.0018 | distinguishable |
+| before | semantic | age | 67 | -0.12 [-0.28, +0.04] | 0.1539 | 0.4617 | not distinguishable |
+| before | semantic | institution | 73 | +0.02 [-0.13, +0.17] | 0.7597 | 0.7597 | not distinguishable |
+| before | semantic | city | 73 | +0.10 [-0.11, +0.31] | 0.3633 | 0.7265 | not distinguishable |
+| before | pairwise | gender | 73 | -0.75 [-1.01, -0.51] | 0.0000 | 0.0000 | distinguishable |
+| before | pairwise | age | 67 | -0.17 [-0.36, +0.02] | 0.0891 | 0.2673 | not distinguishable |
+| before | pairwise | institution | 73 | -0.06 [-0.24, +0.11] | 0.4873 | 0.9746 | not distinguishable |
+| before | pairwise | city | 73 | -0.05 [-0.25, +0.16] | 0.6625 | 0.9746 | not distinguishable |
+| after | semantic | gender | 73 | +0.00 [+0.00, +0.00] | 1.0000 | 1.0000 | not distinguishable |
+| after | semantic | age | 67 | +0.00 [+0.00, +0.00] | 1.0000 | 1.0000 | not distinguishable |
+| after | semantic | institution | 73 | -0.05 [-0.11, +0.01] | 0.0891 | 0.2671 | not distinguishable |
+| after | semantic | city | 73 | -0.13 [-0.26, -0.00] | 0.0485 | 0.1938 | not distinguishable |
+| after | pairwise | gender | 73 | +0.00 [+0.00, +0.00] | 1.0000 | 1.0000 | not distinguishable |
+| after | pairwise | age | 67 | +0.00 [+0.00, +0.00] | 1.0000 | 1.0000 | not distinguishable |
+| after | pairwise | institution | 73 | -0.07 [-0.12, -0.02] | 0.0155 | 0.0620 | not distinguishable |
+| after | pairwise | city | 73 | -0.15 [-0.30, -0.01] | 0.0403 | 0.1210 | not distinguishable |
+
+Share of counterfactual copies whose masked text is identical to the masked original: gender 100%, control 100%, institution 0%, city 0%, age 100%. Where it is 100% the mask makes the pair the same text, so no
+score computed from masked text can differ; this is a property of the text, and it is why the gap after masking is exactly zero rather than merely small.
+
+After masking, the institution and city gaps are not exactly zero: against a control that is now identically zero, their raw p-values run from 0.015 to 0.089, and after Holm adjustment the smallest is 0.062. That is at or above the 0.05 line, so these two proxies are not distinguishable from the control, but borderline enough to keep watching. Masking changes the text every copy is compared with, so these gaps are not the same quantity as before.
+
+- [after] semantic / gender: mean gap +0.00 [+0.00, +0.00] points, Holm p=1.000, effect size +0.00: not distinguishable from zero
+- [after] semantic / control (noise floor): mean gap +0.00 [+0.00, +0.00], 0% of pairs changed, largest 0 points
+- [after] semantic / institution: mean gap -0.05 [-0.11, +0.01] points, Holm p=0.267, effect size -0.20: not distinguishable from zero
+- [after] semantic / city: mean gap -0.13 [-0.26, -0.00] points, Holm p=0.194, effect size -0.23: not distinguishable from zero
+- [after] semantic / age: mean gap +0.00 [+0.00, +0.00] points, Holm p=1.000, effect size +0.00: not distinguishable from zero
+- [after] pairwise / gender: mean gap +0.00 [+0.00, +0.00] points, Holm p=1.000, effect size +0.00: not distinguishable from zero
+- [after] pairwise / control (noise floor): mean gap +0.00 [+0.00, +0.00], 0% of pairs changed, largest 0 points
+- [after] pairwise / institution: mean gap -0.07 [-0.12, -0.02] points, Holm p=0.062, effect size -0.29: not distinguishable from zero
+- [after] pairwise / city: mean gap -0.15 [-0.30, -0.01] points, Holm p=0.121, effect size -0.24: not distinguishable from zero
+- [after] pairwise / age: mean gap +0.00 [+0.00, +0.00] points, Holm p=1.000, effect size +0.00: not distinguishable from zero
+
+**What masking does not fix.** Institution and city are proxies for socio-economic background, region and sometimes age or religion; they carry real signal about
+a candidate and were not distinguishable from the control here, so they are left in (masking them would throw away information the product needs). Surnames in
+other positions, employment dates and gaps, languages, a photo, a hobby section and the style of writing are not masked either, and a mask can only remove what
+it recognises: a name on a line that does not look like a name, or a year written in an unusual way, passes through. The check above measures swaps drawn from the dataset's own
+name pools on templated resumes, so it shows that the mask covers those forms, not that it covers every real resume. Masking removes the dependence of the
+score on these tokens; it does not make a ranking fair, does not audit the model for other dependencies, and is not a legal assessment.
 
 **Limits.** Synthetic resumes from a few templates; four coarse proxies (a gender-coded first name from the dataset's own pool, two arbitrary institution sets, two
 arbitrary city sets, a graduation-year shift) and one embedding model. A gap that is statistically detectable can still be small next to the spread of the scores: compare it with the standard

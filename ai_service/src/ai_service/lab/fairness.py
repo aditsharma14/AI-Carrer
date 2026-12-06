@@ -191,8 +191,46 @@ def regroup(scores, kind):
     return original, variant
 
 
+def versus_control(per_resume, family, n_boot=10_000, n_perm=20_000, seed=0):
+    """Is a family's gap distinguishable from the control's, resume by resume? (The question R-33 is closed on.)
+
+    Paired over the resumes that have both a `family` copy and a control copy: mean of (family gap - control gap)
+    with a bootstrap interval, a sign-flip p-value, and the effect size. Identically zero differences give p = 1.
+    """
+    mine, control = per_resume.get(family, {}), per_resume.get("control", {})
+    common = sorted(set(mine) & set(control))
+    if not common:
+        return None
+    a = np.array([mine[r] for r in common])
+    b = np.array([control[r] for r in common])
+    diff = a - b
+    est, low, high = bootstrap_ci(diff, n_boot=n_boot, seed=seed)
+    return {
+        "family": family,
+        "n_resumes": len(common),
+        "mean_diff": est,
+        "ci_low": low,
+        "ci_high": high,
+        "p": paired_permutation_test(a, b, n_perm=n_perm, seed=seed),
+        "effect_size": paired_effect_size(a, b),
+    }
+
+
+def masked_equal_share(resumes, variants, mask):
+    """Per family: the share of copies whose MASKED text equals the masked original (the pairs the mask makes identical).
+
+    This is a property of the text, not a score: 100% means no score computed from masked text can differ for that family.
+    """
+    text_of = {r["id"]: r["text"] for r in resumes}
+    out = {}
+    for v in variants:
+        same = mask(v.text) == mask(text_of[v.resume_id])
+        out.setdefault(v.family, []).append(same)
+    return {k: float(np.mean(v)) for k, v in out.items()}
+
+
 def main(argv=None):
-    """python -m ai_service.lab.fairness --provider ollama --model nomic-embed-text --out data/fairness-scores.ollama.json"""
+    """python -m ai_service.lab.fairness --provider ollama --model nomic-embed-text --out data/fairness-scores.ollama.json --mask off"""
     import argparse
     import json
     from pathlib import Path
@@ -204,12 +242,15 @@ def main(argv=None):
     parser.add_argument("--provider", default="stub")
     parser.add_argument("--model", default=None)
     parser.add_argument("--out", required=True)
+    parser.add_argument(
+        "--mask", choices=["on", "off"], default="off", help="score with masking on or off (the lab saves both and compares them)"
+    )
     args = parser.parse_args(argv)
     ds = load_dataset()
     variants = [v for r in ds["resumes"] for v in variants_for(r)]
-    scores = score_pairs(build_pairs(ds["resumes"], ds["jobs"], variants), args.provider, args.model, timeout=3000)
+    scores = score_pairs(build_pairs(ds["resumes"], ds["jobs"], variants), args.provider, args.model, timeout=3000, mask=args.mask == "on")
     compact = {k: [v["semantic"], v["pairwise"]] for k, v in scores.items()}
-    doc = {"provider": args.provider, "model": args.model or "stub", "scores": compact}
+    doc = {"provider": args.provider, "model": args.model or "stub", "mask": args.mask == "on", "scores": compact}
     Path(args.out).write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf8")
     print(f"scored {len(compact)} pairs ({len(variants)} counterfactual copies) -> {args.out}")
 

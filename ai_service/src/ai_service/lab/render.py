@@ -145,10 +145,10 @@ which is why the Node code falls back to the raw score for any other. Calibratio
 """
 
 
-def section_fairness(r):
-    rows = []
-    for row in r["rows"]:
-        rows.append(
+def _gap_rows(rows):
+    out = []
+    for row in rows:
+        out.append(
             [
                 row["kind"],
                 row["family"],
@@ -160,8 +160,72 @@ def section_fairness(r):
                 f"{row['max_abs_gap']:.0f}",
             ]
         )
+    return out
+
+
+GAP_HEAD = ["score", "family", "resumes", "mean gap [95% interval], points", "p (Holm)", "effect size", "pairs changed", "largest gap"]
+
+
+def section_fairness(r):
     copies = ", ".join(f"{k}: {v}" for k, v in r["copies"].items())
     sd = ", ".join(f"{k} {v:.1f}" for k, v in r["score_sd"].items())
+    masked = r.get("masked_rows")
+    nl = chr(10)
+    mitigation = ""
+    if masked:
+        control_rows = [
+            [
+                c["mode"],
+                c["kind"],
+                c["family"],
+                c["n_resumes"],
+                f"{c['mean_diff']:+.2f} [{c['ci_low']:+.2f}, {c['ci_high']:+.2f}]",
+                f"{c['p']:.4f}",
+                f"{c['p_holm']:.4f}",
+                "distinguishable" if c["p_holm"] < 0.05 else "not distinguishable",
+            ]
+            for c in r["versus_control"]
+        ]
+        identical = ", ".join(f"{k} {v:.0%}" for k, v in r["masked_text_identical"].items())
+        left = [c for c in r["versus_control"] if c["mode"] == "after" and c["family"] in ("institution", "city")]
+        left_note = (
+            f"After masking, the institution and city gaps are not exactly zero: against a control that is now identically zero, their raw p-values run from "
+            f"{min(c['p'] for c in left):.3f} to {max(c['p'] for c in left):.3f}, and after Holm adjustment the smallest is {min(c['p_holm'] for c in left):.3f}. "
+            f"That is {'at or above' if min(c['p_holm'] for c in left) >= 0.05 else 'BELOW'} the 0.05 line, so these two proxies are "
+            f"{'not distinguishable from the control' if min(c['p_holm'] for c in left) >= 0.05 else 'DISTINGUISHABLE from the control'}, but borderline enough to keep watching. "
+            "Masking changes the text every copy is compared with, so these gaps are not the same quantity as before."
+            if left
+            else ""
+        )
+        mitigation = f"""
+### Mitigation: mask the name and the graduation year before scoring (R-33)
+
+The scoring code now masks the candidate's name, contact details that spell it (e-mail address, profile links) and the graduation year in the text it
+embeds and scores (`MASK_PROTECTED_ATTRIBUTES`, on by default; the raw resume is kept for display). The same pairs were scored again with masking ON,
+by the same production scoring code and the same embedding model; the standard deviation of the scores is {", ".join(f"{k} {v:.1f}" for k, v in r["score_sd_masked"].items())} points.
+
+**After (masking ON).**
+
+{table(GAP_HEAD, _gap_rows(masked))}
+
+**Is the gap still distinguishable from the control?** Paired by resume: (family gap minus control gap), with an interval, a sign-flip p-value and its Holm adjustment over the four families (added after the raw values were first read, to match the main table).
+
+{table(["masking", "score", "family", "resumes", "mean difference [95% interval], points", "p", "p (Holm)", "verdict"], control_rows)}
+
+Share of counterfactual copies whose masked text is identical to the masked original: {identical}. Where it is 100% the mask makes the pair the same text, so no
+score computed from masked text can differ; this is a property of the text, and it is why the gap after masking is exactly zero rather than merely small.
+
+{left_note}
+
+{nl.join("- " + line for line in r["lines_masked"])}
+
+**What masking does not fix.** Institution and city are proxies for socio-economic background, region and sometimes age or religion; they carry real signal about
+a candidate and were not distinguishable from the control here, so they are left in (masking them would throw away information the product needs). Surnames in
+other positions, employment dates and gaps, languages, a photo, a hobby section and the style of writing are not masked either, and a mask can only remove what
+it recognises: a name on a line that does not look like a name, or a year written in an unusual way, passes through. The check above measures swaps drawn from the dataset's own
+name pools on templated resumes, so it shows that the mask covers those forms, not that it covers every real resume. Masking removes the dependence of the
+score on these tokens; it does not make a ranking fair, does not audit the model for other dependencies, and is not a legal assessment.
+"""
     return f"""## 3. Fairness proxy evaluation: does the score move when only a proxy attribute changes?
 
 **Data.** {r["resumes"]} synthetic resumes, {r["jobs"]} jobs, embeddings `{r["embedding"]}`. Counterfactual copies (one attribute changed, nothing else): {copies}.
@@ -172,14 +236,14 @@ institution set B minus set A; city set B minus set A; older (graduation year {A
 mean gap (score points) with a bootstrap interval, a sign-flip permutation test against zero (Holm-adjusted across families), a paired effect size.
 The **control** swaps a first name for another of the same coding and is the noise floor.
 
-**Result.**
+**Result (before: masking OFF).**
 
-{table(["score", "family", "resumes", "mean gap [95% interval], points", "p (Holm)", "effect size", "pairs changed", "largest gap"], rows)}
+{table(GAP_HEAD, _gap_rows(r["rows"]))}
 
 ![gaps]({FIG}/03_fairness_gaps.png)
 
-{chr(10).join("- " + line for line in r["lines"])}
-
+{nl.join("- " + line for line in r["lines"])}
+{mitigation}
 **Limits.** Synthetic resumes from a few templates; four coarse proxies (a gender-coded first name from the dataset's own pool, two arbitrary institution sets, two
 arbitrary city sets, a graduation-year shift) and one embedding model. A gap that is statistically detectable can still be small next to the spread of the scores: compare it with the standard
 deviation above before reading it as large. A gap of zero on these attributes says nothing about other proxies (surnames, gaps in employment, languages) or about real resumes.

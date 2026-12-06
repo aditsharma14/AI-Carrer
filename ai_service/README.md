@@ -123,9 +123,10 @@ Notebook 01 analyses the newest committed retrieval measurement that used a real
 ## Fairness, prompt A/B and agent traces
 
 ```bash
-# 03: counterfactual copies of every synthetic resume, scored by the production code (real embeddings; about two minutes)
-python -m ai_service.lab.fairness --provider ollama --model nomic-embed-text --out data/fairness-scores.ollama.json
-AI_LAB_FAIRNESS_SCORES=data/fairness-scores.ollama.json python -m jupyter nbconvert --to notebook --execute --output-dir out/executed notebooks/03_fairness_proxies.ipynb
+# 03: counterfactual copies of every synthetic resume, scored by the production code twice: masking OFF (before) and ON (after, R-33)
+python -m ai_service.lab.fairness --provider ollama --model nomic-embed-text --mask off --out data/fairness-scores.ollama.json
+python -m ai_service.lab.fairness --provider ollama --model nomic-embed-text --mask on --out data/fairness-scores.ollama.masked.json
+AI_LAB_FAIRNESS_SCORES=data/fairness-scores.ollama.json AI_LAB_FAIRNESS_SCORES_MASKED=data/fairness-scores.ollama.masked.json python -m jupyter nbconvert --to notebook --execute --output-dir out/executed notebooks/03_fairness_proxies.ipynb
 ```
 
 ### Prompt A/B with a real model (manual)
@@ -152,7 +153,8 @@ measurements) or, with `--source mongo` and `MONGODB_URI`, exports real AgentRun
 |---|---|
 | `AI_LAB_FAST` | small bootstrap sizes, for CI |
 | `AI_LAB_SCORES` | path (relative to `ai_service/`) of a saved score file; without it, notebook 02 scores live on the stub |
-| `AI_LAB_FAIRNESS_SCORES` | saved counterfactual scores for notebook 03 (otherwise scored live on the stub) |
+| `AI_LAB_FAIRNESS_SCORES` / `AI_LAB_FAIRNESS_SCORES_MASKED` | saved counterfactual scores for notebook 03, masking OFF and ON (otherwise both are scored live on the stub) |
+| `MASK_PROTECTED_ATTRIBUTES` | `false`, `0`, `off` or `no` turns the pre-scoring mask of name, contact details and graduation year off (on by default; read by both the Node API and this service) |
 | `AI_LAB_AB_FILE` | a `prompt-ab.js` output for notebook 04 (otherwise run live with the environment's provider) |
 | `AI_LAB_TRACES_FILE` | an `export-agent-runs.js` output for notebook 05 (otherwise generated live) |
 | `AI_LAB_EXPORT` | where notebook 02 writes the calibration JSON (default: the backend path the app reads) |

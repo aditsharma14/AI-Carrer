@@ -13,15 +13,18 @@ SCORE_CLI = REPO / "backend" / "scripts" / "score-cli.js"
 BACKEND = REPO / "backend"
 
 
-def score_pairs(pairs, embedding_provider="stub", embedding_model=None, timeout=600):
+def score_pairs(pairs, embedding_provider="stub", embedding_model=None, timeout=600, mask=None):
     """Return {pair id: {"semantic": int, "pairwise": int}} for pairs shaped like data.labeled_pairs().
 
+    mask=True/False sets MASK_PROTECTED_ATTRIBUTES for the scoring process (None leaves the environment alone, so the default, ON, applies).
     stdout is the result; stderr is ignored (the app's Redis client logs noise when there is no
     Redis, which this tool does not use).
     """
     env = {**os.environ, "EMBEDDING_PROVIDER": embedding_provider}
     if embedding_model:
         env["EMBEDDING_MODEL"] = embedding_model
+    if mask is not None:
+        env["MASK_PROTECTED_ATTRIBUTES"] = "true" if mask else "false"
     payload = "".join(json.dumps({"id": p["id"], "resume": p["resume"], "job": p["job"]}) + "\n" for p in pairs)
     done = subprocess.run(
         ["node", str(SCORE_CLI)],
