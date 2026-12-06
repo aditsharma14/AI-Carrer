@@ -168,6 +168,11 @@ The scoring code now masks the candidate's name, contact details that spell it (
 embeds and scores (`MASK_PROTECTED_ATTRIBUTES`, on by default; the raw resume is kept for display). The same pairs were scored again with masking ON,
 by the same production scoring code and the same embedding model; the standard deviation of the scores is semantic 5.5, pairwise 7.2 points.
 
+**Read the zeros for what they are.** The gap after masking is exactly zero **by construction**: the mask turns each counterfactual copy into the same text as its original, so the
+same text was scored twice. It is not evidence that the model is fair, and it does not measure the model's behaviour on real resumes, which is **unmeasured**. What it does show is that
+the mask covers the name and graduation-year forms this dataset uses. The mask's own recall on varied header formats is measured separately on a synthetic adversarial set
+([`docs/MASKING_AUDIT.md`](MASKING_AUDIT.md)) and is well below 100% there.
+
 **After (masking ON).**
 
 | score | family | resumes | mean gap [95% interval], points | p (Holm) | effect size | pairs changed | largest gap |
