@@ -20,7 +20,8 @@ process.env.JWT_REFRESH_SECRET = 'integration-refresh-secret';
 process.env.RATE_LIMIT_AUTH_MAX = '100000';
 process.env.AI_PROVIDER = 'stub';
 process.env.EMBEDDING_PROVIDER = 'stub';
-process.env.EMAIL_PROVIDER = 'log';
+// 'dev': nothing is sent, and a test can read the whole message (the reset link) from the in-memory outbox.
+process.env.EMAIL_PROVIDER = 'dev';
 // Expected 5xx responses (see tenant.test.js) log their stack on purpose; keep
 // the test output readable without hiding the assertions.
 process.env.LOG_LEVEL = process.env.LOG_LEVEL || 'error';
