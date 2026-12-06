@@ -13,6 +13,7 @@ const organizationRepository = require('./organization.repository');
 const membershipRepository = require('./membership.repository');
 const auditService = require('../audit/audit.service');
 const { sendInviteEmail } = require('./inviteEmail');
+const accountRecoveryService = require('./accountRecovery.service');
 
 const BCRYPT_COST = 12;
 
@@ -56,7 +57,7 @@ async function startSession(user, { deviceLabel } = {}, { session } = {}) {
 }
 
 function toPublicUser(user) {
-  return { id: String(user._id), name: user.name, email: user.email };
+  return { id: String(user._id), name: user.name, email: user.email, emailVerified: Boolean(user.emailVerifiedAt) };
 }
 
 // A real bcrypt hash (cost 12, of a throwaway string) to compare against when the email is
@@ -84,14 +85,17 @@ async function signup({ name, email, password, organizationName, role }, context
   // All the writes (user, organization, membership, session) commit together or not at
   // all (DATA-03): before this, a failure after the user was saved left an account with
   // no organization, which could never sign in to anything and could not sign up again.
-  return transaction.run(async (session) => {
+  const result = await transaction.run(async (session) => {
     const user = await userRepository.create({ name, email, passwordHash }, { session });
     const organization = await organizationRepository.create({ name: organizationName }, { session });
     await membershipRepository.create({ orgId: organization._id, userId: user._id, role }, { session });
 
     const tokens = await startSession(user, context, { session });
-    return { user: toPublicUser(user), ...tokens };
+    return { created: user, response: { user: toPublicUser(user), ...tokens } };
   });
+  // After the commit, and never an error: the account exists whether or not the email could be queued.
+  await accountRecoveryService.sendVerificationFor(result.created);
+  return result.response;
 }
 
 async function login({ email, password }, context = {}) {
@@ -171,7 +175,11 @@ async function updateProfile(userId, { name, email }) {
   if (conflictingUser && String(conflictingUser._id) !== String(userId)) {
     throw ApiError.conflict('Email already in use');
   }
-  const user = await userRepository.updateById(userId, { name, email });
+  const before = await userRepository.findById(userId);
+  const emailChanged = Boolean(before) && before.email !== email.toLowerCase();
+  // A new address is unverified until its owner opens the link sent to it.
+  const user = await userRepository.updateById(userId, emailChanged ? { name, email, emailVerifiedAt: null } : { name, email });
+  if (emailChanged) await accountRecoveryService.sendVerificationFor(user);
   return toPublicUser(user);
 }
 

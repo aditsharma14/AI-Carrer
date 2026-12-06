@@ -24,7 +24,20 @@ module.exports = {
   existsByEmail(email) {
     return User.exists({ email: email.toLowerCase() });
   },
-  updateById(userId, updates) {
-    return User.findByIdAndUpdate(userId, updates, { new: true });
+  updateById(userId, updates, { session } = {}) {
+    return User.findByIdAndUpdate(userId, updates, { new: true, session });
+  },
+  // A reset link arrives at the account's own mailbox, so spending it also shows the mailbox is the owner's:
+  // the address counts as verified from now on if it was not already. One pipeline update, so both land together.
+  // $literal: a bcrypt hash starts with '$', which an aggregation expression would read as a field path.
+  setPasswordAndConfirmMailbox(userId, passwordHash, { session } = {}) {
+    return User.findByIdAndUpdate(userId, [{ $set: { passwordHash: { $literal: passwordHash }, emailVerifiedAt: { $ifNull: ['$emailVerifiedAt', '$$NOW'] } } }], { new: true, session });
+  },
+  // Only when the address is still the one that was verified: a link for an old address verifies nothing.
+  markEmailVerified(userId, email) {
+    return User.findOneAndUpdate({ _id: userId, email: email.toLowerCase(), emailVerifiedAt: null }, { $set: { emailVerifiedAt: new Date() } }, { new: true });
+  },
+  deleteById(userId, { session } = {}) {
+    return User.deleteOne({ _id: userId }, { session });
   },
 };

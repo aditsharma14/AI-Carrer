@@ -35,8 +35,15 @@ module.exports = {
     return result;
   },
 
-  async revokeAllForUser(userId) {
-    const result = await Session.updateMany({ userId, revokedAt: null }, { $set: { revokedAt: new Date() } });
+  async revokeAllForUser(userId, { session } = {}) {
+    const result = await Session.updateMany({ userId, revokedAt: null }, { $set: { revokedAt: new Date() } }, { session });
+    sessionCache.clear();
+    return result;
+  },
+
+  // Account deletion: the rows go, not just their tokens.
+  async deleteAllForUser(userId, { session } = {}) {
+    const result = await Session.deleteMany({ userId }, { session });
     sessionCache.clear();
     return result;
   },

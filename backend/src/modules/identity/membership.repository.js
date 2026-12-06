@@ -19,6 +19,12 @@ module.exports = {
       .populate('orgId', 'name plan');
   },
 
+  // Every membership of this person in any organization and any status (account export and deletion).
+  // Cross-tenant on purpose, like findActiveByUserId: the filter is the person's own userId.
+  findAllByUserId(userId, { session } = {}) {
+    return Membership.find({ userId }, null, { allowCrossTenant: true, session }).lean();
+  },
+
   findByOrgAndUser(orgId, userId) {
     return Membership.findOne({ orgId, userId });
   },
