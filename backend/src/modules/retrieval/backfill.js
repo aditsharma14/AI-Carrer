@@ -18,6 +18,14 @@ const defaultStore = require('./vectorStore.instance');
 //      vectors are replaced, never mixed in and never left to grow.
 // Owners already complete are left alone: a second run does nothing.
 //
+// REFRESH (opt-in, `refresh: true` / `--refresh`). The above leaves an owner that already has current-model
+// vectors alone, which is right after a model change but wrong after a change to WHAT is embedded: the
+// masking of names and graduation years (ADR 0014) altered the chunk text of every resume, and vectors stored
+// before it were made from unmasked text. With refresh, every current resume version is passed through
+// embedOwner again even when it is complete. embedOwner compares each chunk's content hash, so only chunks
+// whose text changed are embedded again, stale rows are pruned, and an unchanged resume costs reads only.
+// Resumes only: job text is not masked. In enqueue mode the embed job (which calls embedOwner) is requested instead.
+//
 // Scope: the current version of every resume, and every open job. Older resume versions are
 // history, not searched.
 const BATCH = 200;
@@ -34,9 +42,9 @@ async function* batches(cursor, size) {
   if (batch.length) yield batch;
 }
 
-async function backfillEmbeddings({ mode = 'enqueue', store = defaultStore, embedMany, log = () => {} } = {}) {
+async function backfillEmbeddings({ mode = 'enqueue', refresh = false, store = defaultStore, embedMany, log = () => {} } = {}) {
   const model = currentEmbeddingModel();
-  const summary = { model, mode, owners: 0, embedded: 0, alreadyCurrent: 0, staleModelCleaned: 0, failed: 0 };
+  const summary = { model, mode, refresh, owners: 0, embedded: 0, alreadyCurrent: 0, staleModelCleaned: 0, refreshed: 0, refreshRequested: 0, failed: 0 };
 
   async function handle(ownerType, owners) {
     const ids = owners.map((o) => o.ownerId);
@@ -48,6 +56,18 @@ async function backfillEmbeddings({ mode = 'enqueue', store = defaultStore, embe
           summary.alreadyCurrent += 1;
           const { deleted } = await store.deleteByOwner({ orgId: owner.orgId, ownerType, ownerId: owner.ownerId, exceptModel: model });
           summary.staleModelCleaned += deleted;
+          if (refresh && ownerType === 'resumeVersion') {
+            if (mode === 'inline') {
+              const chunks = await owner.chunks();
+              if (chunks.length > 0) {
+                const result = await embedOwner({ orgId: owner.orgId, ownerType, ownerId: owner.ownerId, chunks }, { store, ...(embedMany ? { embedMany } : {}) });
+                if (result.embedded > 0 || result.pruned > 0) summary.refreshed += 1;
+              }
+            } else {
+              await embeddingJobs.requestResumeVersionEmbedding(owner.orgId, owner.ownerId, owner.createdBy);
+              summary.refreshRequested += 1;
+            }
+          }
           continue;
         }
         if (mode === 'inline') {

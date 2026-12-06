@@ -5,6 +5,8 @@
 //
 //   node scripts/backfill-embeddings.js              queue embed jobs (the workers do the work)
 //   node scripts/backfill-embeddings.js --inline     embed here, in this process
+//   add --refresh to also re-check resumes that already have vectors: chunks whose text changed (the masking of
+//   names and graduation years, ADR 0014) are embedded again and stale rows removed; unchanged resumes cost reads only.
 //
 // Run it once after deploying persisted embeddings, and again after changing
 // EMBEDDING_PROVIDER or EMBEDDING_MODEL.
@@ -15,7 +17,7 @@ async function main() {
   const mode = process.argv.includes('--inline') ? 'inline' : 'enqueue';
   await connectDb();
   try {
-    const summary = await backfillEmbeddings({ mode, log: (line) => console.error(line) });
+    const summary = await backfillEmbeddings({ mode, refresh: process.argv.includes('--refresh'), log: (line) => console.error(line) });
     console.log(JSON.stringify(summary, null, 2));
     if (summary.failed > 0) process.exitCode = 1;
   } finally {
