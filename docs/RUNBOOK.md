@@ -142,9 +142,10 @@ original text with care.
 
 ### A user asks to delete their data
 
-Account and resume deletion endpoints do not exist yet (see the roadmap). Until they do, deletion is a
-manual, audited operation in MongoDB: remove the user, their memberships, resumes and versions, and
-their applications, and record who did it and when.
+The user can export and delete their own account in the app (Account & data) or by `POST /users/me/export` and
+`DELETE /users/me`; see `DATA_LIFECYCLE.md`. A request that arrives by email should be answered by pointing the user
+there. If they cannot sign in, reset the password first (forgot-password). Backups and the Redis AI cache are not
+purged per user; note the request date so the backup rotation can be checked.
 
 ## After an incident
 

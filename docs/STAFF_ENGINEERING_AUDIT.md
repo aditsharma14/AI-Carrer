@@ -205,6 +205,7 @@ Recorded so they are not re-investigated.
 - **Acceptance criteria:** an upload produces an `AiJob` with no file bytes; the queue payload is small; the stored file is removed after the retention period in a test.
 
 #### DATA-02 · P1 · No deletion, export or retention for personal data *(Verified)*
+- **Status (2026-12-06): IMPLEMENTED, closes on green CI.** Account export and deletion are built (`DELETE /users/me`, `POST /users/me/export`, both re-authenticated); `accountLifecycle.test.js` scans every collection for residue. Design and limits: `DATA_LIFECYCLE.md`, ADR 0015. Not covered: backups, Redis cache entries, provider copies, a job running at deletion time.
 - **Affected files:** route table (no delete/export endpoints); `resumeVersion.model.js` (`rawText`), `aiJob.model.js`, `coachingSession.model.js`.
 - **Evidence:** the only delete route is member removal. There is no account deletion, resume deletion (the UI calls one that does not exist, API-01), data export, or retention job. `rawText`, structured resume data, AI job payloads and results, and coaching transcripts persist indefinitely.
 - **User / business impact:** the product handles personal and employment data without a way to honour deletion or access requests (India's DPDP Act, GDPR); a legal exposure for a hiring product.
@@ -241,6 +242,7 @@ Recorded so they are not re-investigated.
 - **Acceptance criteria:** with Redis stopped, a cache-backed endpoint returns its result (computed uncached) in under 2 seconds beyond its normal time, and an enqueue returns 503 in under 2 seconds; covered by an integration test using an unreachable port.
 
 #### AUTH-01 · P1 · No password reset and no email verification *(Verified)*
+- **Status (2026-12-06): IMPLEMENTED, closes on green CI.** Hashed single-use expiring tokens, enumeration-safe forgot-password, session revocation on reset, verification on signup and on email change; `accountLifecycle.test.js`, `accountToken.test.js`. Verification gates nothing yet (decision pending); signup 409 enumeration is AUTH-02.
 - **Affected files:** `identity.routes.js` (no such endpoints); `identity.service.js`.
 - **Evidence:** the route table has neither; accounts are usable with any typed email. Email delivery now exists (mailer), so the blocker is gone.
 - **User / business impact:** a user who forgets a password is locked out permanently; anyone can register with someone else's email and invite or be invited as them.

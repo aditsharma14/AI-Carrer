@@ -20,6 +20,7 @@ our minds**. The code shows what was built; these show what was rejected and why
 | [0012](0012-offline-python-lab-and-score-calibration.md) | An offline Python lab; the Node app consumes one calibration artifact | Accepted |
 | [0013](0013-python-ai-service-strangler.md) | AI capabilities move into a Python Flask service, one at a time (strangler) | Accepted |
 | [0014](0014-mask-protected-attributes-before-scoring.md) | Mask the name and graduation year before a resume is embedded or scored (R-33) | Accepted |
+| [0015](0015-account-lifecycle.md) | Account lifecycle: hashed single-use tokens, inventory-driven pseudonymising erase (AUTH-01, DATA-02, R-06) | Accepted |
 
 ## Template
 

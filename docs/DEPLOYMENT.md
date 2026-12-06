@@ -148,6 +148,8 @@ demo as one bucket, which is acceptable for a demo but must be written down in t
 
 Set in the Render dashboard. **S** = secret you type; **auto** = set by the Blueprint (shown for completeness).
 
+**Account mail (2026-12-06):** password-reset and verification links need a real mail transport. `EMAIL_PROVIDER=log` (the default) sends nothing, so forgot-password will silently not deliver; `smtp` needs the SMTP variables and `CLIENT_ORIGIN` set to the site URL, because links are built from it. `EMAIL_PROVIDER=dev` is refused in production by design. Optional: `ACCOUNT_TOKEN_MAX_PER_HOUR` (3), `AUTH_TOKEN_RESPONSE_FLOOR_MS` (250). No hosting file was changed.
+
 **ai-career-api**
 
 | Variable | How | Value |

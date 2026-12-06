@@ -115,5 +115,5 @@ The primary mechanism is the convention: every repository method takes `orgId` f
 - It covers signup, login, session refresh, tenant resolution, the tenant plugin per method, and cross-tenant attempts per endpoint group. Full user journeys (upload, apply, matching through the worker) arrive with later milestones.
 - The isolation matrix records two cross-tenant attempts that answer `204` (removing another tenant's membership) and `200` with an empty list (another tenant's job candidates) rather than `404`: the scoped query matches nothing, and the tests assert that no data changes or leaks.
 - The seeded users use bcrypt cost 4 for speed; the app's own signup path still uses cost 12.
-- It does not test deletion, transactions or the queue worker.
+- It does not test the queue worker. Deletion, transactions and the queue purge are covered by `accountLifecycle.test.js` (reset and verification tokens, enumeration, re-authentication, export, erase with a residue scan of every collection, last-admin refusal). It runs in all three modes and uses `EMAIL_PROVIDER=dev`.
 - The first full run in CI is the first time these tests execute against a real MongoDB; see the milestone report for what was and was not run locally.

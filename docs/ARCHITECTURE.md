@@ -41,7 +41,8 @@ The sections below are a design. This table says which parts of it exist in the 
 | Malware scan on upload | **Planned** | Not present. |
 | Bull Board / queue dashboard | **Planned** | Not present. |
 | Email verification, invite-by-signup-link | **Planned** | An invite only works for an account that already exists. |
-| Account and tenant data deletion and export (§11.6) | **Planned** | Individual deletes exist (resume); no account-wide cascade or export. |
+| Account data deletion and export (§11.6) | **Built, awaiting CI proof (2026-12-06)** | `DELETE /users/me` and `POST /users/me/export`, re-authenticated; see `DATA_LIFECYCLE.md`. Tenant-wide export is not built. |
+| Password reset and email verification | **Built, awaiting CI proof (2026-12-06)** | Hashed single-use tokens (`AccountToken`); verification gates nothing yet. ADR 0015. |
 
 ---
 
