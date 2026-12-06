@@ -421,6 +421,8 @@ Shared infrastructure first, then each service.
 - **Cache**: Redis, keyed by `hash(promptVersion + normalized-input)`. Generic helper `withCache(key, ttl, fn)` wraps every AI call.
 - **Cost/latency logging**: every AI layer call logs `{service, promptVersion, tokensIn, tokensOut, latencyMs, cacheHit}` — this is your AI unit-economics dashboard, and you cannot retrofit it later once you have real traffic and a real bill.
 
+- **Masking before scoring** (R-33, [ADR 0014](adr/0014-mask-protected-attributes-before-scoring.md)): the candidate's name, e-mail and profile links, and the graduation year are masked (`ai/privacy/maskAttributes.js`, ported in `ai_service/.../masking.py`) in the text that is embedded and scored: `chunkResumeVersion`, the recruiter ranking in `scoreApplications`, the seeker keyword path and the Python chunker. The stored resume keeps its raw text for display. `MASK_PROTECTED_ATTRIBUTES=false` turns it off.
+
 ### 5.2 Per-service design
 
 For each service: **Inputs → Outputs → Pipeline → Prompt strategy → Failure handling → Caching.**

@@ -19,6 +19,7 @@ our minds**. The code shows what was built; these show what was rejected and why
 | [0011](0011-agent-runtime-budgets-and-approval.md) | One agent runtime: a tool registry, a budgeted loop, and approval for writes | Accepted |
 | [0012](0012-offline-python-lab-and-score-calibration.md) | An offline Python lab; the Node app consumes one calibration artifact | Accepted |
 | [0013](0013-python-ai-service-strangler.md) | AI capabilities move into a Python Flask service, one at a time (strangler) | Accepted |
+| [0014](0014-mask-protected-attributes-before-scoring.md) | Mask the name and graduation year before a resume is embedded or scored (R-33) | Accepted |
 
 ## Template
 
