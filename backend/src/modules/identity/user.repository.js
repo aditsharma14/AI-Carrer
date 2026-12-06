@@ -14,6 +14,10 @@ module.exports = {
   findById(userId) {
     return User.findById(userId);
   },
+  // Display names only, for a set of ids (candidate name search lists names; nothing else is read).
+  findNamesByIds(userIds) {
+    return User.find({ _id: { $in: userIds } }, { name: 1 }).lean();
+  },
   findByEmail(email) {
     return User.findOne({ email: email.toLowerCase() });
   },

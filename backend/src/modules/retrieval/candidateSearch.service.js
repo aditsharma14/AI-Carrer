@@ -11,6 +11,7 @@ const { embedQuery } = require('./queryEmbedding');
 const { chunkResumeVersion } = require('../../ai/rag/chunking');
 const { tokenize, termSpans } = require('../../ai/rag/lexical');
 const { rankHybrid } = require('./hybridRank');
+const { findNameMatches } = require('./nameSearch');
 const { rerankByRecency } = require('../../ai/rag/rerank');
 const { groundSkills, isSupported } = require('../../ai/security/grounding');
 const { canonicalSkill } = require('../../ai/skills/taxonomy');
@@ -50,6 +51,7 @@ async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
     if (!newestPerCandidate.has(key)) newestPerCandidate.set(key, application);
   }
   const scoped = [...newestPerCandidate.values()];
+  const nameMatches = await nameMatchesFor(q, scoped, limit);
 
   const refs = await resumeRepository.findCurrentVersionRefs(scoped.map((a) => ({ resumeId: a.resumeId, orgId: a.candidateOrgId })));
   const refByResume = new Map(refs.map((r) => [String(r._id), r]));
@@ -65,7 +67,7 @@ async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
     pool.set(String(version._id), { application, version, chunks: chunkResumeVersion(version) });
   }
 
-  const response = { query: q, mode: 'lexical', degraded: null, searched: pool.size, scanned: 0, truncated: false, unindexed: 0, items: [] };
+  const response = { query: q, mode: 'lexical', degraded: null, searched: pool.size, scanned: 0, truncated: false, unindexed: 0, items: [], nameMatches };
   if (pool.size === 0) {
     await recordSearch(orgId, actorUserId, jobId, response);
     return response;
@@ -152,6 +154,19 @@ async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
   return response;
 }
 
+// Candidates (among those already in scope) whose DISPLAY name the query names. Read from the account's `name`, which is never
+// embedded or scored: it lists people, it does not rank them (see nameSearch.js).
+async function nameMatchesFor(q, scoped, limit) {
+  if (scoped.length === 0) return [];
+  const users = await userRepository.findNamesByIds(scoped.map((a) => a.candidateUserId));
+  const nameOf = new Map(users.map((u) => [String(u._id), u.name]));
+  return findNameMatches(
+    q,
+    scoped.map((a) => ({ candidateId: String(a.candidateUserId), applicationId: String(a._id), jobId: String(a.jobId), status: a.status, name: nameOf.get(String(a.candidateUserId)) })),
+    limit
+  );
+}
+
 // [{ id: 'versionId:chunkIndex', score }] (best first) -> Map(versionId -> [{ chunkIndex, score }]),
 // the Map ordered by each version's best chunk, so its key order is the version ranking.
 function groupChunks(rankedChunks) {
@@ -211,7 +226,7 @@ async function recordSearch(orgId, actorUserId, jobId, response) {
   await auditService.record(orgId, actorUserId, 'candidate.searched', {
     targetType: jobId ? 'Job' : null,
     targetId: jobId || null,
-    metadata: { mode: response.mode, degraded: response.degraded?.reason ?? null, searched: response.searched, returned: response.items.length },
+    metadata: { mode: response.mode, degraded: response.degraded?.reason ?? null, searched: response.searched, returned: response.items.length, nameMatches: response.nameMatches.length },
   });
 }
 
