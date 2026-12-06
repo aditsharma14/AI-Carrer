@@ -109,6 +109,16 @@ const POSITIONS = [
 ['Results Driven Engineer', 'Passionate About Clean Code', 'Open To Work', 'Building Reliable Systems', 'Available Immediately', 'Looking For New Roles'].forEach((h) => add('decoy: tagline', 'decoy', `${h}\n${BODY}`));
 ['Pune India', 'Bengaluru Karnataka', 'New Delhi', 'San Francisco', 'Hyderabad Telangana'].forEach((h) => add('decoy: place', 'decoy', `${h}\n${BODY}`));
 
+// ---------- decoys for the two rules added after the first audit (later-line names, surname-first names) ----------
+// Written after the rules, to probe them, so they are reported on their own and the first 40 decoys stay comparable with the first audit.
+// Every one starts with a real header name (expected: exactly one [NAME]) or is a comma line with no name at all (expected: none).
+const HEAD = 'Sahil Reddy';
+const laterDecoys = (category, lines) => lines.forEach((l) => add(category, 'decoy2', `${HEAD}\n${l}\n${BODY}`));
+laterDecoys('decoy: later line, section heading', ['Key Achievements', 'Work History', 'Core Competencies', 'Personal Details', 'Technical Skills', 'Certifications Awards', 'Career Highlights', 'Areas Of Expertise']);
+laterDecoys('decoy: later line, title, company or place', ['Senior Backend Engineer', 'Harbor Payments', 'Pune India', 'Open To Work', 'Available Immediately', 'Northwind Labs', 'Bengaluru Karnataka', 'Remote Hybrid']);
+laterDecoys('decoy: later line, tagline', ['Clean Code Advocate', 'Passionate About Mentoring', 'Building Reliable Systems', 'Coffee Powered Developer', 'Team Player', 'Quick Learner']);
+['Pune, India', 'Austin, TX', 'Node.js, Redis', 'Sales, Marketing', 'Engineer, Backend', 'Bengaluru, Karnataka', 'Remote, Hybrid', 'Berlin, Germany', 'Lagos, Nigeria', 'Toronto, Canada', 'Oslo, Norway', 'Cairo, Egypt', 'Python, Java', 'Finance, Operations'].forEach((l) => add('decoy: comma line (place or list)', 'decoy2', `${l}\n${BODY}`));
+
 // ---------- graduation years ----------
 const EDU = (line, hide) => add(line.category, 'year', `Sahil Reddy\n${BODY}\n${line.text}`, hide);
 const years = (category, entries) => entries.forEach(([text, hide]) => EDU({ category, text }, hide));

@@ -101,32 +101,126 @@ function looksLikeName(tokens) {
   return words >= 2 && words <= 4;
 }
 
-// Returns { text, name } where name is the masked person's name ("Sahil Reddy") or null.
-function maskHeaderName(text) {
-  const lines = text.split('\n');
-  const at = lines.findIndex((l) => trim(l) !== '');
-  if (at < 0) return { text, name: null };
-  const line = lines[at];
+// How far down the page a name may sit and still be taken for the header (non-empty lines), and the words that rule out
+// the two later-line rules below. The first line keeps the original rule; these only widen it (ADR 0014, R-37).
+const LATER_WINDOW = 4;
+const TAIL_WINDOW = 3;
+const PREPARED_BY = /^prepared by[ \t]*:?[ \t]*/i;
+const PLACE_WORDS = new Set(
+  (
+    'india usa uk uae canada australia germany france singapore netherlands ireland pune mumbai delhi bengaluru bangalore hyderabad chennai ' +
+    'kolkata noida gurgaon gurugram ahmedabad jaipur london york francisco california texas karnataka maharashtra telangana tamil nadu ' +
+    'kerala gujarat haryana remote hybrid onsite'
+  ).split(' ')
+);
+const SECTION_WORDS = new Set(
+  (
+    'competencies achievements details history certifications certificates awards projects languages interests hobbies references ' +
+    'declaration strengths responsibilities training courses publications technical professional personal core key work career ' +
+    'employment open source contributor ' +
+    // a line that describes work ("Built APIs") is content, not a name
+    'built led managed developed designed created implemented delivered worked wrote ran launched improved reduced increased maintained owned shipped migrated automated'
+  ).split(' ')
+);
+const CREDENTIALS = new Set('phd mba cpa md cfa pmp mtech btech msc bsc mca bca dds rn pe'.split(' '));
+
+// A line that may sit above the name: a document title, a contact line, or a sentence (a tagline). Anything else above a
+// later line (a job title, a heading, a company) means that line is content, not a header, so it is not taken for a name.
+const PREAMBLE_TITLES = new Set(
+  ['resume', 'cv', 'curriculum vitae', 'profile', 'contact', 'contact information', 'contact details', 'personal information', 'personal details', 'summary']
+);
+function isPreamble(line) {
+  const t = trim(line);
+  const folded = foldAscii(t.endsWith(':') ? t.slice(0, -1) : t).toLowerCase();
+  if (PREAMBLE_TITLES.has(folded)) return true;
+  if (t.includes('@') || folded.includes('http') || folded.includes('www.') || folded.includes('linkedin') || folded.includes('github')) return true;
+  let digits = 0;
+  for (const ch of t) if (isDigit(ch)) digits++;
+  if (digits >= 7) return true;
+  return splitBlanks(t).filter((w) => [...w][0] !== undefined && isLetter([...w][0]) && [...w][0] === [...w][0].toLowerCase()).length >= 3;
+}
+
+function foldedWord(token) {
+  return foldAscii(token.endsWith('.') ? token.slice(0, -1) : token);
+}
+const hasLower = (token) => [...token].some((c) => isLetter(c) && c === c.toLowerCase() && c !== c.toUpperCase());
+const laterOk = (tokens) => tokens.every((t) => !PLACE_WORDS.has(foldedWord(t)) && !SECTION_WORDS.has(foldedWord(t)));
+
+function earliestDelimiter(s, withComma) {
+  let cut = s.length;
+  for (const d of HEADER_DELIMITERS) {
+    if (d === ',' && !withComma) continue;
+    const i = s.indexOf(d);
+    if (i >= 0 && i < cut) cut = i;
+  }
+  return cut;
+}
+
+// "Reddy, Sahil" / "Carter, Emily J.": one surname word, a comma, then a given name (and initials) and nothing else.
+function surnameFirst(body, segment) {
+  if (body[segment.length] !== ',') return null;
+  const tokens = splitBlanks(segment);
+  if (tokens.length !== 1 || [...tokens[0]].length < 2 || !isNameWord(tokens[0])) return null;
+  const rest = body.slice(segment.length + 1);
+  const restSegment = trim(rest.slice(0, earliestDelimiter(rest, false)));
+  const given = splitBlanks(restSegment);
+  if (given.length < 1 || given.length > 3) return null;
+  const first = given[0];
+  if ([...first].length < 3 || !hasLower(first) || !isNameWord(first)) return null;
+  if (!given.slice(1).every((t) => isNameWord(t) && ([...foldedWord(t)].length === 1))) return null;
+  if (CREDENTIALS.has(foldedWord(first))) return null;
+  if (!laterOk([tokens[0], ...given])) return null;
+  const consumed = body.indexOf(restSegment, segment.length + 1) + restSegment.length;
+  return { consumed, names: [`${given.join(' ')} ${tokens[0]}`, `${tokens[0]} ${given.join(' ')}`] };
+}
+
+// The person's name on one line, or null. `later` is true for any line after the first one looked at.
+function nameOnLine(line, later, prepared) {
+  // `later` is false for the first line, and for a later line only when every line above it is a title, contact line or sentence.
   let lead = 0;
   while (lead < line.length && TRIM.includes(line[lead])) lead++;
   let body = line.slice(lead);
   let label = '';
-  const labelled = NAME_LABEL.exec(body);
+  const labelRe = prepared ? PREPARED_BY : NAME_LABEL;
+  const labelled = labelRe.exec(body);
+  if (prepared && !labelled) return null;
   if (labelled) {
     label = labelled[0];
     body = body.slice(label.length);
   }
-  let cut = body.length;
-  for (const d of HEADER_DELIMITERS) {
-    const i = body.indexOf(d);
-    if (i >= 0 && i < cut) cut = i;
-  }
-  const segment = trim(body.slice(0, cut));
-  if (segment.length > 60) return { text, name: null };
+  const segment = trim(body.slice(0, earliestDelimiter(body, true)));
+  if (segment.length > 60) return null;
   const tokens = splitBlanks(segment);
-  if (!looksLikeName(tokens)) return { text, name: null };
-  lines[at] = `${line.slice(0, lead)}${label}${NAME}${body.slice(segment.length)}`;
-  return { text: lines.join('\n'), name: tokens.join(' ') };
+  if (looksLikeName(tokens) && (!later || label || laterOk(tokens))) {
+    return { line: `${line.slice(0, lead)}${label}${NAME}${body.slice(segment.length)}`, names: [tokens.join(' ')] };
+  }
+  const flipped = surnameFirst(body, trim(body.slice(0, earliestDelimiter(body, true))));
+  if (flipped) return { line: `${line.slice(0, lead)}${label}${NAME}${body.slice(flipped.consumed)}`, names: flipped.names };
+  return null;
+}
+
+// Returns { text, names, end }: the masked text, the person's name(s) ("Sahil Reddy"), and the offset where the masked
+// line ends (later repeats of the name are masked after it). names is [] when nothing was found.
+function maskHeaderName(text) {
+  const lines = text.split('\n');
+  const nonEmpty = [];
+  lines.forEach((l, i) => {
+    if (trim(l) !== '') nonEmpty.push(i);
+  });
+  const attempts = [];
+  let preamble = true; // every line looked at so far is a title, contact line or sentence
+  nonEmpty.slice(0, LATER_WINDOW).forEach((i, k) => {
+    if (k === 0 || preamble) attempts.push([i, k > 0, false]);
+    if (!isPreamble(lines[i])) preamble = false;
+  });
+  for (const i of TAIL_WINDOW > 0 ? nonEmpty.slice(-TAIL_WINDOW) : []) attempts.push([i, true, true]);
+  for (const [i, later, prepared] of attempts) {
+    const found = nameOnLine(lines[i], later, prepared);
+    if (!found) continue;
+    lines[i] = found.line;
+    return { text: lines.join('\n'), names: found.names, end: lines.slice(0, i + 1).join('\n').length };
+  }
+  return { text, names: [], end: 0 };
 }
 
 // Later whole-phrase occurrences of the same name (a signature, a reference line). ASCII-folded search, so
@@ -227,12 +321,9 @@ function maskGraduationYears(text) {
 // Pure and idempotent: masking masked text changes nothing. `enabled` defaults to the environment flag.
 function maskResumeText(text, { enabled = isMaskingEnabled() } = {}) {
   if (!enabled || typeof text !== 'string' || text === '') return text;
-  const { text: headed, name } = maskHeaderName(text);
+  const { text: headed, names, end } = maskHeaderName(text);
   let out = headed;
-  if (name) {
-    const firstBreak = out.indexOf('\n');
-    out = maskNameOccurrences(out, name, firstBreak < 0 ? out.length : firstBreak);
-  }
+  for (const name of names) out = maskNameOccurrences(out, name, end);
   out = out.replace(EMAIL_RE, EMAIL).replace(PROFILE_URL_RE, URL_TOKEN);
   return maskGraduationYears(out);
 }

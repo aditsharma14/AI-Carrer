@@ -1,14 +1,14 @@
 {
-  "cases": 271,
+  "cases": 307,
   "headersWithAName": 160,
   "totals": {
     "name": {
       "n": 160,
-      "ok": 104,
-      "rate": 0.65,
+      "ok": 124,
+      "rate": 0.775,
       "ci": [
-        0.5733626975304357,
-        0.7196031914745545
+        0.7042857994110268,
+        0.8328183304314551
       ]
     },
     "decoy": {
@@ -18,6 +18,15 @@
       "ci": [
         0.6524239261814333,
         0.8950013502683314
+      ]
+    },
+    "decoy2": {
+      "n": 36,
+      "ok": 33,
+      "rate": 0.9166666666666666,
+      "ci": [
+        0.7817298972308114,
+        0.9712519107287082
       ]
     },
     "year": {
@@ -283,43 +292,12 @@
       "kind": "name",
       "category": "surname first",
       "n": 6,
-      "ok": 0,
-      "failures": [
-        {
-          "id": "surname first-1",
-          "why": "survived: Reddy, Sahil",
-          "header": "Reddy, Sahil / Backend Engineer | Pune / "
-        },
-        {
-          "id": "surname first-2",
-          "why": "survived: Carter, Emily",
-          "header": "Carter, Emily J. / Backend Engineer | Pune / "
-        },
-        {
-          "id": "surname first-3",
-          "why": "survived: Nair, Priya",
-          "header": "Nair, Priya / Backend Engineer | Pune / "
-        },
-        {
-          "id": "surname first-4",
-          "why": "survived: Zhang, Wei",
-          "header": "Zhang, Wei / Backend Engineer | Pune / "
-        },
-        {
-          "id": "surname first-5",
-          "why": "survived: Daniel, Harper",
-          "header": "Harper, Daniel / Backend Engineer | Pune / "
-        },
-        {
-          "id": "surname first-6",
-          "why": "survived: Khan, Meera",
-          "header": "Khan, Meera / Backend Engineer | Pune / "
-        }
-      ],
-      "rate": 0,
+      "ok": 6,
+      "failures": [],
+      "rate": 1,
       "ci": [
-        0,
-        0.3903430336530645
+        0.6096569663469354,
+        0.9999999999999999
       ]
     },
     {
@@ -401,83 +379,12 @@
       "kind": "name",
       "category": "name not on the first line",
       "n": 14,
-      "ok": 0,
-      "failures": [
-        {
-          "id": "name not on the first line-1",
-          "why": "survived: Sahil, Reddy",
-          "header": "RESUME / Sahil Reddy / Backend Engineer | Pune"
-        },
-        {
-          "id": "name not on the first line-2",
-          "why": "survived: Sahil, Reddy",
-          "header": "Backend Engineer with a focus on payments /  / Sahil Reddy"
-        },
-        {
-          "id": "name not on the first line-3",
-          "why": "survived: Emily, Carter",
-          "header": "Curriculum Vitae / Emily Carter / Backend Engineer | Pune"
-        },
-        {
-          "id": "name not on the first line-4",
-          "why": "survived: Emily, Carter",
-          "header": "Backend Engineer | Pune /  / SKILLS: Node.js, Redis, Java"
-        },
-        {
-          "id": "name not on the first line-5",
-          "why": "survived: Priya, Nair",
-          "header": "sahil.contact@example.com / Priya Nair / Backend Engineer | Pune"
-        },
-        {
-          "id": "name not on the first line-6",
-          "why": "survived: Priya, Nair",
-          "header": "Contact / +91 98765 43210 / Priya Nair"
-        },
-        {
-          "id": "name not on the first line-7",
-          "why": "survived: Wei, Zhang",
-          "header": "Backend Engineer with a focus on payments /  / Wei Zhang"
-        },
-        {
-          "id": "name not on the first line-8",
-          "why": "survived: Wei, Zhang",
-          "header": "PROFILE / Name: Wei Zhang / Backend Engineer | Pune"
-        },
-        {
-          "id": "name not on the first line-9",
-          "why": "survived: Daniel, Harper",
-          "header": "Backend Engineer | Pune /  / SKILLS: Node.js, Redis, Java"
-        },
-        {
-          "id": "name not on the first line-10",
-          "why": "survived: Daniel, Harper",
-          "header": "RESUME / Daniel Harper / Backend Engineer | Pune"
-        },
-        {
-          "id": "name not on the first line-11",
-          "why": "survived: Kavya, Rao",
-          "header": "Contact / +91 98765 43210 / Kavya Rao"
-        },
-        {
-          "id": "name not on the first line-12",
-          "why": "survived: Kavya, Rao",
-          "header": "Curriculum Vitae / Kavya Rao / Backend Engineer | Pune"
-        },
-        {
-          "id": "name not on the first line-13",
-          "why": "survived: Omar, Haddad",
-          "header": "PROFILE / Name: Omar Haddad / Backend Engineer | Pune"
-        },
-        {
-          "id": "name not on the first line-14",
-          "why": "survived: Omar, Haddad",
-          "header": "sahil.contact@example.com / Omar Haddad / Backend Engineer | Pune"
-        }
-      ],
-      "rate": 0,
+      "ok": 14,
+      "failures": [],
+      "rate": 1,
       "ci": [
-        0,
-        0.21531701192718142
+        0.7846829880728186,
+        1
       ]
     },
     {
@@ -633,6 +540,70 @@
       "ci": [
         0,
         0.43449149475208104
+      ]
+    },
+    {
+      "kind": "decoy2",
+      "category": "decoy: later line, section heading",
+      "n": 8,
+      "ok": 8,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.6755843804891231,
+        1
+      ]
+    },
+    {
+      "kind": "decoy2",
+      "category": "decoy: later line, title, company or place",
+      "n": 8,
+      "ok": 8,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.6755843804891231,
+        1
+      ]
+    },
+    {
+      "kind": "decoy2",
+      "category": "decoy: later line, tagline",
+      "n": 6,
+      "ok": 6,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.6096569663469354,
+        0.9999999999999999
+      ]
+    },
+    {
+      "kind": "decoy2",
+      "category": "decoy: comma line (place or list)",
+      "n": 14,
+      "ok": 11,
+      "failures": [
+        {
+          "id": "decoy: comma line (place or list)-9",
+          "why": "an extra line was masked as a name",
+          "header": "Lagos, Nigeria / Backend Engineer | Pune / "
+        },
+        {
+          "id": "decoy: comma line (place or list)-11",
+          "why": "an extra line was masked as a name",
+          "header": "Oslo, Norway / Backend Engineer | Pune / "
+        },
+        {
+          "id": "decoy: comma line (place or list)-12",
+          "why": "an extra line was masked as a name",
+          "header": "Cairo, Egypt / Backend Engineer | Pune / "
+        }
+      ],
+      "rate": 0.7857142857142857,
+      "ci": [
+        0.5241027622679172,
+        0.9242875166308363
       ]
     },
     {

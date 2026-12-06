@@ -1,0 +1,27 @@
+{
+  "masked": [
+    { "group": "surname-first", "label": "a surname, a comma and a given name", "input": "Reddy, Sahil\nBackend Engineer", "expected": "[NAME]\nBackend Engineer" },
+    { "group": "surname-first", "label": "a surname-first name with an initial", "input": "Carter, Emily J.\nChef", "expected": "[NAME]\nChef" },
+    { "group": "surname-first", "label": "a surname-first name before contact details", "input": "Nair, Priya | priya@example.com", "expected": "[NAME] | [EMAIL]" },
+    { "group": "surname-first", "label": "a non-ASCII surname-first name", "input": "García, José\nChef", "expected": "[NAME]\nChef" },
+    { "group": "later line", "label": "a name under a RESUME title", "input": "RESUME\nSahil Reddy\nBackend Engineer", "expected": "RESUME\n[NAME]\nBackend Engineer" },
+    { "group": "later line", "label": "a name under a Curriculum Vitae title", "input": "Curriculum Vitae\nEmily Carter\nChef", "expected": "Curriculum Vitae\n[NAME]\nChef" },
+    { "group": "later line", "label": "a name below an e-mail line", "input": "sahil.contact@example.com\nPriya Nair\nChef", "expected": "[EMAIL]\n[NAME]\nChef" },
+    { "group": "later line", "label": "a name below a contact heading and a phone number", "input": "Contact\n+91 98765 43210\nKavya Rao\nChef", "expected": "Contact\n+91 98765 43210\n[NAME]\nChef" },
+    { "group": "later line", "label": "a name below a tagline sentence and a blank line", "input": "Backend Engineer with a focus on payments\n\nWei Zhang\nChef", "expected": "Backend Engineer with a focus on payments\n\n[NAME]\nChef" },
+    { "group": "later line", "label": "a labelled name under a PROFILE heading", "input": "PROFILE\nName: Omar Haddad\nChef", "expected": "PROFILE\nName: [NAME]\nChef" },
+    { "group": "later line", "label": "a 'Prepared by' name at the end", "input": "Chef\n\nSKILLS: Baking\n\nPrepared by Emily Carter", "expected": "Chef\n\nSKILLS: Baking\n\nPrepared by [NAME]" }
+  ],
+  "untouched": [
+    { "label": "a place and a country with a comma", "input": "Pune, India\nChef" },
+    { "label": "a city and a state code", "input": "Austin, TX\nChef" },
+    { "label": "a list of skills with a comma", "input": "Node.js, Redis\nChef" },
+    { "label": "two job-function words with a comma", "input": "Sales, Marketing\nChef" },
+    { "label": "a role and a team with a comma", "input": "Engineer, Backend\nChef" },
+    { "label": "a surname with a credential after the comma", "input": "Harper, MBA\nChef" },
+    { "label": "a work description under a job title", "input": "Software Engineer\nBuilt APIs" },
+    { "label": "a work description under a document title", "input": "Resume\nBuilt APIs" },
+    { "label": "a company under a job title", "input": "Senior Backend Engineer\nHarbor Payments" },
+    { "label": "a place under a job title", "input": "Senior Backend Engineer\nPune India" }
+  ]
+}
