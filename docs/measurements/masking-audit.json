@@ -1,0 +1,803 @@
+{
+  "cases": 271,
+  "headersWithAName": 160,
+  "totals": {
+    "name": {
+      "n": 160,
+      "ok": 104,
+      "rate": 0.65,
+      "ci": [
+        0.5733626975304357,
+        0.7196031914745545
+      ]
+    },
+    "decoy": {
+      "n": 40,
+      "ok": 32,
+      "rate": 0.8,
+      "ci": [
+        0.6524239261814333,
+        0.8950013502683314
+      ]
+    },
+    "year": {
+      "n": 55,
+      "ok": 49,
+      "rate": 0.8909090909090909,
+      "ci": [
+        0.7817420620476804,
+        0.9490334437169486
+      ]
+    },
+    "keep": {
+      "n": 16,
+      "ok": 16,
+      "rate": 1,
+      "ci": [
+        0.8063865817272802,
+        1
+      ]
+    }
+  },
+  "bodyDamaged": 0,
+  "categories": [
+    {
+      "kind": "name",
+      "category": "western two words",
+      "n": 10,
+      "ok": 10,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.7224598312333834,
+        1
+      ]
+    },
+    {
+      "kind": "name",
+      "category": "western with middle initial",
+      "n": 8,
+      "ok": 8,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.6755843804891231,
+        1
+      ]
+    },
+    {
+      "kind": "name",
+      "category": "title prefix",
+      "n": 10,
+      "ok": 10,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.7224598312333834,
+        1
+      ]
+    },
+    {
+      "kind": "name",
+      "category": "credential suffix",
+      "n": 10,
+      "ok": 10,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.7224598312333834,
+        1
+      ]
+    },
+    {
+      "kind": "name",
+      "category": "non-Western, Latin script",
+      "n": 30,
+      "ok": 30,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.8864829086095221,
+        1
+      ]
+    },
+    {
+      "kind": "name",
+      "category": "non-Latin script",
+      "n": 12,
+      "ok": 3,
+      "failures": [
+        {
+          "id": "non-Latin script-1",
+          "why": "survived: 李, 雷",
+          "header": "李 雷 / Backend Engineer | Pune / "
+        },
+        {
+          "id": "non-Latin script-2",
+          "why": "survived: 王小明",
+          "header": "王小明 / Backend Engineer | Pune / "
+        },
+        {
+          "id": "non-Latin script-3",
+          "why": "survived: 田中, 太郎",
+          "header": "田中 太郎 / Backend Engineer | Pune / "
+        },
+        {
+          "id": "non-Latin script-4",
+          "why": "survived: 김민준",
+          "header": "김민준 / Backend Engineer | Pune / "
+        },
+        {
+          "id": "non-Latin script-7",
+          "why": "survived: محمد, علي",
+          "header": "محمد علي / Backend Engineer | Pune / "
+        },
+        {
+          "id": "non-Latin script-8",
+          "why": "survived: فاطمة, الحسن",
+          "header": "فاطمة الحسن / Backend Engineer | Pune / "
+        },
+        {
+          "id": "non-Latin script-9",
+          "why": "survived: राहुल, शर्मा",
+          "header": "राहुल शर्मा / Backend Engineer | Pune / "
+        },
+        {
+          "id": "non-Latin script-10",
+          "why": "survived: प्रिया, नायर",
+          "header": "प्रिया नायर / Backend Engineer | Pune / "
+        },
+        {
+          "id": "non-Latin script-12",
+          "why": "survived: דוד, כהן",
+          "header": "דוד כהן / Backend Engineer | Pune / "
+        }
+      ],
+      "rate": 0.25,
+      "ci": [
+        0.08894003962896138,
+        0.53231033912066
+      ]
+    },
+    {
+      "kind": "name",
+      "category": "single name",
+      "n": 8,
+      "ok": 0,
+      "failures": [
+        {
+          "id": "single name-1",
+          "why": "survived: Suharto",
+          "header": "Suharto / Backend Engineer | Pune / "
+        },
+        {
+          "id": "single name-2",
+          "why": "survived: Priya",
+          "header": "Priya / Backend Engineer | Pune / "
+        },
+        {
+          "id": "single name-3",
+          "why": "survived: Madonna",
+          "header": "Madonna / Backend Engineer | Pune / "
+        },
+        {
+          "id": "single name-4",
+          "why": "survived: Sahil",
+          "header": "Sahil / Backend Engineer | Pune / "
+        },
+        {
+          "id": "single name-5",
+          "why": "survived: Kavya",
+          "header": "Kavya / Backend Engineer | Pune / "
+        },
+        {
+          "id": "single name-6",
+          "why": "survived: Zhang",
+          "header": "Zhang / Backend Engineer | Pune / "
+        },
+        {
+          "id": "single name-7",
+          "why": "survived: Aarav",
+          "header": "Aarav / Backend Engineer | Pune / "
+        },
+        {
+          "id": "single name-8",
+          "why": "survived: Tenzin",
+          "header": "Tenzin / Backend Engineer | Pune / "
+        }
+      ],
+      "rate": 0,
+      "ci": [
+        0,
+        0.3244156195108769
+      ]
+    },
+    {
+      "kind": "name",
+      "category": "all lower case",
+      "n": 6,
+      "ok": 0,
+      "failures": [
+        {
+          "id": "all lower case-1",
+          "why": "survived: emily, carter",
+          "header": "emily carter / Backend Engineer | Pune / "
+        },
+        {
+          "id": "all lower case-2",
+          "why": "survived: sahil, reddy",
+          "header": "sahil reddy / Backend Engineer | Pune / "
+        },
+        {
+          "id": "all lower case-3",
+          "why": "survived: priya, nair",
+          "header": "priya nair / Backend Engineer | Pune / "
+        },
+        {
+          "id": "all lower case-4",
+          "why": "survived: daniel, harper",
+          "header": "daniel harper / Backend Engineer | Pune / "
+        },
+        {
+          "id": "all lower case-5",
+          "why": "survived: wei, zhang",
+          "header": "wei zhang / Backend Engineer | Pune / "
+        },
+        {
+          "id": "all lower case-6",
+          "why": "survived: kavya, rao",
+          "header": "kavya rao / Backend Engineer | Pune / "
+        }
+      ],
+      "rate": 0,
+      "ci": [
+        0,
+        0.3903430336530645
+      ]
+    },
+    {
+      "kind": "name",
+      "category": "all upper case",
+      "n": 8,
+      "ok": 8,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.6755843804891231,
+        1
+      ]
+    },
+    {
+      "kind": "name",
+      "category": "hyphen or apostrophe",
+      "n": 8,
+      "ok": 8,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.6755843804891231,
+        1
+      ]
+    },
+    {
+      "kind": "name",
+      "category": "surname first",
+      "n": 6,
+      "ok": 0,
+      "failures": [
+        {
+          "id": "surname first-1",
+          "why": "survived: Reddy, Sahil",
+          "header": "Reddy, Sahil / Backend Engineer | Pune / "
+        },
+        {
+          "id": "surname first-2",
+          "why": "survived: Carter, Emily",
+          "header": "Carter, Emily J. / Backend Engineer | Pune / "
+        },
+        {
+          "id": "surname first-3",
+          "why": "survived: Nair, Priya",
+          "header": "Nair, Priya / Backend Engineer | Pune / "
+        },
+        {
+          "id": "surname first-4",
+          "why": "survived: Zhang, Wei",
+          "header": "Zhang, Wei / Backend Engineer | Pune / "
+        },
+        {
+          "id": "surname first-5",
+          "why": "survived: Daniel, Harper",
+          "header": "Harper, Daniel / Backend Engineer | Pune / "
+        },
+        {
+          "id": "surname first-6",
+          "why": "survived: Khan, Meera",
+          "header": "Khan, Meera / Backend Engineer | Pune / "
+        }
+      ],
+      "rate": 0,
+      "ci": [
+        0,
+        0.3903430336530645
+      ]
+    },
+    {
+      "kind": "name",
+      "category": "name collides with a role or organisation word",
+      "n": 10,
+      "ok": 0,
+      "failures": [
+        {
+          "id": "name collides with a role or organisation word-1",
+          "why": "survived: Sue, Cook",
+          "header": "Sue Cook / Backend Engineer | Pune / "
+        },
+        {
+          "id": "name collides with a role or organisation word-2",
+          "why": "survived: Mark, Head",
+          "header": "Mark Head / Backend Engineer | Pune / "
+        },
+        {
+          "id": "name collides with a role or organisation word-3",
+          "why": "survived: Tom, Site",
+          "header": "Tom Site / Backend Engineer | Pune / "
+        },
+        {
+          "id": "name collides with a role or organisation word-4",
+          "why": "survived: Jane, Account",
+          "header": "Jane Account / Backend Engineer | Pune / "
+        },
+        {
+          "id": "name collides with a role or organisation word-5",
+          "why": "survived: Paul, Research",
+          "header": "Paul Research / Backend Engineer | Pune / "
+        },
+        {
+          "id": "name collides with a role or organisation word-6",
+          "why": "survived: Ben, Staff",
+          "header": "Ben Staff / Backend Engineer | Pune / "
+        },
+        {
+          "id": "name collides with a role or organisation word-7",
+          "why": "survived: Alan, Lead",
+          "header": "Alan Lead / Backend Engineer | Pune / "
+        },
+        {
+          "id": "name collides with a role or organisation word-8",
+          "why": "survived: Rita, Sales",
+          "header": "Rita Sales / Backend Engineer | Pune / "
+        },
+        {
+          "id": "name collides with a role or organisation word-9",
+          "why": "survived: Chase, Manager",
+          "header": "Chase Manager / Backend Engineer | Pune / "
+        },
+        {
+          "id": "name collides with a role or organisation word-10",
+          "why": "survived: Will",
+          "header": "Will Engineer / Backend Engineer | Pune / "
+        }
+      ],
+      "rate": 0,
+      "ci": [
+        0,
+        0.2775401687666166
+      ]
+    },
+    {
+      "kind": "name",
+      "category": "name on the same line as contact details or a role",
+      "n": 10,
+      "ok": 10,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.7224598312333834,
+        1
+      ]
+    },
+    {
+      "kind": "name",
+      "category": "name not on the first line",
+      "n": 14,
+      "ok": 0,
+      "failures": [
+        {
+          "id": "name not on the first line-1",
+          "why": "survived: Sahil, Reddy",
+          "header": "RESUME / Sahil Reddy / Backend Engineer | Pune"
+        },
+        {
+          "id": "name not on the first line-2",
+          "why": "survived: Sahil, Reddy",
+          "header": "Backend Engineer with a focus on payments /  / Sahil Reddy"
+        },
+        {
+          "id": "name not on the first line-3",
+          "why": "survived: Emily, Carter",
+          "header": "Curriculum Vitae / Emily Carter / Backend Engineer | Pune"
+        },
+        {
+          "id": "name not on the first line-4",
+          "why": "survived: Emily, Carter",
+          "header": "Backend Engineer | Pune /  / SKILLS: Node.js, Redis, Java"
+        },
+        {
+          "id": "name not on the first line-5",
+          "why": "survived: Priya, Nair",
+          "header": "sahil.contact@example.com / Priya Nair / Backend Engineer | Pune"
+        },
+        {
+          "id": "name not on the first line-6",
+          "why": "survived: Priya, Nair",
+          "header": "Contact / +91 98765 43210 / Priya Nair"
+        },
+        {
+          "id": "name not on the first line-7",
+          "why": "survived: Wei, Zhang",
+          "header": "Backend Engineer with a focus on payments /  / Wei Zhang"
+        },
+        {
+          "id": "name not on the first line-8",
+          "why": "survived: Wei, Zhang",
+          "header": "PROFILE / Name: Wei Zhang / Backend Engineer | Pune"
+        },
+        {
+          "id": "name not on the first line-9",
+          "why": "survived: Daniel, Harper",
+          "header": "Backend Engineer | Pune /  / SKILLS: Node.js, Redis, Java"
+        },
+        {
+          "id": "name not on the first line-10",
+          "why": "survived: Daniel, Harper",
+          "header": "RESUME / Daniel Harper / Backend Engineer | Pune"
+        },
+        {
+          "id": "name not on the first line-11",
+          "why": "survived: Kavya, Rao",
+          "header": "Contact / +91 98765 43210 / Kavya Rao"
+        },
+        {
+          "id": "name not on the first line-12",
+          "why": "survived: Kavya, Rao",
+          "header": "Curriculum Vitae / Kavya Rao / Backend Engineer | Pune"
+        },
+        {
+          "id": "name not on the first line-13",
+          "why": "survived: Omar, Haddad",
+          "header": "PROFILE / Name: Omar Haddad / Backend Engineer | Pune"
+        },
+        {
+          "id": "name not on the first line-14",
+          "why": "survived: Omar, Haddad",
+          "header": "sahil.contact@example.com / Omar Haddad / Backend Engineer | Pune"
+        }
+      ],
+      "rate": 0,
+      "ci": [
+        0,
+        0.21531701192718142
+      ]
+    },
+    {
+      "kind": "name",
+      "category": "labelled header",
+      "n": 6,
+      "ok": 3,
+      "failures": [
+        {
+          "id": "labelled header-3",
+          "why": "survived: Priya, Nair",
+          "header": "Resume of Priya Nair / Backend Engineer | Pune / "
+        },
+        {
+          "id": "labelled header-4",
+          "why": "survived: Wei, Zhang",
+          "header": "CV - Wei Zhang / Backend Engineer | Pune / "
+        },
+        {
+          "id": "labelled header-6",
+          "why": "survived: Kavya, Rao",
+          "header": "Curriculum Vitae of Kavya Rao / Backend Engineer | Pune / "
+        }
+      ],
+      "rate": 0.5,
+      "ci": [
+        0.18761280689940868,
+        0.8123871931005913
+      ]
+    },
+    {
+      "kind": "name",
+      "category": "name repeated in the body",
+      "n": 4,
+      "ok": 4,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.5100999795960008,
+        1
+      ]
+    },
+    {
+      "kind": "decoy",
+      "category": "decoy: job title",
+      "n": 10,
+      "ok": 10,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.7224598312333834,
+        1
+      ]
+    },
+    {
+      "kind": "decoy",
+      "category": "decoy: skills line",
+      "n": 6,
+      "ok": 6,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.6096569663469354,
+        0.9999999999999999
+      ]
+    },
+    {
+      "kind": "decoy",
+      "category": "decoy: company",
+      "n": 8,
+      "ok": 8,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.6755843804891231,
+        1
+      ]
+    },
+    {
+      "kind": "decoy",
+      "category": "decoy: document title",
+      "n": 5,
+      "ok": 4,
+      "failures": [
+        {
+          "id": "decoy: document title-5",
+          "why": "masked as a name",
+          "header": "Personal Statement / Backend Engineer | Pune / "
+        }
+      ],
+      "rate": 0.8,
+      "ci": [
+        0.3755282641185388,
+        0.9637768390302125
+      ]
+    },
+    {
+      "kind": "decoy",
+      "category": "decoy: tagline",
+      "n": 6,
+      "ok": 4,
+      "failures": [
+        {
+          "id": "decoy: tagline-3",
+          "why": "masked as a name",
+          "header": "Open To Work / Backend Engineer | Pune / "
+        },
+        {
+          "id": "decoy: tagline-5",
+          "why": "masked as a name",
+          "header": "Available Immediately / Backend Engineer | Pune / "
+        }
+      ],
+      "rate": 0.6666666666666666,
+      "ci": [
+        0.29998832134152864,
+        0.9032306674407831
+      ]
+    },
+    {
+      "kind": "decoy",
+      "category": "decoy: place",
+      "n": 5,
+      "ok": 0,
+      "failures": [
+        {
+          "id": "decoy: place-1",
+          "why": "masked as a name",
+          "header": "Pune India / Backend Engineer | Pune / "
+        },
+        {
+          "id": "decoy: place-2",
+          "why": "masked as a name",
+          "header": "Bengaluru Karnataka / Backend Engineer | Pune / "
+        },
+        {
+          "id": "decoy: place-3",
+          "why": "masked as a name",
+          "header": "New Delhi / Backend Engineer | Pune / "
+        },
+        {
+          "id": "decoy: place-4",
+          "why": "masked as a name",
+          "header": "San Francisco / Backend Engineer | Pune / "
+        },
+        {
+          "id": "decoy: place-5",
+          "why": "masked as a name",
+          "header": "Hyderabad Telangana / Backend Engineer | Pune / "
+        }
+      ],
+      "rate": 0,
+      "ci": [
+        0,
+        0.43449149475208104
+      ]
+    },
+    {
+      "kind": "year",
+      "category": "year: after the degree in parentheses",
+      "n": 8,
+      "ok": 8,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.6755843804891231,
+        1
+      ]
+    },
+    {
+      "kind": "year",
+      "category": "year: range",
+      "n": 8,
+      "ok": 8,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.6755843804891231,
+        1
+      ]
+    },
+    {
+      "kind": "year",
+      "category": "year: class of / batch of",
+      "n": 6,
+      "ok": 6,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.6096569663469354,
+        0.9999999999999999
+      ]
+    },
+    {
+      "kind": "year",
+      "category": "year: graduation wording",
+      "n": 6,
+      "ok": 6,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.6096569663469354,
+        0.9999999999999999
+      ]
+    },
+    {
+      "kind": "year",
+      "category": "year: under an education heading",
+      "n": 6,
+      "ok": 6,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.6096569663469354,
+        0.9999999999999999
+      ]
+    },
+    {
+      "kind": "year",
+      "category": "year: heading the masker does not know",
+      "n": 6,
+      "ok": 6,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.6096569663469354,
+        0.9999999999999999
+      ]
+    },
+    {
+      "kind": "year",
+      "category": "year: spelled-out or spaced degree",
+      "n": 6,
+      "ok": 4,
+      "failures": [
+        {
+          "id": "year: spelled-out or spaced degree-4",
+          "why": "survived: 2015",
+          "header": "Sahil Reddy / Backend Engineer | Pune / "
+        },
+        {
+          "id": "year: spelled-out or spaced degree-5",
+          "why": "survived: 2013",
+          "header": "Sahil Reddy / Backend Engineer | Pune / "
+        }
+      ],
+      "rate": 0.6666666666666666,
+      "ci": [
+        0.29998832134152864,
+        0.9032306674407831
+      ]
+    },
+    {
+      "kind": "year",
+      "category": "year: bare year after a degree word",
+      "n": 5,
+      "ok": 5,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.5655085052479191,
+        1
+      ]
+    },
+    {
+      "kind": "year",
+      "category": "year: no education word on the line",
+      "n": 4,
+      "ok": 0,
+      "failures": [
+        {
+          "id": "year: no education word on the line-1",
+          "why": "survived: 2008",
+          "header": "Sahil Reddy / Backend Engineer | Pune / "
+        },
+        {
+          "id": "year: no education word on the line-2",
+          "why": "survived: 2014",
+          "header": "Sahil Reddy / Backend Engineer | Pune / "
+        },
+        {
+          "id": "year: no education word on the line-3",
+          "why": "survived: 2012",
+          "header": "Sahil Reddy / Backend Engineer | Pune / "
+        },
+        {
+          "id": "year: no education word on the line-4",
+          "why": "survived: 2010, 2014",
+          "header": "Sahil Reddy / Backend Engineer | Pune / "
+        }
+      ],
+      "rate": 0,
+      "ci": [
+        0,
+        0.48990002040399916
+      ]
+    },
+    {
+      "kind": "keep",
+      "category": "keep: employment dates",
+      "n": 8,
+      "ok": 8,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.6755843804891231,
+        1
+      ]
+    },
+    {
+      "kind": "keep",
+      "category": "keep: certifications, projects and other years",
+      "n": 8,
+      "ok": 8,
+      "failures": [],
+      "rate": 1,
+      "ci": [
+        0.6755843804891231,
+        1
+      ]
+    }
+  ]
+}

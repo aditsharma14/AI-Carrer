@@ -105,7 +105,7 @@ const structuredCases = [
   { experience: [{ title: 'No company' }] }, { summary: '' },
 ];
 // The masking step (R-33): the Python port must produce the same text for every input, flag ON.
-const maskingTexts = [...JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'maskingCases.json'), 'utf8')), ...resumes.map((r) => r.text)];
+const maskingTexts = [...JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'maskingCases.json'), 'utf8')), ...resumes.map((r) => r.text), ...require('../eval/lib/maskingAdversarial').cases.map((c) => c.text)];
 const maskingVersions = [
   { rawText: 'Sahil Reddy\nChef\nBCA, Summit University (2020)', structuredData: { skills: ['Java'], education: [{ school: 'Summit University', degree: 'BCA (2020)', year: '2020' }], experience: [{ title: 'Chef', company: 'Acme', startDate: '2019', endDate: '2021' }] } },
   { rawText: null, structuredData: { summary: 'S', education: [{ degree: 'BSc', school: 'Uni', year: 2019 }, { degree: 'MSc', school: 'Uni2' }] } },
