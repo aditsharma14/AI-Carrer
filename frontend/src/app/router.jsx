@@ -17,6 +17,10 @@ const PricingPage = lazy(() => import('../features/public/PricingPage').then((m)
 const AboutPage = lazy(() => import('../features/public/AboutPage').then((m) => ({ default: m.AboutPage })));
 const LoginPage = lazy(() => import('../features/auth/LoginPage').then((m) => ({ default: m.LoginPage })));
 const SignupPage = lazy(() => import('../features/auth/SignupPage').then((m) => ({ default: m.SignupPage })));
+const ForgotPasswordPage = lazy(() => import('../features/auth/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() => import('../features/auth/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })));
+const VerifyEmailPage = lazy(() => import('../features/auth/VerifyEmailPage').then((m) => ({ default: m.VerifyEmailPage })));
+const AccountSettingsPage = lazy(() => import('../features/account/AccountSettingsPage').then((m) => ({ default: m.AccountSettingsPage })));
 
 const Dashboard = lazy(() => import('../features/dashboard/Dashboard').then((m) => ({ default: m.Dashboard })));
 
@@ -60,6 +64,9 @@ export function AppRouter() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
 
           {/* Authenticated app */}
           <Route element={<RequireAuth />}>
@@ -83,6 +90,7 @@ export function AppRouter() {
                 <Route path="interview/mock/:sessionId" element={<MockInterviewSessionPage />} />
                 <Route path="interview/feedback/:sessionId" element={<InterviewFeedbackPage />} />
                 <Route path="settings/profile" element={<ProfileSettingsPage />} />
+                <Route path="settings/account" element={<AccountSettingsPage />} />
 
                 {/* Recruiter / hiring side */}
                 <Route element={<RequireRole roles={RECRUITER_ROLES} />}>

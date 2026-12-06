@@ -18,3 +18,10 @@ export const changePasswordSchema = z
     message: "Passwords don't match",
     path: ['confirmPassword'],
   });
+
+// Account export and deletion (DATA-02): the password again, and for deletion the word DELETE.
+export const exportAccountSchema = z.object({ password: z.string().min(1, 'Enter your password') });
+export const deleteAccountSchema = z.object({
+  password: z.string().min(1, 'Enter your password'),
+  confirm: z.literal('DELETE', { message: 'Type DELETE to confirm' }),
+});

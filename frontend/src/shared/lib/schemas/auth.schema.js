@@ -14,3 +14,17 @@ export const signupSchema = z.object({
   organizationName: z.string().min(1, 'Organization name is required'),
   role: z.enum(['org_admin', 'seeker']),
 });
+
+// Password reset (AUTH-01). The same length rules as signup and change-password: 8 characters, 72 bytes.
+const newPassword = z
+  .string()
+  .min(8, 'At least 8 characters')
+  .refine((value) => new TextEncoder().encode(value).length <= 72, 'At most 72 bytes (some characters count as more than one)');
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().email('Enter a valid email'),
+});
+
+export const resetPasswordSchema = z
+  .object({ password: newPassword, confirmPassword: z.string().min(1, 'Required') })
+  .refine((data) => data.password === data.confirmPassword, { message: "Passwords don't match", path: ['confirmPassword'] });

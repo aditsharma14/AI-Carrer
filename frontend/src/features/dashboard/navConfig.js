@@ -28,6 +28,7 @@ export const NAV_BY_ROLE = {
     { to: '/app/learning', label: 'Learning', icon: GraduationCap },
     { to: '/app/interview/mock', label: 'Mock Interview', icon: Mic },
     { to: '/app/settings/profile', label: 'Profile', icon: Settings },
+    { to: '/app/settings/account', label: 'Account & data', icon: Settings },
   ],
   recruiter: [
     { to: '/app/dashboard', label: 'Dashboard', icon: LayoutDashboard },

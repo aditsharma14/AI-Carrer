@@ -7,4 +7,9 @@ export const authApi = {
   me: () => axiosClient.get('/auth/me').then((r) => r.data),
   logout: () => axiosClient.post('/auth/logout').then((r) => r.data),
   logoutEverywhere: () => axiosClient.post('/auth/logout-all').then((r) => r.data),
+  // Password reset and email verification (AUTH-01). The token comes from the link in the email.
+  forgotPassword: (email) => axiosClient.post('/auth/forgot-password', { email }).then((r) => r.data),
+  resetPassword: ({ token, password }) => axiosClient.post('/auth/reset-password', { token, password }).then((r) => r.data),
+  verifyEmail: (token) => axiosClient.post('/auth/verify-email', { token }).then((r) => r.data),
+  resendVerification: () => axiosClient.post('/auth/verify-email/resend').then((r) => r.data),
 };
