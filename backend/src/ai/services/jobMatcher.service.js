@@ -1,6 +1,7 @@
 const aiClient = require('../client/aiClient');
 const { cosineSimilarity } = require('../rag/embeddings');
 const buildJobMatcherPrompt = require('../prompts/jobMatcher.v2');
+const { maskResumeText } = require('../privacy/maskAttributes');
 
 // Same shortlist size used throughout the cost-control pattern described in
 // docs/ARCHITECTURE.md §5.2/§12: cheap filter runs over everyone, expensive
@@ -39,7 +40,8 @@ async function scoreApplications({ jobDescription, jobSkills, applications }) {
   const [jobVector, resumeVectors] = await Promise.all([
     aiClient.embed(jobDescription, { inputType: 'query' }),
     aiClient.embedMany(
-      applications.map((app) => app.resumeText),
+      // masked (name, contact details, graduation year) before it is embedded: the score must not depend on them (R-33)
+      applications.map((app) => maskResumeText(app.resumeText)),
       { inputType: 'document' }
     ),
   ]);

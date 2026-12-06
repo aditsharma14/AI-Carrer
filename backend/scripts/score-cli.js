@@ -21,6 +21,7 @@ const { chunkResumeVersion, chunkJob } = require('../src/ai/rag/chunking');
 const { semanticScore } = require('../src/modules/retrieval/seekerMatching');
 const aiClient = require('../src/ai/client/aiClient');
 const { cosineSimilarity } = require('../src/ai/rag/embeddings');
+const { maskResumeText } = require('../src/ai/privacy/maskAttributes');
 
 const BATCH = 32;
 
@@ -44,7 +45,8 @@ async function scorePairs(pairs) {
   const jobList = [...jobs.values()];
   const chunkVectors = await embedAll(resumeList.flatMap((r) => r.chunks.map((c) => c.text)), 'document');
   const jobChunkVectors = await embedAll(jobList.flatMap((j) => j.chunks.map((c) => c.text)), 'document');
-  const wholeResume = await embedAll(resumeList.map((r) => r.text), 'document');
+  // what scoreApplications embeds for the recruiter's ranking: the resume text, masked like production (MASK_PROTECTED_ATTRIBUTES)
+  const wholeResume = await embedAll(resumeList.map((r) => maskResumeText(r.text)), 'document');
   const wholeJob = await embedAll(jobList.map((j) => j.job.description || j.job.title), 'query');
 
   let at = 0;

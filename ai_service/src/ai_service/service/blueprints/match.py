@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from flask import Blueprint, Response, jsonify, request
 
+from ai_service.capabilities.masking import mask_resume_text
 from ai_service.capabilities.match import diff_skills, keyword_score, semantic_score
 from ai_service.service.errors import ApiError
 from ai_service.service.models import ScoredJob, ScoreJobsRequest, ScoreJobsResponse, SkillsRequest, SkillsResponse
@@ -30,6 +31,7 @@ def score_jobs() -> Response:
     keyword score for a job (or a resume) that has no vectors yet. Node did the tenant filtering and the vector reads."""
     payload = ScoreJobsRequest.model_validate(_json_body())
     results: list[ScoredJob] = []
+    resume_text = mask_resume_text(payload.resume_text)  # Node masks it too; masking is idempotent, so the service does not rely on that
     for job in payload.jobs:
         matched, gaps = diff_skills(payload.resume_skills, job.skills)
         if payload.resume_vectors and job.vectors:
@@ -43,6 +45,6 @@ def score_jobs() -> Response:
                 )
             )
         else:
-            score = keyword_score(job.title, job.description, payload.resume_text, len(matched), len(gaps))
+            score = keyword_score(job.title, job.description, resume_text, len(matched), len(gaps))
             results.append(ScoredJob(job_id=job.id, score=score, score_method="keyword", matched_skills=matched, gap_skills=gaps))
     return jsonify(ScoreJobsResponse(results=results).model_dump(by_alias=True))

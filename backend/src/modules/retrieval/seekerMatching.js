@@ -4,6 +4,7 @@ const { withCache } = require('../../ai/cache/aiCache');
 const { cosine } = require('../../ai/rag/vectorCodec');
 const { tokenize, coverage } = require('../../ai/rag/lexical');
 const { diffSkills } = require('../../ai/services/jobMatcher.service');
+const { maskResumeVersion } = require('../../ai/privacy/maskAttributes');
 const logger = require('../../config/logger');
 const metrics = require('../../lib/metrics');
 const env = require('../../config/env');
@@ -56,7 +57,8 @@ async function scoreJobsForResume({ resumeOrgId, resumeVersion, userId, jobs }) 
   }));
   // The resume's text is only read for a keyword score, so it is only built (and sent) when some job needs one.
   const needsText = resumeVectors.length === 0 || jobInputs.some((j) => j.vectors.length === 0);
-  const resumeText = needsText ? [resumeVersion.rawText, JSON.stringify(resumeVersion.structuredData || {})].filter(Boolean).join(' ') : '';
+  const maskedVersion = needsText ? maskResumeVersion(resumeVersion) : resumeVersion; // name and graduation year never reach a score
+  const resumeText = needsText ? [maskedVersion.rawText, JSON.stringify(maskedVersion.structuredData || {})].filter(Boolean).join(' ') : '';
   const input = { resumeSkills, resumeText, resumeVectors, jobs: jobInputs };
 
   // Scoring is pure arithmetic over the vectors read above: in JavaScript, or, behind AI_SERVICE_MATCH, in the Python service

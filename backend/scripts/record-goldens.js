@@ -35,6 +35,7 @@ const { rankHybridLocal } = require('../src/modules/retrieval/hybridRank');
 const { diffSkills } = require('../src/ai/services/jobMatcher.service');
 const { calibrateScore, resetCalibrationCache } = require('../src/ai/calibration/calibrate');
 const { createRng } = require('../eval/lib/rng');
+const { maskResumeText, maskStructuredData, maskResumeVersion } = require('../src/ai/privacy/maskAttributes');
 
 const sortKeys = (v) => (Array.isArray(v) ? v.map(sortKeys) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys(v[k])])) : v);
 const dataVersion = crypto.createHash('sha256').update(['resumes', 'jobs', 'relevance'].map((n) => fs.readFileSync(path.join(DATA, `${n}.json`))).reduce((a, b) => Buffer.concat([a, b]))).digest('hex').slice(0, 12);
@@ -103,6 +104,19 @@ const structuredCases = [
   { summary: 'Sum', skills: ['Node.js', 'React'], experience: [{ title: 'Dev', company: 'Acme', startDate: '2020', endDate: '2022', description: 'Built things' }, { title: 'Lead', company: 'Beta', startDate: '2022' }], education: [{ degree: 'BSc', school: 'Uni', year: 2019 }, { degree: 'MSc', school: 'Uni2' }] },
   { experience: [{ title: 'No company' }] }, { summary: '' },
 ];
+// The masking step (R-33): the Python port must produce the same text for every input, flag ON.
+const maskingTexts = [...JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'maskingCases.json'), 'utf8')), ...resumes.map((r) => r.text)];
+const maskingVersions = [
+  { rawText: 'Sahil Reddy\nChef\nBCA, Summit University (2020)', structuredData: { skills: ['Java'], education: [{ school: 'Summit University', degree: 'BCA (2020)', year: '2020' }], experience: [{ title: 'Chef', company: 'Acme', startDate: '2019', endDate: '2021' }] } },
+  { rawText: null, structuredData: { summary: 'S', education: [{ degree: 'BSc', school: 'Uni', year: 2019 }, { degree: 'MSc', school: 'Uni2' }] } },
+  { rawText: 'Dev Reddy\nQA', structuredData: {} }, {},
+];
+write('masking', {
+  texts: maskingTexts.map((t) => ({ input: t, masked: maskResumeText(t, { enabled: true }) })),
+  structured: maskingVersions.map((v) => ({ input: v.structuredData ?? null, masked: maskStructuredData(v.structuredData, { enabled: true }) })),
+  versions: maskingVersions.map((v) => ({ input: v, masked: maskResumeVersion(v, { enabled: true }), chunks: chunkResumeVersion(v) })),
+});
+
 write('chunking', {
   chunkText: textCases.map((t) => ({ input: t ?? null, isUndefined: t === undefined, chunks: chunkText(t, 'text') })),
   chunkResume: structuredCases.map((s) => ({ input: s, chunks: chunkResume(s) })),

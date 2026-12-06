@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from ai_service.capabilities.masking import mask_resume_version
+
 MAX_CHUNK_CHARS = 800
 _PARAGRAPH_BREAK = re.compile(r"(?:\r?\n){2,}")
 _JS_WHITESPACE = "".join(
@@ -92,7 +94,8 @@ def chunk_resume(structured: dict[str, Any]) -> list[dict[str, str]]:
 
 
 def chunk_resume_version(version: dict[str, Any] | None) -> list[dict[str, str]]:
-    version = version or {}
+    # Masked first (name, contact details, graduation year; MASK_PROTECTED_ATTRIBUTES), as in the JavaScript: chunks are what is embedded.
+    version = mask_resume_version(version or {})
     structured = chunk_resume(version.get("structuredData") or {})
     if structured:
         return structured

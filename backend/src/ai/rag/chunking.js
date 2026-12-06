@@ -3,6 +3,8 @@
 // skills) and arbitrary 500-token chunking would split a single job's
 // bullet points mid-thought for no benefit. See docs/ARCHITECTURE.md §6.2.
 
+const { maskResumeVersion } = require('../privacy/maskAttributes');
+
 function chunkResume(structuredData) {
   const chunks = [];
 
@@ -67,7 +69,10 @@ function chunkText(text, type = 'text') {
 
 // What is embedded for a stored resume version: its structured chunks (summary, skills, one
 // per job, education) or, when it has none, its raw text in paragraph-sized pieces.
-function chunkResumeVersion(version) {
+function chunkResumeVersion(rawVersion) {
+  // Masked first (name, contact details, graduation year; MASK_PROTECTED_ATTRIBUTES): the chunks are what is embedded, stored and
+  // retrieved, so the stored vectors and chunk texts never carry them. The stored version keeps the raw text for display.
+  const version = maskResumeVersion(rawVersion);
   const structured = chunkResume(version?.structuredData || {});
   if (structured.length > 0) return structured;
   return chunkText(version?.rawText, 'text');
