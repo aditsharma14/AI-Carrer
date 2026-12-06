@@ -194,6 +194,14 @@ measurement run:
 
 ## 8. Verify the deployment
 
+**Before any tester signs up, run the embedding refresh once.** After the first deploy, with the database reachable and
+the embedding provider configured, run `cd backend && node scripts/backfill-embeddings.js --refresh` one time (add
+`--inline` only if the queue is not running; see the header of that script). It re-embeds every resume that already has
+vectors so that none is left over from before masking existed ([ADR 0014](adr/0014-mask-protected-attributes-before-scoring.md),
+R-37). On an empty database it does nothing, which is the expected case on a first deploy, so run it anyway and keep
+its printed summary. **Date run on the production database: NOT YET RUN** (fill in the date and the summary line here when it is done;
+it has not been run against any database as of 2026-12-06).
+
 ```bash
 cd backend
 npm run check:deployment -- https://<api-host> https://<web-host>
