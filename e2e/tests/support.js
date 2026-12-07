@@ -40,6 +40,14 @@ function buildPdf(text) {
   return Buffer.from(body, 'latin1');
 }
 
+// Wait for the dashboard layout's page transition to finish. The layout keys its content by pathname inside AnimatePresence
+// (mode="wait"): while the old page leaves, the new page is already on screen inside the leaving wrapper, and when the animation
+// ends a second copy of it mounts and the first is dropped. Text typed and sent in that window is lost with its state (found on
+// 2026-12-07: the chat reply arrived, and the conversation vanished). A person cannot act that fast; a test can.
+async function settled(page) {
+  await page.waitForFunction(() => document.getAnimations().length === 0);
+}
+
 async function call(request, method, url, { token, data: json, multipart } = {}) {
   const res = await request.fetch(`${API}${url}`, {
     method,
@@ -66,4 +74,4 @@ async function seedOpenJob(request, titleSuffix) {
   return { title, id: created.id, token: signup.accessToken };
 }
 
-module.exports = { API, PASSWORD, tag, uniqueEmail, syntheticResume, syntheticJob, buildPdf, call, unwrap, seedOpenJob };
+module.exports = { settled, API, PASSWORD, tag, uniqueEmail, syntheticResume, syntheticJob, buildPdf, call, unwrap, seedOpenJob };
