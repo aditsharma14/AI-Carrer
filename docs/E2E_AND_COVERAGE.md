@@ -6,7 +6,7 @@
 
 | Spec | Steps (all in the browser unless marked) |
 |---|---|
-| `seeker.spec.js` | (API) a hiring account opens a job; sign up as a job seeker; upload the PDF; wait for the worker to parse it (status "parsed"); the open job appears under Job Matching; ask the coach "Save my goal: ..."; approve the goal; the coach confirms |
+| `seeker.spec.js` | **REMOVED 2026-12-07, unproven (TD-47).** Failed in CI at the coach step; being restored. Intended steps: (API) a hiring account opens a job; sign up as a job seeker; upload the PDF; wait for the worker to parse it (status "parsed"); the open job appears under Job Matching; ask the coach "Save my goal: ..."; approve the goal; the coach confirms |
 | `recruiter.spec.js` | Sign up as a hiring account; create a job in the form; (API, marked in the spec) open the draft and let a candidate sign up, upload the synthetic resume and apply; run candidate matching and wait for "Matching complete"; the candidate is in the ranked list |
 
 Run locally against a running stack: `cd e2e && npm ci && npx playwright install chromium && npx playwright test` (set `E2E_WEB_URL` and `E2E_API_URL` if the ports differ). CI job **End-to-end (Playwright)**: starts `mongo redis api worker web` (not the Python service), waits for readiness, runs both specs with workers 1 and at most one retry, and uploads `test-results` (a trace per failed attempt, plus screenshots) and the HTML report on failure.
