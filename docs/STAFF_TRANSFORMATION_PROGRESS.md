@@ -228,11 +228,11 @@ The standard is not lower for audit and documentation tasks; it is different, be
 - **Next steps:** AUTH-01 (email verification, password reset).
 
 ### Task B: Account lifecycle (AUTH-01, DATA-02, R-06 part)
-- **Type:** B (implementation). Landed directly on `main`; CI result recorded below once known.
+- **Type:** B (implementation). Landed directly on `main`. First push (`6ce07c9`, run [47614640075](https://github.com/aditsharma14/AI-Carrer/actions/runs/47614640075)) FAILED the integration job: 15 tests in `accountLifecycle.test.js` (500 from a pipeline update without `updatePipeline: true`; `MissingSchemaError` for `Notification`). Fix-forward `aed9044` (with `accountQueries.test.js`, which fails without the fix) is green: run [47742454144](https://github.com/aditsharma14/AI-Carrer/actions/runs/47742454144), PASS-1, PASS-2 and PASS-3 each `Test Files  27 passed (27)`, `Tests  298 passed (298)`.
 - **What changed:** hashed single-use expiring tokens for reset and verification, enumeration-safe forgot-password with a response floor and a silent hourly cap, session revocation on reset, a `dev` mail transport (refused in production), `POST /users/me/export`, `DELETE /users/me` (re-authenticated, transactional, pseudonymising, queue purge, last-admin refusal), an inventory of every user reference with a completeness test, and the frontend pages (forgot, reset, verify, Account & data) with component tests.
 - **Docs:** `DATA_LIFECYCLE.md`, ADR 0015.
-- **Finding status:** AUTH-01 and DATA-02 **implemented; close on green CI with `accountLifecycle.test.js`**. R-06 rating unchanged until then.
-- **Known limitations:** backups, Redis AI cache entries and provider copies are not purged; a job running at deletion is not recalled; verification gates nothing (decision pending); the signup 409 (AUTH-02) is open.
+- **Finding status:** AUTH-01 and DATA-02 **closed** by `accountLifecycle.test.js`, green in CI on `main`. R-06 rating unchanged (residuals below).
+- **Known limitations:** backups, Redis AI cache entries and provider copies are not purged; a job running at deletion is not recalled; verification gates nothing (decided 2026-12-07: gate invites and applications after a grace period, behind a flag off by default; not built); the signup 409 (AUTH-02) is open.
 
 ### Task: Authorization, limits and code health (RBAC-01, AUTH-04, SEC-04, SEC-05, DEBT-01, DOC-01, AUD-01 partial)
 Landed directly on `main` in three groups, each CI-verified before the next.
