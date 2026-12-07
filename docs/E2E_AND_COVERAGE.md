@@ -11,6 +11,10 @@
 
 Run locally against a running stack: `cd e2e && npm ci && npx playwright install chromium && npx playwright test` (set `E2E_WEB_URL` and `E2E_API_URL` if the ports differ). CI job **End-to-end (Playwright)**: starts `mongo redis api worker web` (not the Python service), waits for readiness, runs both specs with workers 1 and at most one retry, and uploads `test-results` (a trace per failed attempt, plus screenshots) and the HTML report on failure.
 
+### A defect the first CI run found (fixed in application code)
+
+The first run of the recruiter spec ended on the login page and the seeker spec's first API call got `429`. The API log showed **20 `POST /auth/refresh` calls (all 401) in one second** from one anonymous page load. Cause: `authApi.refresh()` goes through `axiosClient`, and its response interceptor treated the 401 as an expired session: refresh again (401), then `window.location.assign('/login')`, a full reload, which refreshes again, and so on until the auth rate limit (20 per 15 minutes) answered 429. Every logged-out visitor looped through `/login`, and the 429s then blocked login and signup from that address for 15 minutes. Fix (`frontend/src/shared/api/axiosClient.js`): a 401 from `/auth/refresh`, `login`, `signup`, `forgot-password`, `reset-password` and `verify-email` is returned as an error instead of starting a refresh and a redirect. Proof: `axiosClient.test.js` (six cases fail without the fix, three cases keep the old behaviour for ordinary requests).
+
 ### Two things the specs had to work around (found while writing them)
 
 1. **The stub coach never proposed a write.** `careerCoachService.mockReply` always returned no tool call, so under the stub the approval flow could not be reached. A narrow stub-only rule was added (`careerCoach.service.js`, `careerCoachAgent.js`): a message of the form `Save my goal: <title>` makes the stub propose `saveGoal`, and after the approved write it replies "Done. I saved that goal." It mirrors the learning agent's stub, touches no real provider, and is covered by `test/coachStub.test.js`.
@@ -24,7 +28,9 @@ Run locally against a running stack: `cd e2e && npm ci && npx playwright install
 |---|---|---|---|---|
 | Backend measured (unit suite, 771 tests) | 67.75% | 65.73% | 53.25% | 68.65% |
 | Backend gate | 67 | 65 | 52 | 68 |
-| Frontend measured (105 tests) | 29.89% | 29.33% | 21.94% | 31.51% |
-| Frontend gate | 29 | 29 | 21 | 31 |
+| Frontend measured (114 tests) | 32.58% | 30.92% | 23.61% | 34.47% |
+| Frontend gate | 32 | 30 | 23 | 34 |
+
+The first frontend measurement was 29.89 / 29.33 / 21.94 / 31.51 (105 tests) and the gate was first set to 29 / 29 / 21 / 31; it rose when the `axiosClient` tests below were added.
 
 What the numbers are not: the backend figure is the fast unit suite only. The integration tests (real MongoDB and Redis, three modes) run through another config and are **not** included, so code that only they reach (repositories, transactions, the account lifecycle) shows as uncovered here. The frontend figure is low because most pages have no component test (TD-20). The backend coverage run uses `--testTimeout=30000` because two zip-bomb tests in `docxLimits.test.js` exceed the 5 s default under v8 instrumentation; the normal `npm test` is unchanged.
