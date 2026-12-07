@@ -1,5 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import axios from 'axios';
 import { axiosClient } from './axiosClient';
+import { getAccessToken, setAccessToken, clearAccessToken } from '../../features/auth/tokenStore';
 
 // The API refuses /auth/refresh and /auth/logout without a custom header (CSRF defence,
 // AUTH-03), so the client must always send one.
@@ -10,5 +12,74 @@ describe('axiosClient', () => {
 
   it('sends cookies (the refresh token travels as an httpOnly cookie)', () => {
     expect(axiosClient.defaults.withCredentials).toBe(true);
+  });
+});
+
+// A 401 from a request that carries a session means "the access token expired": refresh once and retry, or send the user to /login.
+// A 401 from the auth calls themselves means something else (no session yet, wrong password) and must NOT start that: an anonymous
+// visitor's first refresh answers 401, and treating it as an expired session reloaded /login, which refreshed, which answered 401 ...
+// until the auth rate limit (20 per 15 minutes) stopped it, 20 refreshes in one second, found by the end-to-end run on 2026-12-07.
+describe('axiosClient: what a 401 does', () => {
+  const originalAdapter = axiosClient.defaults.adapter;
+  const originalLocation = window.location;
+  let assign;
+
+  const reply = (status, data = {}) => async (config) => {
+    const response = { status, data, config, headers: {}, statusText: '' };
+    if (status >= 400) throw new axios.AxiosError('failed', 'ERR_BAD_REQUEST', config, null, response);
+    return response;
+  };
+
+  beforeEach(() => {
+    assign = vi.fn();
+    Object.defineProperty(window, 'location', { configurable: true, value: { ...originalLocation, assign } });
+    clearAccessToken();
+  });
+  afterEach(() => {
+    axiosClient.defaults.adapter = originalAdapter;
+    Object.defineProperty(window, 'location', { configurable: true, value: originalLocation });
+    vi.restoreAllMocks();
+    clearAccessToken();
+  });
+
+  it.each(['/auth/refresh', '/auth/login', '/auth/signup', '/auth/forgot-password', '/auth/reset-password', '/auth/verify-email'])(
+    'a 401 from %s is returned as an error: no second refresh, no redirect',
+    async (path) => {
+      const refresh = vi.spyOn(axios, 'post');
+      axiosClient.defaults.adapter = reply(401, { message: 'no session' });
+      await expect(axiosClient.post(path)).rejects.toMatchObject({ status: 401 });
+      expect(refresh).not.toHaveBeenCalled();
+      expect(assign).not.toHaveBeenCalled();
+    }
+  );
+
+  it('a 401 from an ordinary request refreshes once and sends the user to /login when that fails', async () => {
+    const refresh = vi.spyOn(axios, 'post').mockRejectedValue(new Error('refresh refused'));
+    axiosClient.defaults.adapter = reply(401);
+    await expect(axiosClient.get('/resumes')).rejects.toBeTruthy();
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(assign).toHaveBeenCalledWith('/login');
+  });
+
+  it('a 401 from an ordinary request is retried with the new token when the refresh works', async () => {
+    vi.spyOn(axios, 'post').mockResolvedValue({ data: { accessToken: 'fresh-token' } });
+    const seen = [];
+    axiosClient.defaults.adapter = async (config) => {
+      seen.push(config.headers.Authorization);
+      return config.headers.Authorization === 'Bearer fresh-token' ? reply(200, { ok: true })(config) : reply(401)(config);
+    };
+    setAccessToken('stale-token');
+    const res = await axiosClient.get('/resumes');
+    expect(res.data).toEqual({ ok: true });
+    expect(seen).toEqual(['Bearer stale-token', 'Bearer fresh-token']);
+    expect(getAccessToken()).toBe('fresh-token');
+    expect(assign).not.toHaveBeenCalled();
+  });
+
+  it('the authenticated resend call is NOT an auth-exempt path: its 401 still refreshes', async () => {
+    const refresh = vi.spyOn(axios, 'post').mockRejectedValue(new Error('refresh refused'));
+    axiosClient.defaults.adapter = reply(401);
+    await expect(axiosClient.post('/auth/verify-email/resend')).rejects.toBeTruthy();
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 });
