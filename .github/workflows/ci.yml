@@ -32,7 +32,15 @@ jobs:
       - run: npm run lint
       # Tests run on the stub AI provider and fake credentials (test/setup.js),
       # so CI never needs secrets or network access to an AI API.
-      - run: npm test
+      # The unit suite with a coverage report and a gate just below the measured numbers (vitest.config.mjs). The integration
+      # suite needs MongoDB and Redis and is not part of these numbers.
+      - run: npm run test:coverage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-coverage
+          path: backend/coverage
+          retention-days: 14
       # AI quality gate on the deterministic stub: fails if a code change moves
       # any parsing or ranking score from the committed baseline.
       - run: npm run eval:check
@@ -217,7 +225,14 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
-      - run: npm test
+      # Tests with a coverage report and a gate just below the measured numbers (vite.config.js).
+      - run: npm run test:coverage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontend-coverage
+          path: frontend/coverage
+          retention-days: 14
       - run: npm run build
       # Fail on known-vulnerable production dependencies of the web app.
       - run: npm audit --omit=dev --audit-level=high
@@ -264,6 +279,54 @@ jobs:
           tags: single:ci
       - name: The single-service image contains the built frontend and the API
         run: docker run --rm --entrypoint sh single:ci -c 'test -f public/index.html && ls public/assets | head -3 && test -f src/server.js'
+
+  # Two browser journeys (a job seeker, a recruiter) through the real web app, API, worker, MongoDB and Redis from docker compose,
+  # on the stub AI provider. A failed attempt keeps a Playwright trace, uploaded below. One retry at most.
+  e2e:
+    name: End-to-end (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start the stack on the stub AI provider (the AI service is not needed here)
+        run: |
+          printf 'AI_PROVIDER=stub\nEMBEDDING_PROVIDER=stub\n' > backend/.env
+          docker compose up -d --build mongo redis api worker web
+      - name: Wait for the API and the web app
+        run: |
+          for i in $(seq 1 60); do
+            api=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:4000/ready || true)
+            web=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/healthz || true)
+            [ "$api" = "200" ] && [ "$web" = "200" ] && echo "ready after ${i} tries" && exit 0
+            sleep 2
+          done
+          echo "stack never became ready"; docker compose ps; docker compose logs --tail=80 api web
+          exit 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - run: npm ci
+        working-directory: e2e
+      - run: npx playwright install --with-deps chromium
+        working-directory: e2e
+      - name: Run the specs
+        run: npx playwright test
+        working-directory: e2e
+        env:
+          CI: 'true'
+      - name: Stack logs on failure
+        if: failure()
+        run: docker compose logs --tail=200 api worker web
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: |
+            e2e/test-results
+            e2e/playwright-report
+          retention-days: 14
 
   compose-smoke:
     name: Full stack smoke test
