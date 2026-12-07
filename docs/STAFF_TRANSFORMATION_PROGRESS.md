@@ -227,6 +227,13 @@ The standard is not lower for audit and documentation tasks; it is different, be
 - **Known limitations:** a refresh that races another use of the same token counts as reuse and revokes the family. Access-token revocation on another API instance lags by up to `SESSION_CACHE_TTL_MS`. The timing assertion is a generous band, not a proof of constant time. Seeded users in the integration tests get a Session row directly (they never log in over HTTP).
 - **Next steps:** AUTH-01 (email verification, password reset).
 
+### Task C: End-to-end tests and coverage gates
+- **Type:** B (implementation). Landed directly on `main`; CI result recorded below once known.
+- **What changed:** `e2e/` (Playwright, one spec per path) and a CI job against the compose stack on the stub AI provider; `test:coverage` in backend and frontend with a threshold gate just below the measured numbers; coverage artifacts. Details and numbers: `docs/E2E_AND_COVERAGE.md`.
+- **Application code changed for the tests, and why:** the coach's stub now proposes a goal for "Save my goal: ..." (the stub never proposed a write, so the approval step could not be reached); unit-tested in `coachStub.test.js`. Nothing else.
+- **New dev dependencies:** `@playwright/test` (e2e package only) and `@vitest/coverage-v8` (backend and frontend; vitest ships no coverage provider).
+- **Found:** no screen opens a draft job (TD-46).
+
 ### Task B: Account lifecycle (AUTH-01, DATA-02, R-06 part)
 - **Type:** B (implementation). Landed directly on `main`. First push (`6ce07c9`, run [47614640075](https://github.com/aditsharma14/AI-Carrer/actions/runs/47614640075)) FAILED the integration job: 15 tests in `accountLifecycle.test.js` (500 from a pipeline update without `updatePipeline: true`; `MissingSchemaError` for `Notification`). Fix-forward `aed9044` (with `accountQueries.test.js`, which fails without the fix) is green: run [47742454144](https://github.com/aditsharma14/AI-Carrer/actions/runs/47742454144), PASS-1, PASS-2 and PASS-3 each `Test Files  27 passed (27)`, `Tests  298 passed (298)`.
 - **What changed:** hashed single-use expiring tokens for reset and verification, enumeration-safe forgot-password with a response floor and a silent hourly cap, session revocation on reset, a `dev` mail transport (refused in production), `POST /users/me/export`, `DELETE /users/me` (re-authenticated, transactional, pseudonymising, queue purge, last-admin refusal), an inventory of every user reference with a completeness test, and the frontend pages (forgot, reset, verify, Account & data) with component tests.
