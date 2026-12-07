@@ -31,8 +31,8 @@ test('a recruiter creates a job and ranks the candidates who applied', async ({ 
 
   let jobId;
   await test.step('create a job in the form', async () => {
-    await page.getByRole('link', { name: 'Jobs', exact: true }).click();
-    await page.getByRole('link', { name: /new job|post a job|create/i }).click();
+    await page.getByRole('link', { name: 'Jobs', exact: true }).first().click();
+    await page.getByRole('link', { name: /new job/i }).click();
     await expect(page).toHaveURL(/\/app\/jobs\/new$/);
     await page.getByLabel('Job title').fill(title);
     await page.getByLabel('Description').fill(jobDef.description);

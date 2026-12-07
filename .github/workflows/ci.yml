@@ -290,7 +290,9 @@ jobs:
       - uses: actions/checkout@v7
       - name: Start the stack on the stub AI provider (the AI service is not needed here)
         run: |
-          printf 'AI_PROVIDER=stub\nEMBEDDING_PROVIDER=stub\n' > backend/.env
+          # The auth rate limit is 20 per 15 minutes per address: enough for people, too little for two specs that sign up, reload and
+          # retry from one runner. Raised here, as the integration tests do; the limiter itself is tested elsewhere.
+          printf 'AI_PROVIDER=stub\nEMBEDDING_PROVIDER=stub\nRATE_LIMIT_AUTH_MAX=1000\n' > backend/.env
           docker compose up -d --build mongo redis api worker web
       - name: Wait for the API and the web app
         run: |
