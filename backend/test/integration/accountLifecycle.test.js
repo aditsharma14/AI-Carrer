@@ -146,7 +146,7 @@ describe('account lifecycle: verification, reset, export and deletion', () => {
       const { token } = await takeMail(a.email, { subject: 'Reset your password' });
       const [id, secret] = token.split('.');
       const flip = (s) => s.slice(0, -1) + (s.endsWith('A') ? 'B' : 'A');
-      const tampered = [`${id}.${flip(secret)}`, `${id}.${secret.slice(1)}`, `${id}.${secret}x`, `${b.id}.${secret}`, `${id.slice(0, -1)}0.${secret}`, secret, id, `${id}.`, 'not a token', '{"$gt":""}.' + secret];
+      const tampered = [`${id}.${flip(secret)}`, `${id}.${secret.slice(1)}`, `${id}.${secret}x`, `${b.id}.${secret}`, `${id.slice(0, -1)}${id.endsWith('0') ? '1' : '0'}.${secret}`, secret, id, `${id}.`, 'not a token', '{"$gt":""}.' + secret];
       const answers = [];
       for (const bad of tampered) {
         const res = await reset(bad);
