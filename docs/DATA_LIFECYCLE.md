@@ -37,6 +37,6 @@ All database writes run in one transaction. Queue purge and the audit entry happ
 - A job that is already running when the user is deleted may finish and write a result; its AiJob row is gone, so `runAiJob` skips the write, but the provider call is not recalled.
 - Redis AI-response cache entries expire by TTL and are not purged by user.
 - Backups keep deleted data until they rotate; AI providers' copies are outside this system (R-28).
-- Email verification gates nothing yet (decision pending): an unverified address can still sign in, apply and be invited.
+- Email verification gates nothing yet. Decision (2026-12-07): it will gate **sending invites to an address and applying to jobs, only after a grace period** (for example 7 days from signup), controlled by a flag that is **off by default**. Neither the flag nor the gate exists yet; until both are built and tested, an unverified address can sign in, apply and be invited.
 - Signup still answers `409` for an existing address (AUTH-02 remainder).
 - Export is capped at 2000 rows per list.

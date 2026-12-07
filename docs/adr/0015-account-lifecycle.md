@@ -25,7 +25,7 @@ Users could not recover a password or confirm an address, and could not export o
 
 - Easier: adding a collection forces a decision about its lifecycle at test time.
 - Harder: every new user-linked field needs an inventory line.
-- Accepted: audit rows of one deleted user stay linkable to each other through the shared random id (not to the person); that id is not stored anywhere else. Backups, Redis cache entries and provider copies are outside the erase. Verification gates nothing yet.
+- Accepted: audit rows of one deleted user stay linkable to each other through the shared random id (not to the person); that id is not stored anywhere else. Backups, Redis cache entries and provider copies are outside the erase. Verification gates nothing yet; the decision (2026-12-07) is to gate invites and job applications only after a grace period, behind a flag that is off by default. That is future work, not built.
 
 ## Revisit when
 

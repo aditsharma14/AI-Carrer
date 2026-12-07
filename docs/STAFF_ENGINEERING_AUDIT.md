@@ -242,7 +242,7 @@ Recorded so they are not re-investigated.
 - **Acceptance criteria:** with Redis stopped, a cache-backed endpoint returns its result (computed uncached) in under 2 seconds beyond its normal time, and an enqueue returns 503 in under 2 seconds; covered by an integration test using an unreachable port.
 
 #### AUTH-01 · P1 · No password reset and no email verification *(Verified)*
-- **Status (2026-12-06): IMPLEMENTED, closes on green CI.** Hashed single-use expiring tokens, enumeration-safe forgot-password, session revocation on reset, verification on signup and on email change; `accountLifecycle.test.js`, `accountToken.test.js`. Verification gates nothing yet (decision pending); signup 409 enumeration is AUTH-02.
+- **Status (2026-12-06): IMPLEMENTED, closes on green CI.** Hashed single-use expiring tokens, enumeration-safe forgot-password, session revocation on reset, verification on signup and on email change; `accountLifecycle.test.js`, `accountToken.test.js`. Verification gates nothing yet (decided 2026-12-07: gate invites and applications after a grace period, behind a flag off by default; not built); signup 409 enumeration is AUTH-02.
 - **Affected files:** `identity.routes.js` (no such endpoints); `identity.service.js`.
 - **Evidence:** the route table has neither; accounts are usable with any typed email. Email delivery now exists (mailer), so the blocker is gone.
 - **User / business impact:** a user who forgets a password is locked out permanently; anyone can register with someone else's email and invite or be invited as them.
