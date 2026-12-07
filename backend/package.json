@@ -30,6 +30,7 @@
     "worker": "node src/worker.js",
     "worker:dev": "nodemon src/worker.js",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage --testTimeout=30000",
     "test:integration": "vitest run --config vitest.integration.config.mjs",
     "test:integration:local": "node scripts/integration-local.js",
     "test:integration:redis-down": "vitest run --config vitest.integration.redisdown.config.mjs",
@@ -45,6 +46,7 @@
   "type": "commonjs",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "nodemon": "^3.1.14",
