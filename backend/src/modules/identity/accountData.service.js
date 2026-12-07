@@ -7,7 +7,28 @@ const userRepository = require('./user.repository');
 const sessionCache = require('./sessionCache');
 const membershipCache = require('./membershipCache');
 const auditService = require('../audit/audit.service');
+// Every model this file reaches by name must be registered, whatever else the process has loaded so far.
 require('./accountToken.model');
+require('../agentRuns/agentRun.model');
+require('../aiJobs/aiJob.model');
+require('../audit/auditLog.model');
+require('../coaching/coachingGoal.model');
+require('../coaching/coachingSession.model');
+require('../coaching/skillGapReport.model');
+require('../interview/interviewSet.model');
+require('../interview/mockInterviewSession.model');
+require('../jobs/application.model');
+require('../jobs/job.model');
+require('../learning/learningRec.model');
+require('../matching/matchResult.model');
+require('../notifications/notification.model');
+require('../resumes/resume.model');
+require('../resumes/resumeVersion.model');
+require('../resumes/uploadedFile.model');
+require('../retrieval/embedding.model');
+require('../identity/organization.model');
+require('../identity/membership.model');
+require('../identity/session.model');
 const { OWNED } = require('./accountData.inventory');
 
 // Account export and account deletion (DATA-02).

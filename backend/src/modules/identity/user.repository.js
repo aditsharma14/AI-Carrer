@@ -31,7 +31,7 @@ module.exports = {
   // the address counts as verified from now on if it was not already. One pipeline update, so both land together.
   // $literal: a bcrypt hash starts with '$', which an aggregation expression would read as a field path.
   setPasswordAndConfirmMailbox(userId, passwordHash, { session } = {}) {
-    return User.findByIdAndUpdate(userId, [{ $set: { passwordHash: { $literal: passwordHash }, emailVerifiedAt: { $ifNull: ['$emailVerifiedAt', '$$NOW'] } } }], { new: true, session });
+    return User.findByIdAndUpdate(userId, [{ $set: { passwordHash: { $literal: passwordHash }, emailVerifiedAt: { $ifNull: ['$emailVerifiedAt', '$$NOW'] } } }], { new: true, session, updatePipeline: true });
   },
   // Only when the address is still the one that was verified: a link for an old address verifies nothing.
   markEmailVerified(userId, email) {
