@@ -1,5 +1,5 @@
 """The career coach as an agent definition: its prompt, built from the run's input and the folded tool results, and a model port over the
-provider chain. Other agents (hiring, interview, learning) keep their prompts in JavaScript and are not served by the Python loop."""
+provider chain. The other agents are in agents.py; they share the ChainModel below."""
 
 from __future__ import annotations
 
@@ -27,12 +27,20 @@ class CoachAgent:
 class ChainModel:
     """One model call through the provider chain with the agent envelope (a reply, or a tool call)."""
 
-    def __init__(self, chain: LlmChain, names: list[str]) -> None:
+    def __init__(self, chain: LlmChain, names: list[str], output_schema: dict[str, Any] | None = None) -> None:
         self.chain = chain
         self.names = names
+        self.output_schema = output_schema  # a structured agent (interview, learning): the reply must match it
 
     def complete(self, messages: list[dict[str, str]], tools: list[dict[str, Any]], remaining_ms: float) -> ModelReply:
-        result = self.chain.complete(chain=self.names, messages=messages, schema=None, structured=False, tools=tools, agent=True)
+        result = self.chain.complete(
+            chain=self.names,
+            messages=messages,
+            schema=self.output_schema,
+            structured=self.output_schema is not None,
+            tools=tools,
+            agent=True,
+        )
         if not result.ok:
             raise ModelError(result.error_code)
         content = result.content

@@ -15,8 +15,11 @@ import pytest
 from tests.llm_support import FakeClock, ScriptedProviders, make_chain
 
 from ai_service.capabilities.coach import coach_turn
+from ai_service.capabilities.prompts.candidate_summary import build_candidate_summary_prompt
 from ai_service.capabilities.prompts.career_coach import build_career_coach_prompt
 from ai_service.capabilities.prompts.data_block import data_block, neutralize_tags
+from ai_service.capabilities.prompts.learning_recommender import build_learning_recommender_prompt
+from ai_service.capabilities.prompts.mock_interview import build_mock_interview_prompt
 from ai_service.capabilities.prompts.resume_parser import build_resume_parser_prompt
 from ai_service.capabilities.resume import resume_schema, structure_resume
 from ai_service.capabilities.security.grounding import ground_skills, is_supported
@@ -191,6 +194,29 @@ def test_career_coach_prompt_matches_byte_for_byte() -> None:
             t["message"], t.get("history"), t.get("retrievedContext"), t.get("toolResult"), t.get("earlierSummary")
         )
         assert got == c["messages"], t["message"]
+
+
+def test_candidate_summary_prompt_matches_byte_for_byte() -> None:
+    assert len(PROMPTS["summary"]) >= 6
+    for c in PROMPTS["summary"]:
+        t = c["turn"]
+        assert build_candidate_summary_prompt(t["candidateProfile"], t["matchResult"], t.get("toolResult")) == c["messages"], t[
+            "candidateProfile"
+        ]["name"]
+
+
+def test_mock_interview_prompt_matches_byte_for_byte() -> None:
+    assert len(PROMPTS["interview"]) >= 6
+    for c in PROMPTS["interview"]:
+        t = c["turn"]
+        assert build_mock_interview_prompt(t["targetRole"], t["transcript"], t.get("toolResult")) == c["messages"], t["targetRole"]
+
+
+def test_learning_recommender_prompt_matches_byte_for_byte() -> None:
+    assert len(PROMPTS["learning"]) >= 6
+    for c in PROMPTS["learning"]:
+        t = c["turn"]
+        assert build_learning_recommender_prompt(t["targetRole"], t["gaps"], t.get("toolResult")) == c["messages"], t["targetRole"]
 
 
 def test_the_output_schema_the_service_uses_is_the_one_node_derives_from_zod() -> None:

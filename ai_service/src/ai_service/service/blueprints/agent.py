@@ -12,8 +12,9 @@ from typing import Any
 import httpx
 from flask import Blueprint, Response, current_app, g, jsonify, request
 
+from ai_service.capabilities.agent.agents import build_agent
 from ai_service.capabilities.agent.callback import CallbackError, CallbackExecutor
-from ai_service.capabilities.agent.coach_agent import ChainModel, CoachAgent
+from ai_service.capabilities.agent.coach_agent import ChainModel
 from ai_service.capabilities.agent.loop import AgentLoop, Budget, LoopState, Resume, ToolSpec
 from ai_service.capabilities.llm.chain import LlmChain
 from ai_service.capabilities.llm.errors import SAFE_MESSAGES
@@ -56,12 +57,7 @@ def run() -> Response:
         g.get("request_id"),
         settings.callback_timeout_ms,
     )
-    spec = CoachAgent(
-        payload.input.message,
-        [{"role": m.role, "text": m.text} for m in payload.input.history],
-        [{"text": c.text} for c in payload.input.retrieved_context],
-        payload.input.earlier_summary,
-    )
+    spec = build_agent(payload)
     tools = [ToolSpec(t.name, t.description, t.parameters, t.write, t.permitted) for t in payload.tools]
     budget = Budget(
         payload.budget.max_steps,
@@ -86,7 +82,9 @@ def run() -> Response:
             },
             r.step_index,
         )
-    loop = AgentLoop(spec, tools, ChainModel(chain, list(payload.chain)), executor, budget, allow_writes=payload.allow_writes)
+    loop = AgentLoop(
+        spec, tools, ChainModel(chain, list(payload.chain), payload.output_schema), executor, budget, allow_writes=payload.allow_writes
+    )
     try:
         outcome = loop.run(resume)
     except CallbackError as err:
