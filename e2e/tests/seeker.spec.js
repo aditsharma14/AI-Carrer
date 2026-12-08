@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { API, PASSWORD, tag, uniqueEmail, syntheticResume, buildPdf, seedOpenJob, call, unwrap, settled } = require('./support');
+const { API, PASSWORD, tag, uniqueEmail, syntheticResume, buildPdf, seedOpenJob, call, unwrap } = require('./support');
 
 // The seeker path in a real browser against the real stack: sign up, upload a synthetic resume (the queued parse runs in the worker),
 // see an open job among the matches, and approve a goal the coach proposes. AI is the stub provider.
@@ -50,7 +50,6 @@ test('a job seeker signs up, uploads a resume, sees matches and approves a coach
   await test.step('ask the coach to save a goal, then approve it', async () => {
     await page.getByRole('link', { name: 'Career Coach' }).first().click();
     await expect(page.getByRole('heading', { name: 'Career coach' })).toBeVisible();
-    await settled(page); // see settled() in support.js: typing during the page transition loses the conversation
     await page.getByLabel('Your message').fill(`Save my goal: ${goal}`);
     await page.getByRole('button', { name: 'Send' }).click();
     const approval = page.getByRole('group', { name: 'Approval needed' });
