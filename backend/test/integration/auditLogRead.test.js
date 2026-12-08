@@ -67,7 +67,7 @@ describe('GET /audit-log (R-22)', () => {
     // org A: 120 entries, alternating actors, three actions; the sign-ins from beforeAll are account-level (no organization)
     const rows = [];
     for (let i = 0; i < 120; i += 1) {
-      rows.push(row(orgA.id, i % 2 ? actors.admin : actors.recruiter, ['member.invited', 'candidate.viewed', 'org.settings_updated'][i % 3], i + 1, { targetType: 'Job', targetId: asId(jobA.id) }));
+      rows.push(row(orgA.id, i % 2 ? actors.admin : actors.recruiter, ['member.invited', 'candidate.viewed', 'org.settings_updated'][i % 3], i + 1, { targetType: 'Job', targetId: asId(jobA._id) }));
     }
     // two entries with the same time, to prove the tie is broken by id and nothing is skipped or repeated across pages
     rows.push(row(orgA.id, actors.admin, 'member.removed', 5), row(orgA.id, actors.admin, 'member.removed', 5));
@@ -85,7 +85,7 @@ describe('GET /audit-log (R-22)', () => {
     expect(res.status).toBe(200);
     const times = res.body.items.map((e) => new Date(e.at).getTime());
     expect(times).toEqual([...times].sort((a, b) => b - a));
-    expect(res.body.items[0]).toMatchObject({ action: 'candidate.viewed', targetType: 'Job', targetId: String(jobA.id) });
+    expect(res.body.items[0]).toMatchObject({ action: 'candidate.viewed', targetType: 'Job', targetId: String(jobA._id) });
     expect(res.body.items.map((e) => e.actorName)).toContain('Recruiter A');
     expect(Object.keys(res.body.items[0]).sort()).toEqual(['action', 'actorName', 'actorUserId', 'at', 'id', 'metadata', 'targetId', 'targetType']);
   });
@@ -220,10 +220,10 @@ describe('GET /audit-log (R-22)', () => {
 
   it('shows an action taken over HTTP: a recruiter viewing the candidate list appears for the administrator', async () => {
     const before = (await get(adminA, '?action=candidate.list_viewed')).body.items.length;
-    const view = await recruiterA.request('GET', `/jobs/${jobA.id}/candidates`);
+    const view = await recruiterA.request('GET', `/jobs/${jobA._id}/candidates`);
     expect(view.status).toBe(200);
     const res = await get(adminA, '?action=candidate.list_viewed');
     expect(res.body.items).toHaveLength(before + 1);
-    expect(res.body.items[0]).toMatchObject({ action: 'candidate.list_viewed', actorName: 'Recruiter A', targetType: 'Job', targetId: String(jobA.id) });
+    expect(res.body.items[0]).toMatchObject({ action: 'candidate.list_viewed', actorName: 'Recruiter A', targetType: 'Job', targetId: String(jobA._id) });
   });
 });
