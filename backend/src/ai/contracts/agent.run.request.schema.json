@@ -6,31 +6,8 @@
   "additionalProperties": false,
   "required": ["agent", "input", "tools", "budget", "chain", "runId", "callbackToken"],
   "properties": {
-    "agent": { "type": "string", "enum": ["careerCoach"] },
-    "input": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["message"],
-      "properties": {
-        "message": { "type": "string", "maxLength": 100000 },
-        "history": {
-          "type": "array",
-          "maxItems": 200,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["role", "text"],
-            "properties": { "role": { "type": "string", "maxLength": 20 }, "text": { "type": "string", "maxLength": 100000 } }
-          }
-        },
-        "retrievedContext": {
-          "type": "array",
-          "maxItems": 100,
-          "items": { "type": "object", "additionalProperties": false, "required": ["text"], "properties": { "text": { "type": "string", "maxLength": 100000 } } }
-        },
-        "earlierSummary": { "type": "string", "maxLength": 100000 }
-      }
-    },
+    "agent": { "type": "string", "enum": ["careerCoach", "hiring", "interview", "learning", "learningPlan"] },
+    "input": { "type": "object", "description": "The input of the agent named in \"agent\" (each agent takes exactly one shape; see allOf)" },
     "tools": {
       "type": "array",
       "maxItems": 32,
@@ -93,6 +70,101 @@
         },
         "stepIndex": { "type": "integer", "minimum": 0 }
       }
+    },
+    "outputSchema": { "type": "object", "description": "The JSON Schema of the structured reply (interview, learning); absent for a text reply" }
+  },
+  "$defs": {
+    "coachInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["message"],
+      "properties": {
+        "message": { "type": "string", "maxLength": 100000 },
+        "history": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["role", "text"],
+            "properties": { "role": { "type": "string", "maxLength": 20 }, "text": { "type": "string", "maxLength": 100000 } }
+          }
+        },
+        "retrievedContext": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text"],
+            "properties": { "text": { "type": "string", "maxLength": 100000 } }
+          }
+        },
+        "earlierSummary": { "type": "string", "maxLength": 100000 }
+      }
+    },
+    "hiringInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidateProfile", "matchResult"],
+      "properties": {
+        "candidateProfile": { "type": "object", "additionalProperties": false, "required": ["name"], "properties": { "name": { "type": "string", "maxLength": 500 } } },
+        "matchResult": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["score", "matchedSkills", "gapSkills"],
+          "properties": {
+            "score": { "type": "number", "minimum": 0, "maximum": 100 },
+            "matchedSkills": { "type": "array", "maxItems": 200, "items": { "type": "string", "maxLength": 200 } },
+            "gapSkills": { "type": "array", "maxItems": 200, "items": { "type": "string", "maxLength": 200 } }
+          }
+        }
+      }
+    },
+    "interviewInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["targetRole", "transcript"],
+      "properties": {
+        "targetRole": { "type": "string", "maxLength": 500 },
+        "transcript": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["role", "text"],
+            "properties": { "role": { "type": "string", "maxLength": 20 }, "text": { "type": "string", "maxLength": 100000 } }
+          }
+        }
+      }
+    },
+    "learningInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["targetRole", "gaps"],
+      "properties": {
+        "targetRole": { "type": "string", "maxLength": 500 },
+        "gaps": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["skill", "priority"],
+            "properties": { "skill": { "type": "string", "maxLength": 200 }, "priority": { "type": "string", "maxLength": 50 } }
+          }
+        }
+      }
     }
-  }
+  },
+  "allOf": [
+    { "if": { "properties": { "agent": { "const": "careerCoach" } } }, "then": { "properties": { "input": { "$ref": "#/$defs/coachInput" } } } },
+    { "if": { "properties": { "agent": { "const": "hiring" } } }, "then": { "properties": { "input": { "$ref": "#/$defs/hiringInput" } } } },
+    { "if": { "properties": { "agent": { "const": "interview" } } }, "then": { "properties": { "input": { "$ref": "#/$defs/interviewInput" } } } },
+    {
+      "if": { "properties": { "agent": { "enum": ["learning", "learningPlan"] } } },
+      "then": { "properties": { "input": { "$ref": "#/$defs/learningInput" } } }
+    }
+  ]
 }

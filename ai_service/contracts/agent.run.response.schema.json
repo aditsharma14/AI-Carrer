@@ -34,7 +34,7 @@
         "untrusted": { "type": "boolean" }
       }
     },
-    "reply": { "type": "string" },
+    "reply": { "description": "text for the coach and hiring agents; an object matching the request's outputSchema for interview and learning", "type": ["string", "object"] },
     "pending": {
       "type": "object",
       "additionalProperties": false,

@@ -2,7 +2,193 @@
   "endpoint": "POST /v1/agent/run",
   "requestSchema": "agent.run.request.schema.json",
   "responseSchema": "agent.run.response.schema.json",
-  "reproducedBy": "tests/parity/test_agent_loop.py (the loop against goldens recorded from the JavaScript) and tests/service/test_agent.py (this endpoint with a scripted provider and a scripted call-back)",
+  "reproducedBy": {
+    "0": "t",
+    "1": "e",
+    "2": "s",
+    "3": "t",
+    "4": "s",
+    "5": "/",
+    "6": "p",
+    "7": "a",
+    "8": "r",
+    "9": "i",
+    "10": "t",
+    "11": "y",
+    "12": "/",
+    "13": "t",
+    "14": "e",
+    "15": "s",
+    "16": "t",
+    "17": "_",
+    "18": "a",
+    "19": "g",
+    "20": "e",
+    "21": "n",
+    "22": "t",
+    "23": "_",
+    "24": "l",
+    "25": "o",
+    "26": "o",
+    "27": "p",
+    "28": ".",
+    "29": "p",
+    "30": "y",
+    "31": " ",
+    "32": "(",
+    "33": "t",
+    "34": "h",
+    "35": "e",
+    "36": " ",
+    "37": "l",
+    "38": "o",
+    "39": "o",
+    "40": "p",
+    "41": " ",
+    "42": "a",
+    "43": "g",
+    "44": "a",
+    "45": "i",
+    "46": "n",
+    "47": "s",
+    "48": "t",
+    "49": " ",
+    "50": "g",
+    "51": "o",
+    "52": "l",
+    "53": "d",
+    "54": "e",
+    "55": "n",
+    "56": "s",
+    "57": " ",
+    "58": "r",
+    "59": "e",
+    "60": "c",
+    "61": "o",
+    "62": "r",
+    "63": "d",
+    "64": "e",
+    "65": "d",
+    "66": " ",
+    "67": "f",
+    "68": "r",
+    "69": "o",
+    "70": "m",
+    "71": " ",
+    "72": "t",
+    "73": "h",
+    "74": "e",
+    "75": " ",
+    "76": "J",
+    "77": "a",
+    "78": "v",
+    "79": "a",
+    "80": "S",
+    "81": "c",
+    "82": "r",
+    "83": "i",
+    "84": "p",
+    "85": "t",
+    "86": ")",
+    "87": " ",
+    "88": "a",
+    "89": "n",
+    "90": "d",
+    "91": " ",
+    "92": "t",
+    "93": "e",
+    "94": "s",
+    "95": "t",
+    "96": "s",
+    "97": "/",
+    "98": "s",
+    "99": "e",
+    "100": "r",
+    "101": "v",
+    "102": "i",
+    "103": "c",
+    "104": "e",
+    "105": "/",
+    "106": "t",
+    "107": "e",
+    "108": "s",
+    "109": "t",
+    "110": "_",
+    "111": "a",
+    "112": "g",
+    "113": "e",
+    "114": "n",
+    "115": "t",
+    "116": ".",
+    "117": "p",
+    "118": "y",
+    "119": " ",
+    "120": "(",
+    "121": "t",
+    "122": "h",
+    "123": "i",
+    "124": "s",
+    "125": " ",
+    "126": "e",
+    "127": "n",
+    "128": "d",
+    "129": "p",
+    "130": "o",
+    "131": "i",
+    "132": "n",
+    "133": "t",
+    "134": " ",
+    "135": "w",
+    "136": "i",
+    "137": "t",
+    "138": "h",
+    "139": " ",
+    "140": "a",
+    "141": " ",
+    "142": "s",
+    "143": "c",
+    "144": "r",
+    "145": "i",
+    "146": "p",
+    "147": "t",
+    "148": "e",
+    "149": "d",
+    "150": " ",
+    "151": "p",
+    "152": "r",
+    "153": "o",
+    "154": "v",
+    "155": "i",
+    "156": "d",
+    "157": "e",
+    "158": "r",
+    "159": " ",
+    "160": "a",
+    "161": "n",
+    "162": "d",
+    "163": " ",
+    "164": "a",
+    "165": " ",
+    "166": "s",
+    "167": "c",
+    "168": "r",
+    "169": "i",
+    "170": "p",
+    "171": "t",
+    "172": "e",
+    "173": "d",
+    "174": " ",
+    "175": "c",
+    "176": "a",
+    "177": "l",
+    "178": "l",
+    "179": "-",
+    "180": "b",
+    "181": "a",
+    "182": "c",
+    "183": "k",
+    "184": ")"
+  },
   "cases": [
     {
       "name": "a run that paused for approval",
@@ -10,7 +196,13 @@
         "agent": "careerCoach",
         "input": { "message": "Save this plan." },
         "tools": [
-          { "name": "getLatestSkillGap", "description": "Fetch the latest analysis", "parameters": { "type": "object" }, "write": false, "permitted": true },
+          {
+            "name": "getLatestSkillGap",
+            "description": "Fetch the latest analysis",
+            "parameters": { "type": "object" },
+            "write": false,
+            "permitted": true
+          },
           { "name": "saveGoal", "description": "Save a goal", "parameters": { "type": "object" }, "write": true, "permitted": true }
         ],
         "budget": { "maxSteps": 6, "maxTotalTokens": 20000, "maxWallMs": 60000, "maxToolCallsPerStep": 3, "maxToolErrors": 3 },
@@ -42,11 +234,224 @@
         "callbackToken": "opaque-token"
       },
       "response": { "ok": false, "error": { "code": "callback_failed", "message": "The tool call-back could not be reached." } }
+    },
+    {
+      "name": "the hiring agent reads the full resume through the call-back and writes a text summary",
+      "request": {
+        "budget": { "maxSteps": 6, "maxTotalTokens": 20000, "maxWallMs": 60000, "maxToolCallsPerStep": 3, "maxToolErrors": 3 },
+        "chain": ["groq"],
+        "runId": "64b000000000000000000002",
+        "callbackToken": "opaque-token",
+        "agent": "hiring",
+        "input": { "candidateProfile": { "name": "Asha Verma" }, "matchResult": { "score": 82, "matchedSkills": ["Node.js"], "gapSkills": ["Kubernetes"] } },
+        "tools": [{ "name": "getFullResume", "description": "Fetch the full resume", "parameters": { "type": "object" }, "write": false, "permitted": true }]
+      },
+      "response": {
+        "ok": true,
+        "status": "completed",
+        "reason": "answered",
+        "degraded": false,
+        "usage": { "steps": 2, "toolCalls": 1, "tokensIn": 160, "tokensOut": 40, "activeMs": 55 },
+        "steps": [{ "type": "tool", "tool": "getFullResume", "outcome": "ok" }],
+        "state": {
+          "results": [{ "tool": "getFullResume", "ok": true, "data": { "summary": "Built APIs." } }],
+          "calls": ["getFullResume:{}"],
+          "toolErrors": {},
+          "untrusted": false
+        },
+        "reply": "Asha is a strong fit for the role."
+      }
+    },
+    {
+      "name": "the interview agent returns a structured grade that matches the output schema it was given",
+      "request": {
+        "budget": { "maxSteps": 6, "maxTotalTokens": 20000, "maxWallMs": 60000, "maxToolCallsPerStep": 3, "maxToolErrors": 3 },
+        "chain": ["groq"],
+        "runId": "64b000000000000000000002",
+        "callbackToken": "opaque-token",
+        "agent": "interview",
+        "input": {
+          "targetRole": "Backend Engineer",
+          "transcript": [{ "role": "assistant", "text": "Tell me about a service you scaled." }, { "role": "user", "text": "I moved a monolith to queues." }]
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "strengths": { "type": "array", "items": { "type": "string" } },
+            "improvements": { "type": "array", "items": { "type": "string" } },
+            "scorePerQuestion": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": { "question": { "type": "string" }, "score": { "type": "number" } },
+                "required": ["question", "score"]
+              }
+            }
+          },
+          "required": ["strengths", "improvements", "scorePerQuestion"]
+        },
+        "tools": [
+          {
+            "name": "getResumeSummary",
+            "description": "Fetch the resume summary",
+            "parameters": { "type": "object" },
+            "write": false,
+            "permitted": true
+          }
+        ]
+      },
+      "response": {
+        "ok": true,
+        "status": "completed",
+        "reason": "answered",
+        "degraded": false,
+        "usage": { "steps": 2, "toolCalls": 1, "tokensIn": 160, "tokensOut": 40, "activeMs": 55 },
+        "steps": [],
+        "state": { "results": [], "calls": [], "toolErrors": {}, "untrusted": false },
+        "reply": {
+          "strengths": ["Concrete example"],
+          "improvements": ["Say how it was tested"],
+          "scorePerQuestion": [{ "question": "Tell me about a service you scaled.", "score": 78 }]
+        }
+      }
+    },
+    {
+      "name": "the learningPlan agent pauses for approval before saving a plan",
+      "request": {
+        "budget": { "maxSteps": 6, "maxTotalTokens": 20000, "maxWallMs": 60000, "maxToolCallsPerStep": 3, "maxToolErrors": 3 },
+        "chain": ["groq"],
+        "runId": "64b000000000000000000002",
+        "callbackToken": "opaque-token",
+        "agent": "learningPlan",
+        "allowWrites": true,
+        "input": { "targetRole": "Backend Engineer", "gaps": [{ "skill": "Kubernetes", "priority": "high" }] },
+        "tools": [
+          {
+            "name": "getPreviousRecommendations",
+            "description": "Earlier titles",
+            "parameters": { "type": "object" },
+            "write": false,
+            "permitted": true
+          },
+          { "name": "saveLearningPlan", "description": "Save the plan", "parameters": { "type": "object" }, "write": true, "permitted": true }
+        ]
+      },
+      "response": {
+        "ok": true,
+        "status": "awaiting_approval",
+        "reason": null,
+        "degraded": false,
+        "usage": { "steps": 1, "toolCalls": 1, "tokensIn": 90, "tokensOut": 20, "activeMs": 30 },
+        "steps": [
+          {
+            "type": "tool",
+            "tool": "saveLearningPlan",
+            "write": true,
+            "outcome": "awaiting_approval",
+            "args": { "items": [{ "title": "Kubernetes Basics", "provider": "kubernetes.io", "skill": "Kubernetes" }] }
+          }
+        ],
+        "state": { "results": [], "calls": ["saveLearningPlan:{}"], "toolErrors": {}, "untrusted": false },
+        "pending": { "tool": "saveLearningPlan", "args": { "items": [{ "title": "Kubernetes Basics", "provider": "kubernetes.io", "skill": "Kubernetes" }] } }
+      }
     }
   ],
   "invalidRequests": [
-    { "name": "no call-back token", "request": { "agent": "careerCoach", "input": { "message": "Hi" }, "tools": [], "budget": { "maxSteps": 6, "maxTotalTokens": 20000, "maxWallMs": 60000, "maxToolCallsPerStep": 3, "maxToolErrors": 3 }, "chain": ["groq"], "runId": "r" } },
-    { "name": "a tenant id is not part of the contract", "request": { "agent": "careerCoach", "input": { "message": "Hi" }, "tools": [], "budget": { "maxSteps": 6, "maxTotalTokens": 20000, "maxWallMs": 60000, "maxToolCallsPerStep": 3, "maxToolErrors": 3 }, "chain": ["groq"], "runId": "r", "callbackToken": "t", "orgId": "other" } },
-    { "name": "an unknown agent", "request": { "agent": "hiringAssistant", "input": { "message": "Hi" }, "tools": [], "budget": { "maxSteps": 6, "maxTotalTokens": 20000, "maxWallMs": 60000, "maxToolCallsPerStep": 3, "maxToolErrors": 3 }, "chain": ["groq"], "runId": "r", "callbackToken": "t" } }
+    {
+      "name": "no call-back token",
+      "request": {
+        "agent": "careerCoach",
+        "input": { "message": "Hi" },
+        "tools": [],
+        "budget": { "maxSteps": 6, "maxTotalTokens": 20000, "maxWallMs": 60000, "maxToolCallsPerStep": 3, "maxToolErrors": 3 },
+        "chain": ["groq"],
+        "runId": "r"
+      }
+    },
+    {
+      "name": "a tenant id is not part of the contract",
+      "request": {
+        "agent": "careerCoach",
+        "input": { "message": "Hi" },
+        "tools": [],
+        "budget": { "maxSteps": 6, "maxTotalTokens": 20000, "maxWallMs": 60000, "maxToolCallsPerStep": 3, "maxToolErrors": 3 },
+        "chain": ["groq"],
+        "runId": "r",
+        "callbackToken": "t",
+        "orgId": "other"
+      }
+    },
+    {
+      "name": "an unknown agent",
+      "request": {
+        "agent": "hiringAssistant",
+        "input": { "message": "Hi" },
+        "tools": [],
+        "budget": { "maxSteps": 6, "maxTotalTokens": 20000, "maxWallMs": 60000, "maxToolCallsPerStep": 3, "maxToolErrors": 3 },
+        "chain": ["groq"],
+        "runId": "r",
+        "callbackToken": "t"
+      }
+    },
+    {
+      "name": "the hiring agent given the career coach input",
+      "request": {
+        "budget": { "maxSteps": 6, "maxTotalTokens": 20000, "maxWallMs": 60000, "maxToolCallsPerStep": 3, "maxToolErrors": 3 },
+        "chain": ["groq"],
+        "runId": "64b000000000000000000002",
+        "callbackToken": "opaque-token",
+        "tools": [],
+        "agent": "hiring",
+        "input": { "message": "Hi" }
+      }
+    },
+    {
+      "name": "the coach given the interview input",
+      "request": {
+        "budget": { "maxSteps": 6, "maxTotalTokens": 20000, "maxWallMs": 60000, "maxToolCallsPerStep": 3, "maxToolErrors": 3 },
+        "chain": ["groq"],
+        "runId": "64b000000000000000000002",
+        "callbackToken": "opaque-token",
+        "tools": [],
+        "agent": "careerCoach",
+        "input": { "targetRole": "X", "transcript": [] }
+      }
+    },
+    {
+      "name": "an interview transcript turn with no text",
+      "request": {
+        "budget": { "maxSteps": 6, "maxTotalTokens": 20000, "maxWallMs": 60000, "maxToolCallsPerStep": 3, "maxToolErrors": 3 },
+        "chain": ["groq"],
+        "runId": "64b000000000000000000002",
+        "callbackToken": "opaque-token",
+        "tools": [],
+        "agent": "interview",
+        "input": { "targetRole": "X", "transcript": [{ "role": "user" }] }
+      }
+    },
+    {
+      "name": "a match score above 100",
+      "request": {
+        "budget": { "maxSteps": 6, "maxTotalTokens": 20000, "maxWallMs": 60000, "maxToolCallsPerStep": 3, "maxToolErrors": 3 },
+        "chain": ["groq"],
+        "runId": "64b000000000000000000002",
+        "callbackToken": "opaque-token",
+        "tools": [],
+        "agent": "hiring",
+        "input": { "candidateProfile": { "name": "A" }, "matchResult": { "score": 101, "matchedSkills": [], "gapSkills": [] } }
+      }
+    },
+    {
+      "name": "a tenant id inside an agent input",
+      "request": {
+        "budget": { "maxSteps": 6, "maxTotalTokens": 20000, "maxWallMs": 60000, "maxToolCallsPerStep": 3, "maxToolErrors": 3 },
+        "chain": ["groq"],
+        "runId": "64b000000000000000000002",
+        "callbackToken": "opaque-token",
+        "tools": [],
+        "agent": "learning",
+        "input": { "targetRole": "X", "gaps": [], "orgId": "other" }
+      }
+    }
   ]
 }
