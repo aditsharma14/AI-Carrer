@@ -22,11 +22,13 @@ const getResumeSummary = defineTool({
 
 const agent = {
   name: 'interview',
+  pythonAgent: true, // ai_service runs this agent's step loop and builds its prompt (AI_SERVICE_AGENT); the JavaScript loop stays the fallback
   tools: [getResumeSummary],
   build: ({ targetRole, transcript }) => ({
     promptVersion: 'mockInterviewAgent.v2',
     buildMessages: (toolResult) => mockInterviewAgentService.buildMessages({ targetRole, transcript, toolResult }),
     mock: () => mockInterviewAgentService.mockReply({ transcript }),
+    turn: () => ({ kind: 'interview', targetRole, transcript }),
     fallback: () => mockInterviewAgentService.mockReply({ transcript }).reply,
   }),
 };

@@ -228,6 +228,60 @@ describe('whose data a tool reads', () => {
   });
 });
 
+describe('bindings: what a tool needs from the server, signed into the token', () => {
+  it('the handler gets the bindings the token carries', async () => {
+    const tok = token({ bindings: { candidateOrgId: 'org-C', resumeId: 'res-9' } });
+    const r = await post(body(), { tok });
+    expect(r.status).toBe(200);
+    expect(calls[0].ctx.bindings).toEqual({ candidateOrgId: 'org-C', resumeId: 'res-9' });
+  });
+
+  it('a token with none gives the handler no bindings', async () => {
+    await post(body());
+    expect(calls[0].ctx.bindings).toBeUndefined();
+  });
+
+  it.each(['bindings', 'bnd', 'candidateOrgId', 'resumeId'])('a request body that carries %s is refused: the service cannot set them', async (field) => {
+    const r = await post({ ...body(), [field]: { candidateOrgId: 'org-B' } }, { tok: token({ bindings: { candidateOrgId: 'org-C' } }) });
+    expect(r.status).toBe(400);
+    expect(calls).toHaveLength(0);
+  });
+
+  it('bindings changed after signing are refused', async () => {
+    const [claims, sig] = token({ bindings: { candidateOrgId: 'org-C' } }).split('.');
+    const forged = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(claims, 'base64url').toString()), bnd: { candidateOrgId: 'org-B' } })).toString('base64url');
+    expect((await post(body(), { tok: `${forged}.${sig}` })).status).toBe(401);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("the hiring agent's getFullResume reads the candidate's organisation and resume named in the token, not anything in the request", async () => {
+    const resumeRepository = require('../src/modules/resumes/resume.repository');
+    const seen = [];
+    vi.spyOn(resumeRepository, 'findByIdScoped').mockImplementation(async (orgId, id) => {
+      seen.push([orgId, id]);
+      return { currentVersionId: { structuredData: { summary: 'Built APIs.' } } };
+    });
+    role = 'recruiter';
+    runs.set('run-H', run({ _id: 'run-H', agent: 'hiring' }));
+    const tok = mintRunToken({ runId: 'run-H', orgId: ORG_A, userId: USER, agent: 'hiring', bindings: { candidateOrgId: 'org-C', resumeId: 'res-9' } });
+    const r = await post({ runId: 'run-H', tool: 'getFullResume', args: { candidateOrgId: 'org-B', resumeId: 'other' }, mode: 'execute' }, { tok });
+    expect(r.status).toBe(200);
+    expect(r.json).toMatchObject({ ok: true, data: { summary: 'Built APIs.' } });
+    expect(seen).toEqual([['org-C', 'res-9']]);
+  });
+
+  it("without bindings the hiring agent's tool fails safely and reads nothing", async () => {
+    const resumeRepository = require('../src/modules/resumes/resume.repository');
+    const spy = vi.spyOn(resumeRepository, 'findByIdScoped').mockResolvedValue(null);
+    role = 'recruiter';
+    runs.set('run-H', run({ _id: 'run-H', agent: 'hiring' }));
+    const tok = mintRunToken({ runId: 'run-H', orgId: ORG_A, userId: USER, agent: 'hiring' });
+    const r = await post({ runId: 'run-H', tool: 'getFullResume', args: {}, mode: 'execute' }, { tok });
+    expect(r.json.ok).toBe(false);
+    expect(spy).not.toHaveBeenCalled();
+  });
+});
+
 describe('read-only', () => {
   it('never executes a write tool', async () => {
     const r = await post(body({ tool: 'writeThing', args: { what: 'x' } }));

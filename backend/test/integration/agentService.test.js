@@ -14,12 +14,19 @@ const env = require('../../src/config/env');
 const aiClient = require('../../src/ai/client/aiClient');
 const { runAgent } = require('../../src/ai/runtime/runtime');
 const { agent: coachAgent } = require('../../src/ai/agents/careerCoachAgent');
+const { agent: hiringAgent } = require('../../src/ai/agents/hiringAgent');
+const { agent: interviewAgent } = require('../../src/ai/agents/interviewAgent');
+const { agent: learningAgent } = require('../../src/ai/agents/learningAgent');
 
 const expected = process.env.AI_SERVICE_EXPECT || 'off';
 const GROQ_PORT = Number(process.env.FAKE_GROQ_PORT || 5998);
 const CALLBACK_PORT = Number(process.env.AGENT_CALLBACK_PORT || 5997);
 const NODE_KEY = 'node-side-groq-key';
 const SERVICE_KEY = 'service-side-groq-key';
+// What the fake model says for the other agents (task E, part a). Structured agents answer with JSON text, as a real model constrained to a schema does.
+const RESUME_MARKER = 'RESUME-MARKER-4471';
+const GRADE = { strengths: ['Concrete example'], improvements: ['Say how it was tested'], scorePerQuestion: [{ question: 'Tell me about a service you scaled.', score: 70 }] };
+const PLAN = { items: [{ title: 'Kubernetes Basics', provider: 'kubernetes.io', skill: 'Kubernetes', url: null }] };
 
 describe('AI service agent runs with the call-back into Node (ADR 0013, group 2c)', () => {
   let harness;
@@ -61,7 +68,16 @@ describe('AI service agent runs with the call-back into Node (ADR 0013, group 2c
         const body = raw ? JSON.parse(raw) : {};
         const text = (body.messages || []).map((m) => m.content).join('\n');
         seen.push({ auth: req.headers.authorization, text });
-        const message = text.includes('Role of A')
+        const hiring = text.includes('recruiter-facing candidate summaries');
+        const message = hiring
+          ? text.includes('Full resume from the tool you called')
+            ? { content: `Strong fit. Resume says: ${(text.match(/RESUME-MARKER-[0-9]+/) || ['no resume'])[0]}` }
+            : { content: null, tool_calls: [{ id: 'h1', type: 'function', function: { name: 'getFullResume', arguments: '{}' } }] }
+          : text.includes('finished mock interview')
+            ? { content: JSON.stringify(GRADE) }
+            : text.includes('well-known learning resources')
+              ? { content: JSON.stringify(PLAN) }
+              : text.includes('Role of A')
           ? { content: 'Your gap is gap-A.' }
           : { content: null, tool_calls: [{ id: 'c1', type: 'function', function: { name: 'getLatestSkillGap', arguments: '{}' } }] };
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -141,4 +157,75 @@ describe('AI service agent runs with the call-back into Node (ADR 0013, group 2c
       await startCallback();
     }
   });
+
+  // ---- the other agents on the service (task E, part a) ------------------------------------------------------------------------------------------
+  describe('the hiring, interview and learning agents', () => {
+    const asId = (id) => new harness.mongoose.Types.ObjectId(String(id));
+    let recruiter; // { user, organization }: the caller, in organisation R
+    let candidate; // { user, organization, resumeId }: the candidate's own organisation C holds the resume
+
+    beforeAll(async () => {
+      recruiter = await createUserWithOrg(harness.mongoose, { role: 'recruiter', name: 'Recruiter R' });
+      const c = await createUserWithOrg(harness.mongoose, { role: 'seeker', name: 'Candidate C' });
+      const version = await insertRaw(harness.mongoose, 'ResumeVersion', {
+        orgId: c.organization.id, resumeId: null, rawText: null,
+        structuredData: { summary: `${RESUME_MARKER} built APIs`, skills: ['go'], experience: [], education: [] },
+        security: { suspicious: false, rules: [], redactions: 0, droppedSkills: [] },
+      });
+      const resume = await insertRaw(harness.mongoose, 'Resume', { orgId: c.organization.id, userId: c.user.id, title: 'cv', source: 'manual', status: 'parsed', currentVersionId: version._id });
+      await db('ResumeVersion').updateOne({ _id: version._id }, { $set: { resumeId: resume._id } });
+      candidate = { ...c, resumeId: resume._id };
+    });
+
+    const summarize = (bindings) =>
+      runAgent({
+        agent: hiringAgent,
+        input: { candidateProfile: { name: 'Candidate C', email: 'private@example.test' }, matchResult: { score: 80, matchedSkills: ['go'], gapSkills: [], explanation: 'internal' } },
+        ctx: { orgId: recruiter.organization.id, userId: recruiter.user.id, bindings },
+      });
+
+    it("the hiring agent reads the CANDIDATE's resume through the call-back, in the candidate's organisation, and the recruiter gets a summary", async () => {
+      const before = await served();
+      const result = await summarize({ candidateOrgId: String(candidate.organization.id), resumeId: String(candidate.resumeId) });
+      expect(result).toMatchObject({ status: 'completed', reason: 'answered' });
+      expect(result.reply).toContain(RESUME_MARKER); // the model saw the resume the tool fetched from the other organisation
+      expect(seen.map((x) => x.text).join('|')).not.toContain('private@example.test'); // only the name and the match fields were ever sent
+      expect(seen.map((x) => x.text).join('|')).not.toContain('internal');
+      expect(await served()).toBe(before + (expected === 'service' ? 1 : 0));
+      const run = await db('AgentRun').findOne({ _id: asId(result.runId) });
+      expect(run).toMatchObject({ status: 'completed', agent: 'hiring' });
+      expect(String(run.orgId)).toBe(String(recruiter.organization.id)); // the run belongs to the recruiter's organisation
+      expect(run.steps.map((x) => x.type)).toEqual(['model', 'tool', 'model']);
+      expect(run.steps[1]).toMatchObject({ tool: 'getFullResume', outcome: 'ok' });
+    });
+
+    it("a binding that names the wrong organisation finds no resume, so none of its text reaches the model", async () => {
+      const result = await summarize({ candidateOrgId: String(recruiter.organization.id), resumeId: String(candidate.resumeId) });
+      expect(result.status).toBe('completed');
+      expect(result.reply).not.toContain(RESUME_MARKER);
+      expect(seen.map((x) => x.text).join('|')).not.toContain(RESUME_MARKER);
+    });
+
+    it('the interview agent returns a grade that passes the schema, and records one run', async () => {
+      const before = await served();
+      const result = await runAgent({
+        agent: interviewAgent,
+        input: { targetRole: 'Backend Engineer', transcript: [{ role: 'assistant', text: 'Tell me about a service you scaled.' }, { role: 'user', text: 'I moved a monolith to queues.' }] },
+        ctx: tenants.A.ctx,
+      });
+      expect(result).toMatchObject({ status: 'completed', reply: GRADE });
+      expect(await served()).toBe(before + (expected === 'service' ? 1 : 0));
+      const run = await db('AgentRun').findOne({ _id: asId(result.runId) });
+      expect(run).toMatchObject({ status: 'completed', agent: 'interview' });
+      expect(String(run.orgId)).toBe(String(tenants.A.organization.id));
+    });
+
+    it('the learning agent returns resources that pass the schema', async () => {
+      const before = await served();
+      const result = await runAgent({ agent: learningAgent, input: { targetRole: 'Backend Engineer', gaps: [{ skill: 'Kubernetes', priority: 'high' }] }, ctx: tenants.A.ctx });
+      expect(result).toMatchObject({ status: 'completed', reply: PLAN });
+      expect(await served()).toBe(before + (expected === 'service' ? 1 : 0));
+    });
+  });
+
 });

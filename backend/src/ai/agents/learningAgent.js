@@ -47,11 +47,13 @@ const saveLearningPlan = defineTool({
 
 const agent = {
   name: 'learning',
+  pythonAgent: true, // ai_service runs this agent's step loop and builds its prompt (AI_SERVICE_AGENT); the JavaScript loop stays the fallback
   tools: [getPreviousRecommendations],
   build: ({ targetRole, gaps }) => ({
     promptVersion: 'learningRecommender.v2',
     buildMessages: (toolResult) => learningRecommenderService.buildMessages({ targetRole, gaps, toolResult }),
     mock: () => learningRecommenderService.mockReply({ gaps }),
+    turn: () => ({ kind: 'learning', targetRole, gaps }),
     fallback: () => learningRecommenderService.mockReply({ gaps }).reply,
   }),
 };
@@ -61,6 +63,7 @@ const agent = {
 // approval flow works end to end without a real model.
 const planAgent = {
   name: 'learningPlan',
+  pythonAgent: true, // the same prompt and loop in the service; the write is still Node's: the service returns the pause, Node stores it and runs the approved write
   resumable: true,
   tools: [getPreviousRecommendations, saveLearningPlan],
   bindingsFrom: ({ skillGapReportId }) => ({ skillGapReportId }),
@@ -72,6 +75,7 @@ const planAgent = {
       if (toolResult === null) return { reply: null, toolCall: { name: 'saveLearningPlan', args: { items: reply.items } } };
       return { reply, toolCall: null };
     },
+    turn: () => ({ kind: 'learning', targetRole, gaps }),
     fallback: () => learningRecommenderService.mockReply({ gaps }).reply,
   }),
 };

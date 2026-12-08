@@ -3,7 +3,8 @@ const { toolForModel, permitted } = require('./tool');
 const { summarize } = require('./redact');
 const serviceClient = require('../serviceClient');
 const { AiServiceError } = serviceClient;
-const { serviceChain } = require('../client/llmWire');
+const { serviceChain, outputJsonSchema } = require('../client/llmWire');
+const { getSchema, isStructured } = require('../schemas');
 const aiClient = require('../client/aiClient');
 const { mintRunToken } = require('../agentCallback/runToken');
 
@@ -24,6 +25,7 @@ function eligible({ agent, def, run, options }) {
     env.aiService.flags.agent &&
       agent.pythonAgent &&
       typeof def.turn === 'function' &&
+      wireInput(agent, def.turn(null)) !== null &&
       !options.complete && // a test that injects its own model keeps the JavaScript loop
       run.id &&
       serviceClient.getClient().enabled()
@@ -32,18 +34,47 @@ function eligible({ agent, def, run, options }) {
 
 const stripKnownUndefined = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
 
+const isText = (v) => typeof v === 'string';
+const textList = (v) => Array.isArray(v) && v.every(isText);
+
+// What each agent sends the service: ONLY the fields its prompt reads, whatever else the caller's object carries (a candidate's email,
+// ids, a whole profile). Returns null when the turn does not have the shape the contract asks for; the run then stays on the JavaScript
+// loop, so a turn the service would refuse never costs a call.
+const WIRE = {
+  careerCoach: (t) => (isText(t.message)
+    ? {
+        message: t.message,
+        ...(t.history?.length ? { history: t.history.map((m) => ({ role: String(m.role), text: String(m.text ?? '') })) } : {}),
+        ...(t.retrievedContext?.length ? { retrievedContext: t.retrievedContext.map((c) => ({ text: String(c.text ?? '') })) } : {}),
+        ...(typeof t.earlierSummary === 'string' ? { earlierSummary: t.earlierSummary } : {}),
+      }
+    : null),
+  hiring: (t) => (isText(t.candidateProfile?.name) && Number.isFinite(t.matchResult?.score) && textList(t.matchResult?.matchedSkills) && textList(t.matchResult?.gapSkills)
+    ? { candidateProfile: { name: t.candidateProfile.name }, matchResult: { score: t.matchResult.score, matchedSkills: t.matchResult.matchedSkills, gapSkills: t.matchResult.gapSkills } }
+    : null),
+  interview: (t) => (isText(t.targetRole) && Array.isArray(t.transcript) && t.transcript.every((x) => isText(x?.role) && isText(x?.text))
+    ? { targetRole: t.targetRole, transcript: t.transcript.map((x) => ({ role: x.role, text: x.text })) }
+    : null),
+  learning: (t) => (isText(t.targetRole) && Array.isArray(t.gaps) && t.gaps.every((g) => isText(g?.skill) && isText(g?.priority))
+    ? { targetRole: t.targetRole, gaps: t.gaps.map((g) => ({ skill: g.skill, priority: g.priority })) }
+    : null),
+};
+WIRE.learningPlan = WIRE.learning;
+
+// The agent's own turn, as the contract's input for it. The coach's turn has a "message"; the others carry their own fields.
+function wireInput(agent, turn) {
+  const build = WIRE[agent.name];
+  return build && turn ? build(turn) : null;
+}
+
 function buildRequest({ agent, def, run, state, budget, options, chain, token }) {
   const ctx = run.ctx;
-  const turn = def.turn(null);
+  const input = wireInput(agent, def.turn(null));
   const resumed = run.usage.steps > 0 || state.results.length > 0 || state.calls.length > 0;
   return {
     agent: agent.name,
-    input: {
-      message: String(turn.message),
-      ...(turn.history?.length ? { history: turn.history.map((m) => ({ role: String(m.role), text: String(m.text ?? '') })) } : {}),
-      ...(turn.retrievedContext?.length ? { retrievedContext: turn.retrievedContext.map((c) => ({ text: String(c.text ?? '') })) } : {}),
-      ...(typeof turn.earlierSummary === 'string' ? { earlierSummary: turn.earlierSummary } : {}),
-    },
+    input,
+    ...(isStructured(def.promptVersion) ? { outputSchema: outputJsonSchema(def.promptVersion) } : {}),
     tools: agent.tools.map((t) => ({ ...toolForModel(t), write: Boolean(t.write), permitted: Boolean(permitted(ctx.role, t)) })),
     budget: {
       maxSteps: budget.maxSteps,
@@ -86,7 +117,7 @@ async function driveViaService({ agent, run, state, budget, options, def, spent,
 
   let res;
   try {
-    const token = mintRunToken({ runId: run.id, orgId: ctx.orgId, userId: ctx.userId, agent: agent.name, ttlSeconds: remainingMs / 1000 + TOKEN_HEADROOM_S });
+    const token = mintRunToken({ runId: run.id, orgId: ctx.orgId, userId: ctx.userId, agent: agent.name, bindings: agent.serviceBindings ? ctx.bindings : undefined, ttlSeconds: remainingMs / 1000 + TOKEN_HEADROOM_S });
     const request = buildRequest({ agent, def, run, state, budget, options, chain, token });
     res = await serviceClient.getClient().invoke('agent.run', request, { timeoutMs: remainingMs + 15000 });
   } catch (err) {
@@ -99,6 +130,20 @@ async function driveViaService({ agent, run, state, budget, options, def, spent,
     logger.warn('ai_service_degraded', { capability: 'agent.run', reason: res.error?.code || 'unavailable', runId: run.id, agent: agent.name });
     metrics.observeAiServiceDegraded({ capability: 'agent.run', reason: res.error?.code || 'unavailable', mode: 'fallback' });
     return null;
+  }
+
+  // The reply is checked against the prompt's Zod schema here, before anything is recorded: the schema is the authority for every provider
+  // (aiClient.shapeOutput does the same for the JavaScript loop). A reply that does not pass leaves the run to the JavaScript loop, from
+  // the same starting state, as for any run the service could not serve.
+  let reply = res.reply;
+  if (res.status === 'completed') {
+    const checked = getSchema(def.promptVersion).safeParse(res.reply);
+    if (!checked.success) {
+      logger.warn('ai_service_degraded', { capability: 'agent.run', reason: 'bad_output', runId: run.id, agent: agent.name });
+      metrics.observeAiServiceDegraded({ capability: 'agent.run', reason: 'bad_output', mode: 'fallback' });
+      return null;
+    }
+    reply = checked.data;
   }
 
   // The service served it: record what it did, exactly as the JavaScript loop would have.
@@ -115,7 +160,7 @@ async function driveViaService({ agent, run, state, budget, options, def, spent,
   state.toolErrors = res.state.toolErrors;
   state.untrusted = res.state.untrusted;
 
-  if (res.status === 'completed') return finish('completed', res.reason ?? 'answered', res.reply);
+  if (res.status === 'completed') return finish('completed', res.reason ?? 'answered', reply);
   if (res.status === 'budget_exceeded') return finish('budget_exceeded', res.reason); // Node computes the deterministic fallback reply from the state
   // awaiting_approval: the service never writes. Describe the action, store the pause and stop.
   const tool = agent.tools.find((t) => t.name === res.pending.tool);

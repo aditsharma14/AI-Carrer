@@ -6,6 +6,8 @@
 //   rid      the AgentRun this token is for (a token for run A is useless for run B)
 //   org/usr  the tenant and the user the run belongs to (the service NEVER supplies either; they come from here)
 //   agent    the agent definition whose read tools may be called
+//   bnd      server-side bindings a tool needs (the hiring agent's candidate organisation and resume), set by Node from the application the
+//            recruiter is looking at. They travel here, signed, and not in the request body, so the service can neither set nor change them.
 //   exp      a few minutes at most
 //   purpose  one purpose only: 'agent-tool-read'
 // It is signed with a key only Node knows (AGENT_TOOL_TOKEN_SECRET, or one derived from the service secret), so the service cannot mint
@@ -33,9 +35,22 @@ function key() {
 
 const sign = (body) => crypto.createHmac('sha256', key()).update(body).digest('base64url');
 
-function mintRunToken({ runId, orgId, userId, agent, ttlSeconds = 300, now = Date.now }) {
+const MAX_BINDINGS = 4;
+const MAX_BINDING_LENGTH = 128;
+
+function cleanBindings(bindings) {
+  if (bindings === undefined || bindings === null) return undefined;
+  const entries = typeof bindings === 'object' && !Array.isArray(bindings) ? Object.entries(bindings) : null;
+  if (!entries || entries.length > MAX_BINDINGS || entries.some(([, v]) => typeof v !== 'string' || !v || v.length > MAX_BINDING_LENGTH)) {
+    throw new RunTokenError('malformed');
+  }
+  return entries.length ? Object.fromEntries(entries) : undefined;
+}
+
+function mintRunToken({ runId, orgId, userId, agent, bindings, ttlSeconds = 300, now = Date.now }) {
   const ttl = Math.min(MAX_TTL_S, Math.max(MIN_TTL_S, Math.ceil(ttlSeconds)));
-  const claims = { v: 1, rid: String(runId), org: String(orgId), usr: String(userId), agent, purpose: PURPOSE, exp: Math.floor(now() / 1000) + ttl };
+  const bnd = cleanBindings(bindings);
+  const claims = { v: 1, rid: String(runId), org: String(orgId), usr: String(userId), agent, ...(bnd ? { bnd } : {}), purpose: PURPOSE, exp: Math.floor(now() / 1000) + ttl };
   const body = Buffer.from(JSON.stringify(claims)).toString('base64url');
   return `${body}.${sign(body)}`;
 }
@@ -57,6 +72,7 @@ function verifyRunToken(token, { now = Date.now } = {}) {
   if (!claims || claims.v !== 1 || !text(claims.rid) || !text(claims.org) || !text(claims.usr) || !text(claims.agent) || !Number.isFinite(claims.exp)) {
     throw new RunTokenError('malformed');
   }
+  if (claims.bnd !== undefined) cleanBindings(claims.bnd); // present means a small object of non-empty strings
   if (claims.purpose !== PURPOSE) throw new RunTokenError('wrong_purpose');
   if (Math.floor(now() / 1000) >= claims.exp) throw new RunTokenError('expired');
   return claims;

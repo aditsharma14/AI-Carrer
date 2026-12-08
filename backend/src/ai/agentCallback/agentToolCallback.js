@@ -71,8 +71,8 @@ async function handle(req, res) {
     res.json(checked.success ? { ok: true, args: checked.data } : { ok: false, issues: checked.error.issues.map((i) => ({ path: i.path, message: i.message })) });
     return;
   }
-  // The context comes from the token and the membership, never from the request.
-  const ctx = { orgId: claims.org, userId: claims.usr, role };
+  // The context (including any bindings) comes from the token and the membership, never from the request.
+  const ctx = { orgId: claims.org, userId: claims.usr, role, ...(claims.bnd ? { bindings: claims.bnd } : {}) };
   const outcome = await executeTool(tool, args, ctx, { timeoutMs: env.agents.toolTimeoutMs, retries: env.agents.toolRetries });
   const { validatedArgs: _omit, ...trace } = outcome.trace;
   logger.info('agent tool call', { runId: claims.rid, agent: claims.agent, tool: toolName, ok: outcome.ok });

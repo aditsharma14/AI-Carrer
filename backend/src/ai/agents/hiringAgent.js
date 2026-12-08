@@ -23,11 +23,14 @@ const getFullResume = defineTool({
 
 const agent = {
   name: 'hiring',
+  pythonAgent: true, // ai_service runs this agent's step loop and builds its prompt (AI_SERVICE_AGENT); the JavaScript loop stays the fallback
+  serviceBindings: true, // getFullResume needs the candidate's organisation and resume: they travel in the signed run token, never in the request body
   tools: [getFullResume],
   build: ({ candidateProfile, matchResult }) => ({
     promptVersion: 'candidateSummary.v2',
     buildMessages: (toolResult) => candidateSummaryService.buildMessages({ candidateProfile, matchResult, toolResult }),
     mock: () => candidateSummaryService.mockReply({ candidateProfile, matchResult }),
+    turn: () => ({ kind: 'hiring', candidateProfile, matchResult }), // what the AI service builds the prompt from (only the name and the match fields are sent)
     fallback: () => candidateSummaryService.mockReply({ candidateProfile, matchResult }).reply,
   }),
 };

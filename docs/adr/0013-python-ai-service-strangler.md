@@ -162,8 +162,7 @@ when paused). The state's JSON shape (`{results, calls, toolErrors, untrusted}`)
 **c1 scope.** `capabilities/agent/`: `loop.py` (budgets: steps, tokens, wall time, tool calls per step, tool errors; policy order unknown tool, not permitted, withdrawn, write not
 available, duplicate; fold; the run record), `redact.py` (the trace redaction, with JavaScript's `JSON.stringify` and UTF-16 slicing reproduced), `coach_agent.py` (the coach as an agent
 definition and the model port over the provider chain). Node sends each tool with `permitted` already decided, so the role never reaches Python. There is no endpoint and no Node
-wiring in c1; the tool executor is an injected interface, scripted in the tests. Only the career coach is a Python agent definition: the hiring, interview and learning agents keep their
-prompts in JavaScript and stay on the JavaScript loop.
+wiring in c1; the tool executor is an injected interface, scripted in the tests. In c1 only the career coach was a Python agent definition; the other three followed in task E, part (a) (the last section of this group).
 
 **Parity.** `backend/scripts/record-agent-goldens.js` runs the *real* runtime, tool layer, coach definition and prompt in Node with a scripted model over 25 scenarios and records the prompt
 and tools offered at every model call, the outcome of every tool execution, the steps written to the record, and how the run ended (re-running gives identical bytes).
@@ -195,7 +194,7 @@ own JavaScript loop. Nothing from the aborted attempt has been recorded, so the 
 that breaks the contract. The JavaScript loop is a permanent fallback, exercised in CI with the flag off, on with the service up, and on with the service down. The call-back address comes only from
 `AI_NODE_CALLBACK_URL` in the service's environment, never from a request.
 
-**Where the code is.** Node: `backend/src/ai/runtime/serviceDriver.js` (called from `drive` in `runtime.js` for an agent that declares `pythonAgent`; the careerCoach is the only one), `backend/src/ai/agentCallback/`.
+**Where the code is.** Node: `backend/src/ai/runtime/serviceDriver.js` (called from `drive` in `runtime.js` for an agent that declares `pythonAgent`; all five agent definitions do), `backend/src/ai/agentCallback/`.
 Python: `capabilities/agent/{loop,replay,callback}.py`, `service/blueprints/agent.py`. Contracts: `ai_service/contracts/agent.run.*.json` (mirrored byte for byte into `backend/src/ai/contracts/`).
 
 **Replay.** `capabilities/agent/replay.py` ports the JavaScript replay of a stored run (same stub tool layer, including how it pulls the next recorded outcome inside a retry). Over the goldens the Python verdict
@@ -214,3 +213,37 @@ applied across agent steps*: it bounds one call, not a whole run, so a failing p
 nothing, and a different user gets 404 and the run keeps waiting for its owner. A coach run now keeps its input (history and retrieved context, secrets masked) in the `AgentRun` so it can be rebuilt on approval.
 `test/integration/coachGoal.test.js` covers approve, reject, double and concurrent approve, and a different user, in all three modes; in the service mode the first half and the resume both run in Python (asserted by the
 key the model sees and by the `agent.run` counter). Not covered: the reply to the decision is shown in the chat but not appended to the stored session.
+
+### Group 2c, task E part (a): the other agents (hiring, interview, learning, learningPlan)
+
+**What moved.** The three remaining agents run their step loop in the service behind the same flag (`AI_SERVICE_AGENT`), through the same endpoint (`POST /v1/agent/run`) and call-back. The loop (`loop.py`) was
+already agent-neutral; what each agent adds is a prompt and a reply shape. Prompts ported: `candidateSummary.v2`, `mockInterviewAgent.v2`, `learningRecommender.v2` (`capabilities/prompts/`), each proven
+**byte for byte** against goldens recorded from the JavaScript prompt builders (`record-parse-goldens.js`; `tests/parity/test_security_parse.py`; six inputs per prompt: empty lists, a data tag inside every
+untrusted field, an unanswered last question, non-ASCII text, falsy and object tool results). The definitions are in `capabilities/agent/agents.py`.
+
+**Contract.** `agent` is one of `careerCoach | hiring | interview | learning | learningPlan` and `input` has exactly the shape of the agent named (`allOf` with `if/then`, one `$defs` entry each, all closed with
+`additionalProperties: false`; the Python model also refuses an input that belongs to another agent). Node sends only the fields a prompt reads: for the hiring agent the candidate's **name** and the match
+score and skills, never the email, phone, ids or the match explanation; for the interview agent the role and the transcript; for learning the role and each gap's skill and priority. A turn that is not
+that shape is not sent and runs on the JavaScript loop. `outputSchema` (the JSON Schema Node derives from the prompt's Zod schema) is sent for the two structured agents, so the provider is constrained
+the way the JavaScript path constrains it; the text agents send none.
+
+**The Zod schema stays the authority.** The service validates the model's JSON against the JSON Schema; Node then parses the reply with the prompt's Zod schema **before it records anything**
+(`serviceDriver.js`). A reply that does not pass leaves the run to the JavaScript loop from the same starting state, counted as `ai_service_degraded{reason="bad_output"}`.
+
+**The hiring agent's bindings.** Its tool reads a resume in the *candidate's* organisation, named by the server from the application the recruiter is viewing (`ctx.bindings`). The call-back builds its context
+from the run token, so the bindings travel **inside the signed token** (`bnd`: at most four non-empty strings of at most 128 characters), not in the body: the service can neither set nor change them, a
+body that carries them is refused (`400`), and a token whose `bnd` was edited fails its signature. Without bindings the tool reads nothing. The other agents carry none.
+
+**The write stays Node's.** `learningPlan` may propose `saveLearningPlan`; the service returns the pause, Node builds the description, stores it, and on approval runs the write under the atomic claim, as for the coach's
+`saveGoal`. The stored input is the same, so either engine can resume a plan the other started.
+
+**Proof.** Python: prompt parity (3 tests, 18 inputs), `tests/service/test_agent.py` (the contract for each agent, tagged data in the prompt, a structured reply that matches and one that does not, the approval pause with
+no write, an agent given another agent's input refused, no candidate or interview text in a response or a log), `test_contracts.py` (3 new response examples, 5 new invalid requests, shared with Node).
+Node: `agentServiceOtherAgents.test.js` (23 tests: what each sends and does not send, the schema for structured agents only, bindings in the token, a reply that fails Zod falls back, the stub-only chain and the
+flag off never call the service, the plan pauses and resumes), `agentToolCallback.test.js` (bindings reach the handler, cannot be set from the body, a forged `bnd` is refused, the hiring tool reads the organisation
+the token names), `jsonSchema.test.js` (the validator's new `$ref`, `allOf`, `if/then`, `const`, and the token's binding rules) and the integration pass in all three CI modes
+(`integration/agentService.test.js`: a real resume in another organisation, read through the call-back, then summarised; interview and learning replies that pass their schemas; one `AgentRun` each).
+
+**What this does not show.** The models are scripted: parity means the same prompts, requests and traces, not the same words. No real model's quality on these three prompts has been measured. The JavaScript
+loop remains the permanent fallback and is **not deleted** (the rule is to delete a JavaScript implementation only after its parity has been green on main, in its own commit; that has not been done for any agent).
+
