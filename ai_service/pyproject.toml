@@ -35,7 +35,7 @@ files = ["src/ai_service/service", "src/ai_service/capabilities/embeddings", "sr
 strict = true
 plugins = ["pydantic.mypy"]
 # the two measurement scripts import the (not strictly typed) lab; the service and the CI tools are what the type check guards
-exclude = ["tools/measure_boundary.py", "tools/run_retrieval_eval.py"]
+exclude = ["tools/measure_boundary.py", "tools/run_retrieval_eval.py", "tools/record_pair_golden.py"]
 
 [tool.setuptools.package-data]
 "ai_service.capabilities" = ["skills_taxonomy.json", "schemas/*.json"]

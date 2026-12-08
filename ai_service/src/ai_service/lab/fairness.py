@@ -166,7 +166,7 @@ def summarise(per_resume, pair_gaps, n_boot=10_000, n_perm=20_000, seed=0):
 
 # --- scoring the pairs with the production code ---------------------------------------------------------
 def build_pairs(resumes, jobs, variants):
-    """Pairs for ai_service.lab.bridge.score_pairs: every original and every copy against every job."""
+    """Pairs for ai_service.lab.scoring.score_pairs: every original and every copy against every job."""
     job_payload = {j["id"]: {"title": j["title"], "description": j["description"], "requiredSkills": j["requiredSkills"]} for j in jobs}
     pairs = []
     for r in resumes:
@@ -227,33 +227,3 @@ def masked_equal_share(resumes, variants, mask):
         same = mask(v.text) == mask(text_of[v.resume_id])
         out.setdefault(v.family, []).append(same)
     return {k: float(np.mean(v)) for k, v in out.items()}
-
-
-def main(argv=None):
-    """python -m ai_service.lab.fairness --provider ollama --model nomic-embed-text --out data/fairness-scores.ollama.json --mask off"""
-    import argparse
-    import json
-    from pathlib import Path
-
-    from .bridge import score_pairs
-    from .data import load_dataset
-
-    parser = argparse.ArgumentParser(description=main.__doc__)
-    parser.add_argument("--provider", default="stub")
-    parser.add_argument("--model", default=None)
-    parser.add_argument("--out", required=True)
-    parser.add_argument(
-        "--mask", choices=["on", "off"], default="off", help="score with masking on or off (the lab saves both and compares them)"
-    )
-    args = parser.parse_args(argv)
-    ds = load_dataset()
-    variants = [v for r in ds["resumes"] for v in variants_for(r)]
-    scores = score_pairs(build_pairs(ds["resumes"], ds["jobs"], variants), args.provider, args.model, timeout=3000, mask=args.mask == "on")
-    compact = {k: [v["semantic"], v["pairwise"]] for k, v in scores.items()}
-    doc = {"provider": args.provider, "model": args.model or "stub", "mask": args.mask == "on", "scores": compact}
-    Path(args.out).write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf8")
-    print(f"scored {len(compact)} pairs ({len(variants)} counterfactual copies) -> {args.out}")
-
-
-if __name__ == "__main__":
-    main()
