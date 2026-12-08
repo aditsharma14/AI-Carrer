@@ -11,6 +11,7 @@ const learningRoutes = require('../modules/learning/learning.routes');
 const agentRunRoutes = require('../modules/agentRuns/agentRun.routes');
 const analyticsRoutes = require('../modules/analytics/analytics.routes');
 const aiJobRoutes = require('../modules/aiJobs/aiJob.routes');
+const auditRoutes = require('../modules/audit/audit.routes');
 
 const router = express.Router();
 
@@ -32,5 +33,6 @@ router.use(learningRoutes);
 router.use(agentRunRoutes);
 router.use(analyticsRoutes);
 router.use(aiJobRoutes);
+router.use(auditRoutes);
 
 module.exports = router;

@@ -3,9 +3,8 @@ const tenantScopePlugin = require('../../plugins/tenantScope.plugin');
 
 // Append-only trail of significant actions (member invited/removed, org
 // settings changed, job posted, etc.) — written via audit.service.js's
-// record(), never updated or deleted. No controller/routes: this exists for
-// future compliance/support tooling, not as a feature an end user browses
-// in this build.
+// record(), never updated or deleted. Read by an organization's administrator
+// through GET /audit-log (audit.routes.js); nothing edits or deletes an entry.
 const auditLogSchema = new Schema(
   {
     // null for an account-level event (sign-in, password change, log out everywhere): those
@@ -22,6 +21,9 @@ const auditLogSchema = new Schema(
 
 auditLogSchema.index({ orgId: 1, createdAt: -1 });
 auditLogSchema.index({ actorUserId: 1, createdAt: -1 });
+// The administrator's log filtered by actor or by action (GET /audit-log).
+auditLogSchema.index({ orgId: 1, actorUserId: 1, createdAt: -1 });
+auditLogSchema.index({ orgId: 1, action: 1, createdAt: -1 });
 
 auditLogSchema.plugin(tenantScopePlugin);
 
