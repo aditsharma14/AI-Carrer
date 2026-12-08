@@ -163,7 +163,7 @@ Coherent journeys, not isolated screens. Each milestone ends with an end-to-end 
 | Milestone | Scope | Findings |
 | --- | --- | --- |
 | M6.1 Failure handling | Dead-letter listing and retry for failed jobs; prioritization for user-initiated work; Redis-down behavior verified for producers and workers | JOB-02, OPS-01 |
-| M6.2 Work bounds | Bounded concurrency in processors; analytics by aggregation with a single-flight lock; scheduled refresh | JOB-03, PERF-01 |
+| M6.2 Work bounds | Bounded concurrency in processors; analytics by aggregation (the single-flight lock is built, 2026-12-08, per process; see TD-50); scheduled refresh | JOB-03, PERF-01 |
 | M6.3 Shared limits | Redis-backed rate limiting that fails open | SEC-05 |
 | M6.4 Chaos verification | Tests for worker crash mid-job, duplicate delivery, timeouts and provider failure, asserting exactly-once effects | JOB-01 |
 
@@ -177,7 +177,7 @@ Threat model (STRIDE over the real data flows: browser, API, worker, queue, Mong
 | --- | --- | --- |
 | M7.1 Authorization | Scope AI jobs to creator or admin; a declared policy on every route enforced by a test; exact capability matching; resolve the default organization explicitly and cache memberships per token | RBAC-01, AUTH-04 (TD-09, TD-12) |
 | M7.2 Auth hardening | Enumeration-safe responses; refresh cookie path and CSRF header; algorithm pinning; password limits; validated path parameters | AUTH-02, AUTH-03, SEC-06, API-03 (TD-17) |
-| M7.3 Audit | Audit sensitive actions with an admin read endpoint | AUD-01 |
+| M7.3 Audit | Audit sensitive actions with an admin read endpoint (the endpoint is built, 2026-12-08; job edits remain) | AUD-01 |
 | M7.4 Web hardening | Security headers and CSP on the web container, checked by `check:deployment` | SEC-04 |
 | M7.5 Threat model and tests | `docs/security/THREAT_MODEL.md`; isolation, injection and upload abuse tests in CI | all |
 
@@ -228,7 +228,7 @@ Every entry in [`TECHNICAL_DEBT.md`](TECHNICAL_DEBT.md) has a home. "Later" mean
 | TD-12 | M7.1 | TD-24 | M6.3 | TD-37 | Later (M3.4 is revisited when `vector_search_truncated_total` says the cap is hit) |
 | TD-38 | M3.5 | TD-39 | M3.5 | TD-40 | Later (with FE-01) |
 | TD-41 | M3.5 | TD-42 | Later (ADR 0013) | TD-43 | Later (ADR 0013) |
-| TD-44 | Later | TD-45 | M5.7 follow-up (with the verification gate) | TD-46 | M5.7 follow-up | TD-47 | Now (restore the seeker e2e spec) | TD-48 | With TD-20 | TD-49 | Later |
+| TD-44 | Later | TD-45 | M5.7 follow-up (with the verification gate) | TD-46 | M5.7 follow-up | TD-47 | Now (restore the seeker e2e spec) | TD-48 | With TD-20 | TD-49 | Later | TD-50 | M6.2 |
 
 ## Decisions: what is needed, and when
 

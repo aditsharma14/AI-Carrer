@@ -67,6 +67,8 @@ on 5101 built from `ai_service/`, started with its own provider key aimed at the
 It prints each pass's `Test Files` and `Tests` lines, then a summary, and exits non-zero if any pass failed. The ports are not the defaults so it never collides with a MongoDB or Redis you
 already run. It needs Docker; without it the script says so and stops. The first run builds the service image.
 
+**Without Docker (decided 2026-12-08, left as is).** A MongoDB replica set can be had without Docker (a plain `mongod --replSet` works; `mongodb-memory-server` would also do it, as a new dependency), but that is one of four things the suite needs. The suite also exercises real Redis (BullMQ queues and workers, the cache, rate-limit counters, the Redis-down test) and, in passes 2 and 3, the Python AI service. No in-memory stand-in reproduces BullMQ's Redis scripts, so a Docker-less run would execute different code paths from CI, which is the gap the script exists to close. Without Docker, run the unit suite locally and read the integration result from CI.
+
 Why this exists: a push once reached CI with an integration assertion that a local run of only the new test files could not see (`retrieval.test.js` listed the AI service flags exactly).
 Running the files you touched is not the suite; this is.
 

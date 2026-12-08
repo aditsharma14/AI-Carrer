@@ -290,7 +290,8 @@ Recorded so they are not re-investigated.
 - **Solution:** scope AI jobs to creator or an admin capability; exact-match capability segments; a table-driven test that every route declares its policy.
 - **Dependencies:** TEST-01. **Acceptance:** an interviewer cannot read another member's AI job; a test fails when a route lacks a declared policy.
 
-#### AUD-01 · P2 · The audit log covers three actions *(Verified)*
+#### AUD-01 · P2 · The audit log covers three actions *(Verified; read endpoint built 2026-12-08, finding stays open)*
+- **Status 2026-12-08:** the sensitive actions listed below are recorded (`audit.test.js`, 2026-12-04) and an org_admin can now read the log: `GET /audit-log`, tenant-scoped, paginated, filterable by actor and action (`auditLogRead.test.js`, run [48039840116](https://github.com/aditsharma14/AI-Carrer/actions/runs/48039840116)). **Still open:** job create/update are not audited (M7.3), and there is no role-change endpoint to audit.
 - **Affected files:** `identity.service.js` (`org.settings_updated`, `member.invited`, `member.removed`).
 - **Evidence:** no audit of sign-in, password change, job create/update, candidate status change, or a recruiter viewing a candidate's resume.
 - **Impact:** a hiring product cannot answer "who looked at or changed this candidate".
@@ -373,7 +374,8 @@ Recorded so they are not re-investigated.
 - **Solution:** structured input/output per agent, a trace record per run, budgets, and a small scenario evaluation. Do not add agents without evidence they help.
 - **Dependencies:** AI-02, AI-01. **Acceptance:** each agent run emits a trace; scenario tests pass.
 
-#### PERF-01 · P2 · Seeker job feed recomputes the resume embedding per job; analytics can stampede *(Code-read)*
+#### PERF-01 · P2 · Seeker job feed recomputes the resume embedding per job; analytics can stampede *(Code-read; CLOSED 2026-12-08)*
+- **Status 2026-12-08:** both halves are closed. The feed (2026-12-04, `retrieval.test.js`). The stampede: `getOrComputeStats` runs inside a per-organisation single-flight (`lib/singleFlight.js`), so 25 concurrent requests on a stale cache make one computation (`analyticsStampede.test.js` fails without it: "expected 25 to be 1"; backend run [48039840116](https://github.com/aditsharma14/AI-Carrer/actions/runs/48039840116)). **Scope:** the guarantee is per API process; with several instances each computes once (TD-50).
 - **Affected files:** `matching.service.js` (`listSeekerMatches`, `scoreJobForResume`), `analytics.service.js` (`getOrComputeStats`).
 - **Evidence:** each of up to 20 jobs per page calls `matchResumeToJob`, which embeds the same resume again (cached for an hour per pair); concurrent requests on a stale analytics cache all recompute with no lock.
 - **Impact:** needless embedding cost; duplicate heavy work under load.
