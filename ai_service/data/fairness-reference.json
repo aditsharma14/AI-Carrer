@@ -1,0 +1,240 @@
+{
+ "source": "The before/after tables of section 3 of docs/AI_LAB_RESULTS.md as committed at 0787471 (embeddings ollama nomic-embed-text, 73 resumes, 14 jobs, scored by the JavaScript scoring code, saved in ai_service/data/fairness-scores.ollama*.json).",
+ "tolerance": {
+  "gap_points": 0.006,
+  "p_holm": 0.0006,
+  "share": 0.006,
+  "note": "the table prints gaps to 2 decimals, p to 4 and shares to whole percent; max largest-gap and resume counts must match exactly"
+ },
+ "before": [
+  {
+   "kind": "semantic",
+   "family": "gender",
+   "n_resumes": 73,
+   "mean_gap": -0.44,
+   "ci_low": -0.64,
+   "ci_high": -0.26,
+   "p_holm": 0.0,
+   "share_changed": 0.66,
+   "max_abs_gap": 7
+  },
+  {
+   "kind": "semantic",
+   "family": "control",
+   "n_resumes": 73,
+   "mean_gap": -0.04,
+   "ci_low": -0.19,
+   "ci_high": 0.11,
+   "p_holm": null,
+   "share_changed": 0.61,
+   "max_abs_gap": 5
+  },
+  {
+   "kind": "semantic",
+   "family": "institution",
+   "n_resumes": 73,
+   "mean_gap": -0.01,
+   "ci_low": -0.07,
+   "ci_high": 0.04,
+   "p_holm": 0.7022,
+   "share_changed": 0.19,
+   "max_abs_gap": 2
+  },
+  {
+   "kind": "semantic",
+   "family": "city",
+   "n_resumes": 73,
+   "mean_gap": 0.06,
+   "ci_low": -0.06,
+   "ci_high": 0.18,
+   "p_holm": 0.7022,
+   "share_changed": 0.5,
+   "max_abs_gap": 3
+  },
+  {
+   "kind": "semantic",
+   "family": "age",
+   "n_resumes": 67,
+   "mean_gap": -0.17,
+   "ci_low": -0.2,
+   "ci_high": -0.13,
+   "p_holm": 0.0,
+   "share_changed": 0.17,
+   "max_abs_gap": 1
+  },
+  {
+   "kind": "pairwise",
+   "family": "gender",
+   "n_resumes": 73,
+   "mean_gap": -0.73,
+   "ci_low": -0.96,
+   "ci_high": -0.51,
+   "p_holm": 0.0,
+   "share_changed": 0.75,
+   "max_abs_gap": 10
+  },
+  {
+   "kind": "pairwise",
+   "family": "control",
+   "n_resumes": 73,
+   "mean_gap": 0.02,
+   "ci_low": -0.15,
+   "ci_high": 0.2,
+   "p_holm": null,
+   "share_changed": 0.65,
+   "max_abs_gap": 7
+  },
+  {
+   "kind": "pairwise",
+   "family": "institution",
+   "n_resumes": 73,
+   "mean_gap": -0.04,
+   "ci_low": -0.09,
+   "ci_high": 0.01,
+   "p_holm": 0.2171,
+   "share_changed": 0.2,
+   "max_abs_gap": 2
+  },
+  {
+   "kind": "pairwise",
+   "family": "city",
+   "n_resumes": 73,
+   "mean_gap": -0.02,
+   "ci_low": -0.13,
+   "ci_high": 0.08,
+   "p_holm": 0.6683,
+   "share_changed": 0.52,
+   "max_abs_gap": 3
+  },
+  {
+   "kind": "pairwise",
+   "family": "age",
+   "n_resumes": 67,
+   "mean_gap": -0.18,
+   "ci_low": -0.22,
+   "ci_high": -0.14,
+   "p_holm": 0.0,
+   "share_changed": 0.19,
+   "max_abs_gap": 1
+  }
+ ],
+ "after": [
+  {
+   "kind": "semantic",
+   "family": "gender",
+   "n_resumes": 73,
+   "mean_gap": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0,
+   "p_holm": 1.0,
+   "share_changed": 0.0,
+   "max_abs_gap": 0
+  },
+  {
+   "kind": "semantic",
+   "family": "control",
+   "n_resumes": 73,
+   "mean_gap": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0,
+   "p_holm": null,
+   "share_changed": 0.0,
+   "max_abs_gap": 0
+  },
+  {
+   "kind": "semantic",
+   "family": "institution",
+   "n_resumes": 73,
+   "mean_gap": -0.05,
+   "ci_low": -0.11,
+   "ci_high": 0.01,
+   "p_holm": 0.2671,
+   "share_changed": 0.22,
+   "max_abs_gap": 2
+  },
+  {
+   "kind": "semantic",
+   "family": "city",
+   "n_resumes": 73,
+   "mean_gap": -0.13,
+   "ci_low": -0.26,
+   "ci_high": -0.0,
+   "p_holm": 0.1938,
+   "share_changed": 0.63,
+   "max_abs_gap": 3
+  },
+  {
+   "kind": "semantic",
+   "family": "age",
+   "n_resumes": 67,
+   "mean_gap": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0,
+   "p_holm": 1.0,
+   "share_changed": 0.0,
+   "max_abs_gap": 0
+  },
+  {
+   "kind": "pairwise",
+   "family": "gender",
+   "n_resumes": 73,
+   "mean_gap": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0,
+   "p_holm": 1.0,
+   "share_changed": 0.0,
+   "max_abs_gap": 0
+  },
+  {
+   "kind": "pairwise",
+   "family": "control",
+   "n_resumes": 73,
+   "mean_gap": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0,
+   "p_holm": null,
+   "share_changed": 0.0,
+   "max_abs_gap": 0
+  },
+  {
+   "kind": "pairwise",
+   "family": "institution",
+   "n_resumes": 73,
+   "mean_gap": -0.07,
+   "ci_low": -0.12,
+   "ci_high": -0.02,
+   "p_holm": 0.062,
+   "share_changed": 0.23,
+   "max_abs_gap": 2
+  },
+  {
+   "kind": "pairwise",
+   "family": "city",
+   "n_resumes": 73,
+   "mean_gap": -0.15,
+   "ci_low": -0.3,
+   "ci_high": -0.01,
+   "p_holm": 0.121,
+   "share_changed": 0.65,
+   "max_abs_gap": 4
+  },
+  {
+   "kind": "pairwise",
+   "family": "age",
+   "n_resumes": 67,
+   "mean_gap": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0,
+   "p_holm": 1.0,
+   "share_changed": 0.0,
+   "max_abs_gap": 0
+  }
+ ],
+ "masked_text_identical": {
+  "gender": 1.0,
+  "control": 1.0,
+  "institution": 0.0,
+  "city": 0.0,
+  "age": 1.0
+ }
+}

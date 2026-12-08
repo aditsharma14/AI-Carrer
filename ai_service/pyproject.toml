@@ -28,6 +28,7 @@ ignore = ["UP038"]
 [tool.ruff.lint.per-file-ignores]
 "src/ai_service/capabilities/prompts/*.py" = ["E501"]  # prompt text is kept as the JavaScript has it, so it can be compared line for line
 "src/ai_service/lab/render.py" = ["E501"]  # report prose is written as long lines of markdown
+"notebooks/*.ipynb" = ["E501"]  # a notebook's prose is printed or saved as long strings
 
 [tool.mypy]
 python_version = "3.11"

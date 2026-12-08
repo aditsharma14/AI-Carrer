@@ -147,3 +147,39 @@ def test_gap_direction_is_female_minus_male_for_both_swap_directions():
     # a: male -> female copy scores 60: +10.  b: female -> male copy scores 40: sign -1, so -1 * (40 - 50) = +10.
     assert per["gender"] == {"a": 10.0, "b": 10.0}
     assert np.isclose(np.mean(list(per["gender"].values())), 10.0)
+
+
+# --- the self-check against the published before/after table ---
+import copy  # noqa: E402
+import json as _json  # noqa: E402
+
+from ai_service.capabilities.masking import mask_resume_text  # noqa: E402
+from ai_service.lab.data import LAB  # noqa: E402
+from ai_service.lab.fairness import analyse_modes, check_against_reference, masked_equal_share  # noqa: E402
+
+REFERENCE = _json.loads((LAB / "data" / "fairness-reference.json").read_text(encoding="utf8"))
+
+
+def _recomputed():
+    ds = load_dataset()
+    variants = [v for r in ds["resumes"] for v in variants_for(r)]
+    before = _json.loads((LAB / "data" / "fairness-scores.ollama.json").read_text(encoding="utf8"))
+    after = _json.loads((LAB / "data" / "fairness-scores.ollama.masked.json").read_text(encoding="utf8"))
+    rows, _, _ = analyse_modes({"before": before["scores"], "after": after["scores"]}, variants, n_boot=10_000, n_perm=20_000)
+    return rows, masked_equal_share(ds["resumes"], variants, mask_resume_text)
+
+
+def test_the_published_before_after_table_is_reproduced():
+    rows, shares = _recomputed()
+    assert check_against_reference(rows, shares, REFERENCE) == []
+
+
+def test_the_self_check_fails_when_a_number_moves():
+    rows, shares = _recomputed()
+    moved = copy.deepcopy(rows)
+    moved["before"][0]["mean_gap"] += 0.05
+    problems = check_against_reference(moved, shares, REFERENCE)
+    assert len(problems) == 1 and "mean_gap" in problems[0]
+    assert check_against_reference(rows, {**shares, "gender": 0.5}, REFERENCE)
+    short = {**rows, "after": rows["after"][:-1]}
+    assert any("rows differ" in p for p in check_against_reference(short, shares, REFERENCE))

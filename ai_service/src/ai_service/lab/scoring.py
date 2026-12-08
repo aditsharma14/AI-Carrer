@@ -5,7 +5,7 @@
   pairwise   what a recruiter's ranking uses (the job description's vector against the MASKED whole resume's, `pairwise_score`)
 `mask` turns the protected-attribute masking on or off for the call (None keeps the environment's setting, ON by default).
 
-It replaces the old subprocess bridge to backend/scripts/score-cli.js. That the two agree is proven by a golden recorded from
+It replaces the old bridge that ran backend/scripts/score-cli.js. That the two agree is proven by a golden recorded from
 the JavaScript (tests/goldens/pair_scores.golden.json, tools/record_pair_golden.py), compared in tests/test_scoring.py.
 """
 

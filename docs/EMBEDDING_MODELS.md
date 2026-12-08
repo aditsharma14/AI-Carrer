@@ -14,8 +14,10 @@ CI never downloads a model. A manual/weekly workflow (`.github/workflows/embeddi
 ## Retrieval quality, reported separately (never mixed)
 
 Same synthetic data (28 scorable queries, 73 resumes, data version `c1bf807fb68d`), same lexical rows. The two embedding runs are **different models
-run by different implementations**; compare them as a rough picture, not as a controlled experiment. No significance claim is made here (28 queries;
-notebook 06 in Group 3 adds intervals).
+run by different implementations**; the tables below are a rough picture. The comparison with intervals is notebook 06 (section 6 of
+[AI_LAB_RESULTS.md](AI_LAB_RESULTS.md)): the paired difference (ONNX minus Ollama, query by query, cluster bootstrap over jobs, Holm-adjusted over six
+comparisons) is within noise for every method and metric: no comparison supports calling either model better. Embeddings nDCG@10 differs by +0.002
+[-0.039, +0.047]; hybrid nDCG@10 by +0.001 [-0.021, +0.024]. With 28 queries that means "not shown", not "equal".
 
 **ONNX all-MiniLM-L6-v2, Python implementation** (`python-retrieval-onnx-2026-12-05.json`, `python tools/run_retrieval_eval.py --backend onnx`):
 

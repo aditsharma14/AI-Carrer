@@ -167,7 +167,7 @@ jobs:
   # The evaluation lab (ai_service/): Python analyses of the synthetic evaluation data. It is not part of
   # the application; its one product is a JSON file the Node app may read. This job lints and tests
   # the package and executes every notebook headless on the stub embedder with small settings, so a
-  # notebook that errors fails the build. The export goes to ai_service/out, never over the committed file.
+  # notebook that errors, or whose self-check fails, fails the build. The export goes to ai_service/out, never over the committed file.
   python-lab:
     name: AI service and lab (ruff, mypy, pytest, notebooks)
     runs-on: ubuntu-latest
@@ -181,7 +181,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: backend/package-lock.json
-      - name: Install the backend (the scoring bridge runs the real scoring code)
+      - name: Install the backend (only the parity tests against the JavaScript still call node; no notebook does)
         run: npm ci
         working-directory: backend
       - uses: actions/setup-python@v5

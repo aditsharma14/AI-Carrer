@@ -227,3 +227,69 @@ def masked_equal_share(resumes, variants, mask):
         same = mask(v.text) == mask(text_of[v.resume_id])
         out.setdefault(v.family, []).append(same)
     return {k: float(np.mean(v)) for k, v in out.items()}
+
+
+FAMILIES = ("gender", "age", "institution", "city")
+
+
+def analyse_modes(scores_by_mode, variants, n_boot=10_000, n_perm=20_000):
+    """The whole fairness analysis for scores gathered in one or more modes ('before' = masking off, 'after' = masking on).
+
+    Returns (rows_by_mode, control_rows, spread): per mode the gap rows of `summarise` for both score kinds, the paired
+    comparison of each family with the control (Holm-adjusted over the families within a mode and kind), and the standard deviation
+    of the original resumes' scores per (mode, kind).
+    """
+    rows_by_mode, control_rows, spread = {}, [], {}
+    for mode, scores in scores_by_mode.items():
+        rows = []
+        for kind in ("semantic", "pairwise"):
+            original, variant_scores = regroup(scores, kind)
+            per_resume, pair_gaps = resume_gaps(variants, original, variant_scores)
+            spread[(mode, kind)] = float(np.std([s for by_job in original.values() for s in by_job.values()]))
+            rows.extend({"mode": mode, "kind": kind, **row} for row in summarise(per_resume, pair_gaps, n_boot=n_boot, n_perm=n_perm))
+            for family in FAMILIES:
+                vc = versus_control(per_resume, family, n_boot=n_boot, n_perm=n_perm)
+                if vc:
+                    control_rows.append({"mode": mode, "kind": kind, **vc})
+        rows_by_mode[mode] = rows
+    for mode, kind in {(r["mode"], r["kind"]) for r in control_rows}:
+        group = [r for r in control_rows if r["mode"] == mode and r["kind"] == kind]
+        for r, adjusted in zip(group, holm_adjust([g["p"] for g in group]), strict=True):
+            r["p_holm"] = adjusted
+    return rows_by_mode, control_rows, spread
+
+
+def check_against_reference(rows_by_mode, shares, reference):
+    """Compare a recomputed before/after table with the published one. Returns the list of mismatches (empty means it reproduces).
+
+    Gaps, intervals, p-values and shares must agree within the reference's stated tolerance (the table prints rounded values);
+    the number of resumes and the largest gap must agree exactly.
+    """
+    tol = reference["tolerance"]
+    problems = []
+    for mode in ("before", "after"):
+        mine = {(r["kind"], r["family"]): r for r in rows_by_mode[mode]}
+        want = {(r["kind"], r["family"]): r for r in reference[mode]}
+        if set(mine) != set(want):
+            problems.append(f"{mode}: rows differ: {sorted(set(mine) ^ set(want))}")
+            continue
+        for key, ref in want.items():
+            row = mine[key]
+            where = f"{mode} {key[0]} {key[1]}"
+            if row["n_resumes"] != ref["n_resumes"]:
+                problems.append(f"{where}: resumes {row['n_resumes']} != {ref['n_resumes']}")
+            if row["max_abs_gap"] != ref["max_abs_gap"]:
+                problems.append(f"{where}: largest gap {row['max_abs_gap']} != {ref['max_abs_gap']}")
+            for field in ("mean_gap", "ci_low", "ci_high"):
+                if abs(row[field] - ref[field]) > tol["gap_points"]:
+                    problems.append(f"{where}: {field} {row[field]:.3f} vs {ref[field]:.3f}")
+            if abs(row["share_changed"] - ref["share_changed"]) > tol["share"]:
+                problems.append(f"{where}: pairs changed {row['share_changed']:.3f} vs {ref['share_changed']:.3f}")
+            if (row["p_holm"] is None) != (ref["p_holm"] is None) or (
+                ref["p_holm"] is not None and abs(row["p_holm"] - ref["p_holm"]) > tol["p_holm"]
+            ):
+                problems.append(f"{where}: Holm p {row['p_holm']} vs {ref['p_holm']}")
+    for family, share in reference["masked_text_identical"].items():
+        if abs(shares.get(family, -1) - share) > tol["share"]:
+            problems.append(f"masked text identical, {family}: {shares.get(family)} vs {share}")
+    return problems
