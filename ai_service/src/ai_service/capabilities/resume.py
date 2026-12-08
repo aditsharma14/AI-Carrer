@@ -5,12 +5,14 @@ backend/src/ai/services/resumeParser.service.js (the file extraction stays in No
 2. the resumeParser.v2 prompt tells the model what attacks look like;
 3. ``ground_skills`` drops any returned skill the text does not support.
 
+`build_prompt` is the product's prompt unless the evaluation lab passes an archived version for an A/B.
 Returns what the product stores plus a ``security`` report for flagging. The stub's keyword heuristic is not here: a chain that reaches the
 stub is finished by Node."""
 
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from importlib import resources
 from typing import Any
@@ -35,11 +37,16 @@ class Structured:
     security: dict[str, Any] | None = None
 
 
-def structure_resume(chain: LlmChain, raw_text: str, names: list[str]) -> Structured:
+def structure_resume(
+    chain: LlmChain,
+    raw_text: str,
+    names: list[str],
+    build_prompt: Callable[[str], list[dict[str, str]]] = build_resume_parser_prompt,
+) -> Structured:
     guarded = redact_injection(raw_text)
     result = chain.complete(
         chain=names,
-        messages=build_resume_parser_prompt(guarded.text),
+        messages=build_prompt(guarded.text),
         schema=resume_schema(),
         structured=True,
         tools=[],
