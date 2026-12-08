@@ -1,6 +1,7 @@
 const analyticsRepository = require('./analytics.repository');
 const jobRepository = require('../jobs/job.repository');
 const applicationRepository = require('../jobs/application.repository');
+const { singleFlight } = require('../../lib/singleFlight');
 
 // How long a precomputed OrgStats doc is trusted before a read triggers a
 // live recompute — the "dashboards read a small aggregate" steady state from
@@ -70,14 +71,18 @@ async function computeOrgStats(orgId) {
   };
 }
 
-async function getOrComputeStats(orgId) {
-  const cached = await analyticsRepository.findByOrg(orgId);
-  const isStale = !cached || Date.now() - cached.computedAt.getTime() > STALE_AFTER_MS;
+// Single-flight per organization (PERF-01): when the stored stats are stale, concurrent requests used to each load every application
+// and recompute. Now the first one computes and the rest wait for its result.
+function getOrComputeStats(orgId) {
+  return singleFlight(`org-stats:${orgId}`, async () => {
+    const cached = await analyticsRepository.findByOrg(orgId);
+    const isStale = !cached || Date.now() - cached.computedAt.getTime() > STALE_AFTER_MS;
 
-  if (!isStale) return cached;
+    if (!isStale) return cached;
 
-  const stats = await computeOrgStats(orgId);
-  return analyticsRepository.upsert(orgId, stats);
+    const stats = await computeOrgStats(orgId);
+    return analyticsRepository.upsert(orgId, stats);
+  });
 }
 
 async function getOverview(orgId) {
