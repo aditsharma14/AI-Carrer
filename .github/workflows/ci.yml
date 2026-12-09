@@ -59,7 +59,7 @@ jobs:
   integration:
     name: Integration tests (real MongoDB and Redis)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: backend
@@ -68,6 +68,8 @@ jobs:
       INTEGRATION_MONGODB_URI: mongodb://localhost:27017/ai_career_integration?directConnection=true
       REDIS_HOST: localhost
       REDIS_PORT: 6379
+      # test/integration/concurrency.test.js repeats each race this many times (locally 5).
+      CONCURRENCY_REPEAT: 50
     services:
       redis:
         image: redis:7-alpine
