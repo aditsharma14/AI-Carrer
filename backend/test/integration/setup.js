@@ -18,6 +18,8 @@ process.env.JWT_REFRESH_SECRET = 'integration-refresh-secret';
 // The auth limiter allows 20 attempts per 15 minutes; a test file legitimately signs in
 // more often than that. The limiter itself is tested with its own options (rateLimit tests).
 process.env.RATE_LIMIT_AUTH_MAX = '100000';
+// Every test talks from 127.0.0.1, so the per-IP ceiling (600 a minute) is reached by the 50x concurrency test.
+process.env.RATE_LIMIT_IP_MAX = '100000';
 process.env.AI_PROVIDER = 'stub';
 process.env.EMBEDDING_PROVIDER = 'stub';
 // 'dev': nothing is sent, and a test can read the whole message (the reset link) from the in-memory outbox.
