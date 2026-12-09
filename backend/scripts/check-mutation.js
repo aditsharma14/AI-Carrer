@@ -14,7 +14,7 @@ const scoreOf = (mutants) => {
 const scores = {};
 for (const file of process.argv.slice(2)) {
   const report = JSON.parse(fs.readFileSync(file, 'utf8'));
-  for (const [name, data] of Object.entries(report.files)) scores[name.replace(/\/g, '/')] = scoreOf(data.mutants);
+  for (const [name, data] of Object.entries(report.files)) scores[name.split(path.sep).join('/')] = scoreOf(data.mutants);
 }
 let failed = 0;
 for (const [name, min] of Object.entries(thresholds.files)) {

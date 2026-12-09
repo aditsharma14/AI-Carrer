@@ -9,7 +9,9 @@
 | 5 real-model slot | done as a slot: eval:real (skips cleanly, verified), pytest -m real (skips, verified), AI_LAB_RESULTS section 8 NOT EXECUTED (in render.py so regeneration keeps it); no real run | 615153c / 3887af9 / e5dbc7b | https://github.com/aditsharma14/AI-Carrer/actions/runs/48323411708 (green; the run on 3887af9 was red from a pre-existing flaky leak-check test, fixed forward in e5dbc7b) |
 | 6 fairness and drift | done: gate pre-existed (test_fairness, runs in CI), drift.py + 4 tests added, R-37 residual recorded; no real model pair compared | 615153c / 3887af9 / e5dbc7b | https://github.com/aditsharma14/AI-Carrer/actions/runs/48323411708 (green; the run on 3887af9 was red from a pre-existing flaky leak-check test, fixed forward in e5dbc7b) |
 | 7 mutation testing | partial: Stryker configured, run on Linux CI (run 48334409511): 60.45% overall, break=55; survivors NOT killed (117 survived, 76 uncovered; auth.middleware 4.35%); mongo claim not mutated; docs/MUTATION_TESTING.md | pending | https://github.com/aditsharma14/AI-Carrer/actions/runs/48334409511 (mutation workflow) |
-| 8-23 | todo (not started; run stopped for scale) | - | - |
+| 8 concurrency | CI pending: integration/concurrency.test.js (approval claim, job claim, same-email signup, refresh race, double delete), CONCURRENCY_REPEAT=50; first CI run passed signup/claim/refresh 50x and failed delete reps only on the per-IP rate limit (harness), fixed in setup.js | pending | pending |
+| 9 chaos | tests written (chaos.test.js, chaosDelivery.test.js, docs/CHAOS.md); known gap: hung AI service waits 135 s; mongo txn abort not injected | pending | pending |
+| 10-23 | todo (not started; run stopped for scale) | - | - |
 
 needs-owner: real-model keys (Groq/HF) for any real-model number.
 
