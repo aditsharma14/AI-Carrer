@@ -4,6 +4,7 @@ const { getProvider, getEmbeddingProvider } = require('./providers');
 const { getSchema, isStructured } = require('../schemas');
 const { CircuitBreaker } = require('./circuitBreaker');
 const { AiProviderError } = require('./providers/errors');
+const ledger = require('./ledger');
 const { estimateCostUsd } = require('./pricing');
 const metrics = require('../../lib/metrics');
 const { getClient, AiServiceError } = require('../serviceClient');
@@ -105,6 +106,7 @@ async function completeWith(name, { promptVersion, messages, mock, tools, agent,
     stats.errors += 1;
     if (err.code === 'bad_output') stats.outputErrors += 1;
     metrics.observeAiCall({ provider: name, outcome: 'error', latencyMs: Date.now() - start });
+    ledger.record({ provider: name, model: name === 'stub' ? undefined : env.ai.modelFor(name), outcome: 'error', latencyMs: Date.now() - start, promptVersion });
     throw err;
   }
 
@@ -114,6 +116,7 @@ async function completeWith(name, { promptVersion, messages, mock, tools, agent,
   stats.latenciesMs.push(Date.now() - start);
   if (result.attempts > 1) stats.repaired += 1;
 
+  ledger.record({ provider: name, model: name === 'stub' ? undefined : env.ai.modelFor(name), outcome: 'success', tokensIn: result.tokensIn, tokensOut: result.tokensOut, latencyMs: Date.now() - start, promptVersion });
   logger.info('ai.complete', {
     provider: name,
     model: name === 'stub' ? undefined : env.ai.modelFor(name),
