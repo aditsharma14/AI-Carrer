@@ -140,3 +140,27 @@ Not done: it needs a secret only the repository owner can add.
 baseline. **The stub's vectors carry no meaning**, so its embeddings and hybrid rows are not a quality signal: that gate protects the
 plumbing (chunking, BM25, fusion, the metrics code) and the lexical methods, and the check's output says so. Semantic quality is only
 ever measured by a run on a real model, like the one above.
+
+## RAG eval suite (task 1, stub embedder)
+
+Produced by `npm run eval:rag` (backend/eval/rag-eval.js, suite backend/eval/suites/ragEval.js), result file `docs/measurements/rag-eval-2026-12-09-stub.json`. 110 synthetic queries over 73 resumes; a resume is relevant when its gold skills cover every queried skill. Seeded; 95% percentile bootstrap over queries (2000 resamples).
+**Dense and hybrid rows use the stub embedder and are NOT evidence of retrieval quality.** Not measured here: any real embedding model, a cross-encoder reranker (the reranker is a term-coverage baseline), non-synthetic queries.
+
+| variant | MRR | nDCG@10 | recall@10 |
+|---|---|---|---|
+| bm25 | 0.890 [0.839, 0.934] | 0.837 [0.795, 0.877] | 0.908 [0.869, 0.941] |
+| dense | 0.260 [0.198, 0.328] | 0.140 [0.108, 0.174] | 0.161 [0.128, 0.197] |
+| hybrid | 0.604 [0.534, 0.672] | 0.490 [0.448, 0.533] | 0.631 [0.578, 0.685] |
+| hybrid+rerank | 0.833 [0.776, 0.887] | 0.769 [0.722, 0.814] | 0.846 [0.800, 0.889] |
+| bm25@400 | 0.870 [0.820, 0.917] | 0.810 [0.764, 0.851] | 0.880 [0.837, 0.919] |
+| bm25@1600 | 0.890 [0.839, 0.934] | 0.835 [0.792, 0.875] | 0.901 [0.863, 0.935] |
+
+Paired difference in nDCG@10 against bm25@800; adopted only when the interval excludes zero:
+
+| variant | delta | 95% interval | verdict |
+|---|---|---|---|
+| dense | -0.698 | [-0.749, -0.643] | worse |
+| hybrid | -0.347 | [-0.395, -0.300] | worse |
+| hybrid+rerank | -0.068 | [-0.106, -0.029] | worse |
+| bm25@400 | -0.027 | [-0.043, -0.014] | worse |
+| bm25@1600 | -0.002 | [-0.006, 0.001] | not shown |

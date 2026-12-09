@@ -47,20 +47,20 @@ function chunkConversation(messages) {
 const MAX_CHUNK_CHARS = 800;
 const PARAGRAPH_BREAK = /(?:\r?\n){2,}/;
 
-function chunkText(text, type = 'text') {
+function chunkText(text, type = 'text', maxChars = MAX_CHUNK_CHARS) {
   const chunks = [];
   let current = '';
   for (const paragraph of String(text || '').split(PARAGRAPH_BREAK)) {
     const trimmed = paragraph.trim();
     if (!trimmed) continue;
-    if (current && current.length + trimmed.length + 1 > MAX_CHUNK_CHARS) {
+    if (current && current.length + trimmed.length + 1 > maxChars) {
       chunks.push({ type, text: current });
       current = '';
     }
     current = current ? `${current}\n${trimmed}` : trimmed;
-    while (current.length > MAX_CHUNK_CHARS * 2) {
-      chunks.push({ type, text: current.slice(0, MAX_CHUNK_CHARS) });
-      current = current.slice(MAX_CHUNK_CHARS);
+    while (current.length > maxChars * 2) {
+      chunks.push({ type, text: current.slice(0, maxChars) });
+      current = current.slice(maxChars);
     }
   }
   if (current) chunks.push({ type, text: current });

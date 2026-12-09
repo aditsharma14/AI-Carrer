@@ -44,6 +44,7 @@ jobs:
       # AI quality gate on the deterministic stub: fails if a code change moves
       # any parsing or ranking score from the committed baseline.
       - run: npm run eval:check
+      - run: npm run eval:rag -- eval/results/rag-ci.json
       # Fail on known-vulnerable production dependencies of the API.
       - run: npm audit --omit=dev --audit-level=high
 

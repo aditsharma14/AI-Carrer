@@ -36,6 +36,7 @@
     "test:integration:redis-down": "vitest run --config vitest.integration.redisdown.config.mjs",
     "eval:data": "node eval/generate-dataset.js",
     "eval": "node eval/run.js",
+    "eval:rag": "node eval/rag-eval.js",
     "eval:check": "node eval/run.js --provider stub --embedding stub --check",
     "check:deployment": "node scripts/check-deployment.js",
     "lint": "eslint ."
