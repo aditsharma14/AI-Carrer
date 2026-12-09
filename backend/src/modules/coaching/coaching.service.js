@@ -2,7 +2,17 @@ const coachingRepository = require('./coaching.repository');
 const resumeRepository = require('../resumes/resume.repository');
 const ApiError = require('../../lib/ApiError');
 const careerCoachAgent = require('../../ai/agents/careerCoachAgent');
+const aiClient = require('../../ai/client/aiClient');
+const metrics = require('../../lib/metrics');
+const { createSemanticCache } = require('../../ai/cache/semanticCache');
 const skillGapAnalyzerService = require('../../ai/services/skillGapAnalyzer.service');
+
+// Semantic cache for the coach (task 4). Scope = tenant + user, so a hit never crosses tenants or users. Only a turn that
+// answered directly is stored: a paused run (awaiting approval) is never cached, and a cached reply is only reused for a
+// first-turn-in-session-style question when the history is empty, because a reply depends on the conversation so far.
+// Threshold 0.98: with the stub embedder only (near-)identical text hits; with a real model, paraphrases do.
+const coachCache = createSemanticCache({ embed: (t) => aiClient.embed(t, { inputType: 'query' }), threshold: 0.98 });
+const cacheScope = (orgId, userId) => `${orgId}:${userId}`;
 
 async function createSession(orgId, userId) {
   const session = await coachingRepository.createSession(orgId, userId);
@@ -25,6 +35,20 @@ async function sendMessage(orgId, userId, sessionId, message) {
   await coachingRepository.appendMessage(orgId, sessionId, { role: 'user', text: message });
 
   const history = session.messages.map((m) => ({ role: m.role, text: m.text }));
+  const cacheable = history.length === 0;
+  let lookup = null;
+  if (cacheable) {
+    try {
+      lookup = await coachCache.get(cacheScope(orgId, userId), message);
+    } catch {
+      lookup = null; // the cache only saves money; it is never the reason a turn fails
+    }
+    if (lookup) metrics.observeSemanticCache({ feature: 'coach', hit: lookup.hit });
+    if (lookup?.hit) {
+      const updated = await coachingRepository.appendMessage(orgId, sessionId, { role: 'assistant', text: lookup.value });
+      return { message: lookup.value, sessionId: String(updated._id), cached: true };
+    }
+  }
   const run = await careerCoachAgent.converseDetailed({ orgId, userId, message, history, sessionId });
   const pending = run.status === 'awaiting_approval' ? run.pending : null;
   // A paused run has no reply yet: the assistant says what it is asking permission for, and the client shows approve and reject
@@ -32,6 +56,7 @@ async function sendMessage(orgId, userId, sessionId, message) {
   const reply = pending ? `I can do this for you, if you approve: ${pending.description}` : run.reply;
 
   const updated = await coachingRepository.appendMessage(orgId, sessionId, { role: 'assistant', text: reply });
+  if (cacheable && !pending && run.reply && !run.degraded && lookup?.vector) await coachCache.set(cacheScope(orgId, userId), message, reply, lookup.vector).catch(() => {});
   return {
     message: reply,
     sessionId: String(updated._id),
@@ -57,4 +82,18 @@ async function getLatestSkillGap(orgId, userId) {
   return { targetRole: report.targetRole, gaps: report.gaps, strengths: report.strengths, explanation: report.explanation };
 }
 
-module.exports = { createSession, listSessions, sendMessage, requestSkillGap, getLatestSkillGap };
+// Server-sent events (task 4). The reply is produced by the same turn as sendMessage (providers here do not stream tokens), then
+// delivered in word-sized events. WHAT CANCEL STOPS: delivery of the remaining events, and the turn itself when the client is
+// already gone before it starts (no model call is made). A model call already in flight cannot be recalled.
+async function* streamMessage(orgId, userId, sessionId, message, signal) {
+  if (signal.aborted) return;
+  const result = await sendMessage(orgId, userId, sessionId, message);
+  for (const word of String(result.message).split(/(\s+)/)) {
+    if (signal.aborted) return;
+    if (word) yield word;
+  }
+}
+
+const cacheStats = () => ({ ...coachCache.stats(), hitRate: coachCache.hitRate() });
+
+module.exports = { createSession, listSessions, sendMessage, streamMessage, cacheStats, requestSkillGap, getLatestSkillGap };

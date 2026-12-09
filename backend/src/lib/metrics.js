@@ -137,6 +137,14 @@ const retrievalDegraded = new client.Counter({
   ...reg,
 });
 
+const semanticCache = new client.Counter({
+  name: 'ai_semantic_cache_total',
+  help: 'Semantic cache lookups by feature and result (hit or miss); hit rate = hit / (hit + miss)',
+  labelNames: ['feature', 'result'],
+  ...reg,
+});
+const observeSemanticCache = ({ feature, hit }) => semanticCache.inc({ feature, result: hit ? 'hit' : 'miss' });
+
 function observeEmbedding({ provider, inputType = 'unspecified', outcome, texts = 1 }) {
   embeddingCalls.inc({ provider, input_type: inputType, outcome });
   if (outcome === 'success') embeddingTexts.inc({ provider, input_type: inputType }, texts);
@@ -280,5 +288,5 @@ async function metricsHandler(req, res) {
 module.exports = {
   registry, httpMetrics, metricsHandler, observeAiCall, observeFallback, registerQueueDepth,
   observeEmbedding, observeVectorSearch, observeRetrievalDegraded, observeAiService, observeAiServiceDegraded,
-  observeAgentRun, observeAgentTool,
+  observeAgentRun, observeAgentTool, observeSemanticCache,
 };

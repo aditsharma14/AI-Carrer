@@ -39,5 +39,13 @@ router.post(
   validate(sendMessageSchema),
   asyncHandler(coachingController.sendMessage)
 );
+router.post(
+  '/coaching/sessions/:sessionId/messages/stream',
+  authenticate,
+  resolveTenant(), selfScope("the caller's own coaching data; scoped to the caller in the service"),
+  rateLimitTier('aiHeavy'),
+  validate(sendMessageSchema),
+  asyncHandler(coachingController.streamMessage)
+);
 
 module.exports = router;

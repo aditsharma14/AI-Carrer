@@ -15,6 +15,12 @@ async function sendMessage(req, res) {
   res.status(200).json(result);
 }
 
+async function streamMessage(req, res) {
+  const { pipeSse } = require('../../ai/client/sseStream');
+  const { tenant, user, params, body } = req;
+  await pipeSse(res, (signal) => coachingService.streamMessage(tenant.id, user.id, params.sessionId, body.message, signal));
+}
+
 async function getSkillGap(req, res) {
   const result = await coachingService.requestSkillGap(req.tenant.id, req.user.id, req.query.targetRole);
   res.status(200).json(result);
@@ -25,4 +31,4 @@ async function getLatestSkillGap(req, res) {
   res.status(200).json(result);
 }
 
-module.exports = { createSession, listSessions, sendMessage, getSkillGap, getLatestSkillGap };
+module.exports = { createSession, listSessions, sendMessage, streamMessage, getSkillGap, getLatestSkillGap };
