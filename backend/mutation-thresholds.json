@@ -1,4 +1,5 @@
 {
-  "note": "Per-file minimum mutation score (percent) = achieved score minus a margin. Raised only after a run proves a higher score. Checked by scripts/check-mutation.js.",
-  "files": {}
+  "note": "Per-file minimum mutation score (percent) = achieved score minus a margin. Raised only after a run proves a higher score. Checked by scripts/check-mutation.js <group>.",
+  "unit": {},
+  "claims": {}
 }

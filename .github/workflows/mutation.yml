@@ -5,6 +5,8 @@ name: Mutation testing (manual)
 # backend/stryker.config.json thresholds.break at the achieved score minus a small margin.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 2 * * *' # nightly, 02:17 UTC
 
 permissions:
   contents: read
@@ -31,3 +33,52 @@ jobs:
           name: mutation-report
           path: backend/reports/mutation
           retention-days: 30
+      # Per-file floors (backend/mutation-thresholds.json), not one global number.
+      - run: node scripts/check-mutation.js unit reports/mutation/mutation.json
+
+  # The Mongo-backed compare-and-set repositories (agent approval claim, job claim), mutated against a real database with
+  # the concurrency tests. A separate job because it needs MongoDB (a replica set) and Redis.
+  mutation-claims:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      INTEGRATION_MONGODB_URI: mongodb://localhost:27017/ai_career_integration?directConnection=true
+      REDIS_HOST: localhost
+      REDIS_PORT: 6379
+      CONCURRENCY_REPEAT: 2
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Start MongoDB 7 as a single-node replica set
+        working-directory: .
+        run: |
+          docker run -d --name mongo -p 27017:27017 mongo:7 --replSet rs0 --bind_ip_all
+          for i in $(seq 1 30); do docker exec mongo mongosh --quiet --eval "db.adminCommand('ping').ok" | grep -q 1 && break; sleep 2; done
+          docker exec mongo mongosh --quiet --eval "rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'localhost:27017'}]})"
+          for i in $(seq 1 30); do docker exec mongo mongosh --quiet --eval "db.hello().isWritablePrimary" | grep -q true && break; sleep 2; done
+      - run: npm ci
+      - run: npx stryker run --configFile stryker.integration.config.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutation-report-claims
+          path: backend/reports/mutation-integration
+          retention-days: 30
+      - run: node scripts/check-mutation.js claims reports/mutation-integration/mutation.json
