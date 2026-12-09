@@ -80,7 +80,9 @@ describe('what each agent sends the service', () => {
     expect(body.agent).toBe(name);
     expect(body.input).toEqual(expected);
     expect(validate(REQUEST_SCHEMA, body)).toEqual([]);
-    const text = JSON.stringify(body);
+    // runId and callbackToken are random/opaque strings; a two-character leak marker such as 'q1' occurs in them by chance (a flake seen in CI), so they are not scanned.
+    const { runId: _runId, callbackToken: _token, ...scanned } = body;
+    const text = JSON.stringify(scanned);
     for (const leak of ['asha.private', '555-0100', 'org-C', 'user-C', 'internal note', 'rep-1', 'q1', 'a1', 'org-1', 'user-1', 'res-9']) expect(text).not.toContain(leak);
   });
 
