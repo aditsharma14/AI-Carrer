@@ -13,7 +13,8 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["onnx: needs the real ONNX model (downloads it); runs only with AI_SERVICE_TEST_ONNX=1, never in the default CI job"]
+addopts = "-m 'not real'"
+markers = ["real: needs a real model key in the environment (GROQ_API_KEY or HF_TOKEN); deselected by default, run with -m real", "onnx: needs the real ONNX model (downloads it); runs only with AI_SERVICE_TEST_ONNX=1, never in the default CI job"]
 
 [tool.ruff]
 line-length = 140

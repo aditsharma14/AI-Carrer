@@ -480,11 +480,24 @@ SECTIONS = [
 ]
 
 
+REAL_MODEL_SECTION = """## 8. Real-model results: NOT EXECUTED
+
+No real model was run for any figure in this report. The slot exists and skips cleanly without keys:
+
+- `npm run eval:real` (in `backend/`) reads `GROQ_API_KEY` / `HF_TOKEN` / `OLLAMA_BASE_URL` from the environment and runs the parse and retrieval evals and the RAG eval, writing a dated JSON to `backend/eval/results/real/`.
+- `pytest -m real` (in `ai_service/`) parses synthetic resumes through the production `structure_resume` and writes `ai_service/out/real/parse-<date>-<provider>.json`.
+- The agent eval is scripted (no model), so it has no real-model run; a real model's tool choice is **unmeasured**.
+
+Status: **NOT EXECUTED**. Every number above comes from the stub or from the single earlier local Ollama run.
+"""
+
+
 def render():
     parts = [HEADER]
     for name, fn in SECTIONS:
         if (OUT / f"{name}.json").exists():
             parts.append(fn(load_result(name)))
+    parts.append(REAL_MODEL_SECTION)
     return "\n".join(parts)
 
 
