@@ -9,10 +9,10 @@
 | 5 real-model slot | done as a slot: eval:real (skips cleanly, verified), pytest -m real (skips, verified), AI_LAB_RESULTS section 8 NOT EXECUTED (in render.py so regeneration keeps it); no real run | 615153c / 3887af9 / e5dbc7b | https://github.com/aditsharma14/AI-Carrer/actions/runs/48323411708 (green; the run on 3887af9 was red from a pre-existing flaky leak-check test, fixed forward in e5dbc7b) |
 | 6 fairness and drift | done: gate pre-existed (test_fairness, runs in CI), drift.py + 4 tests added, R-37 residual recorded; no real model pair compared | 615153c / 3887af9 / e5dbc7b | https://github.com/aditsharma14/AI-Carrer/actions/runs/48323411708 (green; the run on 3887af9 was red from a pre-existing flaky leak-check test, fixed forward in e5dbc7b) |
 | 7 mutation testing | done with limits: nightly + manual Linux run, per-file floors enforced (unit 81.63% overall; auth 97.83, rbac 96.40, rateLimit 79.07), real-DB job mutates the claim repositories (covered score 88.89/87.50, whole-file 27.59/25.45); 73+3 survivors left; docs/MUTATION_TESTING.md | pending | https://github.com/aditsharma14/AI-Carrer/actions/runs/48408915213 |
-| 8 concurrency | CI pending: integration/concurrency.test.js (approval claim, job claim, same-email signup, refresh race, double delete), CONCURRENCY_REPEAT=50; first CI run passed signup/claim/refresh 50x and failed delete reps only on the per-IP rate limit (harness), fixed in setup.js | pending | pending |
-| 9 chaos | tests written (chaos.test.js, chaosDelivery.test.js, docs/CHAOS.md); known gap: hung AI service waits 135 s; mongo txn abort not injected | pending | pending |
+| 8 concurrency | done: integration/concurrency.test.js, 5 races x 50 in each of the 3 integration passes (CONCURRENCY_REPEAT=50): approval claim, job claim (incl. lapsed lease), same-email signup (no orphans), refresh race, double delete; one fix to the harness (per-IP limit) | in run | https://github.com/aditsharma14/AI-Carrer/actions/runs/48403593244 |
+| 9 chaos | done: chaos.test.js (real misbehaving HTTP service: 5xx, malformed, contract-breaking, dropped, down, breaker open/recover, slow), chaosDelivery.test.js (worker crash+retry, duplicate delivery, duplicate approval), docs/CHAOS.md matrix; KNOWN GAP: a hung AI service is waited on ~135 s (it.todo); mongo txn abort not injected | see CI | https://github.com/aditsharma14/AI-Carrer/actions/runs/48403593244 |
 | 10-23 | todo (not started; run stopped for scale) | - | - |
 
 needs-owner: real-model keys (Groq/HF) for any real-model number.
 
-next: task 8 (task 7 survivors: add auth/runToken/rbac unit tests, re-run mutation.yml, raise break)
+next: task 10 (differential test JS vs Python, 500 inputs, plus contract tests); then 11-23
