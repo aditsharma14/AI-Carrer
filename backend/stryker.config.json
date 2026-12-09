@@ -11,6 +11,7 @@
     "src/ai/agentCallback/runToken.js",
     "src/ai/rag/fusion.js"
   ],
+  "inPlace": true,
   "reporters": ["clear-text", "json"],
   "jsonReporter": { "fileName": "reports/mutation/mutation.json" },
   "coverageAnalysis": "perTest",
