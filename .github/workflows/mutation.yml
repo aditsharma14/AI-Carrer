@@ -74,7 +74,7 @@ jobs:
           docker exec mongo mongosh --quiet --eval "rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'localhost:27017'}]})"
           for i in $(seq 1 30); do docker exec mongo mongosh --quiet --eval "db.hello().isWritablePrimary" | grep -q true && break; sleep 2; done
       - run: npm ci
-      - run: npx stryker run --configFile stryker.integration.config.json
+      - run: npx stryker run stryker.integration.config.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

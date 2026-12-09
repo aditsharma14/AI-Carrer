@@ -1,5 +1,13 @@
 {
-  "note": "Per-file minimum mutation score (percent) = achieved score minus a margin. Raised only after a run proves a higher score. Checked by scripts/check-mutation.js <group>.",
-  "unit": {},
+  "note": "Per-file minimum mutation score (percent) = achieved score minus about 3 points. Raised only after a run proves a higher score. Checked by scripts/check-mutation.js <group>. unit: run 48405521282 (2026-12-09). claims: not yet measured.",
+  "unit": {
+    "src/ai/rag/fusion.js": 78,
+    "src/plugins/tenantScope.plugin.js": 79,
+    "src/ai/runtime/memoryStore.js": 70,
+    "src/ai/agentCallback/runToken.js": 64,
+    "src/middleware/auth.middleware.js": 94,
+    "src/middleware/rbac.middleware.js": 93,
+    "src/middleware/rateLimit.middleware.js": 76
+  },
   "claims": {}
 }
