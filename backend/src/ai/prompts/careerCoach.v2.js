@@ -8,7 +8,7 @@ const { dataBlock, DATA_RULE } = require('./dataBlock');
 // from THIS user's own resume and conversation history.
 module.exports = function buildCareerCoachPrompt({ message, history = [], retrievedContext = [], toolResult, earlierSummary }) {
   const contextBlock = retrievedContext.length
-    ? dataBlock('context', retrievedContext.map((c) => c.text).join('\n---\n'))
+    ? dataBlock('context', retrievedContext.map((c) => (c.id ? `[c:${c.id}] ${c.text}` : c.text)).join('\n---\n'))
     : '(no relevant context retrieved for this question)';
 
   const finalUserTurn = [
