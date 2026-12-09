@@ -3,8 +3,9 @@
 | task | status | commit | CI |
 |---|---|---|---|
 | 1 RAG eval suite | done (stub; dense/hybrid not evidence) | 51a1ec6 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48285602367 |
-| 2 grounding | done (scripted judge; real-model slot not executed; 1 pinned injection gap) | pending | pending |
+| 2 grounding | done (scripted judge; real-model slot not executed; 1 pinned injection gap) | 9a61bc3 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48286830791 |
+| 3 agent eval harness | done (14 scripted tasks, 6 categories; docs/AGENT_EVAL.md; CI step in backend job) | pending | pending |
 
 needs-owner: real-model keys (Groq/HF) for any real-model number.
 
-next: task 3
+next: task 4
