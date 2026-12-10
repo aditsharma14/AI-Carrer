@@ -58,7 +58,12 @@ describe('Mongo transaction abort mid-step (resume delete)', () => {
     let attempts = 0;
     vi.spyOn(repo(), 'deleteVersionsByResume').mockImplementation(async (orgId, id, opts) => {
       attempts += 1;
-      if (attempts === 1) throw Object.assign(new Error('simulated write conflict'), { errorLabels: ['TransientTransactionError'], hasErrorLabel: (l) => l === 'TransientTransactionError' });
+      if (attempts === 1) {
+        // A real driver error carrying the label the driver's transaction helper retries on.
+        const err = new harness.mongoose.mongo.MongoServerError({ message: 'simulated write conflict', code: 112 });
+        err.addErrorLabel('TransientTransactionError');
+        throw err;
+      }
       return real.call(repo(), orgId, id, opts);
     });
     const res = await session.request('DELETE', `/resumes/${resume._id}`);
