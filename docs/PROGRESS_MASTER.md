@@ -17,8 +17,8 @@
 | 10 differential JS vs Python (500 generated inputs, 8 outputs) | done | d1383b9 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48627464626 |
 | 11 property tests + fuzzing (found: deep-nesting 500) | done | dca1ece | https://github.com/aditsharma14/AI-Carrer/actions/runs/48632034203 |
 | 12 query plans on real Mongo (11 queries) + audit index fix | partial: no migrations, benchmarks or load script (no DB or stable machine here) | 64c3fae | https://github.com/aditsharma14/AI-Carrer/actions/runs/48636272257 |
-| 12b audit actor/action explain tests + index fix; migrations; benchmarks + CI gate; local load script | CI pending | pending | pending |
-| 13 idempotency keys, outbox, Redis single-flight | todo | - | - |
+| 12b audit actor/action plans + index; migrations; benchmarks + CI gate; local load script | done (CI green) | dd330cf | https://github.com/aditsharma14/AI-Carrer/actions/runs/48640772298 |
+| 13 idempotency keys, outbox, Redis single-flight (TD-50 closed) | CI pending | 40eaeb5 | pending |
 | S1 | todo | - | - |
 | S2 | todo | - | - |
 | S3 | todo | - | - |
