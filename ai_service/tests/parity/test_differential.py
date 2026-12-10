@@ -26,21 +26,26 @@ def test_the_golden_has_500_cases_and_covers_every_outcome():
     assert any(c["masked"] != c["maskIn"] for c in CASES)
 
 
+def python_output(field: str, c: dict) -> object:
+    terms = tokenize(c["query"])
+    if field == "tokens":
+        return tokenize(c["text"])
+    if field == "coverage":
+        return coverage(terms, c["text"])
+    if field == "spans":
+        return term_spans(c["text"], terms, 5)
+    if field == "chunks":
+        return chunk_text(c["long"], "text")
+    if field == "skill":
+        return canonical_skill(c["skillIn"])
+    if field == "masked":
+        return mask_resume_text(c["maskIn"], True)
+    if field == "vector":
+        return stub.embed(c["text"])
+    return [{"id": f.id, "score": f.score, "ranks": f.ranks} for f in reciprocal_rank_fusion(c["rankings"])]
+
+
 @pytest.mark.parametrize("field", ["tokens", "coverage", "spans", "chunks", "skill", "masked", "vector", "fused"])
 def test_python_matches_javascript_on_generated_inputs(field):
-    bad: list[int] = []
-    for i, c in enumerate(CASES):
-        terms = tokenize(c["query"])
-        got = {
-            "tokens": lambda: tokenize(c["text"]),
-            "coverage": lambda: coverage(terms, c["text"]),
-            "spans": lambda: term_spans(c["text"], terms, 5),
-            "chunks": lambda: chunk_text(c["long"], "text"),
-            "skill": lambda: canonical_skill(c["skillIn"]),
-            "masked": lambda: mask_resume_text(c["maskIn"], True),
-            "vector": lambda: stub.embed(c["text"]),
-            "fused": lambda: [{"id": f.id, "score": f.score, "ranks": f.ranks} for f in reciprocal_rank_fusion(c["rankings"])],
-        }[field]()
-        if got != c[field]:
-            bad.append(i)
+    bad = [i for i, c in enumerate(CASES) if python_output(field, c) != c[field]]
     assert not bad, f"{field}: {len(bad)} of {len(CASES)} differ, first case indexes {bad[:5]}"
