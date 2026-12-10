@@ -15,8 +15,9 @@
 | C2 survivors + mongo abort | done: runToken 67.81 -> 98.63 mutation (floor 95); Mongo abort tests | see git log | https://github.com/aditsharma14/AI-Carrer/actions/runs/48619890696 |
 | C3 citation grounding wired into coach | done (CI green) | af9f450 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48623204129 |
 | 10 differential JS vs Python (500 generated inputs, 8 outputs) | done | d1383b9 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48627464626 |
-| 11-23, S1-S10, R1-R8 | todo (not started; run stopped for scale) | - | - |
+| 11 property tests + fuzzing (found: deep-nesting 500) | done | dca1ece | https://github.com/aditsharma14/AI-Carrer/actions/runs/48632034203 |
+| 12-23, S1-S10, R1-R8 | todo (not started; run stopped for scale) | - | - |
 
 needs-owner: real-model keys (Groq/HF) for any real-model number.
 
-next: task 11 (property-based tests and fuzzing), then 12...
+next: task 12 (explain()/index tests, migrations, benchmarks, load script, docs/PERFORMANCE.md), then 13...
