@@ -18,13 +18,13 @@
 | 11 property tests + fuzzing (found: deep-nesting 500) | done | dca1ece | https://github.com/aditsharma14/AI-Carrer/actions/runs/48632034203 |
 | 12 query plans on real Mongo (11 queries) + audit index fix | partial: no migrations, benchmarks or load script (no DB or stable machine here) | 64c3fae | https://github.com/aditsharma14/AI-Carrer/actions/runs/48636272257 |
 | 12b audit actor/action plans + index; migrations; benchmarks + CI gate; local load script | done (CI green) | dd330cf | https://github.com/aditsharma14/AI-Carrer/actions/runs/48640772298 |
-| 13 idempotency keys, outbox, Redis single-flight (TD-50 closed) | CI pending | 40eaeb5 | pending |
-| S1 noisy-neighbour quotas (org window quota + bulkhead on 11 AI routes) | CI pending | pending | pending |
-| S2 capacity model (generated from config, drift-tested; latencies ASSUMED) | CI pending | pending | pending |
-| S3 cost model (prompt sizes measured from real builders; outputs and prices ASSUMED/ILLUSTRATIVE) | CI pending | pending | pending |
-| S4 API evolution policy, deprecation middleware + metric, API-surface gate (63 routes), feature flags (2 coach kill switches) | CI pending | pending | pending |
-| S5 data lifecycle catalog (24 models, schema TTLs cross-checked, generated doc; 2 retention gaps flagged for owner) | CI pending | pending | pending |
-| S6 resilience library (timeout, jittered retry, bulkhead, composed with the breaker); adopted in SMTP send | CI pending | pending | pending |
+| 13 idempotency keys, outbox, Redis single-flight (TD-50 closed) | done (first CI run caught IdempotencyKey missing from the account-data inventory; fixed forward in 24b074a; all 7 jobs green) | 40eaeb5 + 24b074a | https://github.com/aditsharma14/AI-Carrer/actions/runs/48645902049 |
+| S1 noisy-neighbour quotas (org window quota + bulkhead on 11 AI routes) | done (org window quota + in-flight bulkhead on 11 AI routes; defaults are placeholders with no traffic data) | 4f525cd | https://github.com/aditsharma14/AI-Carrer/actions/runs/48648728701 |
+| S2 capacity model (generated from config, drift-tested; latencies ASSUMED) | done (generated from config, drift-tested; latencies ASSUMED) | 36b535b | https://github.com/aditsharma14/AI-Carrer/actions/runs/48648728701 |
+| S3 cost model (prompt sizes measured from real builders; outputs and prices ASSUMED/ILLUSTRATIVE) | done (input tokens measured from real prompt builders; outputs and prices ASSUMED/ILLUSTRATIVE) | f7b625f | https://github.com/aditsharma14/AI-Carrer/actions/runs/48651409164 |
+| S4 API evolution policy, deprecation middleware + metric, API-surface gate (63 routes), feature flags (2 coach kill switches) | done (policy, deprecation headers + metric, 63-route surface gate, 2 coach kill switches; shapes not gated) | b5a8138 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48651409164 |
+| S5 data lifecycle catalog (24 models, schema TTLs cross-checked, generated doc; 2 retention gaps flagged for owner) | done (24 models cross-checked against schema TTLs; 2 retention gaps flagged for owner) | 414f94c | https://github.com/aditsharma14/AI-Carrer/actions/runs/48654617749 |
+| S6 resilience library (timeout, jittered retry, bulkhead, composed with the breaker); adopted in SMTP send | done (adopted in SMTP send only; AI chain and Node-to-Python client not migrated) | d57f283 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48654617749 |
 | S7 | todo | - | - |
 | S8 | todo | - | - |
 | S9 | todo | - | - |
@@ -48,6 +48,6 @@
 | 22 | todo | - | - |
 | 23 | todo | - | - |
 
-needs-owner: real-model keys (Groq/HF) for any real-model number.
+needs-owner: real-model keys (Groq/HF) for any real-model number; retention limits for AuditLog and Notification (docs/DATA_LIFECYCLE.md); real traffic to replace the placeholder org quota defaults (60/min, 8 in flight).
 
-next: 12b, then 13, S1-S10, 14, R1-R8, 15-23. Checkpoint: stop after S6.
+next: S7 (game day, SIMULATED), then S8-S10, 14, R1-R8, 15-23. Checkpoint reached after S6.
