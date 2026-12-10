@@ -46,6 +46,8 @@ jobs:
       - run: npm run eval:check
       - run: npm run eval:rag -- eval/results/rag-ci.json
       - run: npm run eval:agent
+      # Coarse performance gate (4x the committed normalised baseline, or worse than linear scaling): CI-runner numbers, not production.
+      - run: npm run bench:check
       # The Python differential golden must be exactly what the JavaScript produces now (task 10).
       - run: node scripts/record-differential.js && git diff --exit-code -- ../ai_service/tests/goldens/differential.golden.json
       # Fail on known-vulnerable production dependencies of the API.

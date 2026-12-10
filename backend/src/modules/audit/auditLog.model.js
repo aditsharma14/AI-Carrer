@@ -22,8 +22,8 @@ const auditLogSchema = new Schema(
 auditLogSchema.index({ orgId: 1, createdAt: -1, _id: -1 }); // the audit page sorts by (createdAt, _id): without _id in the index Mongo sorts in memory (found by test/integration/queryPlans.test.js)
 auditLogSchema.index({ actorUserId: 1, createdAt: -1 });
 // The administrator's log filtered by actor or by action (GET /audit-log).
-auditLogSchema.index({ orgId: 1, actorUserId: 1, createdAt: -1 });
-auditLogSchema.index({ orgId: 1, action: 1, createdAt: -1 });
+auditLogSchema.index({ orgId: 1, actorUserId: 1, createdAt: -1, _id: -1 });
+auditLogSchema.index({ orgId: 1, action: 1, createdAt: -1, _id: -1 });
 
 auditLogSchema.plugin(tenantScopePlugin);
 

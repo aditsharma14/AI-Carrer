@@ -1,0 +1,11 @@
+{
+  "note": "normalised = case ms / calibration ms; written by scripts/bench.js --write; local numbers",
+  "cases": {
+    "tokenize 200 sentences x20": 0.04093,
+    "chunkText 200 paragraphs x50": 0.01074,
+    "bm25Rank 100 docs": 0.03952,
+    "rrf 4 lists x 500, x20": 0.03328,
+    "maskResumeText 60 sentences x10": 0.03369,
+    "cosine 64-d x 20000": 0.00869
+  }
+}
