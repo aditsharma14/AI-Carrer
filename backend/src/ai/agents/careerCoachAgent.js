@@ -82,14 +82,16 @@ async function converseDetailed({ orgId, userId, message, history, sessionId }) 
   }
 
   const conversationChunks = chunkConversation(window.history);
-  const retrievedContext = await retrieveTopChunks([...resumeChunks, ...conversationChunks], message);
+  // Ids are per turn (c1, c2, ...): the model may cite [c:c1], and groundReply rejects any id not in this list.
+  const retrievedContext = (await retrieveTopChunks([...resumeChunks, ...conversationChunks], message)).map((c, i) => ({ ...c, id: `c${i + 1}` }));
 
-  return runAgent({
+  const run = await runAgent({
     agent,
     input: { message, history: window.history, retrievedContext, earlierSummary: window.earlierSummary, sessionId: sessionId ? String(sessionId) : null }, // sessionId: where the decision's reply is stored
     ctx: { orgId, userId },
     options: { allowWrites: true },
   });
+  return { ...run, retrieved: retrievedContext.map((c) => ({ id: c.id, text: c.text })) };
 }
 
 async function converse(args) {

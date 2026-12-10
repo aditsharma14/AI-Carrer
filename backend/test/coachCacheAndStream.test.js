@@ -55,6 +55,23 @@ describe('coach semantic cache (wired into sendMessage)', () => {
   });
 });
 
+describe('coach citation grounding (wired into sendMessage)', () => {
+  it('keeps a reply citing a retrieved chunk', async () => {
+    converse.mockResolvedValue({ status: 'completed', reply: 'You know Go [c:c1].', degraded: false, retrieved: [{ id: 'c1', text: 'Skills: Go' }] });
+    const out = await service.sendMessage('orgA', 'u1', 's1', `grounded ${Math.random()}`);
+    expect(out.message).toBe('You know Go [c:c1].');
+  });
+
+  it('replaces a reply citing an unretrieved chunk with an abstention, and does not cache it', async () => {
+    converse.mockResolvedValue({ status: 'completed', reply: 'You led a team of 40 [c:c9].', degraded: false, retrieved: [{ id: 'c1', text: 'Skills: Go' }] });
+    const q = `fabricated ${Math.random()}`;
+    const out = await service.sendMessage('orgA', 'u1', 's1', q);
+    expect(out.message).toMatch(/don't have enough information/);
+    await service.sendMessage('orgA', 'u1', 's1', q);
+    expect(converse).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('coach SSE (route handler end to end)', () => {
   const serve = (handler) => {
     const server = http.createServer((req, res) => handler({ tenant: { id: 'orgA' }, user: { id: 'u1' }, params: { sessionId: 's1' }, body: { message: `stream ${Math.random()}` } }, res));

@@ -29,6 +29,7 @@ ${dataBlock('earlier_conversation', earlierSummary)}` : null,
       content:
         'You are a career coach. Ground every answer in the background provided — never give generic advice when ' +
         'specific resume or skill-gap data is available. Give one or two concrete next steps. ' +
+        'When you rely on a labelled background item, cite it as [c:<id>] using only ids that appear in the context. ' +
         DATA_RULE,
     },
     ...history.map((m) => ({ role: m.role, content: m.text })),
