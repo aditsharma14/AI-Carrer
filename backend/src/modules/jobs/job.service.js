@@ -1,4 +1,5 @@
 const jobRepository = require('./job.repository');
+const outboxRepository = require('../outbox/outbox.repository');
 const applicationRepository = require('./application.repository');
 const resumeRepository = require('../resumes/resume.repository');
 const ApiError = require('../../lib/ApiError');
@@ -89,6 +90,8 @@ async function applyToJob(candidateUserId, candidateOrgId, jobId) {
       { session }
     );
     await jobRepository.incrementApplicantCount(job.orgId, jobId, { session });
+    // Same transaction: the recruiter's notification cannot be lost (or sent for an application that was rolled back). The outbox relay delivers it.
+    await outboxRepository.add(job.orgId, 'application.created', { applicationId: String(created._id), jobId: String(job._id), recruiterUserId: String(job.createdBy) }, { session });
     return created;
   });
 

@@ -2,6 +2,8 @@ const analyticsRepository = require('./analytics.repository');
 const jobRepository = require('../jobs/job.repository');
 const applicationRepository = require('../jobs/application.repository');
 const { singleFlight } = require('../../lib/singleFlight');
+const { redisSingleFlight } = require('../../lib/redisSingleFlight');
+const { cacheConnection } = require('../../config/redis');
 
 // How long a precomputed OrgStats doc is trusted before a read triggers a
 // live recompute — the "dashboards read a small aggregate" steady state from
@@ -71,17 +73,23 @@ async function computeOrgStats(orgId) {
   };
 }
 
-// Single-flight per organization (PERF-01): when the stored stats are stale, concurrent requests used to each load every application
-// and recompute. Now the first one computes and the rest wait for its result.
+// Single-flight per organization (PERF-01, TD-50): when the stored stats are stale, concurrent requests used to each load every
+// application and recompute. In one process the first caller computes and the rest share its result; ACROSS instances a Redis lock
+// does the same (a follower waits, then reads the stats the leader stored). With Redis down each instance computes for itself, as before.
+const isFresh = (cached) => cached && Date.now() - cached.computedAt.getTime() <= STALE_AFTER_MS;
+
 function getOrComputeStats(orgId) {
   return singleFlight(`org-stats:${orgId}`, async () => {
     const cached = await analyticsRepository.findByOrg(orgId);
-    const isStale = !cached || Date.now() - cached.computedAt.getTime() > STALE_AFTER_MS;
+    if (isFresh(cached)) return cached;
 
-    if (!isStale) return cached;
-
-    const stats = await computeOrgStats(orgId);
-    return analyticsRepository.upsert(orgId, stats);
+    let mine = null;
+    await redisSingleFlight(cacheConnection, `org-stats:${orgId}`, async () => {
+      const again = await analyticsRepository.findByOrg(orgId); // another instance may have stored it while we waited for the lock
+      mine = isFresh(again) ? again : await analyticsRepository.upsert(orgId, await computeOrgStats(orgId));
+      return true;
+    }, { local: false });
+    return mine || (await analyticsRepository.findByOrg(orgId)) || analyticsRepository.upsert(orgId, await computeOrgStats(orgId));
   });
 }
 

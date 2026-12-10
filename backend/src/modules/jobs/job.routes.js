@@ -1,4 +1,5 @@
 const express = require('express');
+const { idempotent } = require('../../middleware/idempotency.middleware');
 const asyncHandler = require('../../lib/asyncHandler');
 const authenticate = require('../../middleware/auth.middleware');
 const resolveTenant = require('../../middleware/tenant.middleware');
@@ -21,7 +22,7 @@ const router = express.Router();
 
 // Recruiter-facing CRUD.
 router.get('/jobs', authenticate, resolveTenant(), requireRole(...RECRUITER_ROLES), validate(listJobsQuerySchema), asyncHandler(jobController.listJobs));
-router.post('/jobs', authenticate, resolveTenant(), requirePermission('job:create'), validate(createJobSchema), asyncHandler(jobController.createJob));
+router.post('/jobs', authenticate, resolveTenant(), requirePermission('job:create'), idempotent(), validate(createJobSchema), asyncHandler(jobController.createJob));
 router.get('/jobs/:jobId', authenticate, resolveTenant(), requireRole(...RECRUITER_ROLES), asyncHandler(jobController.getJob));
 router.patch('/jobs/:jobId', authenticate, resolveTenant(), requirePermission('job:edit:own'), validate(updateJobSchema), asyncHandler(jobController.updateJob));
 
@@ -39,6 +40,6 @@ router.patch(
 // Seeker-facing — applying is the one write where the acting org isn't
 // req.tenant.id (the job lives in a different org than the candidate's own).
 // See job.service.js's applyToJob() and application.model.js for why.
-router.post('/jobs/:jobId/apply', authenticate, resolveTenant(), selfScope("a seeker applying as themselves; the candidate is always the caller"), asyncHandler(jobController.applyToJob));
+router.post('/jobs/:jobId/apply', authenticate, resolveTenant(), selfScope("a seeker applying as themselves; the candidate is always the caller"), idempotent(), asyncHandler(jobController.applyToJob));
 
 module.exports = router;
