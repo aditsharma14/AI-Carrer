@@ -17,6 +17,7 @@ const OWNED = [
   ['MatchResult', 'candidateUserId'],
   ['UploadedFile', 'ownerUserId'],
   ['AiJob', 'createdBy'],
+  ['IdempotencyKey', 'userId'], // stored responses of their keyed requests (24 h)
   ['Membership', 'userId'],
   ['Session', 'userId'],
   ['AccountToken', 'userId'],

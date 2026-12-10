@@ -11,6 +11,7 @@ const auditService = require('../audit/audit.service');
 require('./accountToken.model');
 require('../agentRuns/agentRun.model');
 require('../aiJobs/aiJob.model');
+require('../idempotency/idempotencyKey.model');
 require('../audit/auditLog.model');
 require('../coaching/coachingGoal.model');
 require('../coaching/coachingSession.model');
