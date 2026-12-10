@@ -143,6 +143,13 @@ const semanticCache = new client.Counter({
   labelNames: ['feature', 'result'],
   ...reg,
 });
+const deprecatedCalls = new client.Counter({
+  name: 'api_deprecated_calls_total',
+  help: 'Calls to routes marked deprecated (middleware/deprecation.middleware.js); a route is removed only when this reaches zero',
+  labelNames: ['route'],
+  ...reg,
+});
+const observeDeprecatedCall = ({ route }) => deprecatedCalls.inc({ route });
 const observeSemanticCache = ({ feature, hit }) => semanticCache.inc({ feature, result: hit ? 'hit' : 'miss' });
 
 function observeEmbedding({ provider, inputType = 'unspecified', outcome, texts = 1 }) {
@@ -288,5 +295,5 @@ async function metricsHandler(req, res) {
 module.exports = {
   registry, httpMetrics, metricsHandler, observeAiCall, observeFallback, registerQueueDepth,
   observeEmbedding, observeVectorSearch, observeRetrievalDegraded, observeAiService, observeAiServiceDegraded,
-  observeAgentRun, observeAgentTool, observeSemanticCache,
+  observeAgentRun, observeAgentTool, observeSemanticCache, observeDeprecatedCall,
 };

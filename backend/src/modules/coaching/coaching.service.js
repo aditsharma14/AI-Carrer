@@ -4,6 +4,7 @@ const ApiError = require('../../lib/ApiError');
 const careerCoachAgent = require('../../ai/agents/careerCoachAgent');
 const aiClient = require('../../ai/client/aiClient');
 const metrics = require('../../lib/metrics');
+const flags = require('../../lib/flags');
 const { groundReply } = require('../../ai/security/citations');
 const { createSemanticCache } = require('../../ai/cache/semanticCache');
 const skillGapAnalyzerService = require('../../ai/services/skillGapAnalyzer.service');
@@ -36,7 +37,7 @@ async function sendMessage(orgId, userId, sessionId, message) {
   await coachingRepository.appendMessage(orgId, sessionId, { role: 'user', text: message });
 
   const history = session.messages.map((m) => ({ role: m.role, text: m.text }));
-  const cacheable = history.length === 0;
+  const cacheable = history.length === 0 && flags.isEnabled('coachSemanticCache', { orgId }); // kill switch: FEATURE_FLAGS
   let lookup = null;
   if (cacheable) {
     try {
@@ -55,7 +56,7 @@ async function sendMessage(orgId, userId, sessionId, message) {
   // A paused run has no reply yet: the assistant says what it is asking permission for, and the client shows approve and reject
   // (POST /agent-runs/:id/decision). Nothing has been saved at this point.
   // A reply that cites background not retrieved this turn is fabricated: it is replaced by an abstention (and never cached).
-  const grounded = pending ? null : groundReply(run.reply, run.retrieved || []);
+  const grounded = pending ? null : flags.isEnabled('coachGrounding', { orgId }) ? groundReply(run.reply, run.retrieved || []) : { reply: run.reply, abstained: false };
   const reply = pending ? `I can do this for you, if you approve: ${pending.description}` : grounded.reply;
 
   const updated = await coachingRepository.appendMessage(orgId, sessionId, { role: 'assistant', text: reply });

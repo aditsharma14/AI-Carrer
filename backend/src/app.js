@@ -44,6 +44,10 @@ app.get('/ready', async (req, res) => {
 // Ahead of body parsing so a malformed-JSON request still gets a requestId
 // on its error response, not just well-formed ones.
 app.use(requestId);
+app.use((req, res, next) => {
+  res.set('API-Version', '1'); // routes live under /api/v1; the policy for changing them is docs/API_EVOLUTION.md
+  next();
+});
 app.use(httpMetrics);
 app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'));
 

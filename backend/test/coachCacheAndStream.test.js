@@ -55,6 +55,31 @@ describe('coach semantic cache (wired into sendMessage)', () => {
   });
 });
 
+describe('feature flags on the coach (kill switches)', () => {
+  const withFlags = async (flags, fn) => {
+    process.env.FEATURE_FLAGS = JSON.stringify(flags);
+    try {
+      await fn();
+    } finally {
+      delete process.env.FEATURE_FLAGS;
+    }
+  };
+  it('coachSemanticCache off: the same first question calls the agent every time', async () => {
+    await withFlags({ coachSemanticCache: { enabled: false } }, async () => {
+      const q = `flag off ${Math.random()}`;
+      await service.sendMessage('orgA', 'u1', 's1', q);
+      await service.sendMessage('orgA', 'u1', 's1', q);
+      expect(converse).toHaveBeenCalledTimes(2);
+    });
+  });
+  it('coachGrounding off: a reply citing an unretrieved chunk is passed through unchanged', async () => {
+    converse.mockResolvedValue({ status: 'completed', reply: 'Cited [c:c9].', degraded: false, retrieved: [] });
+    await withFlags({ coachGrounding: { enabled: false } }, async () => {
+      expect((await service.sendMessage('orgA', 'u1', 's1', `grounding off ${Math.random()}`)).message).toBe('Cited [c:c9].');
+    });
+  });
+});
+
 describe('coach citation grounding (wired into sendMessage)', () => {
   it('keeps a reply citing a retrieved chunk', async () => {
     converse.mockResolvedValue({ status: 'completed', reply: 'You know Go [c:c1].', degraded: false, retrieved: [{ id: 'c1', text: 'Skills: Go' }] });

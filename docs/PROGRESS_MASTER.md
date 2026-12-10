@@ -22,7 +22,7 @@
 | S1 noisy-neighbour quotas (org window quota + bulkhead on 11 AI routes) | CI pending | pending | pending |
 | S2 capacity model (generated from config, drift-tested; latencies ASSUMED) | CI pending | pending | pending |
 | S3 cost model (prompt sizes measured from real builders; outputs and prices ASSUMED/ILLUSTRATIVE) | CI pending | pending | pending |
-| S4 | todo | - | - |
+| S4 API evolution policy, deprecation middleware + metric, API-surface gate (63 routes), feature flags (2 coach kill switches) | CI pending | pending | pending |
 | S5 | todo | - | - |
 | S6 | todo | - | - |
 | S7 | todo | - | - |
