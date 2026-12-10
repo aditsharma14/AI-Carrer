@@ -16,8 +16,9 @@
 | C3 citation grounding wired into coach | done (CI green) | af9f450 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48623204129 |
 | 10 differential JS vs Python (500 generated inputs, 8 outputs) | done | d1383b9 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48627464626 |
 | 11 property tests + fuzzing (found: deep-nesting 500) | done | dca1ece | https://github.com/aditsharma14/AI-Carrer/actions/runs/48632034203 |
-| 12-23, S1-S10, R1-R8 | todo (not started; run stopped for scale) | - | - |
+| 12 query plans on real Mongo (11 queries) + audit index fix | partial: no migrations, benchmarks or load script (no DB or stable machine here) | 64c3fae | https://github.com/aditsharma14/AI-Carrer/actions/runs/48636272257 |
+| 13-23, S1-S10, R1-R8 | S1-S10, R1-R8 | todo (not started; run stopped for scale) | - | - |
 
 needs-owner: real-model keys (Groq/HF) for any real-model number.
 
-next: task 12 (explain()/index tests, migrations, benchmarks, load script, docs/PERFORMANCE.md), then 13...
+next: task 13 (idempotency keys, outbox, Redis single-flight), then S1-S10, 14, R1-R8, 15-23. Run paused for scale after task 12.
