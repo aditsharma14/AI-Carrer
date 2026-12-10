@@ -1,4 +1,5 @@
 const express = require('express');
+const { orgFairShare } = require('../../middleware/orgFairShare.middleware');
 const multer = require('multer');
 const asyncHandler = require('../../lib/asyncHandler');
 const authenticate = require('../../middleware/auth.middleware');
@@ -50,6 +51,7 @@ router.post(
   resolveTenant(),
   requirePermission('resume:create'),
   rateLimitTier('aiHeavy'),
+  orgFairShare(),
   upload.single('resume'),
   asyncHandler(resumeController.upload)
 );
@@ -87,6 +89,7 @@ router.post(
   authenticate,
   resolveTenant(), selfScope("the caller's own resumes; ownership is checked in resume.service"),
   rateLimitTier('aiHeavy'),
+  orgFairShare(),
   asyncHandler(resumeController.review)
 );
 
@@ -95,6 +98,7 @@ router.post(
   authenticate,
   resolveTenant(), selfScope("the caller's own resumes; ownership is checked in resume.service"),
   rateLimitTier('aiHeavy'),
+  orgFairShare(),
   validate(requestAtsScoreSchema),
   asyncHandler(resumeController.atsScore)
 );

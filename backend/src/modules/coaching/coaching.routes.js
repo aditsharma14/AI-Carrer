@@ -1,4 +1,5 @@
 const express = require('express');
+const { orgFairShare } = require('../../middleware/orgFairShare.middleware');
 const asyncHandler = require('../../lib/asyncHandler');
 const authenticate = require('../../middleware/auth.middleware');
 const resolveTenant = require('../../middleware/tenant.middleware');
@@ -25,6 +26,7 @@ router.get(
   authenticate,
   resolveTenant(), selfScope("the caller's own coaching data; scoped to the caller in the service"),
   rateLimitTier('aiHeavy'),
+  orgFairShare(),
   validate(skillGapQuerySchema),
   asyncHandler(coachingController.getSkillGap)
 );
@@ -36,6 +38,7 @@ router.post(
   authenticate,
   resolveTenant(), selfScope("the caller's own coaching data; scoped to the caller in the service"),
   rateLimitTier('aiHeavy'),
+  orgFairShare(),
   validate(sendMessageSchema),
   asyncHandler(coachingController.sendMessage)
 );
@@ -44,6 +47,7 @@ router.post(
   authenticate,
   resolveTenant(), selfScope("the caller's own coaching data; scoped to the caller in the service"),
   rateLimitTier('aiHeavy'),
+  orgFairShare(),
   validate(sendMessageSchema),
   asyncHandler(coachingController.streamMessage)
 );

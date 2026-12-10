@@ -1,4 +1,5 @@
 const express = require('express');
+const { orgFairShare } = require('../../middleware/orgFairShare.middleware');
 const asyncHandler = require('../../lib/asyncHandler');
 const authenticate = require('../../middleware/auth.middleware');
 const resolveTenant = require('../../middleware/tenant.middleware');
@@ -63,6 +64,7 @@ router.post(
   resolveTenant(),
   requirePermission('candidate:view'),
   rateLimitTier('aiHeavy'),
+  orgFairShare(),
   asyncHandler(matchingController.generateCandidateSummary)
 );
 

@@ -1,4 +1,5 @@
 const express = require('express');
+const { orgFairShare } = require('../../middleware/orgFairShare.middleware');
 const asyncHandler = require('../../lib/asyncHandler');
 const authenticate = require('../../middleware/auth.middleware');
 const resolveTenant = require('../../middleware/tenant.middleware');
@@ -17,6 +18,7 @@ router.get(
   authenticate,
   resolveTenant(), selfScope("the caller's own learning data; scoped to the caller in the service"),
   rateLimitTier('aiHeavy'),
+  orgFairShare(),
   asyncHandler(learningController.getRecommendations)
 );
 
@@ -25,6 +27,7 @@ router.post(
   authenticate,
   resolveTenant(), selfScope("the caller's own learning data; scoped to the caller in the service"),
   rateLimitTier('aiHeavy'),
+  orgFairShare(),
   asyncHandler(learningController.proposePlan)
 );
 

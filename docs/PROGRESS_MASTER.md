@@ -19,7 +19,7 @@
 | 12 query plans on real Mongo (11 queries) + audit index fix | partial: no migrations, benchmarks or load script (no DB or stable machine here) | 64c3fae | https://github.com/aditsharma14/AI-Carrer/actions/runs/48636272257 |
 | 12b audit actor/action plans + index; migrations; benchmarks + CI gate; local load script | done (CI green) | dd330cf | https://github.com/aditsharma14/AI-Carrer/actions/runs/48640772298 |
 | 13 idempotency keys, outbox, Redis single-flight (TD-50 closed) | CI pending | 40eaeb5 | pending |
-| S1 | todo | - | - |
+| S1 noisy-neighbour quotas (org window quota + bulkhead on 11 AI routes) | CI pending | pending | pending |
 | S2 | todo | - | - |
 | S3 | todo | - | - |
 | S4 | todo | - | - |

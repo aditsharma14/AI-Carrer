@@ -1,4 +1,5 @@
 const express = require('express');
+const { orgFairShare } = require('../../middleware/orgFairShare.middleware');
 const asyncHandler = require('../../lib/asyncHandler');
 const authenticate = require('../../middleware/auth.middleware');
 const resolveTenant = require('../../middleware/tenant.middleware');
@@ -21,6 +22,7 @@ router.post(
   authenticate,
   resolveTenant(), selfScope("the caller's own interview practice data; scoped to the caller in the service"),
   rateLimitTier('aiHeavy'),
+  orgFairShare(),
   validate(generateInterviewSchema),
   asyncHandler(interviewController.generate)
 );
@@ -39,6 +41,7 @@ router.post(
   authenticate,
   resolveTenant(), selfScope("the caller's own interview practice data; scoped to the caller in the service"),
   rateLimitTier('aiHeavy'),
+  orgFairShare(),
   validate(respondSchema),
   asyncHandler(interviewController.respond)
 );

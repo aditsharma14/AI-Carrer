@@ -59,5 +59,6 @@ function rateLimitTier(tierName, overrides = {}) {
   return limiter;
 }
 
+rateLimitTier.buildStore = buildStore;
 module.exports = rateLimitTier;
 module.exports.TIERS = TIERS;
