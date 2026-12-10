@@ -166,6 +166,9 @@ module.exports = {
     url: (process.env.AI_SERVICE_URL || '').replace(/\/+$/, ''), // empty: the service is not used at all
     secret: process.env.AI_SERVICE_SECRET || '', // shared HMAC secret (the service refuses calls without a valid signature)
     timeoutMs: Number(process.env.AI_SERVICE_TIMEOUT_MS || 2000),
+    // The request deadline (C1): no single-shot call to the service (llm, parse, coach, embed, match, retrieval) is waited on longer
+    // than this, whatever the caller asked for; the JavaScript path answers after it. agent.run keeps its own run budget.
+    deadlineMs: Number(process.env.AI_SERVICE_DEADLINE_MS || 8000),
     embedTimeoutMs: Number(process.env.AI_SERVICE_EMBED_TIMEOUT_MS || 20000), // a CPU model embedding a batch is slower than a dot product
     maxPayloadBytes: Number(process.env.AI_SERVICE_MAX_PAYLOAD_BYTES || 4_000_000), // larger requests are served locally, never sent
     breakerThreshold: Number(process.env.AI_SERVICE_BREAKER_THRESHOLD || 3), // consecutive failures that open the breaker

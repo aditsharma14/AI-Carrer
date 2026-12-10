@@ -11,7 +11,8 @@
 | 7 mutation testing | done with limits: nightly + manual Linux run, per-file floors enforced (unit 81.63% overall; auth 97.83, rbac 96.40, rateLimit 79.07), real-DB job mutates the claim repositories (covered score 88.89/87.50, whole-file 27.59/25.45); 73+3 survivors left; docs/MUTATION_TESTING.md | pending | https://github.com/aditsharma14/AI-Carrer/actions/runs/48408915213 |
 | 8 concurrency | done: integration/concurrency.test.js, 5 races x 50 in each of the 3 integration passes (CONCURRENCY_REPEAT=50): approval claim, job claim (incl. lapsed lease), same-email signup (no orphans), refresh race, double delete; one fix to the harness (per-IP limit) | 85d2f69, 096b4ad, 70b1edb | https://github.com/aditsharma14/AI-Carrer/actions/runs/48403593244 |
 | 9 chaos | done: chaos.test.js (real misbehaving HTTP service: 5xx, malformed, contract-breaking, dropped, down, breaker open/recover, slow), chaosDelivery.test.js (worker crash+retry, duplicate delivery, duplicate approval), docs/CHAOS.md matrix; KNOWN GAP: a hung AI service is waited on ~135 s (it.todo); mongo txn abort not injected | 70b1edb | https://github.com/aditsharma14/AI-Carrer/actions/runs/48403593244 |
-| 10-23 | todo (not started; run stopped for scale) | - | - |
+| C1 request deadline | done locally: AI_SERVICE_DEADLINE_MS (8000) caps every single-shot Node->Python call, X-Deadline-Ms header, Python stops starting provider attempts after it (ContextVar), chaos it.todo now passes; 3 Python tests; CI pending | pending | pending |
+| C2-C3, 10-23, S1-S10, R1-R8 | todo (not started; run stopped for scale) | - | - |
 
 needs-owner: real-model keys (Groq/HF) for any real-model number.
 

@@ -11,7 +11,7 @@ Each row is a fault, what the system must do instead of failing, and the test th
 | AI service down (nothing listening) | same, counted `unreachable` | new: chaos.test.js; also `aiServiceClient.test.js` (real closed port) |
 | repeated failures | breaker opens: later calls do not reach the service and are still answered; recovers after the cooldown | new: chaos.test.js; `aiServiceLlm.test.js` (fake clock) |
 | AI service slow but answering | served by the service (the llm bound is deliberately long) | new: chaos.test.js |
-| AI service hangs (accepts, never answers) | **known gap, not fixed**: the call waits `AI_TIMEOUT_MS` x real providers + 15 s (135 s by default) before the JavaScript chain runs | `it.todo` in chaos.test.js; `aiServiceClient.test.js` covers a short timeout on a non-llm capability |
+| AI service hangs (accepts, never answers) | cut at `AI_SERVICE_DEADLINE_MS` (default 8 s; was ~135 s before C1) and answered by the JavaScript chain; the deadline is sent as `X-Deadline-Ms` and the service stops starting provider attempts after it | `chaos.test.js` (real hanging server), `ai_service/tests/test_deadline.py` |
 | Redis down: AI cache | miss, answer computed, fast, `invalidate` does not throw | `redisResilience.test.js`; real Redis stopped in `integration/redisDown.test.js` |
 | Redis down: enqueue | 503 at once, the AiJob is marked failed (not left queued) | `redisResilience.test.js`; `integration/redisDown.test.js` |
 | Redis down: rate limiter | fails open, quickly | `integration/redisDown.test.js` |

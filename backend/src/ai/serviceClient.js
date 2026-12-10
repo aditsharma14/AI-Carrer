@@ -30,7 +30,7 @@ const CAPABILITIES = {
   'llm.complete': { path: '/v1/llm/complete', request: 'llm.complete.request.schema.json', response: 'llm.complete.response.schema.json' }, // the caller sets timeoutMs: a chain waits on providers
   'resume.structure': { path: '/v1/resume/structure', request: 'resume.structure.request.schema.json', response: 'resume.structure.response.schema.json' }, // timeouts set by the caller, like llm.complete
   'coach.complete': { path: '/v1/coach/complete', request: 'coach.complete.request.schema.json', response: 'llm.complete.response.schema.json' },
-  'agent.run': { path: '/v1/agent/run', request: 'agent.run.request.schema.json', response: 'agent.run.response.schema.json' }, // the caller sets timeoutMs: a run waits on providers and on the call-backs into Node
+  'agent.run': { path: '/v1/agent/run', request: 'agent.run.request.schema.json', response: 'agent.run.response.schema.json', ownBudget: true }, // the caller sets timeoutMs: a run waits on providers and on the call-backs into Node
   'retrieval.hybrid': { path: '/v1/retrieval/hybrid', request: 'retrieval.hybrid.request.schema.json', response: 'retrieval.hybrid.response.schema.json' },
 };
 
@@ -79,7 +79,9 @@ function createServiceClient({ config = env.aiService, fetchImpl = (...a) => fet
       metrics.observeAiService({ capability, outcome: 'breaker_open' });
       throw new AiServiceError('breaker_open', 'AI service circuit breaker is open');
     }
-    const timeoutMs = timeoutOverride || (spec.timeoutKey && config[spec.timeoutKey]) || config.timeoutMs;
+    const asked = timeoutOverride || (spec.timeoutKey && config[spec.timeoutKey]) || config.timeoutMs;
+    // C1: the deadline caps every single-shot call; an agent run is bounded by its own budget instead.
+    const timeoutMs = spec.ownBudget || !config.deadlineMs ? asked : Math.min(asked, config.deadlineMs);
     const started = now();
     const finish = (outcome, { failure = false } = {}) => {
       metrics.observeAiService({ capability, outcome, latencyMs: now() - started });
@@ -95,6 +97,7 @@ function createServiceClient({ config = env.aiService, fetchImpl = (...a) => fet
         headers: {
           'Content-Type': 'application/json',
           'X-Service-Auth': sign(config.secret, 'POST', spec.path, body),
+          'X-Deadline-Ms': String(Math.ceil(timeoutMs)), // the service stops starting provider attempts once this has passed
           ...(isSafeId(requestId) ? { 'X-Request-Id': requestId } : {}), // forwarded only if it is a plain token (it came from a client header)
         },
         signal: AbortSignal.timeout(timeoutMs),

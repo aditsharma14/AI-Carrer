@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -21,6 +22,10 @@ from ai_service.capabilities.llm.errors import CONTENT_CODES, OUTAGE_CODES, Prov
 from ai_service.capabilities.llm.providers import make_send
 
 Observer = Callable[[str, dict[str, Any]], None]
+
+
+# The caller's deadline for this request, on the chain's clock (ms); set per request by the service app from X-Deadline-Ms.
+DEADLINE_AT_MS: ContextVar[float | None] = ContextVar("deadline_at_ms", default=None)
 
 
 @dataclass
@@ -76,7 +81,13 @@ class LlmChain:
         last: ProviderError | None = None
         last_provider = ""
 
+        deadline = DEADLINE_AT_MS.get()
         for index, name in enumerate(chain):
+            if deadline is not None and self._now() >= deadline:
+                # The caller has already given up (Node answers itself), so another provider call would only spend money.
+                result.tried.append({"provider": name, "outcome": "timeout"})
+                result.error_code, result.error_provider, result.error_message = "timeout", name, ProviderError("timeout").safe_message
+                return result
             config = self.settings.providers[name]
             breaker = self.breaker(name)
             if not breaker.can_request():

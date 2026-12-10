@@ -93,10 +93,30 @@ describe('AI service faults: the caller still gets a valid answer from the JavaS
     expect(providerCalls()).toBe(0);
   });
 
-  // KNOWN GAP (docs/FAILURE_MODES.md, found by this suite): a service that ACCEPTS the connection and never answers is waited on for
-  // AI_TIMEOUT_MS x (real providers) + 15 s (aiClient.js completeViaService), 135 s by default, before the JavaScript chain runs.
-  // A refused connection (down) or a dropped one fails at once; only a hang is slow. Not fixed here: the bound is deliberate for slow providers.
-  it.todo('a service that hangs without answering is cut well before the provider-chain bound');
+  // C1: the request deadline. Before it, a service that accepted the connection and never answered was waited on for
+  // AI_TIMEOUT_MS x (real providers) + 15 s (135 s by default). Now no single-shot call waits past AI_SERVICE_DEADLINE_MS.
+  it('a service that hangs without answering is cut at the deadline and answered locally', async () => {
+    env.aiService.deadlineMs = 400;
+    behaviour = () => {}; // accepts the request, never answers
+    const before = await degraded('timeout');
+    const started = Date.now();
+    expect(await call()).toEqual(VALID);
+    expect(Date.now() - started).toBeLessThan(3000);
+    expect(await degraded('timeout')).toBeGreaterThan(before);
+    expect(providerCalls()).toBe(1);
+  });
+
+  it('sends the deadline to the service in X-Deadline-Ms, capped by the configured deadline', async () => {
+    env.aiService.deadlineMs = 5000;
+    let seen;
+    behaviour = (req, res) => {
+      seen = req.headers['x-deadline-ms'];
+      res.writeHead(500);
+      res.end('{}');
+    };
+    await call();
+    expect(Number(seen)).toBe(5000); // llm.complete asks for far longer; the deadline wins
+  });
 
   it('connection dropped mid-request: answered locally, counted unreachable', async () => {
     behaviour = (req) => req.socket.destroy();

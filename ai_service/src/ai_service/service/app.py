@@ -12,13 +12,14 @@ import httpx
 from flask import Flask, Response, g, request
 
 from ai_service.capabilities.embeddings import make_embedder
-from ai_service.capabilities.llm.chain import LlmChain
+from ai_service.capabilities.llm.chain import DEADLINE_AT_MS, LlmChain
 from ai_service.service import auth, errors, logs
 from ai_service.service.blueprints import agent, coach, embed, health, llm, match, resume, retrieval
 from ai_service.service.config import Settings
 
 OPEN_PATHS = {"/health", "/ready"}
 _REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
+_MAX_DEADLINE_MS = 600_000
 
 
 def create_app(
@@ -42,7 +43,8 @@ def create_app(
     app.config["CALLBACK_HTTP"] = (
         callback_http or httpx.Client()
     )  # the agent tools' call-back into Node, kept apart from the providers' client
-    app.config["LLM"] = LlmChain(cfg.llm, http or httpx.Client(), now_ms, observe)
+    clock = now_ms or (lambda: time.monotonic() * 1000)
+    app.config["LLM"] = LlmChain(cfg.llm, http or httpx.Client(), clock, observe)
     errors.register(app)
 
     @app.before_request
@@ -50,6 +52,9 @@ def create_app(
         incoming = request.headers.get("X-Request-Id", "")
         g.request_id = incoming if _REQUEST_ID.match(incoming) else uuid.uuid4().hex  # propagated from Node, never trusted blindly
         g.started = time.perf_counter()
+        raw = request.headers.get("X-Deadline-Ms", "")
+        if raw.isdigit() and 0 < int(raw) <= _MAX_DEADLINE_MS:  # a malformed or absurd header is ignored, never trusted
+            g.deadline_token = DEADLINE_AT_MS.set(clock() + int(raw))
         if request.path in OPEN_PATHS:
             return None
         header = request.headers.get(auth.HEADER)
@@ -58,6 +63,12 @@ def create_app(
         if not auth.verify(cfg.secret, request.method, request.path, request.get_data(), header or "", cfg.skew_seconds):
             raise errors.ApiError(401, "unauthorized", "Invalid service credentials.")
         return None
+
+    @app.teardown_request
+    def _release_deadline(_exc: BaseException | None) -> None:
+        token = g.pop("deadline_token", None)
+        if token is not None:
+            DEADLINE_AT_MS.reset(token)
 
     @app.after_request
     def _end(response: Response) -> Response:
