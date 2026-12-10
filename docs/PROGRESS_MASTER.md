@@ -23,7 +23,7 @@
 | S2 capacity model (generated from config, drift-tested; latencies ASSUMED) | CI pending | pending | pending |
 | S3 cost model (prompt sizes measured from real builders; outputs and prices ASSUMED/ILLUSTRATIVE) | CI pending | pending | pending |
 | S4 API evolution policy, deprecation middleware + metric, API-surface gate (63 routes), feature flags (2 coach kill switches) | CI pending | pending | pending |
-| S5 | todo | - | - |
+| S5 data lifecycle catalog (24 models, schema TTLs cross-checked, generated doc; 2 retention gaps flagged for owner) | CI pending | pending | pending |
 | S6 | todo | - | - |
 | S7 | todo | - | - |
 | S8 | todo | - | - |

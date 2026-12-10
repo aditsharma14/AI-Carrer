@@ -38,6 +38,7 @@
     "bench": "node scripts/bench.js",
     "capacity": "node scripts/capacity-model.js",
     "cost": "node scripts/cost-model.js",
+    "lifecycle": "node scripts/data-lifecycle.js",
     "bench:check": "node scripts/bench.js --check",
     "load:local": "node scripts/load-local.js",
     "eval:data": "node eval/generate-dataset.js",
