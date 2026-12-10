@@ -1,4 +1,5 @@
 const nodemailer = require('nodemailer');
+const { resilient } = require('./resilience');
 const env = require('../config/env');
 const logger = require('../config/logger');
 
@@ -49,6 +50,12 @@ function maskEmail(address) {
   return `${local.slice(0, 1)}***@${domain}`;
 }
 
+const breakers = new WeakMap(); // one breaker per transport: a test's fake transport never shares state with the real one
+function smtpCall(transport) {
+  if (!breakers.has(transport)) breakers.set(transport, resilient((message) => transport.sendMail(message), { timeoutMs: 15_000, retries: 0, breaker: { threshold: 5, cooldownMs: 30_000 }, bulkhead: 10 }));
+  return breakers.get(transport);
+}
+
 // `transport` is injectable so tests can capture the message instead of sending.
 async function sendEmail({ to, subject, text, html }, { transport = getTransport() } = {}) {
   if (!transport) {
@@ -56,7 +63,9 @@ async function sendEmail({ to, subject, text, html }, { transport = getTransport
     return { delivered: false };
   }
 
-  const info = await transport.sendMail({ from: env.email.from, to, subject, text, html });
+  // Timeout and breaker (lib/resilience.js): a dead SMTP server fails fast instead of holding a worker slot for the socket timeout. No retries
+  // here: the email queue already retries a failed job, and retrying at both layers would multiply the attempts.
+  const info = await smtpCall(transport)({ from: env.email.from, to, subject, text, html });
   logger.info('email sent', { to: maskEmail(to), subject, messageId: info.messageId });
   return { delivered: true, messageId: info.messageId };
 }

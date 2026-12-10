@@ -24,7 +24,7 @@
 | S3 cost model (prompt sizes measured from real builders; outputs and prices ASSUMED/ILLUSTRATIVE) | CI pending | pending | pending |
 | S4 API evolution policy, deprecation middleware + metric, API-surface gate (63 routes), feature flags (2 coach kill switches) | CI pending | pending | pending |
 | S5 data lifecycle catalog (24 models, schema TTLs cross-checked, generated doc; 2 retention gaps flagged for owner) | CI pending | pending | pending |
-| S6 | todo | - | - |
+| S6 resilience library (timeout, jittered retry, bulkhead, composed with the breaker); adopted in SMTP send | CI pending | pending | pending |
 | S7 | todo | - | - |
 | S8 | todo | - | - |
 | S9 | todo | - | - |

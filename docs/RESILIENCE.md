@@ -1,0 +1,7 @@
+# Resilience library (S6)
+
+`backend/src/lib/resilience.js`: `withTimeout`, `retry` (exponential backoff, full jitter, `shouldRetry`), `bulkhead`, and `resilient(fn, opts)` that composes bulkhead, circuit breaker (the existing `ai/client/circuitBreaker.js`) and retry-around-timeout. The breaker sees the final outcome of a call, not each attempt; an error that `isFailure` rejects (a 4xx) does not count against it.
+- **Adopted in one real place:** the SMTP send in `lib/mailer.js` (15 s timeout, breaker opening after 5 failures for 30 s, at most 10 sends at once, no retries because the email queue already retries a failed job). A dead mail server now fails fast instead of holding a worker slot for the socket timeout.
+- **Not migrated (on purpose):** the AI provider chain and the Node-to-Python client keep their own purpose-built breakers and deadline handling (they carry provider-specific rules such as which failures count). Moving them onto this library is a refactor with its own risk and was not done.
+- **Tested:** `test/resilience.test.js` (9) and `test/mailerResilience.test.js` (3): timer cleared, backoff bounds with full jitter, no retry of a refused error, bulkhead refusal and release on error, breaker open, refuse without calling, half-open trial, final-outcome counting, abort signal passed.
+- **Not measured:** how often the SMTP breaker would open in production; the 15 s and 5-failure values are reasoned defaults, not measurements.
