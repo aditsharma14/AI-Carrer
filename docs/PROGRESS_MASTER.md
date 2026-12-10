@@ -17,8 +17,37 @@
 | 10 differential JS vs Python (500 generated inputs, 8 outputs) | done | d1383b9 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48627464626 |
 | 11 property tests + fuzzing (found: deep-nesting 500) | done | dca1ece | https://github.com/aditsharma14/AI-Carrer/actions/runs/48632034203 |
 | 12 query plans on real Mongo (11 queries) + audit index fix | partial: no migrations, benchmarks or load script (no DB or stable machine here) | 64c3fae | https://github.com/aditsharma14/AI-Carrer/actions/runs/48636272257 |
-| 13-23, S1-S10, R1-R8 | S1-S10, R1-R8 | todo (not started; run stopped for scale) | - | - |
+| 12b audit actor/action explain tests + index fix; migrations (versioned, idempotent, dry-run, down, run-twice); benchmarks with CI regression gate; local load script (local, not production) | todo | - | - |
+| 13 idempotency keys, outbox, Redis single-flight | todo | - | - |
+| S1 | todo | - | - |
+| S2 | todo | - | - |
+| S3 | todo | - | - |
+| S4 | todo | - | - |
+| S5 | todo | - | - |
+| S6 | todo | - | - |
+| S7 | todo | - | - |
+| S8 | todo | - | - |
+| S9 | todo | - | - |
+| S10 | todo | - | - |
+| 14 | todo | - | - |
+| R1 | todo | - | - |
+| R2 | todo | - | - |
+| R3 | todo | - | - |
+| R4 | todo | - | - |
+| R5 | todo | - | - |
+| R6 | todo | - | - |
+| R7 | todo | - | - |
+| R8 | todo | - | - |
+| 15 | todo | - | - |
+| 16 | todo | - | - |
+| 17 | todo | - | - |
+| 18 | todo | - | - |
+| 19 | todo | - | - |
+| 20 | todo | - | - |
+| 21 | todo | - | - |
+| 22 | todo | - | - |
+| 23 | todo | - | - |
 
 needs-owner: real-model keys (Groq/HF) for any real-model number.
 
-next: task 13 (idempotency keys, outbox, Redis single-flight), then S1-S10, 14, R1-R8, 15-23. Run paused for scale after task 12.
+next: 12b, then 13, S1-S10, 14, R1-R8, 15-23. Checkpoint: stop after S6.
