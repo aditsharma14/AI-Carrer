@@ -14,8 +14,9 @@
 | C1 request deadline | done locally: AI_SERVICE_DEADLINE_MS (8000) caps every single-shot Node->Python call, X-Deadline-Ms header, Python stops starting provider attempts after it (ContextVar), chaos it.todo now passes; 3 Python tests | 0448c33 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48615821129 |
 | C2 survivors + mongo abort | done: runToken 67.81 -> 98.63 mutation (floor 95); Mongo abort tests | see git log | https://github.com/aditsharma14/AI-Carrer/actions/runs/48619890696 |
 | C3 citation grounding wired into coach | done (CI green) | af9f450 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48623204129 |
-| 10-23, S1-S10, R1-R8 | todo (not started; run stopped for scale) | - | - |
+| 10 differential JS vs Python (500 generated inputs, 8 outputs) | done | d1383b9 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48627464626 |
+| 11-23, S1-S10, R1-R8 | todo (not started; run stopped for scale) | - | - |
 
 needs-owner: real-model keys (Groq/HF) for any real-model number.
 
-next: confirm CI on af9f450, then task 10 (differential JS vs Python), 11...
+next: task 11 (property-based tests and fuzzing), then 12...

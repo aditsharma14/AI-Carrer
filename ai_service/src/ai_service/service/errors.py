@@ -53,6 +53,11 @@ def register(app: Flask) -> None:
         status = exc.code or 500
         return error_response(status, _HTTP_CODES.get(status, "http_error"), exc.name)
 
+    @app.errorhandler(RecursionError)
+    def _too_deep(exc: RecursionError) -> tuple[Response, int]:
+        # A body nested thousands of levels deep (found by tests/service/test_fuzz.py): the client's fault, not an internal error.
+        return error_response(400, "bad_request", "The request body is nested too deeply.")
+
     @app.errorhandler(Exception)
     def _unexpected(exc: Exception) -> tuple[Response, int]:
         # The exception text can quote the input, so it is not logged here; the type and the request id are enough to find it.
