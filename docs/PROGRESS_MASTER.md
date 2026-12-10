@@ -12,9 +12,10 @@
 | 8 concurrency | done: integration/concurrency.test.js, 5 races x 50 in each of the 3 integration passes (CONCURRENCY_REPEAT=50): approval claim, job claim (incl. lapsed lease), same-email signup (no orphans), refresh race, double delete; one fix to the harness (per-IP limit) | 85d2f69, 096b4ad, 70b1edb | https://github.com/aditsharma14/AI-Carrer/actions/runs/48403593244 |
 | 9 chaos | done: chaos.test.js (real misbehaving HTTP service: 5xx, malformed, contract-breaking, dropped, down, breaker open/recover, slow), chaosDelivery.test.js (worker crash+retry, duplicate delivery, duplicate approval), docs/CHAOS.md matrix; KNOWN GAP: a hung AI service is waited on ~135 s (it.todo); mongo txn abort not injected | 70b1edb | https://github.com/aditsharma14/AI-Carrer/actions/runs/48403593244 |
 | C1 request deadline | done locally: AI_SERVICE_DEADLINE_MS (8000) caps every single-shot Node->Python call, X-Deadline-Ms header, Python stops starting provider attempts after it (ContextVar), chaos it.todo now passes; 3 Python tests | 0448c33 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48615821129 |
-| C2 survivors + mongo abort | in progress: test/runToken.test.js (58 tests), integration/chaosMongo.test.js (hard abort rolls back, transient abort retried once); floors to be raised after a mutation run | pending | pending |
-| C3, 10-23, S1-S10, R1-R8 | todo (not started; run stopped for scale) | - | - |
+| C2 survivors + mongo abort | done: runToken 67.81 -> 98.63 mutation (floor 95); Mongo abort tests | see git log | https://github.com/aditsharma14/AI-Carrer/actions/runs/48619890696 |
+| C3 citation grounding wired into coach | CI pending on af9f450 | af9f450 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48623204129 |
+| 10-23, S1-S10, R1-R8 | todo (not started; run stopped for scale) | - | - |
 
 needs-owner: real-model keys (Groq/HF) for any real-model number.
 
-next: C2 (verify CI, run mutation workflow, raise runToken floor), then C3, 10, 11...
+next: confirm CI on af9f450, then task 10 (differential JS vs Python), 11...

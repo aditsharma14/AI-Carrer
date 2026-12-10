@@ -13,7 +13,7 @@ Stryker, run by `.github/workflows/mutation.yml` on Linux: **nightly at 02:17 UT
 | plugins/tenantScope.plugin.js | 82.28 | 82.28 | 79 | 11 | 3 |
 | ai/rag/fusion.js | 81.48 | 81.48 | 78 | 5 | 0 |
 | ai/runtime/memoryStore.js (in-memory approval claim) | 73.68 | 73.68 | 70 | 4 | 6 |
-| ai/agentCallback/runToken.js | 67.81 | 67.81 | 64 | 42 | 5 |
+| ai/agentCallback/runToken.js | 67.81 | 98.63 (run 48622322165, after C2) | 95 | 2 | 0 |
 
 The gains come from three new unit test files (`authMiddleware.test.js`, `rbacMiddleware.test.js`, `rateLimitTier.test.js`) written against the surviving mutants.
 
@@ -30,6 +30,6 @@ Read this carefully: the **covered** score is 88.89% and 87.50%, so the compare-
 
 ## Not done
 
-- Survivors left: 73 in the unit job (runToken has 42: token-parsing edge cases and error branches; tenantScope 11; rateLimit 6), 3 in the claims job.
+- After C2 (run 48622322165): unit job 90.82% overall (was 81.63); 33 survivors left (runToken 2, tenantScope 11, rateLimit 6, fusion 5, memoryStore 4). Claims job unchanged (27.59 / 25.45 whole-file).
 - The remaining repository methods were not mutated under their own tests.
 - Floors are not a push gate (a run takes about 30 minutes); they gate the nightly run.

@@ -4,7 +4,7 @@
     "src/ai/rag/fusion.js": 78,
     "src/plugins/tenantScope.plugin.js": 79,
     "src/ai/runtime/memoryStore.js": 70,
-    "src/ai/agentCallback/runToken.js": 64,
+    "src/ai/agentCallback/runToken.js": 95,
     "src/middleware/auth.middleware.js": 94,
     "src/middleware/rbac.middleware.js": 93,
     "src/middleware/rateLimit.middleware.js": 76
