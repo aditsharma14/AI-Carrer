@@ -36,6 +36,7 @@
     "test:integration:redis-down": "vitest run --config vitest.integration.redisdown.config.mjs",
     "migrate": "node scripts/migrate.js",
     "bench": "node scripts/bench.js",
+    "capacity": "node scripts/capacity-model.js",
     "bench:check": "node scripts/bench.js --check",
     "load:local": "node scripts/load-local.js",
     "eval:data": "node eval/generate-dataset.js",

@@ -20,7 +20,7 @@
 | 12b audit actor/action plans + index; migrations; benchmarks + CI gate; local load script | done (CI green) | dd330cf | https://github.com/aditsharma14/AI-Carrer/actions/runs/48640772298 |
 | 13 idempotency keys, outbox, Redis single-flight (TD-50 closed) | CI pending | 40eaeb5 | pending |
 | S1 noisy-neighbour quotas (org window quota + bulkhead on 11 AI routes) | CI pending | pending | pending |
-| S2 | todo | - | - |
+| S2 capacity model (generated from config, drift-tested; latencies ASSUMED) | CI pending | pending | pending |
 | S3 | todo | - | - |
 | S4 | todo | - | - |
 | S5 | todo | - | - |
