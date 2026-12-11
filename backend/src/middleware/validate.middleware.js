@@ -27,7 +27,7 @@ function setValidated(req, key, value) {
 }
 
 module.exports = function validate(schema) {
-  return function (req, res, next) {
+  const middleware = function (req, res, next) {
     let parsed;
     try {
       parsed = schema.parse({ body: req.body, query: req.query, params: req.params });
@@ -41,4 +41,6 @@ module.exports = function validate(schema) {
     }
     next();
   };
+  middleware.requestSchema = schema;
+  return middleware;
 };

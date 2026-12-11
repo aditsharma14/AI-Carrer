@@ -26,7 +26,8 @@
 | S5 data lifecycle catalog (24 models, schema TTLs cross-checked, generated doc; 2 retention gaps flagged for owner) | done (24 models cross-checked against schema TTLs; 2 retention gaps flagged for owner) | 414f94c | https://github.com/aditsharma14/AI-Carrer/actions/runs/48654617749 |
 | S6 resilience library (timeout, jittered retry, bulkhead, composed with the breaker); adopted in SMTP send | done (adopted in SMTP send only; AI chain and Node-to-Python client not migrated) | d57f283 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48654617749 |
 | G1 | done (shared timeout/bulkhead/circuit-breaker primitives adopted in the local AI provider chain and Node-to-Python client) | 50364e0 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48842573442 |
-| G2 | blocked: per-org queue window quota and BullMQ priority fairness failed in CI run 48846371259; bounded Redis enqueue tests timed out; exit criterion: implementation passing redisResilience.test.js and the full backend suite | reverted acdaad9 by 796371f | https://github.com/aditsharma14/AI-Carrer/actions/runs/48846371259 |
+| G2 | blocked: first attempt acdaad9 failed redisResilience bounded enqueue tests; retry is process-local but full-suite RAG determinism hit the 5-second suite-load timeout twice; clean standalone ragEval 4/4 and redisResilience 13/13; TD-51 records the RAG suite-load debt | 796371f | https://github.com/aditsharma14/AI-Carrer/actions/runs/48846371259 |
+| G3 | done locally: critical API request schemas and standard error response shape gated by contract snapshots; apiShapeGate.test.js green; CI pending | - | - |
 | X1 | todo | - | - |
 | X2 | todo | - | - |
 | S7 | todo | - | - |
