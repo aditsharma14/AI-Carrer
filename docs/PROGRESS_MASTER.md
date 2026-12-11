@@ -25,8 +25,8 @@
 | S4 API evolution policy, deprecation middleware + metric, API-surface gate (63 routes), feature flags (2 coach kill switches) | done (policy, deprecation headers + metric, 63-route surface gate, 2 coach kill switches; shapes not gated) | b5a8138 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48651409164 |
 | S5 data lifecycle catalog (24 models, schema TTLs cross-checked, generated doc; 2 retention gaps flagged for owner) | done (24 models cross-checked against schema TTLs; 2 retention gaps flagged for owner) | 414f94c | https://github.com/aditsharma14/AI-Carrer/actions/runs/48654617749 |
 | S6 resilience library (timeout, jittered retry, bulkhead, composed with the breaker); adopted in SMTP send | done (adopted in SMTP send only; AI chain and Node-to-Python client not migrated) | d57f283 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48654617749 |
-| G1 | done locally: shared timeout/bulkhead/circuit-breaker primitives adopted in the local AI provider chain and Node-to-Python client; affected suites 49/49 and lint green; CI pending | - | - |
-| G2 | todo | - | - |
+| G1 | done (shared timeout/bulkhead/circuit-breaker primitives adopted in the local AI provider chain and Node-to-Python client) | 50364e0 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48842573442 |
+| G2 | blocked: per-org queue window quota and BullMQ priority fairness failed in CI run 48846371259; bounded Redis enqueue tests timed out; exit criterion: implementation passing redisResilience.test.js and the full backend suite | reverted acdaad9 by 796371f | https://github.com/aditsharma14/AI-Carrer/actions/runs/48846371259 |
 | X1 | todo | - | - |
 | X2 | todo | - | - |
 | S7 | todo | - | - |
@@ -67,4 +67,4 @@
 
 needs-owner: real-model keys (Groq/HF) for any real-model number; retention limits for AuditLog and Notification (docs/DATA_LIFECYCLE.md); real traffic to replace the placeholder org quota defaults (60/min, 8 in flight).
 
-next: G2 (job queue and AI route fairness), then X1-X2, S7-S10, 14, R1-R8, 15-23. Checkpoint reached after S6.
+next: G2 remains blocked; do not advance until owner resolves, then X1-X2, S7-S10, 14, R1-R8, 15-23. Checkpoint reached after S6.
