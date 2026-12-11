@@ -10,6 +10,7 @@ const processCandidateRankingJob = require('../processors/candidateRanking.proce
 const processInterviewGenerationJob = require('../processors/interviewGeneration.processor');
 const processEmbedResumeVersionJob = require('../processors/embedResumeVersion.processor');
 const processEmbedJobJob = require('../processors/embedJob.processor');
+const { release: releaseQueueOrg } = require('../../lib/orgQueueFairness');
 
 // A dedicated connection for workers, separate from queueConnection (used
 // only by producers' .add() calls) — see queue/connection.js's comment.
@@ -28,14 +29,21 @@ function attachLogging(worker, queueName) {
 }
 
 function startAiWorkers() {
+  const fairProcessor = (processor) => async (job) => {
+    try {
+      return await processor(job);
+    } finally {
+      await releaseQueueOrg({ orgId: String(job.data?.orgId || '') });
+    }
+  };
   const workers = [
-    new Worker(QUEUE_NAMES.RESUME_PARSE, processResumeParseJob, { connection: workerConnection, concurrency: AI_CONCURRENCY }),
-    new Worker(QUEUE_NAMES.ATS_SCORE, processAtsScoreJob, { connection: workerConnection, concurrency: AI_CONCURRENCY }),
-    new Worker(QUEUE_NAMES.JOB_MATCHING, processJobMatchingJob, { connection: workerConnection, concurrency: AI_CONCURRENCY }),
-    new Worker(QUEUE_NAMES.CANDIDATE_RANKING, processCandidateRankingJob, { connection: workerConnection, concurrency: AI_CONCURRENCY }),
-    new Worker(QUEUE_NAMES.INTERVIEW_GENERATION, processInterviewGenerationJob, { connection: workerConnection, concurrency: AI_CONCURRENCY }),
-    new Worker(QUEUE_NAMES.EMBED_RESUME_VERSION, processEmbedResumeVersionJob, { connection: workerConnection, concurrency: AI_CONCURRENCY }),
-    new Worker(QUEUE_NAMES.EMBED_JOB, processEmbedJobJob, { connection: workerConnection, concurrency: AI_CONCURRENCY }),
+    new Worker(QUEUE_NAMES.RESUME_PARSE, fairProcessor(processResumeParseJob), { connection: workerConnection, concurrency: AI_CONCURRENCY }),
+    new Worker(QUEUE_NAMES.ATS_SCORE, fairProcessor(processAtsScoreJob), { connection: workerConnection, concurrency: AI_CONCURRENCY }),
+    new Worker(QUEUE_NAMES.JOB_MATCHING, fairProcessor(processJobMatchingJob), { connection: workerConnection, concurrency: AI_CONCURRENCY }),
+    new Worker(QUEUE_NAMES.CANDIDATE_RANKING, fairProcessor(processCandidateRankingJob), { connection: workerConnection, concurrency: AI_CONCURRENCY }),
+    new Worker(QUEUE_NAMES.INTERVIEW_GENERATION, fairProcessor(processInterviewGenerationJob), { connection: workerConnection, concurrency: AI_CONCURRENCY }),
+    new Worker(QUEUE_NAMES.EMBED_RESUME_VERSION, fairProcessor(processEmbedResumeVersionJob), { connection: workerConnection, concurrency: AI_CONCURRENCY }),
+    new Worker(QUEUE_NAMES.EMBED_JOB, fairProcessor(processEmbedJobJob), { connection: workerConnection, concurrency: AI_CONCURRENCY }),
   ];
 
   workers.forEach((worker) => attachLogging(worker, worker.name));
