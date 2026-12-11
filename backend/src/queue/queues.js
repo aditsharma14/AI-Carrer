@@ -5,6 +5,7 @@ const ApiError = require('../lib/ApiError');
 const logger = require('../config/logger');
 const aiJobRepository = require('../modules/aiJobs/aiJob.repository');
 const { withVersion } = require('./payload');
+const { claim: claimQueueOrg, release: releaseQueueOrg } = require('../lib/orgQueueFairness');
 
 // One queue per job type (not one generic queue dispatched by a `type`
 // field) — see docs/ARCHITECTURE.md §9.2. Separate queues mean separate
@@ -114,14 +115,22 @@ async function addBounded(queueName, jobName, data, opts) {
 // Without this helper, five module services would each hand-roll this same
 // two-step dance slightly differently.
 async function enqueueAiJob({ orgId, type, queueName, jobName, createdBy, payload }) {
+  const reserved = await claimQueueOrg({
+    orgId: String(orgId),
+    perMinute: process.env.ORG_AI_PER_MIN,
+    maxInFlight: process.env.ORG_AI_MAX_INFLIGHT,
+  });
   // The stored payload (what the sweeper re-adds from) and the queued data carry the
   // payload version, so an API and a worker deployed out of step can tell.
   const versioned = withVersion(payload);
   const aiJob = await aiJobRepository.create({ orgId, type, createdBy, payload: versioned });
 
   try {
-    await addBounded(queueName, jobName, { aiJobId: String(aiJob._id), orgId, ...versioned }, { jobId: bullJobId(aiJob._id) });
+    const opts = { jobId: bullJobId(aiJob._id) };
+    if (reserved.priority !== undefined) opts.priority = reserved.priority;
+    await addBounded(queueName, jobName, { aiJobId: String(aiJob._id), orgId, ...versioned }, opts);
   } catch (err) {
+    await releaseQueueOrg({ orgId: String(orgId) });
     // The AiJob row already exists as 'queued'. Leaving it so would make the client
     // poll a job that will never run, so record the failure before answering 503.
     // (Rows stranded some other way, such as a crash between the two writes, are
