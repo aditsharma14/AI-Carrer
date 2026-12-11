@@ -25,6 +25,10 @@
 | S4 API evolution policy, deprecation middleware + metric, API-surface gate (63 routes), feature flags (2 coach kill switches) | done (policy, deprecation headers + metric, 63-route surface gate, 2 coach kill switches; shapes not gated) | b5a8138 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48651409164 |
 | S5 data lifecycle catalog (24 models, schema TTLs cross-checked, generated doc; 2 retention gaps flagged for owner) | done (24 models cross-checked against schema TTLs; 2 retention gaps flagged for owner) | 414f94c | https://github.com/aditsharma14/AI-Carrer/actions/runs/48654617749 |
 | S6 resilience library (timeout, jittered retry, bulkhead, composed with the breaker); adopted in SMTP send | done (adopted in SMTP send only; AI chain and Node-to-Python client not migrated) | d57f283 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48654617749 |
+| G1 | done locally: shared timeout/bulkhead/circuit-breaker primitives adopted in the local AI provider chain and Node-to-Python client; affected suites 49/49 and lint green; CI pending | - | - |
+| G2 | todo | - | - |
+| X1 | todo | - | - |
+| X2 | todo | - | - |
 | S7 | todo | - | - |
 | S8 | todo | - | - |
 | S9 | todo | - | - |
@@ -47,7 +51,20 @@
 | 21 | todo | - | - |
 | 22 | todo | - | - |
 | 23 | todo | - | - |
+| T1 | todo | - | - |
+| T2 | todo | - | - |
+| T3 | todo | - | - |
+| T4 | todo | - | - |
+| D1 | todo | - | - |
+| D2 | todo | - | - |
+| D3 | todo | - | - |
+| D4 | todo | - | - |
+| D5 | todo | - | - |
+| D6 | todo | - | - |
+| E1 | todo | - | - |
+| E2 | todo | - | - |
+| E3 | todo | - | - |
 
 needs-owner: real-model keys (Groq/HF) for any real-model number; retention limits for AuditLog and Notification (docs/DATA_LIFECYCLE.md); real traffic to replace the placeholder org quota defaults (60/min, 8 in flight).
 
-next: S7 (game day, SIMULATED), then S8-S10, 14, R1-R8, 15-23. Checkpoint reached after S6.
+next: G2 (job queue and AI route fairness), then X1-X2, S7-S10, 14, R1-R8, 15-23. Checkpoint reached after S6.

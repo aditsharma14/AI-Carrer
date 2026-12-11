@@ -17,6 +17,7 @@ const { validate } = require('../lib/jsonSchema');
 const { CircuitBreaker } = require('./client/circuitBreaker');
 const metrics = require('../lib/metrics');
 const { makeLogger } = require('../config/logger');
+const { resilient, TimeoutError, CircuitOpenError } = require('../lib/resilience');
 
 const { currentRequestId } = require('../lib/requestContext');
 
@@ -60,6 +61,33 @@ function sign(secret, method, requestPath, body, timestamp = Math.floor(Date.now
 function createServiceClient({ config = env.aiService, fetchImpl = (...a) => fetch(...a), breaker, now = () => Date.now(), log = makeLogger() } = {}) {
   const theBreaker = breaker || new CircuitBreaker({ threshold: config.breakerThreshold, cooldownMs: config.breakerCooldownMs, now });
   const enabled = () => Boolean(config.url && config.secret);
+  const sendCalls = new Map();
+  const sendFor = (timeoutMs) => {
+    if (!sendCalls.has(timeoutMs)) {
+      sendCalls.set(timeoutMs, resilient(async (url, init, { signal } = {}) => {
+        let res;
+        try {
+          res = await fetchImpl(url, { ...init, signal });
+        } catch (err) {
+          const timedOut = err?.name === 'TimeoutError' || err?.name === 'AbortError';
+          throw new AiServiceError(timedOut ? 'timeout' : 'unreachable', timedOut ? `AI service timed out after ${timeoutMs} ms` : 'AI service is unreachable');
+        }
+        if (res.status === 401) throw new AiServiceError('unauthorized', 'AI service rejected the credentials', { status: 401 });
+        if (res.status >= 500) throw new AiServiceError('unreachable', `AI service answered ${res.status}`, { status: res.status });
+        return res;
+      }, {
+        timeoutMs,
+        retries: 0,
+        baseMs: 100,
+        maxMs: 1000,
+        breaker: theBreaker,
+        bulkhead: config.bulkhead || 8,
+        shouldRetry: (err) => err instanceof TimeoutError || err instanceof AiServiceError && ['timeout', 'unreachable'].includes(err.reason),
+        isFailure: (err) => !(err instanceof AiServiceError) || ['timeout', 'unreachable', 'unauthorized', 'bad_response'].includes(err.reason),
+      }));
+    }
+    return sendCalls.get(timeoutMs);
+  };
 
   // Call one capability. Resolves to the validated response body or throws AiServiceError.
   async function invoke(capability, payload, { requestId = currentRequestId(), check, timeoutMs: timeoutOverride } = {}) {
@@ -75,23 +103,17 @@ function createServiceClient({ config = env.aiService, fetchImpl = (...a) => fet
     const body = JSON.stringify(payload);
     if (Buffer.byteLength(body) > config.maxPayloadBytes) throw new AiServiceError('payload_too_large', `request is larger than ${config.maxPayloadBytes} bytes`);
 
-    if (!theBreaker.canRequest()) {
-      metrics.observeAiService({ capability, outcome: 'breaker_open' });
-      throw new AiServiceError('breaker_open', 'AI service circuit breaker is open');
-    }
     const asked = timeoutOverride || (spec.timeoutKey && config[spec.timeoutKey]) || config.timeoutMs;
     // C1: the deadline caps every single-shot call; an agent run is bounded by its own budget instead.
     const timeoutMs = spec.ownBudget || !config.deadlineMs ? asked : Math.min(asked, config.deadlineMs);
     const started = now();
-    const finish = (outcome, { failure = false } = {}) => {
+    const finish = (outcome) => {
       metrics.observeAiService({ capability, outcome, latencyMs: now() - started });
-      if (failure) theBreaker.recordFailure();
-      else theBreaker.recordSuccess();
     };
 
     let res;
     try {
-      res = await fetchImpl(`${config.url}${spec.path}`, {
+      res = await sendFor(timeoutMs)(`${config.url}${spec.path}`, {
         method: 'POST',
         body,
         headers: {
@@ -100,21 +122,22 @@ function createServiceClient({ config = env.aiService, fetchImpl = (...a) => fet
           'X-Deadline-Ms': String(Math.ceil(timeoutMs)), // the service stops starting provider attempts once this has passed
           ...(isSafeId(requestId) ? { 'X-Request-Id': requestId } : {}), // forwarded only if it is a plain token (it came from a client header)
         },
-        signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (err) {
-      const timedOut = err?.name === 'TimeoutError' || err?.name === 'AbortError';
-      finish(timedOut ? 'timeout' : 'unreachable', { failure: true });
-      throw new AiServiceError(timedOut ? 'timeout' : 'unreachable', timedOut ? `AI service timed out after ${timeoutMs} ms` : 'AI service is unreachable');
-    }
-
-    if (res.status === 401) {
-      finish('unauthorized', { failure: true }); // a wrong secret is an outage of this capability, not a bad request
-      throw new AiServiceError('unauthorized', 'AI service rejected the credentials', { status: 401 });
-    }
-    if (res.status >= 500) {
+      if (err instanceof CircuitOpenError) {
+        finish('breaker_open');
+        throw new AiServiceError('breaker_open', 'AI service circuit breaker is open');
+      }
+      if (err instanceof TimeoutError) {
+        finish('timeout', { failure: true });
+        throw new AiServiceError('timeout', `AI service timed out after ${timeoutMs} ms`);
+      }
+      if (err instanceof AiServiceError) {
+        finish(err.reason === 'unauthorized' ? 'unauthorized' : 'unreachable', { failure: true });
+        throw err;
+      }
       finish('unreachable', { failure: true });
-      throw new AiServiceError('unreachable', `AI service answered ${res.status}`, { status: res.status });
+      throw new AiServiceError('unreachable', 'AI service is unreachable');
     }
     if (res.status >= 400) {
       // 413/422: the service is healthy and refused this input. Not an outage; do not trip the breaker.
@@ -127,17 +150,20 @@ function createServiceClient({ config = env.aiService, fetchImpl = (...a) => fet
       json = await res.json();
     } catch {
       finish('bad_response', { failure: true });
+      theBreaker.recordFailure();
       throw new AiServiceError('bad_response', 'AI service returned a body that is not JSON');
     }
     const problems = validate(loadSchema(spec.response), json);
     if (problems.length) {
       finish('bad_response', { failure: true });
+      theBreaker.recordFailure();
       throw new AiServiceError('bad_response', `AI service response broke the ${capability} contract: ${problems.map((p) => `${p.path} ${p.message}`).join('; ')}`);
     }
     try {
       check?.(json); // a caller's own consistency check on a schema-valid response (for example "the same set of jobs came back")
     } catch (err) {
       finish('bad_response', { failure: true });
+      theBreaker.recordFailure();
       throw err instanceof AiServiceError ? err : new AiServiceError('bad_response', 'AI service response failed a consistency check');
     }
     finish('success');

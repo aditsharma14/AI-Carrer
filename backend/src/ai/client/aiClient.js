@@ -9,6 +9,7 @@ const { estimateCostUsd } = require('./pricing');
 const metrics = require('../../lib/metrics');
 const { getClient, AiServiceError } = require('../serviceClient');
 const { serviceChain, buildRequest, buildCoachRequest } = require('./llmWire');
+const { resilient, TimeoutError, CircuitOpenError } = require('../../lib/resilience');
 
 // THE chokepoint. No module service, controller, or repository is allowed to
 // import a provider directly — they all call complete()/embed() here. This
@@ -56,17 +57,36 @@ function validate(promptVersion, value) {
 // live in different spaces, so falling back mid-way would silently mix them and
 // corrupt every similarity score. An embedding failure is an error, on purpose.
 const breakers = new Map();
+const providerCalls = new Map();
 function breakerFor(name) {
   if (!breakers.has(name)) {
     breakers.set(name, new CircuitBreaker({ threshold: env.ai.breakerThreshold, cooldownMs: env.ai.breakerCooldownMs }));
   }
   return breakers.get(name);
 }
+function providerCallFor(name) {
+  if (!providerCalls.has(name)) {
+    providerCalls.set(name, resilient((options) => completeWith(name, options), {
+      timeoutMs: env.ai.timeoutMs,
+      retries: 0,
+      baseMs: 100,
+      maxMs: 1000,
+      breaker: breakerFor(name),
+      bulkhead: 8,
+      shouldRetry: (err) => OUTAGE_CODES.has(err?.code) || err instanceof TimeoutError,
+      isFailure: (err) => OUTAGE_CODES.has(err?.code) || err instanceof TimeoutError,
+    }));
+  }
+  return providerCalls.get(name);
+}
 const getBreakerStates = () => Object.fromEntries([...breakers].map(([name, b]) => [name, b.snapshot()]));
-const resetBreakers = () => breakers.clear();
+const resetBreakers = () => {
+  breakers.clear();
+  providerCalls.clear();
+};
 
 // The provider was unreachable or refused us: counts toward opening the breaker.
-const OUTAGE_CODES = new Set(['unreachable', 'timeout', 'rate_limited', 'http_error', 'auth']);
+const OUTAGE_CODES = new Set(['unreachable', 'timeout', 'rate_limited', 'http_error', 'auth', 'ETIMEDOUT']);
 // The provider answered but not usefully: try the next provider, but the
 // provider itself is healthy. Anything else (for example bad_prompt, our own
 // bug) is not retried elsewhere, since another provider would fail the same way.
@@ -87,7 +107,7 @@ function shapeOutput(promptVersion, content, agent) {
 }
 
 // One attempt against one named provider, including output validation.
-async function completeWith(name, { promptVersion, messages, mock, tools, agent, usage }) {
+async function completeWith(name, { promptVersion, messages, mock, tools, agent, usage, signal } = {}) {
   const provider = getProvider(name);
   const start = Date.now();
 
@@ -100,6 +120,7 @@ async function completeWith(name, { promptVersion, messages, mock, tools, agent,
       agent,
       schema: getSchema(promptVersion),
       structured: isStructured(promptVersion),
+      signal,
     });
   } catch (err) {
     stats.calls += 1;
@@ -274,22 +295,16 @@ async function complete({ promptVersion, messages, mock, tools = [], agent = fal
     lastError = viaService.error || null;
   }
 
+  let breakerOpen = false;
   for (const [index, name] of chain.entries()) {
     if (skip.has(name)) continue; // the service already tried it, with the same prompt
     if ((attempts.get(name) || 0) >= env.ai.maxAttemptsPerProvider) {
       stats.breakerSkips += 1;
       continue; // the cap: one request never makes more than this many attempts at one provider
     }
-    const breaker = breakerFor(name);
-    if (!breaker.canRequest()) {
-      stats.breakerSkips += 1;
-      continue;
-    }
-
     bump(name);
     try {
-      const output = await completeWith(name, { promptVersion, messages, mock, tools, agent, usage });
-      breaker.recordSuccess();
+      const output = await providerCallFor(name)({ promptVersion, messages, mock, tools, agent, usage });
       if (index > 0) {
         stats.fallbacks += 1;
         metrics.observeFallback();
@@ -298,14 +313,15 @@ async function complete({ promptVersion, messages, mock, tools = [], agent = fal
       return output;
     } catch (err) {
       lastError = err;
+      if (err instanceof CircuitOpenError) {
+        stats.breakerSkips += 1;
+        breakerOpen = true;
+        continue;
+      }
       const outage = OUTAGE_CODES.has(err.code);
       // An output-validation failure (AiOutputError) is also a content failure.
       const content = CONTENT_CODES.has(err.code) || err instanceof AiOutputError;
       if (!outage && !content) throw err;
-
-      // The provider answered, so it is reachable: only outages hurt the breaker.
-      if (outage) breaker.recordFailure();
-      else breaker.recordSuccess();
 
       logger.warn('ai.provider_failed', {
         provider: name,
@@ -316,6 +332,11 @@ async function complete({ promptVersion, messages, mock, tools = [], agent = fal
     }
   }
 
+  if (breakerOpen && chain.every((name) => breakerFor(name).snapshot().state === 'open')) {
+    throw new AiProviderError(`All AI providers are unavailable (${chain.join(', ')}); circuit breakers are open`, {
+      code: 'unavailable',
+    });
+  }
   if (lastError) throw lastError;
   // Every provider's breaker was open: fail immediately instead of waiting.
   throw new AiProviderError(`All AI providers are unavailable (${chain.join(', ')}); circuit breakers are open`, {
