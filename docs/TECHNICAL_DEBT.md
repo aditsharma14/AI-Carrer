@@ -57,7 +57,7 @@ Debt is a cost you carry (**interest**) for a shortcut taken or a task deferred;
 | TD-39 | Match-score calibration and the fairness check are fitted and run on synthetic data with generated labels and one local embedding model; real feedback labels do not exist | The calibrated numbers can be over-confident on real resumes; a model change turns calibration off until refit | M | Next | AI-05 |
 | TD-40 | The agent approval flow has an API but no user interface, and `rawScore` and `calibrated` are returned but not shown | A write approval cannot be used by a person; users still see one number | M | Next | AGT-01, AI-05 |
 | TD-41 | No measured agent evaluation on a real model (task success, tool choice); the lab's trace analysis uses scripted-provider traces; the real-model prompt A/B was not run | Agent and prompt quality claims rest on scenario tests only | M | Next | AGT-01 |
-| TD-51 | The RAG determinism test has a 5-second timeout under parallel full-suite load; clean standalone `ragEval.test.js` passes 4/4, while two full-suite runs timed out at `test/ragEval.test.js:21` | Full-suite runs may be flaky on slower CI runners; standalone RAG evidence remains green | S | Next | n/a |
+| TD-51 | **Paid down 2026-12-12:** the ragEval determinism timeout reproduces on a local dev machine on clean main (2 of 2 full-suite runs) but not in CI (runs on `70d6e2d` and `7999520` passed); exit criterion: an explicit per-test timeout. The test now has a 30-second timeout and all assertions are unchanged | Full-suite evidence on local machines is bounded explicitly; standalone RAG evidence remains green | S | Paid down | n/a |
 
 ## 4. Operational and infrastructure debt
 

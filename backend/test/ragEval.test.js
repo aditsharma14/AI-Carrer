@@ -22,7 +22,7 @@ describe('RAG eval suite (task 1)', () => {
     const a = await runRagEval({ resumes, jobs, aiClient: stubAi });
     const b = await runRagEval({ resumes, jobs, aiClient: stubAi });
     expect(a).toEqual(b);
-  });
+  }, 30_000);
 
   it('bootstrap interval contains its mean and excludes zero for a clear shift', () => {
     const a = Array.from({ length: 50 }, (_, i) => (i % 5) / 10);
