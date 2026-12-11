@@ -114,6 +114,7 @@ async function completeWith(name, { promptVersion, messages, mock, tools, agent,
   let result;
   try {
     result = await provider.complete({
+      promptVersion,
       messages,
       mock,
       tools,

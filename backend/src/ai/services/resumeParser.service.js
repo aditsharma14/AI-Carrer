@@ -3,7 +3,6 @@ const { PDFParse } = require('pdf-parse');
 const aiClient = require('../client/aiClient');
 const buildResumeParserPrompt = require('../prompts/resumeParser.v2');
 const ApiError = require('../../lib/ApiError');
-const { skillsIn } = require('../../lib/knownSkills');
 const { redactInjection } = require('../security/injectionGuard');
 const { groundSkills } = require('../security/grounding');
 const logger = require('../../config/logger');
@@ -142,19 +141,6 @@ async function extractText(buffer, { timeoutMs = PARSE_TIMEOUT_MS, ...pdfLimits 
   throw ApiError.badRequest('Unsupported file type — please upload a PDF or DOCX file');
 }
 
-// Stub-mode fallback: a lightweight keyword-based "structuring" used only
-// while AI_PROVIDER=stub, so the full parse -> structure -> save pipeline is
-// demonstrable end-to-end without a real model. A real provider call (via
-// the prompt above) replaces this entirely once AI_PROVIDER is switched.
-function heuristicStructure(rawText) {
-  return {
-    summary: rawText.slice(0, 280).trim(),
-    skills: skillsIn(rawText),
-    experience: [],
-    education: [],
-  };
-}
-
 // Text -> structured resume, with the injection defenses applied:
 //   1. redactInjection removes sentences that read as instructions to an AI,
 //      BEFORE the model sees the text
@@ -212,7 +198,6 @@ async function structureLocally(rawText, prompt, prior) {
   const data = await aiClient.complete({
     promptVersion: prompt.version,
     messages: prompt.build(guarded.text),
-    mock: () => heuristicStructure(guarded.text),
     prior,
     skipService: Boolean(prior), // the service already had its chance with these providers
   });
