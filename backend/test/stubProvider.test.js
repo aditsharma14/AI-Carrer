@@ -8,8 +8,18 @@ const buildCandidateRankerPrompt = require('../src/ai/prompts/candidateRanker.v2
 const buildInterviewGeneratorPrompt = require('../src/ai/prompts/interviewGenerator.v1');
 const buildJobMatcherPrompt = require('../src/ai/prompts/jobMatcher.v2');
 const buildResumeReviewerPrompt = require('../src/ai/prompts/resumeReviewer.v1');
+const buildSkillGapPrompt = require('../src/ai/prompts/skillGapAnalyzer.v2');
 
 describe('stub provider fixtures', () => {
+  it('explains skill gaps and strengths from the prompt', async () => {
+    const result = await stubProvider.complete({
+      promptVersion: 'skillGapAnalyzer.v2',
+      messages: buildSkillGapPrompt({ targetRole: 'Backend Engineer', gaps: [{ skill: 'Redis' }, { skill: 'Docker' }], strengths: ['Node.js', 'SQL'] }),
+    });
+
+    expect(result.content).toBe("You're missing 2 key skill(s) for Backend Engineer, most importantly Redis. Your existing strengths in Node.js and SQL are a solid foundation to build from.");
+  });
+
   it('generates role-specific interview questions from the prompt', async () => {
     const result = await stubProvider.complete({
       promptVersion: 'interviewGenerator.v1',

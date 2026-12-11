@@ -124,6 +124,20 @@ function interviewQuestions(messages) {
   };
 }
 
+function skillGapExplanation(messages) {
+  const data = taggedContent(messages, 'candidate_data');
+  const targetRole = /^Target role: (.*)$/m.exec(data)?.[1];
+  const gaps = /^Gaps: (.*)$/m.exec(data)?.[1];
+  const strengths = /^Strengths: (.*)$/m.exec(data)?.[1];
+  if (targetRole === undefined || gaps === undefined || strengths === undefined) throw new Error('stubProvider: missing skill gap prompt data');
+
+  if (gaps === 'none') return `Your current skills already cover what's typically expected for ${targetRole}. Nice work.`;
+  const missing = gaps.split(', ');
+  const strong = strengths === 'none' ? [] : strengths.split(', ');
+  return `You're missing ${missing.length} key skill(s) for ${targetRole}, most importantly ${missing[0]}. ` +
+    `Your existing strengths in ${strong.slice(0, 2).join(' and ') || 'your current skillset'} are a solid foundation to build from.`;
+}
+
 const fixtures = {
   'atsScorer.v1': ({ messages }) => atsExplanation(messages),
   'candidateRanker.v2': ({ messages }) => candidateRankExplanation(messages),
@@ -131,6 +145,7 @@ const fixtures = {
   'jobMatcher.v2': ({ messages }) => jobMatchExplanation(messages),
   'resumeParser.v2': ({ messages }) => resumeStructure(messages),
   'resumeReviewer.v1': ({ messages }) => resumeReview(messages),
+  'skillGapAnalyzer.v2': ({ messages }) => skillGapExplanation(messages),
 };
 
 async function complete({ promptVersion, messages = [], mock, ...options }) {

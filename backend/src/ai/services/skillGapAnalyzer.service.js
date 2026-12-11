@@ -50,11 +50,6 @@ async function analyzeSkillGap({ resumeSkills, targetRole }) {
     explanation = await aiClient.complete({
       promptVersion: 'skillGapAnalyzer.v2',
       messages: buildSkillGapPrompt({ targetRole, gaps, strengths }),
-      mock: () =>
-        gaps.length
-          ? `You're missing ${gaps.length} key skill(s) for ${targetRole}, most importantly ${gaps[0].skill}. ` +
-            `Your existing strengths in ${strengths.slice(0, 2).join(' and ') || 'your current skillset'} are a solid foundation to build from.`
-          : `Your current skills already cover what's typically expected for ${targetRole}. Nice work.`,
     });
   } catch {
     explanation = null;
