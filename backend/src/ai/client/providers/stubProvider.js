@@ -1,5 +1,15 @@
 const { skillsIn } = require('../../../lib/knownSkills');
 
+const KNOWN_RESOURCES = {
+  'node.js': { title: 'Node.js Documentation', provider: 'nodejs.org', url: 'https://nodejs.org/en/docs' },
+  sql: { title: 'SQL for Data Analysis', provider: 'Mode Analytics', url: 'https://mode.com/sql-tutorial' },
+  docker: { title: 'Docker Get Started Guide', provider: 'docker.com', url: 'https://docs.docker.com/get-started' },
+  react: { title: 'React Documentation', provider: 'react.dev', url: 'https://react.dev/learn' },
+  'api design': { title: 'Designing Web APIs', provider: "O'Reilly", url: null },
+  'system design': { title: 'System Design Primer', provider: 'GitHub', url: 'https://github.com/donnemartin/system-design-primer' },
+};
+const GENERIC_RESOURCE = { title: 'Recommended courses', provider: 'Coursera', url: 'https://www.coursera.org' };
+
 const QUESTION_TEMPLATES = {
   technical: [
     { question: "Walk me through how you would design a system to handle this role's core technical challenge.", rationale: 'Tests system design thinking under role-relevant constraints.' },
@@ -191,6 +201,24 @@ function candidateSummaryReply(messages) {
   };
 }
 
+function learningRecommendations(messages, { agent, tools = [] } = {}) {
+  const rawGaps = taggedContent(messages, 'skill_gaps');
+  const gaps = rawGaps === 'none'
+    ? []
+    : rawGaps.split(', ').map((entry) => entry.replace(/\s+\([^)]*\)$/, ''));
+  const items = gaps.map((skill) => ({
+    ...(KNOWN_RESOURCES[skill.toLowerCase()] || GENERIC_RESOURCE),
+    skill,
+  }));
+  const hasToolResult = maybeTaggedContent(messages, 'tool_result') !== null;
+  const canSave = tools.some((tool) => tool.name === 'saveLearningPlan');
+
+  if (agent && canSave && !hasToolResult) {
+    return { reply: null, toolCall: { name: 'saveLearningPlan', args: { items } } };
+  }
+  return agent ? { reply: { items }, toolCall: null } : { items };
+}
+
 const fixtures = {
   'atsScorer.v1': ({ messages }) => atsExplanation(messages),
   'candidateRanker.v2': ({ messages }) => candidateRankExplanation(messages),
@@ -198,6 +226,7 @@ const fixtures = {
   'careerCoach.v2': ({ messages }) => careerCoachReply(messages),
   'interviewGenerator.v1': ({ messages }) => interviewQuestions(messages),
   'jobMatcher.v2': ({ messages }) => jobMatchExplanation(messages),
+  'learningRecommender.v2': ({ messages, ...options }) => learningRecommendations(messages, options),
   'resumeParser.v2': ({ messages }) => resumeStructure(messages),
   'resumeReviewer.v1': ({ messages }) => resumeReview(messages),
   'skillGapAnalyzer.v2': ({ messages }) => skillGapExplanation(messages),

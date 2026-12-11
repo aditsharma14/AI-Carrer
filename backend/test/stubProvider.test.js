@@ -8,10 +8,39 @@ const buildCandidateRankerPrompt = require('../src/ai/prompts/candidateRanker.v2
 const buildCandidateSummaryPrompt = require('../src/ai/prompts/candidateSummary.v2');
 const buildInterviewGeneratorPrompt = require('../src/ai/prompts/interviewGenerator.v1');
 const buildJobMatcherPrompt = require('../src/ai/prompts/jobMatcher.v2');
+const buildLearningRecommenderPrompt = require('../src/ai/prompts/learningRecommender.v2');
 const buildResumeReviewerPrompt = require('../src/ai/prompts/resumeReviewer.v1');
 const buildSkillGapPrompt = require('../src/ai/prompts/skillGapAnalyzer.v2');
 
 describe('stub provider fixtures', () => {
+  it('recommends resources and proposes the learning-plan tool when available', async () => {
+    const gaps = [
+      { skill: 'Docker', priority: 'high' },
+      { skill: 'Haskell', priority: 'medium' },
+      { skill: 'API design', priority: 'low' },
+    ];
+    const result = await stubProvider.complete({
+      promptVersion: 'learningRecommender.v2',
+      messages: buildLearningRecommenderPrompt({ targetRole: 'Backend Engineer', gaps }),
+      agent: true,
+      tools: [{ name: 'saveLearningPlan' }],
+    });
+
+    expect(result.content).toEqual({
+      reply: null,
+      toolCall: {
+        name: 'saveLearningPlan',
+        args: {
+          items: [
+            { skill: 'Docker', title: 'Docker Get Started Guide', provider: 'docker.com', url: 'https://docs.docker.com/get-started' },
+            { skill: 'Haskell', title: 'Recommended courses', provider: 'Coursera', url: 'https://www.coursera.org' },
+            { skill: 'API design', title: 'Designing Web APIs', provider: "O'Reilly", url: null },
+          ],
+        },
+      },
+    });
+  });
+
   it('summarizes candidate match data from the prompt', async () => {
     const result = await stubProvider.complete({
       promptVersion: 'candidateSummary.v2',

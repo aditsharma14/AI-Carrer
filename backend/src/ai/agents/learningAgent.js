@@ -52,9 +52,8 @@ const agent = {
   build: ({ targetRole, gaps }) => ({
     promptVersion: 'learningRecommender.v2',
     buildMessages: (toolResult) => learningRecommenderService.buildMessages({ targetRole, gaps, toolResult }),
-    mock: () => learningRecommenderService.mockReply({ gaps }),
     turn: () => ({ kind: 'learning', targetRole, gaps }),
-    fallback: () => learningRecommenderService.mockReply({ gaps }).reply,
+    fallback: () => ({ items: gaps.map(({ skill }) => ({ skill, title: 'Recommended courses', provider: 'Coursera', url: 'https://www.coursera.org' })) }),
   }),
 };
 
@@ -70,13 +69,8 @@ const planAgent = {
   build: ({ targetRole, gaps }) => ({
     promptVersion: 'learningRecommender.v2',
     buildMessages: (toolResult) => learningRecommenderService.buildMessages({ targetRole, gaps, toolResult }),
-    mock: (toolResult) => {
-      const reply = learningRecommenderService.mockReply({ gaps }).reply;
-      if (toolResult === null) return { reply: null, toolCall: { name: 'saveLearningPlan', args: { items: reply.items } } };
-      return { reply, toolCall: null };
-    },
     turn: () => ({ kind: 'learning', targetRole, gaps }),
-    fallback: () => learningRecommenderService.mockReply({ gaps }).reply,
+    fallback: () => ({ items: gaps.map(({ skill }) => ({ skill, title: 'Recommended courses', provider: 'Coursera', url: 'https://www.coursera.org' })) }),
   }),
 };
 
