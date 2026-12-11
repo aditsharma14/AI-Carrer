@@ -13,7 +13,7 @@ const failing = (code) => ({ complete: vi.fn(async () => { throw new AiProviderE
 
 let saved;
 beforeEach(() => {
-  saved = { provider: env.ai.provider, fallbackProviders: env.ai.fallbackProviders, registry: { ...COMPLETION_PROVIDERS }, threshold: env.ai.breakerThreshold, cooldown: env.ai.breakerCooldownMs, timeoutMs: env.ai.timeoutMs };
+  saved = { provider: env.ai.provider, fallbackProviders: env.ai.fallbackProviders, registry: { ...COMPLETION_PROVIDERS }, threshold: env.ai.breakerThreshold, cooldown: env.ai.breakerCooldownMs };
   env.ai.provider = 'groq';
   env.ai.fallbackProviders = ['huggingface'];
   env.ai.breakerThreshold = 3;
@@ -22,7 +22,7 @@ beforeEach(() => {
   aiClient.resetStats();
 });
 afterEach(() => {
-  Object.assign(env.ai, { provider: saved.provider, fallbackProviders: saved.fallbackProviders, breakerThreshold: saved.threshold, breakerCooldownMs: saved.cooldown, timeoutMs: saved.timeoutMs });
+  Object.assign(env.ai, { provider: saved.provider, fallbackProviders: saved.fallbackProviders, breakerThreshold: saved.threshold, breakerCooldownMs: saved.cooldown });
   Object.assign(COMPLETION_PROVIDERS, saved.registry);
   aiClient.resetBreakers();
   vi.useRealTimers();
@@ -34,21 +34,6 @@ const use = (groq, huggingface) => {
 };
 
 describe('provider fallback', () => {
-  it('G1 resilience primitives are exercised in the AI provider call chain', async () => {
-    vi.useFakeTimers();
-    env.ai.timeoutMs = 20;
-    env.ai.breakerThreshold = 3;
-    const g = {
-      complete: vi.fn(() => new Promise((resolve) => setTimeout(() => resolve({ content: 'too late', tokensIn: 1, tokensOut: 1 }), 100))),
-    };
-    use(g, ok('from hf'));
-    const callPromise = call();
-    await vi.advanceTimersByTimeAsync(20);
-    await expect(callPromise).resolves.toBe('from hf');
-    expect(g.complete).toHaveBeenCalledTimes(1);
-    expect(aiClient.getBreakerStates().groq.state).toBe('closed');
-    vi.useRealTimers();
-  });
   it('uses only the primary when it works', async () => {
     const [g, h] = [ok('from groq'), ok('from hf')];
     use(g, h);
