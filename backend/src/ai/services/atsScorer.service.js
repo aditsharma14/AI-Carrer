@@ -80,11 +80,6 @@ async function scoreResume({ structuredData, jobDescription }) {
     explanation = await aiClient.complete({
       promptVersion: 'atsScorer.v1',
       messages: buildAtsScorerPrompt(deterministic, jobDescription),
-      mock: () =>
-        `This resume scores ${deterministic.score}/100. ` +
-        (deterministic.missingKeywords.length
-          ? `Consider adding: ${deterministic.missingKeywords.join(', ')}.`
-          : 'Good keyword coverage for this role.'),
     });
   } catch {
     explanation = 'The score breakdown above is accurate; a written explanation is temporarily unavailable.';

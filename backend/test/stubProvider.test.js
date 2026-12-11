@@ -3,9 +3,19 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const stubProvider = require('../src/ai/client/providers/stubProvider');
+const buildAtsScorerPrompt = require('../src/ai/prompts/atsScorer.v1');
 const buildResumeReviewerPrompt = require('../src/ai/prompts/resumeReviewer.v1');
 
 describe('stub provider fixtures', () => {
+  it('explains the deterministic ATS score and missing keywords from the prompt', async () => {
+    const result = await stubProvider.complete({
+      promptVersion: 'atsScorer.v1',
+      messages: buildAtsScorerPrompt({ score: 76, breakdown: [], missingKeywords: ['Kubernetes', 'Redis'] }, 'role'),
+    });
+
+    expect(result.content).toBe('This resume scores 76/100. Consider adding: Kubernetes, Redis.');
+  });
+
   it('reviews structured resume data without a service-supplied callback', async () => {
     const result = await stubProvider.complete({
       promptVersion: 'resumeReviewer.v1',
