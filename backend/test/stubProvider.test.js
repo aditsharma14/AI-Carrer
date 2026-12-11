@@ -9,6 +9,7 @@ const buildCandidateSummaryPrompt = require('../src/ai/prompts/candidateSummary.
 const buildInterviewGeneratorPrompt = require('../src/ai/prompts/interviewGenerator.v1');
 const buildJobMatcherPrompt = require('../src/ai/prompts/jobMatcher.v2');
 const buildLearningRecommenderPrompt = require('../src/ai/prompts/learningRecommender.v2');
+const buildMockInterviewAgentPrompt = require('../src/ai/prompts/mockInterviewAgent.v2');
 const buildResumeReviewerPrompt = require('../src/ai/prompts/resumeReviewer.v1');
 const buildSkillGapPrompt = require('../src/ai/prompts/skillGapAnalyzer.v2');
 
@@ -39,6 +40,34 @@ describe('stub provider fixtures', () => {
         },
       },
     });
+  });
+
+  it('grades mock interviews deterministically from the transcript', async () => {
+    const transcript = [
+      { role: 'assistant', text: 'Tell me about a service you scaled.' },
+      { role: 'user', text: 'I moved a monolith to queues and measured the result.' },
+      { role: 'assistant', text: 'How do you test a deployment?' },
+      { role: 'user', text: 'I test it.' },
+    ];
+    const result = await stubProvider.complete({
+      promptVersion: 'mockInterviewAgent.v2',
+      messages: buildMockInterviewAgentPrompt({ targetRole: 'Backend Engineer', transcript }),
+    });
+
+    expect(result.content).toEqual({
+      strengths: ['Answers were detailed and specific.', 'Communicated clearly across multiple questions.'],
+      improvements: ['Add more concrete examples to back up claims.', 'Expand on the impact or outcome of each story.'],
+      scorePerQuestion: [
+        { question: 'Tell me about a service you scaled.', score: 80 },
+        { question: 'How do you test a deployment?', score: 52 },
+      ],
+    });
+    const agentResult = await stubProvider.complete({
+      promptVersion: 'mockInterviewAgent.v2',
+      messages: buildMockInterviewAgentPrompt({ targetRole: 'Backend Engineer', transcript }),
+      agent: true,
+    });
+    expect(agentResult.content).toEqual({ reply: result.content, toolCall: null });
   });
 
   it('summarizes candidate match data from the prompt', async () => {

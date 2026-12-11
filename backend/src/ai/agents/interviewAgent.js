@@ -27,9 +27,12 @@ const agent = {
   build: ({ targetRole, transcript }) => ({
     promptVersion: 'mockInterviewAgent.v2',
     buildMessages: (toolResult) => mockInterviewAgentService.buildMessages({ targetRole, transcript, toolResult }),
-    mock: () => mockInterviewAgentService.mockReply({ transcript }),
     turn: () => ({ kind: 'interview', targetRole, transcript }),
-    fallback: () => mockInterviewAgentService.mockReply({ transcript }).reply,
+    fallback: () => ({
+      strengths: [],
+      improvements: ['Interview feedback could not be completed.'],
+      scorePerQuestion: [],
+    }),
   }),
 };
 

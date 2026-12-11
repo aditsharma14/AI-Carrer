@@ -145,6 +145,26 @@ function interviewQuestions(messages) {
   };
 }
 
+function interviewFeedback(messages, { agent } = {}) {
+  const questionsAndAnswers = JSON.parse(taggedContent(messages, 'transcript'));
+  const scorePerQuestion = questionsAndAnswers.map(({ question, answer }) => {
+    const wordCount = (answer || '').trim().split(/\s+/).filter(Boolean).length;
+    return { question, score: Math.min(100, 40 + wordCount * 4) };
+  });
+  const average = scorePerQuestion.reduce((sum, item) => sum + item.score, 0) / (scorePerQuestion.length || 1);
+
+  const feedback = {
+    strengths: average >= 60
+      ? ['Answers were detailed and specific.', 'Communicated clearly across multiple questions.']
+      : ['Engaged with every question asked.'],
+    improvements: average < 80
+      ? ['Add more concrete examples to back up claims.', 'Expand on the impact or outcome of each story.']
+      : ['Keep reinforcing specific metrics in your answers.'],
+    scorePerQuestion,
+  };
+  return agent ? { reply: feedback, toolCall: null } : feedback;
+}
+
 function skillGapExplanation(messages) {
   const data = taggedContent(messages, 'candidate_data');
   const targetRole = /^Target role: (.*)$/m.exec(data)?.[1];
@@ -227,6 +247,7 @@ const fixtures = {
   'interviewGenerator.v1': ({ messages }) => interviewQuestions(messages),
   'jobMatcher.v2': ({ messages }) => jobMatchExplanation(messages),
   'learningRecommender.v2': ({ messages, ...options }) => learningRecommendations(messages, options),
+  'mockInterviewAgent.v2': ({ messages, ...options }) => interviewFeedback(messages, options),
   'resumeParser.v2': ({ messages }) => resumeStructure(messages),
   'resumeReviewer.v1': ({ messages }) => resumeReview(messages),
   'skillGapAnalyzer.v2': ({ messages }) => skillGapExplanation(messages),
