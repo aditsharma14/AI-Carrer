@@ -26,8 +26,8 @@
 | S5 data lifecycle catalog (24 models, schema TTLs cross-checked, generated doc; 2 retention gaps flagged for owner) | done (24 models cross-checked against schema TTLs; 2 retention gaps flagged for owner) | 414f94c | https://github.com/aditsharma14/AI-Carrer/actions/runs/48654617749 |
 | S6 resilience library (timeout, jittered retry, bulkhead, composed with the breaker); adopted in SMTP send | done (adopted in SMTP send only; AI chain and Node-to-Python client not migrated) | d57f283 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48654617749 |
 | G1 | done (shared timeout/bulkhead/circuit-breaker primitives adopted in the local AI provider chain and Node-to-Python client) | 50364e0 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48842573442 |
-| G2 | blocked: first attempt acdaad9 failed redisResilience bounded enqueue tests; retry is process-local but full-suite RAG determinism hit the 5-second suite-load timeout twice; clean standalone ragEval 4/4 and redisResilience 13/13; TD-51 records the RAG suite-load debt | 796371f | https://github.com/aditsharma14/AI-Carrer/actions/runs/48846371259 |
-| G3 | done locally: critical API request schemas and standard error response shape gated by contract snapshots; apiShapeGate.test.js green; CI pending | - | - |
+| G2 | done: per-org queue fairness uses process-local state without an extra Redis round trip; integration tests use raised quota limits; CI green on all jobs and all 3 integration passes (33 files / 596 tests each) | ee03c77 + 82a7172 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48862573975 |
+| G3 | done: critical API request schemas and standard error response shape gated by contract snapshots; CI green on all jobs and all 3 integration passes (33 files / 596 tests each) | 7999520 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48851879580 |
 | X1 | todo | - | - |
 | X2 | todo | - | - |
 | S7 | todo | - | - |
@@ -66,6 +66,6 @@
 | E2 | todo | - | - |
 | E3 | todo | - | - |
 
-needs-owner: real-model keys (Groq/HF) for any real-model number; retention limits for AuditLog and Notification (docs/DATA_LIFECYCLE.md); real traffic to replace the placeholder org quota defaults (60/min, 8 in flight).
+needs-owner: real-model keys (Groq/HF) for any real-model number; retention limits for AuditLog and Notification (docs/DATA_LIFECYCLE.md); real traffic to replace the placeholder org quota defaults (60/min, 8 in flight); global fairness across API instances.
 
-next: G2 remains blocked; do not advance until owner resolves, then X1-X2, S7-S10, 14, R1-R8, 15-23. Checkpoint reached after S6.
+next: X1-X2, S7-S10, 14, R1-R8, 15-23. Checkpoint reached after G3.

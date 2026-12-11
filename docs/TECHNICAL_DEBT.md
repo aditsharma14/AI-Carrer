@@ -23,6 +23,7 @@ Debt is a cost you carry (**interest**) for a shortcut taken or a task deferred;
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | TD-06 | Design | Multi-write operations (signup, apply, manual resume) are not atomic | Orphans that lock users out; counter drift | M | Now | DATA-03 | Original |
 | TD-07 | Design | Stub coupling: 13 `mock:` callbacks passed to `aiClient.complete`, and stub-only heuristics (`KNOWN_SKILLS`, `QUESTION_TEMPLATES`, `mockReply`...) living in 11 production service and agent files | Production code carries test fixtures; every AI call site has to know about the stub; harder to read and to change | M | Next | n/a | Original |
+| TD-53 | Design | Per-org queue fairness state is held in process-local maps, so quota and in-flight limits are per API instance, not global | Multiple instances can collectively admit more work than the configured per-org limits | M | Next | G2 | Recent |
 | TD-08 | Code | Resume ownership check `String(resume.userId) !== String(userId)` repeated 7 times | A missed copy is an authorization bug; edits need seven changes | S | Next | DEBT-01 | Original |
 | TD-09 | Design | Authorization is a mix of capabilities, roles and nothing (22 of 39 tenant-scoped endpoints declare no policy); the capability matcher uses `startsWith` | Over-broad reads; future privilege escalation | M | Next | RBAC-01 | Original |
 | TD-10 | Design | Skill handling split three ways: an evaluation-only taxonomy, a 5-role static map for gaps, raw strings in matching | Shallow and inconsistent skill intelligence; each fix must be made three times | M | Next | AI-06 | Original (taxonomy moved to `src` in recent work) |
@@ -58,6 +59,7 @@ Debt is a cost you carry (**interest**) for a shortcut taken or a task deferred;
 | TD-40 | The agent approval flow has an API but no user interface, and `rawScore` and `calibrated` are returned but not shown | A write approval cannot be used by a person; users still see one number | M | Next | AGT-01, AI-05 |
 | TD-41 | No measured agent evaluation on a real model (task success, tool choice); the lab's trace analysis uses scripted-provider traces; the real-model prompt A/B was not run | Agent and prompt quality claims rest on scenario tests only | M | Next | AGT-01 |
 | TD-51 | **Paid down 2026-12-12:** the ragEval determinism timeout reproduces on a local dev machine on clean main (2 of 2 full-suite runs) but not in CI (runs on `70d6e2d` and `7999520` passed); exit criterion: an explicit per-test timeout. The test now has a 30-second timeout and all assertions are unchanged | Full-suite evidence on local machines is bounded explicitly; standalone RAG evidence remains green | S | Paid down | n/a |
+| TD-52 | Integration runs set raised org queue quotas, so only unit tests cover the production defaults (60 requests/minute, 8 in flight) | Real-DB integration tests do not exercise behavior at production quota settings | S | Next | G2 |
 
 ## 4. Operational and infrastructure debt
 
