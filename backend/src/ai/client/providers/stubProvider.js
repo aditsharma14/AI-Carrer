@@ -1,5 +1,29 @@
 const { skillsIn } = require('../../../lib/knownSkills');
 
+const QUESTION_TEMPLATES = {
+  technical: [
+    { question: "Walk me through how you would design a system to handle this role's core technical challenge.", rationale: 'Tests system design thinking under role-relevant constraints.' },
+    { question: 'Describe a time you had to debug a hard production issue. What was your process?', rationale: 'Reveals debugging methodology and ownership.' },
+    { question: 'How do you decide when to introduce an abstraction versus keeping code simple?', rationale: 'Tests engineering judgment, not just syntax knowledge.' },
+    { question: 'What trade-offs would you consider when choosing a database for a new feature?', rationale: 'Tests breadth of technical decision-making.' },
+    { question: 'How do you approach writing tests for code you did not write?', rationale: 'Reveals quality and maintenance mindset.' },
+  ],
+  behavioral: [
+    { question: 'Tell me about a time you disagreed with a teammate. How did you resolve it?', rationale: 'Tests collaboration and conflict resolution.' },
+    { question: 'Describe a project that did not go as planned. What did you learn?', rationale: 'Tests self-awareness and growth mindset.' },
+    { question: 'How do you prioritize when you have more work than time?', rationale: 'Tests time management and judgment under pressure.' },
+    { question: 'Tell me about a time you had to give difficult feedback.', rationale: 'Tests communication and leadership maturity.' },
+    { question: 'What motivates you to do your best work?', rationale: 'Tests fit and intrinsic motivation.' },
+  ],
+  screening: [
+    { question: 'Why are you interested in this role?', rationale: 'Confirms genuine interest versus a generic application.' },
+    { question: 'Walk me through your background at a high level.', rationale: 'Establishes context for the rest of the conversation.' },
+    { question: 'What are you looking for in your next role?', rationale: 'Checks alignment with what this role actually offers.' },
+    { question: 'What is your availability and expected timeline?', rationale: 'Practical logistics check.' },
+    { question: 'What questions do you have for us?', rationale: 'Gauges preparation and genuine curiosity.' },
+  ],
+};
+
 function taggedContent(messages, tag) {
   const prompt = messages.map((message) => message.content).join('\n');
   const open = `<${tag}>\n`;
@@ -85,9 +109,25 @@ function candidateRankExplanation(messages) {
   return `Candidate ${higher} ranked higher with a ${Math.max(...scores)}% match versus ${Math.min(...scores)}%.`;
 }
 
+function interviewQuestions(messages) {
+  const prompt = messages.map((message) => message.content).join('\n');
+  const type = /You write (\w+) interview questions/.exec(prompt)?.[1];
+  const targetRole = /^Target role: (.*)$/m.exec(prompt)?.[1];
+  if (!type || !targetRole) throw new Error('stubProvider: missing interview question prompt data');
+
+  const templates = QUESTION_TEMPLATES[type] || QUESTION_TEMPLATES.behavioral;
+  return {
+    questions: templates.map((template) => ({
+      ...template,
+      question: template.question.replace(/this role/i, `the ${targetRole} role`),
+    })),
+  };
+}
+
 const fixtures = {
   'atsScorer.v1': ({ messages }) => atsExplanation(messages),
   'candidateRanker.v2': ({ messages }) => candidateRankExplanation(messages),
+  'interviewGenerator.v1': ({ messages }) => interviewQuestions(messages),
   'jobMatcher.v2': ({ messages }) => jobMatchExplanation(messages),
   'resumeParser.v2': ({ messages }) => resumeStructure(messages),
   'resumeReviewer.v1': ({ messages }) => resumeReview(messages),

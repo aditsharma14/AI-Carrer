@@ -5,10 +5,21 @@ const require = createRequire(import.meta.url);
 const stubProvider = require('../src/ai/client/providers/stubProvider');
 const buildAtsScorerPrompt = require('../src/ai/prompts/atsScorer.v1');
 const buildCandidateRankerPrompt = require('../src/ai/prompts/candidateRanker.v2');
+const buildInterviewGeneratorPrompt = require('../src/ai/prompts/interviewGenerator.v1');
 const buildJobMatcherPrompt = require('../src/ai/prompts/jobMatcher.v2');
 const buildResumeReviewerPrompt = require('../src/ai/prompts/resumeReviewer.v1');
 
 describe('stub provider fixtures', () => {
+  it('generates role-specific interview questions from the prompt', async () => {
+    const result = await stubProvider.complete({
+      promptVersion: 'interviewGenerator.v1',
+      messages: buildInterviewGeneratorPrompt({ targetRole: 'Backend Engineer', jobDescription: '', type: 'technical' }),
+    });
+
+    expect(result.content.questions).toHaveLength(5);
+    expect(result.content.questions[0].question).toContain("the Backend Engineer role's core");
+  });
+
   it('explains which candidate ranked higher from the scores', async () => {
     const result = await stubProvider.complete({
       promptVersion: 'candidateRanker.v2',
