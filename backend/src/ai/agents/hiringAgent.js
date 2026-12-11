@@ -29,9 +29,8 @@ const agent = {
   build: ({ candidateProfile, matchResult }) => ({
     promptVersion: 'candidateSummary.v2',
     buildMessages: (toolResult) => candidateSummaryService.buildMessages({ candidateProfile, matchResult, toolResult }),
-    mock: () => candidateSummaryService.mockReply({ candidateProfile, matchResult }),
     turn: () => ({ kind: 'hiring', candidateProfile, matchResult }), // what the AI service builds the prompt from (only the name and the match fields are sent)
-    fallback: () => candidateSummaryService.mockReply({ candidateProfile, matchResult }).reply,
+    fallback: () => 'I could not complete this candidate summary within my limits.',
   }),
 };
 

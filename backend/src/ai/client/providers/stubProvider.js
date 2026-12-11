@@ -173,9 +173,28 @@ function careerCoachReply(messages) {
   };
 }
 
+function candidateSummaryReply(messages) {
+  const data = taggedContent(messages, 'candidate_data');
+  const name = /^Name: (.*)$/m.exec(data)?.[1];
+  const score = /^Match score: (\d+)%$/m.exec(data)?.[1];
+  const matchedSkills = /^Matched skills: (.*)$/m.exec(data)?.[1];
+  const gapSkills = /^Gaps: (.*)$/m.exec(data)?.[1];
+  if ([name, score, matchedSkills, gapSkills].some((value) => value === undefined)) {
+    throw new Error('stubProvider: missing candidate summary prompt data');
+  }
+
+  const strengths = matchedSkills === 'none' ? 'their core skills' : matchedSkills.split(', ').slice(0, 2).join(' and ');
+  const gapsText = gapSkills === 'none' ? '' : ` They don't yet show experience with ${gapSkills.split(', ').slice(0, 2).join(' and ')}.`;
+  return {
+    reply: `${name} matches ${score}% of this role's requirements, with strong alignment in ${strengths}.${gapsText}`,
+    toolCall: null,
+  };
+}
+
 const fixtures = {
   'atsScorer.v1': ({ messages }) => atsExplanation(messages),
   'candidateRanker.v2': ({ messages }) => candidateRankExplanation(messages),
+  'candidateSummary.v2': ({ messages }) => candidateSummaryReply(messages),
   'careerCoach.v2': ({ messages }) => careerCoachReply(messages),
   'interviewGenerator.v1': ({ messages }) => interviewQuestions(messages),
   'jobMatcher.v2': ({ messages }) => jobMatchExplanation(messages),

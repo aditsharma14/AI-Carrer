@@ -5,12 +5,29 @@ const require = createRequire(import.meta.url);
 const stubProvider = require('../src/ai/client/providers/stubProvider');
 const buildAtsScorerPrompt = require('../src/ai/prompts/atsScorer.v1');
 const buildCandidateRankerPrompt = require('../src/ai/prompts/candidateRanker.v2');
+const buildCandidateSummaryPrompt = require('../src/ai/prompts/candidateSummary.v2');
 const buildInterviewGeneratorPrompt = require('../src/ai/prompts/interviewGenerator.v1');
 const buildJobMatcherPrompt = require('../src/ai/prompts/jobMatcher.v2');
 const buildResumeReviewerPrompt = require('../src/ai/prompts/resumeReviewer.v1');
 const buildSkillGapPrompt = require('../src/ai/prompts/skillGapAnalyzer.v2');
 
 describe('stub provider fixtures', () => {
+  it('summarizes candidate match data from the prompt', async () => {
+    const result = await stubProvider.complete({
+      promptVersion: 'candidateSummary.v2',
+      messages: buildCandidateSummaryPrompt({
+        candidateProfile: { name: 'Asha Verma' },
+        matchResult: { score: 82, matchedSkills: ['Node.js', 'Redis'], gapSkills: ['Kubernetes'] },
+      }),
+      agent: true,
+    });
+
+    expect(result.content).toEqual({
+      reply: "Asha Verma matches 82% of this role's requirements, with strong alignment in Node.js and Redis. They don't yet show experience with Kubernetes.",
+      toolCall: null,
+    });
+  });
+
   it('explains skill gaps and strengths from the prompt', async () => {
     const result = await stubProvider.complete({
       promptVersion: 'skillGapAnalyzer.v2',
