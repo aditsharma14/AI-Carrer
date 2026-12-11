@@ -20,6 +20,9 @@ process.env.JWT_REFRESH_SECRET = 'integration-refresh-secret';
 process.env.RATE_LIMIT_AUTH_MAX = '100000';
 // Every test talks from 127.0.0.1, so the per-IP ceiling (600 a minute) is reached by the 50x concurrency test.
 process.env.RATE_LIMIT_IP_MAX = '100000';
+// Real-DB integration files share an organization and can enqueue many jobs in a minute.
+process.env.ORG_AI_PER_MIN = '10000';
+process.env.ORG_AI_MAX_INFLIGHT = '1000';
 process.env.AI_PROVIDER = 'stub';
 process.env.EMBEDDING_PROVIDER = 'stub';
 // 'dev': nothing is sent, and a test can read the whole message (the reset link) from the in-memory outbox.

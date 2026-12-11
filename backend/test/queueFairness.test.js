@@ -36,4 +36,31 @@ describe('queue per-org fairness', () => {
     await expect(fairness.claim({ orgId: 'other', perMinute: 9, maxInFlight: 100 }))
       .resolves.toMatchObject({ allowed: true });
   });
+
+  it('production defaults still reject a flooding tenant', async () => {
+    const previousPerMinute = process.env.ORG_AI_PER_MIN;
+    const previousMaxInFlight = process.env.ORG_AI_MAX_INFLIGHT;
+    delete process.env.ORG_AI_PER_MIN;
+    delete process.env.ORG_AI_MAX_INFLIGHT;
+
+    try {
+      for (let i = 0; i < 60; i++) {
+        await fairness.claim({ orgId: 'rate-flood' });
+        await fairness.release({ orgId: 'rate-flood' });
+      }
+      await expect(fairness.claim({ orgId: 'rate-flood' }))
+        .rejects.toMatchObject({ statusCode: 429, code: 'ORG_QUOTA_EXCEEDED' });
+
+      for (let i = 0; i < 8; i++) {
+        await fairness.claim({ orgId: 'concurrency-flood' });
+      }
+      await expect(fairness.claim({ orgId: 'concurrency-flood' }))
+        .rejects.toMatchObject({ statusCode: 429, code: 'ORG_QUOTA_EXCEEDED' });
+    } finally {
+      if (previousPerMinute === undefined) delete process.env.ORG_AI_PER_MIN;
+      else process.env.ORG_AI_PER_MIN = previousPerMinute;
+      if (previousMaxInFlight === undefined) delete process.env.ORG_AI_MAX_INFLIGHT;
+      else process.env.ORG_AI_MAX_INFLIGHT = previousMaxInFlight;
+    }
+  });
 });

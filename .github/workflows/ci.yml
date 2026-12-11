@@ -72,6 +72,8 @@ jobs:
       INTEGRATION_MONGODB_URI: mongodb://localhost:27017/ai_career_integration?directConnection=true
       REDIS_HOST: localhost
       REDIS_PORT: 6379
+      ORG_AI_PER_MIN: 10000
+      ORG_AI_MAX_INFLIGHT: 1000
       # test/integration/concurrency.test.js repeats each race this many times (locally 5).
       CONCURRENCY_REPEAT: 50
     services:
