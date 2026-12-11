@@ -76,8 +76,18 @@ function jobMatchExplanation(messages) {
   return `Matches ${score}% on this role, with strength in ${matched.slice(0, 2).join(' and ') || 'their listed skills'}.`;
 }
 
+function candidateRankExplanation(messages) {
+  const data = taggedContent(messages, 'candidate_data');
+  const scores = [...data.matchAll(/Candidate [AB] — score (\d+)%/g)].map((match) => Number(match[1]));
+  if (scores.length !== 2) throw new Error('stubProvider: missing candidate ranking prompt data');
+
+  const higher = scores[0] >= scores[1] ? 'A' : 'B';
+  return `Candidate ${higher} ranked higher with a ${Math.max(...scores)}% match versus ${Math.min(...scores)}%.`;
+}
+
 const fixtures = {
   'atsScorer.v1': ({ messages }) => atsExplanation(messages),
+  'candidateRanker.v2': ({ messages }) => candidateRankExplanation(messages),
   'jobMatcher.v2': ({ messages }) => jobMatchExplanation(messages),
   'resumeParser.v2': ({ messages }) => resumeStructure(messages),
   'resumeReviewer.v1': ({ messages }) => resumeReview(messages),

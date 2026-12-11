@@ -4,10 +4,20 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const stubProvider = require('../src/ai/client/providers/stubProvider');
 const buildAtsScorerPrompt = require('../src/ai/prompts/atsScorer.v1');
+const buildCandidateRankerPrompt = require('../src/ai/prompts/candidateRanker.v2');
 const buildJobMatcherPrompt = require('../src/ai/prompts/jobMatcher.v2');
 const buildResumeReviewerPrompt = require('../src/ai/prompts/resumeReviewer.v1');
 
 describe('stub provider fixtures', () => {
+  it('explains which candidate ranked higher from the scores', async () => {
+    const result = await stubProvider.complete({
+      promptVersion: 'candidateRanker.v2',
+      messages: buildCandidateRankerPrompt({ score: 76, matchedSkills: ['React'] }, { score: 72, matchedSkills: ['Node.js'] }),
+    });
+
+    expect(result.content).toBe('Candidate A ranked higher with a 76% match versus 72%.');
+  });
+
   it('explains a job match using the score and first two matched skills', async () => {
     const result = await stubProvider.complete({
       promptVersion: 'jobMatcher.v2',
