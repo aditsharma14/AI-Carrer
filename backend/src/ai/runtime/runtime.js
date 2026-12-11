@@ -164,16 +164,17 @@ async function drive({ agent, input, run, state, budget, options }) {
     const callStarted = Date.now();
     let response;
     try {
+      const completion = {
+        promptVersion: def.promptVersion,
+        messages: def.buildMessages(folded),
+        tools: offered.map(toolForModel),
+        agent: true,
+        turn: def.turn ? def.turn(folded) : undefined,
+        usage,
+      };
+      if (typeof def.mock === 'function') completion.mock = () => def.mock(folded);
       response = await withDeadline(
-        complete({
-          promptVersion: def.promptVersion,
-          messages: def.buildMessages(folded),
-          mock: () => def.mock(folded),
-          tools: offered.map(toolForModel),
-          agent: true,
-          turn: def.turn ? def.turn(folded) : undefined, // an agent may describe its turn so the AI service can build the prompt (ADR 0013)
-          usage,
-        }),
+        complete(completion),
         remainingMs
       );
     } catch (err) {

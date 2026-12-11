@@ -51,10 +51,9 @@ const agent = {
   build: ({ message, history, retrievedContext, earlierSummary }) => ({
     promptVersion: 'careerCoach.v2',
     buildMessages: (toolResult) => careerCoachService.buildMessages({ message, history, retrievedContext, toolResult, earlierSummary }),
-    mock: (toolResult) => careerCoachService.mockReply({ message, retrievedContext, toolResult }),
     // The same inputs as buildMessages, for the AI service (AI_SERVICE_COACH), which builds the careerCoach.v2 prompt itself.
     turn: (toolResult) => ({ kind: 'careerCoach', message, history, retrievedContext, toolResult, earlierSummary }),
-    fallback: () => careerCoachService.mockReply({ message, retrievedContext, toolResult: {} }).reply, // {}: a plain reply, never a goal proposal
+    fallback: () => 'I could not complete this coaching response within my limits.',
   }),
   // After the owner decides a paused run, what the coach says next belongs in the conversation the run came from.
   recordDecisionReply: async ({ orgId, userId, input, decision, outcome }) => {

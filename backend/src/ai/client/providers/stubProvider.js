@@ -34,6 +34,17 @@ function taggedContent(messages, tag) {
   return prompt.slice(start + open.length, end);
 }
 
+function maybeTaggedContent(messages, tag) {
+  const prompt = messages.map((message) => message.content).join('\n');
+  const open = `<${tag}>\n`;
+  const close = `\n</${tag}>`;
+  const start = prompt.indexOf(open);
+  if (start < 0) return null;
+  const end = prompt.indexOf(close, start + open.length);
+  if (end < 0) throw new Error(`stubProvider: missing closing </${tag}> prompt data`);
+  return prompt.slice(start + open.length, end);
+}
+
 function resumeStructure(messages) {
   const rawText = taggedContent(messages, 'resume');
   return {
@@ -138,9 +149,34 @@ function skillGapExplanation(messages) {
     `Your existing strengths in ${strong.slice(0, 2).join(' and ') || 'your current skillset'} are a solid foundation to build from.`;
 }
 
+const SAVE_GOAL = /^\s*save (?:my |a )?goal\s*:\s*(\S.{0,199})$/i;
+
+function careerCoachReply(messages) {
+  const finalUserTurn = messages[messages.length - 1]?.content || '';
+  const questionMarker = '\n\nQuestion: ';
+  const questionStart = finalUserTurn.lastIndexOf(questionMarker);
+  if (questionStart < 0) throw new Error('stubProvider: missing career coach question prompt data');
+  const message = finalUserTurn.slice(questionStart + questionMarker.length);
+  const rawToolResult = maybeTaggedContent(messages, 'tool_result');
+  const toolResult = rawToolResult === null ? null : JSON.parse(rawToolResult);
+
+  if (toolResult?.saved === true) return { reply: 'Done. I saved that goal.', toolCall: null };
+  const wanted = toolResult === null ? SAVE_GOAL.exec(message) : null;
+  if (wanted) return { reply: null, toolCall: { name: 'saveGoal', args: { title: wanted[1].trim() } } };
+
+  const rawContext = maybeTaggedContent(messages, 'context');
+  const topChunk = rawContext === null ? null : rawContext.split('\n---\n')[0].replace(/^\[c:[^\]]+\]\s*/, '');
+  const grounding = topChunk === null ? '' : ` Looking at your background, I can see: "${topChunk.slice(0, 120)}" — let's build on that.`;
+  return {
+    reply: `Thanks for sharing that.${grounding} A concrete next step related to "${message}" would be worth trying this week.`,
+    toolCall: null,
+  };
+}
+
 const fixtures = {
   'atsScorer.v1': ({ messages }) => atsExplanation(messages),
   'candidateRanker.v2': ({ messages }) => candidateRankExplanation(messages),
+  'careerCoach.v2': ({ messages }) => careerCoachReply(messages),
   'interviewGenerator.v1': ({ messages }) => interviewQuestions(messages),
   'jobMatcher.v2': ({ messages }) => jobMatchExplanation(messages),
   'resumeParser.v2': ({ messages }) => resumeStructure(messages),
