@@ -70,8 +70,6 @@ async function matchApplicationsToJob({ jobTitle, jobDescription, jobSkills, app
       candidate.explanation = await aiClient.complete({
         promptVersion: 'jobMatcher.v2',
         messages: buildJobMatcherPrompt({ jobTitle, ...candidate }),
-        mock: () =>
-          `Matches ${candidate.score}% on this role, with strength in ${candidate.matchedSkills.slice(0, 2).join(' and ') || 'their listed skills'}.`,
       });
     } catch {
       candidate.explanation = null; // never block the score on the explanation failing

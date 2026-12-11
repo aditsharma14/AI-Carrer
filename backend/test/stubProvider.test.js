@@ -4,9 +4,19 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const stubProvider = require('../src/ai/client/providers/stubProvider');
 const buildAtsScorerPrompt = require('../src/ai/prompts/atsScorer.v1');
+const buildJobMatcherPrompt = require('../src/ai/prompts/jobMatcher.v2');
 const buildResumeReviewerPrompt = require('../src/ai/prompts/resumeReviewer.v1');
 
 describe('stub provider fixtures', () => {
+  it('explains a job match using the score and first two matched skills', async () => {
+    const result = await stubProvider.complete({
+      promptVersion: 'jobMatcher.v2',
+      messages: buildJobMatcherPrompt({ jobTitle: 'Engineer', score: 76, matchedSkills: ['React', 'Node.js', 'SQL'], gapSkills: [] }),
+    });
+
+    expect(result.content).toBe('Matches 76% on this role, with strength in React and Node.js.');
+  });
+
   it('explains the deterministic ATS score and missing keywords from the prompt', async () => {
     const result = await stubProvider.complete({
       promptVersion: 'atsScorer.v1',

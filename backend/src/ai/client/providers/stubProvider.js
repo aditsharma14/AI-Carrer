@@ -66,8 +66,19 @@ function atsExplanation(messages) {
     (missing !== 'none' ? `Consider adding: ${missing}.` : 'Good keyword coverage for this role.');
 }
 
+function jobMatchExplanation(messages) {
+  const data = taggedContent(messages, 'candidate_data');
+  const score = /^Score: (\d+)%$/m.exec(data)?.[1];
+  const skills = /^Matched skills: (.*)$/m.exec(data)?.[1];
+  if (score === undefined || skills === undefined) throw new Error('stubProvider: missing job match prompt data');
+
+  const matched = skills === 'none' ? [] : skills.split(', ');
+  return `Matches ${score}% on this role, with strength in ${matched.slice(0, 2).join(' and ') || 'their listed skills'}.`;
+}
+
 const fixtures = {
   'atsScorer.v1': ({ messages }) => atsExplanation(messages),
+  'jobMatcher.v2': ({ messages }) => jobMatchExplanation(messages),
   'resumeParser.v2': ({ messages }) => resumeStructure(messages),
   'resumeReviewer.v1': ({ messages }) => resumeReview(messages),
 };
