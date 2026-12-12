@@ -19,7 +19,6 @@ function makeAgent({ tools, fallback } = {}) {
     build: () => ({
       promptVersion: 'careerCoach.v2',
       buildMessages: (folded) => [{ role: 'user', content: JSON.stringify(folded) }],
-      mock: () => ({ reply: 'stub', toolCall: null }),
       fallback: fallback || (() => 'fallback answer'),
     }),
   };

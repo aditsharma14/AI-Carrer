@@ -264,7 +264,6 @@ async function main() {
       aiClient.complete({
         promptVersion: 'careerCoach.v2',
         messages: careerCoachService.buildMessages({ message: s.turn.message, history: s.turn.history, retrievedContext: s.turn.retrievedContext, toolResult: s.turn.toolResult, earlierSummary: s.turn.earlierSummary }),
-        mock: () => careerCoachService.mockReply({ message: s.turn.message, retrievedContext: s.turn.retrievedContext }),
         tools: COACH_TOOLS,
         agent: true,
       })

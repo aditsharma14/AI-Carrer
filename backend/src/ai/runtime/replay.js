@@ -133,7 +133,7 @@ async function replayRun({ agent, run, ctx }) {
   const replayAgent = {
     name: agent.name,
     tools: stubTools(agent, handlerQueues(steps), validityQueues(steps)),
-    build: () => ({ promptVersion: 'replay', buildMessages: () => [], mock: () => ({}), fallback: () => '(replay)' }),
+    build: () => ({ promptVersion: 'replay', buildMessages: () => [], fallback: () => '(replay)' }),
   };
 
   let outcome = null;

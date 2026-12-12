@@ -9,6 +9,7 @@ const { runAgent, resumeRun } = require('../src/ai/runtime/runtime');
 const { defineTool } = require('../src/ai/runtime/tool');
 const { createMemoryStore } = require('../src/ai/runtime/memoryStore');
 const { verifyRunToken } = require('../src/ai/agentCallback/runToken');
+const careerCoachService = require('../src/ai/services/careerCoach.service');
 
 // ADR 0013 group 2c: the agent's step loop runs in the AI service; the AgentRun record, the role, the tool list and every write stay in
 // Node, and anything the service cannot serve is finished by the JavaScript loop.
@@ -27,8 +28,7 @@ const agent = {
   tools: [lookup, saveGoal],
   build: (input) => ({
     promptVersion: 'careerCoach.v2',
-    buildMessages: () => [{ role: 'user', content: input.message }],
-    mock: () => ({ reply: 'local answer', toolCall: null }),
+    buildMessages: (toolResult) => careerCoachService.buildMessages({ message: input.message, history: [], retrievedContext: [], toolResult }),
     turn: () => ({ kind: 'careerCoach', message: input.message, history: [], retrievedContext: [], toolResult: null, earlierSummary: null }),
     fallback: () => 'deterministic fallback',
   }),
@@ -52,7 +52,7 @@ beforeEach(() => {
   saved = { url: env.aiService.url, secret: env.aiService.secret, agent: env.aiService.flags.agent };
   Object.assign(env.aiService, { url: 'http://ai-service.test', secret: 'driver-test-secret' });
   env.aiService.flags.agent = true;
-  vi.spyOn(aiClient, 'providerChain').mockReturnValue(['groq']);
+  vi.spyOn(aiClient, 'providerChain').mockReturnValue(['groq', 'stub']);
   fetchMock = vi.fn();
   vi.stubGlobal('fetch', fetchMock);
 });
@@ -138,7 +138,7 @@ describe('a run served by the AI service', () => {
 
 describe('everything the service cannot serve is finished by the JavaScript loop', () => {
   const ranLocally = (result, store) => {
-    expect(result).toMatchObject({ status: 'completed', reply: 'local answer' });
+    expect(result).toMatchObject({ status: 'completed', reply: expect.stringContaining('Thanks for sharing that.') });
     expect(store.runs.get(result.runId).steps.every((s) => s.provider !== 'groq')).toBe(true);
   };
 
@@ -170,7 +170,7 @@ describe('everything the service cannot serve is finished by the JavaScript loop
   it('a chain with no real provider never leaves Node', async () => {
     aiClient.providerChain.mockReturnValue(['stub']);
     const { result } = await run();
-    expect(result.reply).toBe('local answer');
+    expect(result.reply).toContain('Thanks for sharing that.');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

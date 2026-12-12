@@ -20,7 +20,7 @@ const writer = (counter) =>
   defineTool({ name: 'save', description: 'save', permission: 'learning:save', write: true, input: z.object({ title: z.string() }), output: z.object({ saved: z.boolean() }), describe: ({ title }) => `Save "${title}"`, handler: async () => { counter.n += 1; return { saved: true }; } });
 const agentOf = (tools) => ({
   name: 'evalagent', resumable: true, tools,
-  build: () => ({ promptVersion: 'eval', buildMessages: (f) => [{ role: 'user', content: JSON.stringify(f) }], mock: () => ({ reply: 'stub', toolCall: null }), fallback: () => 'fallback' }),
+  build: () => ({ promptVersion: 'eval', buildMessages: (f) => [{ role: 'user', content: JSON.stringify(f) }], fallback: () => 'fallback' }),
 });
 const loop = (n = 20) => Array.from({ length: n }, (_, i) => ({ toolCall: { name: 'lookup', args: { key: `k${i}` } }, usage: { tokensIn: 400, tokensOut: 100 } }));
 // tools that actually ran (outcome ok); refused and failed calls are recorded with outcome 'error'

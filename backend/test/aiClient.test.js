@@ -6,6 +6,7 @@ const aiClient = require('../src/ai/client/aiClient');
 const { runAgent } = require('../src/ai/runtime/runtime');
 const { defineTool } = require('../src/ai/runtime/tool');
 const { createMemoryStore } = require('../src/ai/runtime/memoryStore');
+const careerCoachService = require('../src/ai/services/careerCoach.service');
 const { z } = require('zod');
 
 describe('aiClient.complete (stub provider)', () => {
@@ -36,47 +37,46 @@ describe('aiClient.complete (stub provider)', () => {
 
 describe('the agent runtime over the real aiClient (stub provider)', () => {
   const ctx = { orgId: 'o1', userId: 'u1', role: 'seeker' };
-  const run = (agent, options = {}) => runAgent({ agent, input: {}, ctx, options: { store: createMemoryStore(), ...options } });
+  const run = (agent, input = {}, options = {}) => runAgent({ agent, input, ctx, options: { store: createMemoryStore(), ...options } });
 
   it('runs a tool, then answers from its result', async () => {
     let handlerCalls = 0;
     const tool = defineTool({
-      name: 'getLatestSkillGap',
+      name: 'saveGoal',
       description: 'd',
       permission: 'coaching:read',
-      output: z.object({ gaps: z.array(z.string()) }),
+      input: z.object({ title: z.string() }),
+      output: z.object({ saved: z.boolean() }),
       handler: async () => {
         handlerCalls++;
-        return { gaps: ['docker'] };
+        return { saved: true };
       },
     });
     const agent = {
       name: 't',
       tools: [tool],
-      build: () => ({
+      build: ({ message }) => ({
         promptVersion: 'careerCoach.v2',
-        buildMessages: () => [],
-        mock: (toolResult) =>
-          toolResult
-            ? { reply: `learn ${toolResult.gaps[0]}`, toolCall: null }
-            : { reply: null, toolCall: { name: 'getLatestSkillGap', args: {} } },
+        buildMessages: (toolResult) => careerCoachService.buildMessages({ message, history: [], retrievedContext: [], toolResult }),
       }),
     };
 
-    const result = await run(agent);
+    const result = await run(agent, { message: 'Save my goal: learn docker' });
 
     expect(handlerCalls).toBe(1);
-    expect(result).toMatchObject({ status: 'completed', reason: 'answered', reply: 'learn docker' });
+    expect(result).toMatchObject({ status: 'completed', reason: 'answered', reply: 'Done. I saved that goal.' });
     expect(result.usage.steps).toBe(2);
   });
 
   it('validates structured agent replies', async () => {
-    const agent = {
-      name: 't',
-      tools: [],
-      build: () => ({ promptVersion: 'learningRecommender.v2', buildMessages: () => [], mock: () => ({ reply: { items: [{ skill: 'sql' }] }, toolCall: null }) }),
-    };
-    await expect(run(agent)).rejects.toBeInstanceOf(aiClient.AiOutputError);
+    await expect(
+      aiClient.complete({
+        promptVersion: 'learningRecommender.v2',
+        messages: [],
+        agent: true,
+        mock: () => ({ reply: { items: [{ skill: 'sql' }] }, toolCall: null }),
+      })
+    ).rejects.toBeInstanceOf(aiClient.AiOutputError);
   });
 });
 

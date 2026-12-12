@@ -17,7 +17,7 @@ const lookup = (handler) =>
 const agent = (tools) => ({
   name: 'replaytest',
   tools,
-  build: () => ({ promptVersion: 'x', buildMessages: () => [], mock: () => ({}), fallback: () => 'fb' }),
+  build: () => ({ promptVersion: 'x', buildMessages: () => [], fallback: () => 'fb' }),
 });
 
 async function record(tools, steps, budget) {

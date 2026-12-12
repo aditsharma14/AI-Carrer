@@ -21,11 +21,11 @@ Run 47790198364: the coach page showed an empty conversation after "Save my goal
 
 ### Stub provider and the coach goal
 
-The stub provider proposes the coach's `saveGoal` tool for a message of the form "Save my goal: X" (`careerCoach.service.js` `mockReply`, with the agent passing the tool result back so the reply after approval is "Done. I saved that goal."). It exists **only** so the approve-or-reject flow can be reached without a model key, as the learning agent's stub already does; no real provider is affected, and any other message keeps the canned reply. ([ADR 0015](adr/0015-account-lifecycle.md) does not cover it; the coach approval flow is ADR 0013, group 2c.)
+The centralized `careerCoach.v2` stub fixture proposes the coach's `saveGoal` tool for a message of the form "Save my goal: X", with the agent passing the tool result back so the reply after approval is "Done. I saved that goal." This exists **only** so the approve-or-reject flow can be reached without a model key; no real provider is affected, and any other message keeps the canned reply. ([ADR 0015](adr/0015-account-lifecycle.md) does not cover it; the coach approval flow is ADR 0013, group 2c.)
 
 ### Two things the specs had to work around (found while writing them)
 
-1. **The stub coach never proposed a write.** `careerCoachService.mockReply` always returned no tool call, so under the stub the approval flow could not be reached. A narrow stub-only rule was added (`careerCoach.service.js`, `careerCoachAgent.js`): a message of the form `Save my goal: <title>` makes the stub propose `saveGoal`, and after the approved write it replies "Done. I saved that goal." It mirrors the learning agent's stub, touches no real provider, and is covered by `test/coachStub.test.js`.
+1. **The stub coach never proposed a write.** The centralized `careerCoach.v2` stub fixture recognizes a message of the form `Save my goal: <title>` and proposes `saveGoal`; after the approved write it replies "Done. I saved that goal." It touches no real provider and is covered by `test/coachStub.test.js`.
 2. **No screen opens a draft job.** The job form always saves status `draft`, and the seeker feed and applying need `open`. The recruiter spec opens the job with one `PATCH /jobs/:id` (marked in the spec). That is a product gap, not a test shortcut to hide; it is listed in the register of debt (TD-46).
 
 ## Coverage gates

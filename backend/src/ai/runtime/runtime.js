@@ -10,7 +10,7 @@ const { driveViaService } = require('./serviceDriver');
 // loop each agent used to copy. An agent is data:
 //
 //   { name, tools: [defineTool(...)], resumable?,
-//     build(input, ctx) -> { promptVersion, buildMessages(toolResults), mock(toolResults), fallback(toolResults) } }
+//     build(input, ctx) -> { promptVersion, buildMessages(toolResults), fallback(toolResults) } }
 //
 // A run is a sequence of STEPS. Each step is one model call; the model either answers (the run is
 // done) or asks for tools, which the runtime runs and folds into the next prompt as data.
@@ -172,7 +172,6 @@ async function drive({ agent, input, run, state, budget, options }) {
         turn: def.turn ? def.turn(folded) : undefined,
         usage,
       };
-      if (typeof def.mock === 'function') completion.mock = () => def.mock(folded);
       response = await withDeadline(
         complete(completion),
         remainingMs
