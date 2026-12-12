@@ -28,8 +28,8 @@
 | G1 | done (shared timeout/bulkhead/circuit-breaker primitives adopted in the local AI provider chain and Node-to-Python client) | 50364e0 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48842573442 |
 | G2 | done: per-org queue fairness uses process-local state without an extra Redis round trip; integration tests use raised quota limits; CI green on all jobs and all 3 integration passes (33 files / 596 tests each) | ee03c77 + 82a7172 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48862573975 |
 | G3 | done: critical API request schemas and standard error response shape gated by contract snapshots; CI green on all jobs and all 3 integration passes (33 files / 596 tests each) | 7999520 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48851879580 |
-| X1 | todo | - | - |
-| X2 | todo | - | - |
+| X1 | done: moved all 11 service stubs and stub-only heuristics into the centralized provider; six CI pushes green, each with PASS-1/2/3 at 33 files / 596 tests | 5ea284c, 9e0c5d7, 69765b8, bac9f75, a7b213f, 381c429, 951f51d, a808149, 1b0073f, 630b289, 96ee49d | [48870672227](https://github.com/aditsharma14/AI-Carrer/actions/runs/48870672227), [48875014087](https://github.com/aditsharma14/AI-Carrer/actions/runs/48875014087), [48877120524](https://github.com/aditsharma14/AI-Carrer/actions/runs/48877120524), [48879736183](https://github.com/aditsharma14/AI-Carrer/actions/runs/48879736183), [48882346453](https://github.com/aditsharma14/AI-Carrer/actions/runs/48882346453), [48946788615](https://github.com/aditsharma14/AI-Carrer/actions/runs/48946788615) |
+| X2 | done: removed runtime mock forwarding and replay/eval placeholders; added a source gate rejecting inline mock properties; backend suite 105 files / 1,078 tests, eval:agent 14/14, eval:check no regressions; CI green on all jobs and all 3 integration passes (33 files / 596 tests each) | d76dd2c | https://github.com/aditsharma14/AI-Carrer/actions/runs/48948959652 |
 | S7 | todo | - | - |
 | S8 | todo | - | - |
 | S9 | todo | - | - |
