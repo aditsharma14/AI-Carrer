@@ -1,0 +1,13 @@
+services:
+  mongo:
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all", "--setParameter", "enableTestCommands=1"]
+
+  api:
+    environment:
+      AI_SERVICE_AGENT: "true"
+      AI_SERVICE_COACH: "true"
+      AI_PROVIDER: groq
+      AI_FALLBACK_PROVIDERS: stub
+      GROQ_API_KEY: synthetic-gameday-key
+      GROQ_BASE_URL: http://127.0.0.1:9/v1
+

@@ -30,8 +30,8 @@
 | G3 | done: critical API request schemas and standard error response shape gated by contract snapshots; CI green on all jobs and all 3 integration passes (33 files / 596 tests each) | 7999520 | https://github.com/aditsharma14/AI-Carrer/actions/runs/48851879580 |
 | X1 | done: moved all 11 service stubs and stub-only heuristics into the centralized provider; six CI pushes green, each with PASS-1/2/3 at 33 files / 596 tests | 5ea284c, 9e0c5d7, 69765b8, bac9f75, a7b213f, 381c429, 951f51d, a808149, 1b0073f, 630b289, 96ee49d | [48870672227](https://github.com/aditsharma14/AI-Carrer/actions/runs/48870672227), [48875014087](https://github.com/aditsharma14/AI-Carrer/actions/runs/48875014087), [48877120524](https://github.com/aditsharma14/AI-Carrer/actions/runs/48877120524), [48879736183](https://github.com/aditsharma14/AI-Carrer/actions/runs/48879736183), [48882346453](https://github.com/aditsharma14/AI-Carrer/actions/runs/48882346453), [48946788615](https://github.com/aditsharma14/AI-Carrer/actions/runs/48946788615) |
 | X2 | done: removed runtime mock forwarding and replay/eval placeholders; added a source gate rejecting inline mock properties; backend suite 105 files / 1,078 tests, eval:agent 14/14, eval:check no regressions; CI green on all jobs and all 3 integration passes (33 files / 596 tests each) | d76dd2c | https://github.com/aditsharma14/AI-Carrer/actions/runs/48948959652 |
-| S7 | blocked: needs-owner — error-rate and p95 targets for the simulated fault window are not defined; cannot invent SLO policy | - | - |
-| S8 | blocked: needs S7 findings; S7 cannot run until its SLO targets are owner-approved | - | - |
+| S7 | in progress: owner-set provisional targets recorded; simulated workflow, fault runner, and measurement gate added; awaiting two green runs | pending | - |
+| S8 | todo: write SIMULATED postmortem from the S7 run findings | - | - |
 | S9 | todo | - | - |
 | S10 | todo | - | - |
 | 14 | todo | - | - |
@@ -66,6 +66,6 @@
 | E2 | todo | - | - |
 | E3 | todo | - | - |
 
-needs-owner: S7 simulated game-day error-rate and p95 thresholds (and measurement window); real-model keys (Groq/HF) for any real-model number; retention limits for AuditLog and Notification (docs/DATA_LIFECYCLE.md); real traffic to replace the placeholder org quota defaults (60/min, 8 in flight); global fairness across API instances.
+needs-owner: real-model keys (Groq/HF) for any real-model number; retention limits for AuditLog and Notification (docs/DATA_LIFECYCLE.md); real traffic to replace the placeholder org quota defaults (60/min, 8 in flight); global fairness across API instances.
 
-next: S7 (blocked on owner-approved SLO targets), then S8-S10; checkpoint reached after X2.
+next: S7-S10; checkpoint reached after X2.

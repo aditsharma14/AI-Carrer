@@ -1,0 +1,287 @@
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const { evaluate } = require('./gameday-measurements');
+
+const ROOT = path.resolve(__dirname, '../..');
+const API = process.env.GAMEDAY_API_URL || 'http://127.0.0.1:4000';
+const AI = process.env.GAMEDAY_AI_URL || 'http://127.0.0.1:5001';
+const REPORT = process.env.GAMEDAY_REPORT_PATH || path.join(ROOT, 'backend', 'gameday-results.json');
+const PROJECT = `gameday-${process.env.GITHUB_RUN_ID || process.pid}`;
+const composeArgs = ['compose', '--project-name', PROJECT, '-f', 'docker-compose.yml', '-f', 'docker-compose.gameday.yml'];
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function compose(...args) {
+  execFileSync('docker', [...composeArgs, ...args], { cwd: ROOT, stdio: 'inherit' });
+}
+
+function dockerMongo(expression) {
+  execFileSync('docker', [...composeArgs, 'exec', '-T', 'mongo', 'mongosh', 'admin', '--quiet', '--eval', expression], {
+    cwd: ROOT,
+    stdio: 'inherit',
+  });
+}
+
+async function request(url, { method = 'GET', token, orgId, body } = {}) {
+  const headers = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (orgId) headers['X-Org-Id'] = orgId;
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const response = await fetch(url, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(10000),
+  });
+  const text = await response.text();
+  let parsed;
+  try {
+    parsed = text ? JSON.parse(text) : null;
+  } catch {
+    parsed = text;
+  }
+  return { status: response.status, body: parsed };
+}
+
+async function waitFor(label, probe, timeoutMs = 30000) {
+  const start = Date.now();
+  while (Date.now() - start <= timeoutMs) {
+    if (await probe()) return Date.now() - start;
+    await sleep(500);
+  }
+  throw new Error(`${label} did not recover within ${timeoutMs} ms`);
+}
+
+async function waitForApi() {
+  return waitFor('API readiness', async () => {
+    try {
+      return (await request(`${API}/ready`)).status === 200;
+    } catch {
+      return false;
+    }
+  }, 120000);
+}
+
+async function seedSyntheticUser() {
+  const email = `gameday-${Date.now()}@example.test`;
+  const signup = await request(`${API}/api/v1/auth/signup`, {
+    method: 'POST',
+    body: {
+      name: 'Synthetic Game Day',
+      email,
+      password: 'synthetic-gameday-password',
+      organizationName: `Game Day ${Date.now()}`,
+      role: 'seeker',
+    },
+  });
+  if (signup.status !== 201 || !signup.body?.accessToken) throw new Error(`synthetic signup failed: ${signup.status}`);
+  const token = signup.body.accessToken;
+  const memberships = await request(`${API}/api/v1/organizations/my-memberships`, { token });
+  const orgId = memberships.body?.[0]?.orgId;
+  if (memberships.status !== 200 || !orgId) throw new Error('synthetic organization membership was not created');
+  return { token, orgId };
+}
+
+async function recordRead(report, identity) {
+  const start = Date.now();
+  let status;
+  try {
+    const response = await request(`${API}/api/v1/resumes`, identity);
+    status = response.status;
+  } catch {
+    status = 0;
+  }
+  report.reads.push({ atMs: start - report.loadStart, durationMs: Date.now() - start, status });
+}
+
+async function waitUntil(time) {
+  const delay = time - Date.now();
+  if (delay > 0) await sleep(delay);
+}
+
+async function recoverApiRead() {
+  return waitFor('authenticated resume read', async () => {
+    try {
+      return (await request(`${API}/api/v1/resumes`, currentIdentity)).status === 200;
+    } catch {
+      return false;
+    }
+  });
+}
+
+let currentIdentity;
+
+async function injectAiServiceKill(report, coachSessionId) {
+  compose('stop', 'ai-service');
+  const start = Date.now() - report.loadStart;
+  let fallbackWorked = false;
+  for (let i = 0; i < 3; i++) {
+    const response = await request(`${API}/api/v1/coaching/sessions/${coachSessionId}/messages`, {
+      ...currentIdentity,
+      method: 'POST',
+      body: { message: `Synthetic game-day fallback probe ${i} at ${Date.now()}` },
+    });
+    if (response.status !== 200 || !response.body?.message?.startsWith('Thanks for sharing that.')) {
+      throw new Error(`AI route did not return the JavaScript fallback while the AI service was stopped (status ${response.status})`);
+    }
+    fallbackWorked = true;
+    await sleep(700);
+  }
+  compose('start', 'ai-service');
+  const recoveryMs = await waitFor('AI service readiness', async () => {
+    try {
+      return (await request(`${AI}/ready`)).status === 200;
+    } catch {
+      return false;
+    }
+  });
+  report.aiFallbackDuringKill = fallbackWorked;
+  report.faults.push({ name: 'ai-service-kill', startMs: start, endMs: Date.now() - report.loadStart, recoveryMs });
+}
+
+async function injectRedisRestart(report) {
+  const start = Date.now() - report.loadStart;
+  compose('restart', 'redis');
+  const recoveryMs = await waitForApi();
+  report.faults.push({ name: 'redis-restart', startMs: start, endMs: Date.now() - report.loadStart, recoveryMs });
+}
+
+async function injectMongoSlow(report) {
+  const start = Date.now() - report.loadStart;
+  dockerMongo("db.adminCommand({configureFailPoint:'failCommand', mode:{times:1000}, data:{failCommands:['find'], blockConnection:true, blockTimeMS:1000}})");
+  await sleep(4500);
+  dockerMongo("db.adminCommand({configureFailPoint:'failCommand', mode:'off'})");
+  const recoveryMs = await recoverApiRead();
+  report.faults.push({ name: 'mongo-slow', startMs: start, endMs: Date.now() - report.loadStart, recoveryMs });
+}
+
+async function createSyntheticResume() {
+  const created = await request(`${API}/api/v1/resumes`, {
+    method: 'POST',
+    ...currentIdentity,
+    body: { title: 'Synthetic game-day resume', summary: 'Synthetic backend engineer profile.', skills: ['Node.js', 'MongoDB'] },
+  });
+  if (created.status !== 201 || !created.body?.id) throw new Error(`could not create synthetic resume: ${created.status}`);
+  return created.body.id;
+}
+
+async function startAtsJob(resumeId) {
+  const response = await request(`${API}/api/v1/resumes/${resumeId}/ats-score`, {
+    method: 'POST',
+    ...currentIdentity,
+    body: {},
+  });
+  if (response.status !== 202 || !response.body?.jobId) throw new Error(`AI job was not accepted: ${response.status}`);
+  return response.body.jobId;
+}
+
+async function jobState(jobId) {
+  const response = await request(`${API}/api/v1/ai-jobs/${jobId}`, currentIdentity);
+  if (response.status !== 200) throw new Error(`could not read accepted AI job ${jobId}: ${response.status}`);
+  return response.body.status;
+}
+
+async function injectQueueBacklog(report, resumeId) {
+  const start = Date.now() - report.loadStart;
+  compose('pause', 'worker');
+  const ids = [];
+  for (let i = 0; i < 6; i++) ids.push(await startAtsJob(resumeId));
+  await sleep(4500);
+  compose('unpause', 'worker');
+  report.queueFaultEndedAt = Date.now();
+  const recoveryMs = await waitFor('queue worker progress', async () => {
+    const statuses = await Promise.all(ids.map(jobState));
+    return statuses.some((status) => status !== 'queued');
+  });
+  report.faults.push({ name: 'queue-backlog', startMs: start, endMs: Date.now() - report.loadStart, recoveryMs });
+
+  const deadline = report.queueFaultEndedAt + 120000;
+  const states = new Map(ids.map((id) => [id, { previous: 'queued', retryObserved: false }]));
+  const resolved = (state) => ['done', 'failed_needs_review'].includes(state.previous) || state.retryObserved;
+  while (Date.now() <= deadline && [...states.values()].some((state) => !resolved(state))) {
+    for (const [id, state] of states) {
+      const status = await jobState(id);
+      const observedAt = Date.now() - report.queueFaultEndedAt;
+      if (state.previous === 'processing' && status === 'queued') {
+        state.retryObserved = true;
+        state.elapsedMs = observedAt;
+      }
+      state.previous = status;
+      if (['done', 'failed_needs_review'].includes(status) && state.elapsedMs === undefined) state.elapsedMs = observedAt;
+    }
+    if ([...states.values()].some((state) => !resolved(state))) await sleep(1000);
+  }
+  report.jobs = [...states].map(([id, state]) => ({
+    id,
+    terminal: ['done', 'failed_needs_review'].includes(state.previous),
+    retryObserved: state.retryObserved,
+    elapsedMs: state.elapsedMs ?? Date.now() - report.queueFaultEndedAt,
+    finalStatus: state.previous,
+  }));
+}
+
+async function main() {
+  const report = {
+    label: 'CI runner, simulated incident',
+    startedAt: new Date().toISOString(),
+    loadWindowMs: 60000,
+    reads: [],
+    faults: [],
+    jobs: [],
+    aiFallbackDuringKill: false,
+  };
+  let stackStarted = false;
+  try {
+    stackStarted = true;
+    compose('up', '--build', '-d');
+    await waitForApi();
+    currentIdentity = await seedSyntheticUser();
+    const session = await request(`${API}/api/v1/coaching/sessions`, { method: 'POST', ...currentIdentity, body: {} });
+    if (session.status !== 201 || !session.body?.id) throw new Error('could not create synthetic coaching session');
+    const resumeId = await createSyntheticResume();
+    report.loadStart = Date.now();
+    const loadEnd = report.loadStart + report.loadWindowMs;
+    const load = (async () => {
+      while (Date.now() < loadEnd) {
+        await recordRead(report, currentIdentity);
+        await sleep(700);
+      }
+    })();
+
+    await waitUntil(report.loadStart + 10000);
+    await injectAiServiceKill(report, session.body.id);
+    await waitUntil(report.loadStart + 20000);
+    await injectRedisRestart(report);
+    await waitUntil(report.loadStart + 30000);
+    await injectMongoSlow(report);
+    await waitUntil(report.loadStart + 40000);
+    await injectQueueBacklog(report, resumeId);
+    await waitUntil(loadEnd);
+    await load;
+    report.elapsedMs = Date.now() - report.loadStart;
+    report.result = evaluate(report);
+    report.finishedAt = new Date().toISOString();
+    fs.mkdirSync(path.dirname(REPORT), { recursive: true });
+    fs.writeFileSync(REPORT, `${JSON.stringify(report, null, 2)}\n`);
+    console.log(JSON.stringify(report.result, null, 2));
+    if (!report.result.passed) process.exitCode = 1;
+  } catch (error) {
+    report.failure = error.message;
+    report.finishedAt = new Date().toISOString();
+    fs.mkdirSync(path.dirname(REPORT), { recursive: true });
+    fs.writeFileSync(REPORT, `${JSON.stringify(report, null, 2)}\n`);
+    console.error(error);
+    process.exitCode = 1;
+  } finally {
+    if (stackStarted) {
+      try {
+        compose('down', '-v', '--remove-orphans');
+      } catch (error) {
+        console.error(`game-day stack cleanup failed: ${error.message}`);
+        process.exitCode = 1;
+      }
+    }
+  }
+}
+
+if (require.main === module) main();

@@ -1,0 +1,43 @@
+name: Simulated game day
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '29 3 * * *'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  game-day:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+        working-directory: backend
+      - name: Stop scheduled game days after two green runs
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          successes=$(gh run list --workflow gameday.yml --limit 20 --json databaseId,conclusion --jq '[.[] | select(.conclusion == "success")] | length')
+          if [ "$successes" -ge 2 ]; then
+            echo "Two game-day runs are green; scheduled execution is no longer needed."
+            exit 0
+          fi
+      - name: Start the full stack and run the simulated incidents
+        run: node backend/scripts/gameday.js
+      - name: Preserve the measured run report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulated-game-day-${{ github.run_id }}
+          path: backend/gameday-results.json
+          if-no-files-found: warn
