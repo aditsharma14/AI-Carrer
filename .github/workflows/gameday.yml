@@ -41,3 +41,10 @@ jobs:
           name: simulated-game-day-${{ github.run_id }}
           path: backend/gameday-results.json
           if-no-files-found: warn
+      - name: Preserve request timeline on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulated-game-day-timeline-${{ github.run_id }}
+          path: backend/gameday-timeline.json
+          if-no-files-found: warn
