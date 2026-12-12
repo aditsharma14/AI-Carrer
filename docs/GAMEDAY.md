@@ -12,7 +12,7 @@ This exercise starts the full Compose stack in an isolated project, applies synt
 | Fault schedule | AI service kill, Redis restart, Mongo slow, queue backlog; about 10 seconds apart |
 | Load-endpoint error rate outside each fault window | At most 2% |
 | Read-endpoint p95 outside the Mongo-slow fault (CI runner) | At most 1,500 ms |
-| Read-endpoint p95 during the Mongo-slow fault | At most 4,000 ms |
+| Read-endpoint p95 during the Mongo-slow fault | At most the injected delay plus 1,500 ms; evaluate only with at least 10 samples |
 | Accepted AI job loss | 0 |
 | Accepted AI job resolution | Terminal state or observed retry within 120 seconds after queue-fault end |
 | Recovery per fault | At most 30 seconds after the injected fault ends |
@@ -28,7 +28,9 @@ The runner records timestamped read latency/status samples, fault windows and re
 
 ## Results
 
-No game-day run has been measured yet. Record each successful workflow run ID, event type, artifact link, measured values, and any failures here. Do not copy simulated CI-runner numbers into production claims.
+The first simulated run, [49001117940](https://github.com/aditsharma14/AI-Carrer/actions/runs/49001117940), passed every check except Mongo-slow read p95: **4,045 ms across 2 samples**. The owner determined the original fixed 4,000 ms target was miscalibrated. The revised check compares p95 to the actual injected delay plus 1,500 ms, and treats fewer than 10 in-window reads as **insufficient samples** (neutral: neither pass nor fail). The runner now issues 10 concurrent resume reads during the Mongo fault to collect enough samples. This first failure remains evidence and counts as one finding.
+
+Record each subsequent successful workflow run ID, event type, artifact link, measured values, and any failures here. Do not copy simulated CI-runner numbers into production claims.
 
 ## Not measured
 

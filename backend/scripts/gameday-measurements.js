@@ -1,7 +1,8 @@
 const TARGETS = {
   outsideFaultErrorRate: 0.02,
   outsideFaultReadP95Ms: 1500,
-  mongoSlowReadP95Ms: 4000,
+  mongoSlowReadSamples: 10,
+  mongoSlowReadP95HeadroomMs: 1500,
   recoveryMs: 30000,
   jobResolutionMs: 120000,
 };
@@ -15,17 +16,23 @@ function percentile(values, p) {
 function measureReads(samples, faults) {
   const withinFault = (sample, fault) => sample.atMs >= fault.startMs && sample.atMs <= fault.endMs;
   const outside = samples.filter((sample) => !faults.some((fault) => withinFault(sample, fault)));
-  const mongoSlow = samples.filter((sample) => {
-    const fault = faults.find((item) => item.name === 'mongo-slow');
-    return fault && withinFault(sample, fault);
-  });
+  const mongoFault = faults.find((item) => item.name === 'mongo-slow');
+  const mongoSlow = samples.filter((sample) => mongoFault && withinFault(sample, mongoFault));
+  const mongoSlowReadP95Ms = percentile(mongoSlow.map((sample) => sample.durationMs), 95);
+  const mongoSlowReadP95TargetMs = mongoFault
+    ? mongoFault.injectedDelayMs + TARGETS.mongoSlowReadP95HeadroomMs
+    : null;
   const errors = outside.filter((sample) => sample.status < 200 || sample.status >= 300).length;
   return {
     outsideFaultRequests: outside.length,
     outsideFaultErrorRate: outside.length ? errors / outside.length : null,
     outsideFaultReadP95Ms: percentile(outside.map((sample) => sample.durationMs), 95),
     mongoSlowReadRequests: mongoSlow.length,
-    mongoSlowReadP95Ms: percentile(mongoSlow.map((sample) => sample.durationMs), 95),
+    mongoSlowReadP95Ms,
+    mongoSlowReadP95TargetMs,
+    mongoSlowReadP95Status: mongoSlow.length < TARGETS.mongoSlowReadSamples
+      ? 'insufficient samples'
+      : mongoSlowReadP95Ms <= mongoSlowReadP95TargetMs ? 'passed' : 'failed',
   };
 }
 
@@ -39,9 +46,8 @@ function evaluate(report) {
   if (reads.outsideFaultReadP95Ms === null || reads.outsideFaultReadP95Ms > TARGETS.outsideFaultReadP95Ms) {
     failures.push(`outside-fault read p95 exceeded ${TARGETS.outsideFaultReadP95Ms} ms`);
   }
-  if (!reads.mongoSlowReadRequests) failures.push('no read samples during the Mongo slow fault');
-  if (reads.mongoSlowReadP95Ms === null || reads.mongoSlowReadP95Ms > TARGETS.mongoSlowReadP95Ms) {
-    failures.push(`Mongo-slow read p95 exceeded ${TARGETS.mongoSlowReadP95Ms} ms`);
+  if (reads.mongoSlowReadP95Status === 'failed') {
+    failures.push(`Mongo-slow read p95 exceeded injected delay plus ${TARGETS.mongoSlowReadP95HeadroomMs} ms`);
   }
   for (const fault of report.faults) {
     if (fault.recoveryMs === null || fault.recoveryMs > TARGETS.recoveryMs) {

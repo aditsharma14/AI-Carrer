@@ -7,6 +7,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const API = process.env.GAMEDAY_API_URL || 'http://127.0.0.1:4000';
 const AI = process.env.GAMEDAY_AI_URL || 'http://127.0.0.1:5001';
 const REPORT = process.env.GAMEDAY_REPORT_PATH || path.join(ROOT, 'backend', 'gameday-results.json');
+const MONGO_BLOCK_TIME_MS = 1000;
 const PROJECT = `gameday-${process.env.GITHUB_RUN_ID || process.pid}`;
 const composeArgs = ['compose', '--project-name', PROJECT, '-f', 'docker-compose.yml', '-f', 'docker-compose.gameday.yml'];
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -148,11 +149,21 @@ async function injectRedisRestart(report) {
 
 async function injectMongoSlow(report) {
   const start = Date.now() - report.loadStart;
-  dockerMongo("db.adminCommand({configureFailPoint:'failCommand', mode:{times:1000}, data:{failCommands:['find'], blockConnection:true, blockTimeMS:1000}})");
+  dockerMongo(`db.adminCommand({configureFailPoint:'failCommand', mode:{times:1000}, data:{failCommands:['find'], blockConnection:true, blockTimeMS:${MONGO_BLOCK_TIME_MS}}})`);
+  const mongoReadSamples = Promise.all(
+    Array.from({ length: 10 }, () => recordRead(report, currentIdentity))
+  );
   await sleep(4500);
+  await mongoReadSamples;
   dockerMongo("db.adminCommand({configureFailPoint:'failCommand', mode:'off'})");
   const recoveryMs = await recoverApiRead();
-  report.faults.push({ name: 'mongo-slow', startMs: start, endMs: Date.now() - report.loadStart, recoveryMs });
+  report.faults.push({
+    name: 'mongo-slow',
+    startMs: start,
+    endMs: Date.now() - report.loadStart,
+    recoveryMs,
+    injectedDelayMs: MONGO_BLOCK_TIME_MS,
+  });
 }
 
 async function createSyntheticResume() {
