@@ -14,7 +14,7 @@ const REQUEST_BUDGET = {
   steadyReadIntervalMs: 1200,
   mongoReadBurstRequests: 20,
   readIdentitySetupRequests: 3,
-  mongoFaultIdentitySetupRequests: 3,
+  mongoFaultIdentitySetupRequests: 4,
   mongoColdProbeRequests: 1,
   aiFallbackRequests: 3,
   postRecoveryReadSamplesPerIdentity: 20,

@@ -255,6 +255,9 @@ async function injectMongoSlow(report) {
   // before the fault (caches loaded, the one-command path); the cold-cache cost is measured
   // separately on an identity whose caches expired, and reported as a diagnostic, not gated.
   const faultIdentity = await seedSyntheticUser();
+  // my-memberships is not tenant-scoped and does not fill the membership cache; one resume read does.
+  const warmup = await request(`${API}/api/v1/resumes`, faultIdentity);
+  if (warmup.status !== 200) throw new Error(`Mongo-slow warm-up read failed (status ${warmup.status})`);
   currentPhase = 'fault:mongo-slow';
   const start = Date.now() - report.loadStart;
   dockerMongo(`db.adminCommand({configureFailPoint:'failCommand', mode:{times:1000}, data:{failCommands:['find'], blockConnection:true, blockTimeMS:${MONGO_BLOCK_TIME_MS}}})`);
