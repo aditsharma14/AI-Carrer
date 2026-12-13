@@ -7,17 +7,63 @@ const TARGETS = {
   jobResolutionMs: 120000,
 };
 
+const REQUEST_BUDGET = {
+  maxGeneralRequestsPer60s: 100,
+  loadWindowMs: 60000,
+  steadyReadIntervalMs: 1000,
+  mongoReadBurstRequests: 20,
+  readIdentitySetupRequests: 3,
+  aiFallbackRequests: 3,
+  jobStatusPollIntervalMs: 2000,
+  jobIdentitySetupAndSubmissionRequests: 8,
+  maxMongoRecoveryChecksPer60s: 30,
+};
+
 function percentile(values, p) {
   if (!values.length) return null;
   const sorted = [...values].sort((a, b) => a - b);
   return sorted[Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1)];
 }
 
+function plannedGeneralRequestBudgetsPer60s() {
+  return {
+    loadIdentity: Math.ceil(REQUEST_BUDGET.loadWindowMs / REQUEST_BUDGET.steadyReadIntervalMs)
+      + REQUEST_BUDGET.mongoReadBurstRequests
+      + REQUEST_BUDGET.readIdentitySetupRequests
+      + REQUEST_BUDGET.aiFallbackRequests,
+    jobIdentity: Math.ceil(REQUEST_BUDGET.loadWindowMs / REQUEST_BUDGET.jobStatusPollIntervalMs)
+      + REQUEST_BUDGET.jobIdentitySetupAndSubmissionRequests
+      + REQUEST_BUDGET.maxMongoRecoveryChecksPer60s,
+  };
+}
+
+function isWithinFaultOrRecoveryWindow(sample, fault) {
+  if (!Number.isFinite(sample.atMs)) return false;
+  const faultEndedAt = fault.faultEndedAtMs ?? fault.endMs;
+  const windowEnd = Math.max(fault.endMs ?? faultEndedAt, faultEndedAt + TARGETS.recoveryMs);
+  return sample.atMs >= fault.startMs && sample.atMs <= windowEnd;
+}
+
+function countRateLimitResponses(timeline = [], faults = []) {
+  const responses = timeline.filter((sample) => sample.status === 429);
+  const outsideFaultOrRecoveryWindows = responses.filter(
+    (sample) => !faults.some((fault) => isWithinFaultOrRecoveryWindow(sample, fault))
+  ).length;
+  return {
+    total: responses.length,
+    insideFaultOrRecoveryWindows: responses.length - outsideFaultOrRecoveryWindows,
+    outsideFaultOrRecoveryWindows,
+  };
+}
+
 function measureReads(samples, faults) {
-  const withinFault = (sample, fault) => sample.atMs >= fault.startMs && sample.atMs <= fault.endMs;
-  const outside = samples.filter((sample) => !faults.some((fault) => withinFault(sample, fault)));
+  const outside = samples.filter(
+    (sample) => !faults.some((fault) => isWithinFaultOrRecoveryWindow(sample, fault))
+  );
   const mongoFault = faults.find((item) => item.name === 'mongo-slow');
-  const mongoSlow = samples.filter((sample) => mongoFault && withinFault(sample, mongoFault));
+  const mongoSlow = samples.filter((sample) => (
+    mongoFault && sample.atMs >= mongoFault.startMs && sample.atMs <= mongoFault.endMs
+  ));
   const mongoSlowReadP95Ms = percentile(mongoSlow.map((sample) => sample.durationMs), 95);
   const mongoSlowReadP95TargetMs = mongoFault
     ? mongoFault.injectedDelayMs + TARGETS.mongoSlowReadP95HeadroomMs
@@ -39,9 +85,13 @@ function measureReads(samples, faults) {
 function evaluate(report) {
   const failures = [];
   const reads = measureReads(report.reads, report.faults);
+  const rateLimitResponses = countRateLimitResponses(report.timeline, report.faults);
   if (!reads.outsideFaultRequests) failures.push('no read load samples outside injected fault windows');
   if (reads.outsideFaultErrorRate === null || reads.outsideFaultErrorRate > TARGETS.outsideFaultErrorRate) {
     failures.push(`outside-fault read error rate exceeded ${TARGETS.outsideFaultErrorRate}`);
+  }
+  if (rateLimitResponses.outsideFaultOrRecoveryWindows > 0) {
+    failures.push(`429 rate-limit responses outside fault/recovery windows: ${rateLimitResponses.outsideFaultOrRecoveryWindows}`);
   }
   if (reads.outsideFaultReadP95Ms === null || reads.outsideFaultReadP95Ms > TARGETS.outsideFaultReadP95Ms) {
     failures.push(`outside-fault read p95 exceeded ${TARGETS.outsideFaultReadP95Ms} ms`);
@@ -61,7 +111,15 @@ function evaluate(report) {
       failures.push(`accepted job ${job.id} had no terminal state or retry within ${TARGETS.jobResolutionMs} ms`);
     }
   }
-  return { targets: TARGETS, reads, failures, passed: failures.length === 0 };
+  return { targets: TARGETS, reads, rateLimitResponses, failures, passed: failures.length === 0 };
 }
 
-module.exports = { TARGETS, percentile, measureReads, evaluate };
+module.exports = {
+  TARGETS,
+  REQUEST_BUDGET,
+  percentile,
+  plannedGeneralRequestBudgetsPer60s,
+  countRateLimitResponses,
+  measureReads,
+  evaluate,
+};

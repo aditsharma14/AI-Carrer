@@ -1,7 +1,11 @@
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
-const { evaluate } = require('./gameday-measurements');
+const {
+  evaluate,
+  REQUEST_BUDGET,
+  countRateLimitResponses,
+} = require('./gameday-measurements');
 
 const ROOT = path.resolve(__dirname, '../..');
 const API = process.env.GAMEDAY_API_URL || 'http://127.0.0.1:4000';
@@ -9,7 +13,10 @@ const AI = process.env.GAMEDAY_AI_URL || 'http://127.0.0.1:5001';
 const REPORT = process.env.GAMEDAY_REPORT_PATH || path.join(ROOT, 'backend', 'gameday-results.json');
 const TIMELINE = process.env.GAMEDAY_TIMELINE_PATH || path.join(ROOT, 'backend', 'gameday-timeline.json');
 const MONGO_BLOCK_TIME_MS = 1000;
-const MONGO_READ_BURST_SIZE = 20;
+const MONGO_READ_BURST_SIZE = REQUEST_BUDGET.mongoReadBurstRequests;
+const LOAD_WINDOW_MS = REQUEST_BUDGET.loadWindowMs;
+const STEADY_READ_INTERVAL_MS = REQUEST_BUDGET.steadyReadIntervalMs;
+const JOB_STATUS_POLL_INTERVAL_MS = REQUEST_BUDGET.jobStatusPollIntervalMs;
 const PROJECT = `gameday-${process.env.GITHUB_RUN_ID || process.pid}`;
 const composeArgs = ['compose', '--project-name', PROJECT, '-f', 'docker-compose.yml', '-f', 'docker-compose.gameday.yml'];
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -35,6 +42,7 @@ function markFaultEnded() {
 
 function saveReports(report) {
   report.timeline.sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
+  report.rateLimitResponses = countRateLimitResponses(report.timeline, report.faults);
   fs.mkdirSync(path.dirname(REPORT), { recursive: true });
   fs.writeFileSync(REPORT, `${JSON.stringify(report, null, 2)}\n`);
   fs.mkdirSync(path.dirname(TIMELINE), { recursive: true });
@@ -94,11 +102,11 @@ async function request(url, { method = 'GET', token, orgId, body } = {}) {
   }
 }
 
-async function waitFor(label, probe, timeoutMs = 30000) {
+async function waitFor(label, probe, timeoutMs = 30000, pollIntervalMs = 500) {
   const start = Date.now();
   while (Date.now() - start <= timeoutMs) {
     if (await probe()) return Date.now() - start;
-    await sleep(500);
+    await sleep(pollIntervalMs);
   }
   throw new Error(`${label} did not recover within ${timeoutMs} ms`);
 }
@@ -150,17 +158,18 @@ async function waitUntil(time) {
   if (delay > 0) await sleep(delay);
 }
 
-async function recoverApiRead() {
+async function recoverApiRead(identity) {
   return waitFor('authenticated resume read', async () => {
     try {
-      return (await request(`${API}/api/v1/resumes`, currentIdentity)).status === 200;
+      return (await request(`${API}/api/v1/resumes`, identity)).status === 200;
     } catch {
       return false;
     }
-  });
+  }, 30000, 1000);
 }
 
 let currentIdentity;
+let jobIdentity;
 
 async function injectAiServiceKill(report, coachSessionId) {
   currentPhase = 'fault:ai-service-kill';
@@ -229,7 +238,7 @@ async function injectMongoSlow(report) {
   dockerMongo("db.adminCommand({configureFailPoint:'failCommand', mode:'off'})");
   const faultEndedAt = markFaultEnded();
   currentPhase = 'recovery:mongo-slow';
-  const recoveryMs = await recoverApiRead();
+  const recoveryMs = await recoverApiRead(jobIdentity);
   currentPhase = 'steady-load';
   report.faults.push({
     name: 'mongo-slow',
@@ -241,46 +250,71 @@ async function injectMongoSlow(report) {
   });
 }
 
-async function createSyntheticResume() {
+async function createSyntheticResume(identity = currentIdentity) {
   const created = await request(`${API}/api/v1/resumes`, {
     method: 'POST',
-    ...currentIdentity,
+    ...identity,
     body: { title: 'Synthetic game-day resume', summary: 'Synthetic backend engineer profile.', skills: ['Node.js', 'MongoDB'] },
   });
   if (created.status !== 201 || !created.body?.id) throw new Error(`could not create synthetic resume: ${created.status}`);
   return created.body.id;
 }
 
-async function startAtsJob(resumeId) {
+async function startAtsJob(resumeId, identity) {
   const response = await request(`${API}/api/v1/resumes/${resumeId}/ats-score`, {
     method: 'POST',
-    ...currentIdentity,
+    ...identity,
     body: {},
   });
   if (response.status !== 202 || !response.body?.jobId) throw new Error(`AI job was not accepted: ${response.status}`);
   return response.body.jobId;
 }
 
-async function jobState(jobId) {
-  const response = await request(`${API}/api/v1/ai-jobs/${jobId}`, currentIdentity);
+async function jobState(jobId, identity) {
+  const response = await request(`${API}/api/v1/ai-jobs/${jobId}`, identity);
   if (response.status !== 200) throw new Error(`could not read accepted AI job ${jobId}: ${response.status}`);
   return response.body.status;
 }
 
-async function injectQueueBacklog(report, resumeId) {
+async function injectQueueBacklog(report, resumeId, identity) {
   currentPhase = 'fault:queue-backlog';
   const start = Date.now() - report.loadStart;
   compose('pause', 'worker');
   const ids = [];
-  for (let i = 0; i < 6; i++) ids.push(await startAtsJob(resumeId));
+  for (let i = 0; i < 6; i++) ids.push(await startAtsJob(resumeId, identity));
   await sleep(4500);
   compose('unpause', 'worker');
   report.queueFaultEndedAt = markFaultEnded();
   currentPhase = 'recovery:queue-backlog';
-  const recoveryMs = await waitFor('queue worker progress', async () => {
-    const statuses = await Promise.all(ids.map(jobState));
-    return statuses.some((status) => status !== 'queued');
-  });
+  const deadline = report.queueFaultEndedAt + 120000;
+  const states = new Map(ids.map((id) => [id, { previous: 'queued', retryObserved: false }]));
+  const resolved = (state) => ['done', 'failed_needs_review'].includes(state.previous) || state.retryObserved;
+  let recoveryMs = null;
+  let jobCursor = 0;
+  while (Date.now() <= deadline && [...states.values()].some((state) => !resolved(state))) {
+    let selected;
+    for (let offset = 0; offset < ids.length; offset++) {
+      const index = (jobCursor + offset) % ids.length;
+      const state = states.get(ids[index]);
+      if (!resolved(state)) {
+        selected = { id: ids[index], state, index };
+        break;
+      }
+    }
+    const status = await jobState(selected.id, identity);
+    const observedAt = Date.now() - report.queueFaultEndedAt;
+    if (recoveryMs === null && status !== 'queued') recoveryMs = observedAt;
+    if (selected.state.previous === 'processing' && status === 'queued') {
+      selected.state.retryObserved = true;
+      selected.state.elapsedMs = observedAt;
+    }
+    selected.state.previous = status;
+    if (['done', 'failed_needs_review'].includes(status) && selected.state.elapsedMs === undefined) {
+      selected.state.elapsedMs = observedAt;
+    }
+    jobCursor = (selected.index + 1) % ids.length;
+    if ([...states.values()].some((state) => !resolved(state))) await sleep(JOB_STATUS_POLL_INTERVAL_MS);
+  }
   currentPhase = 'steady-load';
   report.faults.push({
     name: 'queue-backlog',
@@ -289,23 +323,6 @@ async function injectQueueBacklog(report, resumeId) {
     endMs: Date.now() - report.loadStart,
     recoveryMs,
   });
-
-  const deadline = report.queueFaultEndedAt + 120000;
-  const states = new Map(ids.map((id) => [id, { previous: 'queued', retryObserved: false }]));
-  const resolved = (state) => ['done', 'failed_needs_review'].includes(state.previous) || state.retryObserved;
-  while (Date.now() <= deadline && [...states.values()].some((state) => !resolved(state))) {
-    for (const [id, state] of states) {
-      const status = await jobState(id);
-      const observedAt = Date.now() - report.queueFaultEndedAt;
-      if (state.previous === 'processing' && status === 'queued') {
-        state.retryObserved = true;
-        state.elapsedMs = observedAt;
-      }
-      state.previous = status;
-      if (['done', 'failed_needs_review'].includes(status) && state.elapsedMs === undefined) state.elapsedMs = observedAt;
-    }
-    if ([...states.values()].some((state) => !resolved(state))) await sleep(1000);
-  }
   report.jobs = [...states].map(([id, state]) => ({
     id,
     terminal: ['done', 'failed_needs_review'].includes(state.previous),
@@ -319,7 +336,7 @@ async function main() {
   const report = {
     label: 'CI runner, simulated incident',
     startedAt: new Date().toISOString(),
-    loadWindowMs: 60000,
+    loadWindowMs: LOAD_WINDOW_MS,
     reads: [],
     timeline: [],
     faults: [],
@@ -333,16 +350,18 @@ async function main() {
     compose('up', '--build', '-d');
     await waitForApi();
     currentIdentity = await seedSyntheticUser();
+    jobIdentity = await seedSyntheticUser();
     const session = await request(`${API}/api/v1/coaching/sessions`, { method: 'POST', ...currentIdentity, body: {} });
     if (session.status !== 201 || !session.body?.id) throw new Error('could not create synthetic coaching session');
-    const resumeId = await createSyntheticResume();
+    await createSyntheticResume();
+    const jobResumeId = await createSyntheticResume(jobIdentity);
     report.loadStart = Date.now();
     currentPhase = 'steady-load';
-    const loadEnd = report.loadStart + report.loadWindowMs;
+    const loadEnd = report.loadStart + LOAD_WINDOW_MS;
     const load = (async () => {
       while (Date.now() < loadEnd) {
         await recordRead(report, currentIdentity);
-        await sleep(700);
+        await sleep(STEADY_READ_INTERVAL_MS);
       }
     })();
 
@@ -353,7 +372,7 @@ async function main() {
     await waitUntil(report.loadStart + 30000);
     await injectMongoSlow(report);
     await waitUntil(report.loadStart + 40000);
-    await injectQueueBacklog(report, resumeId);
+    await injectQueueBacklog(report, jobResumeId, jobIdentity);
     await waitUntil(loadEnd);
     await load;
     currentPhase = 'complete';

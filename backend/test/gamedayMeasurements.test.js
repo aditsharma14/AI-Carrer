@@ -2,7 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { evaluate, percentile } = require('../scripts/gameday-measurements');
+const {
+  evaluate,
+  percentile,
+  REQUEST_BUDGET,
+  plannedGeneralRequestBudgetsPer60s,
+} = require('../scripts/gameday-measurements');
 
 const passing = () => ({
   reads: [
@@ -79,5 +84,51 @@ describe('simulated game-day measurement gates', () => {
 
     expect(result.reads.mongoSlowReadP95Status).toBe('failed');
     expect(result.failures).toContain('Mongo-slow read p95 exceeded injected delay plus 1500 ms');
+  });
+
+  it('keeps each synthetic user under 100 planned general requests per 60 seconds', () => {
+    const budgets = plannedGeneralRequestBudgetsPer60s();
+
+    expect(Math.max(...Object.values(budgets))).toBeLessThanOrEqual(REQUEST_BUDGET.maxGeneralRequestsPer60s);
+  });
+
+  it('fails on any 429 outside a fault and its 30-second recovery window', () => {
+    const report = passing();
+    report.reads.push({ atMs: 44001, durationMs: 10, status: 429 });
+    report.timeline = [{
+      atMs: 44001,
+      status: 429,
+    }];
+
+    const result = evaluate(report);
+
+    expect(result.rateLimitResponses).toEqual({
+      total: 1,
+      insideFaultOrRecoveryWindows: 0,
+      outsideFaultOrRecoveryWindows: 1,
+    });
+    expect(result.reads.outsideFaultErrorRate).toBe(1 / 3);
+    expect(result.failures).toContain('429 rate-limit responses outside fault/recovery windows: 1');
+  });
+
+  it('records 429s inside the owner-approved recovery window separately', () => {
+    const report = passing();
+    report.timeline = [{
+      atMs: 37000,
+      status: 429,
+    }];
+    report.faults = [
+      { name: 'queue-backlog', startMs: 30000, faultEndedAtMs: 35000, endMs: 35500, recoveryMs: 500 },
+    ];
+    report.reads = [{ atMs: 37000, durationMs: 10, status: 429 }];
+
+    const result = evaluate(report);
+
+    expect(result.rateLimitResponses).toEqual({
+      total: 1,
+      insideFaultOrRecoveryWindows: 1,
+      outsideFaultOrRecoveryWindows: 0,
+    });
+    expect(result.reads.outsideFaultRequests).toBe(0);
   });
 });
