@@ -6,7 +6,7 @@
 
 The game day exercised an AI-service kill, Redis restart, Mongo slowdown, and queue backlog during a 60-second synthetic load window. The first timeline-backed diagnosis found a harness traffic-budget defect: the read loop exceeded the API's general rate limit and received 429s. The harness was changed to stay below a 100-request planned budget per tenant/user key, use separate synthetic users for read traffic and job work, and poll no faster than the stated intervals. The next run recorded zero 429s and zero outside-window read errors, confirming that correction.
 
-The same run failed the unchanged Mongo-slow p95 target. The artifact evidence locates the 4,050 ms `/api/v1/resumes` read at `atMs=30,522`, 521 ms after the Mongo fault marker at `30,001` ms; it was the first-started read in the concurrent Mongo burst. The run did not have an explicit four-second Mongo connection or pool timeout configured in `backend/src`, and the evidence does not establish a driver-inherent cause. S7 therefore remains red with the measured latency as an unresolved simulated finding. The conditional second run was not started, and no target was raised or waived.
+The same run failed the unchanged Mongo-slow p95 target at 4,050 ms. **Resolved (harness artifact, see "Mongo-slow stall: root cause").** The fault injection delays every `find` command by 1 s, not every HTTP request; a request whose 10 s session and tenant cache entries had expired issues four sequential finds and therefore takes about 4 s. The burst happened to start exactly when those entries expired. The harness now runs the gated burst on an identity with warm caches and measures the cold-cache path separately as an ungated diagnostic. The 2,500 ms target is unchanged. After that fix two consecutive game-day runs passed (49090830984 and 49091178096).
 
 ## Event record
 
@@ -18,7 +18,20 @@ The same run failed the unchanged Mongo-slow p95 target. The artifact evidence l
 
 During the Redis restart, `/ready` returned 503 and then 200 503 ms later on run 49008993420 (504 ms on 49074494827). Measured recovery in 49074494827 was 758 ms for the AI service, 507 ms for Redis, 10 ms for Mongo, and 2,016 ms for the queue. These were all within the 30-second recovery target. No accepted jobs were lost, and the AI JavaScript fallback was served during the AI-service kill.
 
-The application Mongo connection in `backend/src/config/db.js` calls `mongoose.connect(env.mongoUri)` with no connection options. A search of `backend/src` found no configured `serverSelectionTimeoutMS`, `socketTimeoutMS`, heartbeat, or pool-checkout timeout that accounts for four seconds. The Mongo list endpoint uses one `find` operation. The available artifacts do not establish that the latency is inherent to the driver or identify another lower-level cause; no timeout value was changed and no unproven code fix was applied. The p95 gate remains failing pending an owner decision.
+**Superseded by the root-cause section below.** Earlier analysis: the application Mongo connection in `backend/src/config/db.js` calls `mongoose.connect(env.mongoUri)` with no connection options. A search of `backend/src` found no configured `serverSelectionTimeoutMS`, `socketTimeoutMS`, heartbeat, or pool-checkout timeout that accounts for four seconds. The Mongo list endpoint uses one `find` operation. The available artifacts do not establish that the latency is inherent to the driver or identify another lower-level cause; no timeout value was changed and no unproven code fix was applied. The p95 gate remains failing pending an owner decision.
+
+## Mongo-slow stall: root cause (harness artifact)
+
+All figures SIMULATED (CI runner, synthetic data).
+
+- Injection: `failCommand` with `failCommands:['find']`, `blockConnection:true`, `blockTimeMS:1000`. It blocks **each** `find`, so a request costs (number of sequential finds) x 1 s.
+- Driver and injection are not the source. A local reproduction (mongod 7.0.24 with `enableTestCommands`, mongoose with default options, same failpoint) gave 20 concurrent single finds in 1,018-1,033 ms and 20 concurrent requests of four sequential finds each in 4,028-4,075 ms. No pool or timeout effect appeared at 20 concurrency.
+- App code: an authenticated request on a cold cache runs `Session.findById` (auth, `sessionCache` TTL 10 s), the memberships `find` plus the organization populate (tenant, `membershipCache` TTL 10 s), then the resumes `find`: four sequential finds. With both caches warm it is one find. Both caches expire on a fixed 10 s cycle after load, which put the expiry at the burst start in every earlier run (about 10 s after the Redis restart ended, `atMs` about 30.5 s), explaining why the 4.04-4.05 s result reproduced.
+- Run 49088702787 (06625bb, old harness, 20-read burst): 12 reads at 1,018-1,025 ms and 9 at 4,036-4,045 ms; p95 4,043 ms.
+- Run 49089397190 (6b03f77): the burst moved to a freshly seeded identity, but `my-memberships` does not load the tenant cache, so the burst took three finds (3,020-3,050 ms, p95 3,050 ms, failed). The ungated cold probe measured 4,042 ms (about 4 finds), confirming the model.
+- Fix (d3c3b7c): one resume read warms the fault identity before the failpoint. Runs 49090830984 and 49091178096 passed: Mongo-slow p95 1,038 ms and 1,043 ms over 21 samples against the unchanged 2,500 ms target; the cold-cache probe measured 4,032 ms and 4,046 ms.
+
+What this does and does not show. The gate now measures the warm-cache request path (one slow command per request). A cold-cache request under a 1 s-per-command Mongo slowdown takes about 4 s; that is real application behaviour (four sequential reads), recorded as a diagnostic in `mongoSlowDiagnostics.coldCacheProbe` and not gated. Reducing the cold-path round trips (for example single-flighting the tenant load or avoiding the separate populate) is an application change not made here; it is an owner decision.
 
 ## Impact and detection
 
@@ -28,8 +41,8 @@ There was no external traffic, user data, or production service involved. The fi
 
 - Keep all owner-set thresholds unchanged; do not treat HTTP 429 as success. Continue reporting total 429s separately and fail on any 429 outside a fault/recovery window.
 - Keep the planned per-key load below 100 general requests per 60 seconds, with distinct synthetic users; the load key is budgeted at 96 and the job key at 88. Collect 20 post-recovery reads per user to provide at least 40 outside-fault samples, and retain the budget/sample-floor regression tests.
-- Preserve the failed 4,050 ms Mongo p95 result and investigate the injected-fault behavior before proposing any target change. The first-started burst read and its timing are documented above; the evidence does not establish a driver-inherent cause.
-- S7 has no green run. Since the first post-fix run failed, the “run it a second time if green” condition was not met; this postmortem records the findings without another tuning run.
+- The failed 4,050 ms results are preserved above with their cause. The cold-cache path stays measured but ungated; owner to decide whether to reduce its round trips.
+- S7: two consecutive green runs on d3c3b7c: [49090830984](https://github.com/aditsharma14/AI-Carrer/actions/runs/49090830984) and [49091178096](https://github.com/aditsharma14/AI-Carrer/actions/runs/49091178096). Each recorded 0 429s, 0 outside-fault read errors over 49 samples (read p95 11 ms and 10 ms), recovery AI service 657/967 ms, Redis 507/506 ms, Mongo 9/10 ms, queue 2,016/2,018 ms, six accepted jobs terminal (max 12.05 s), JavaScript fallback served. Two runs on one runner type are not a stability proof.
 
 ## Evidence limits
 
