@@ -190,6 +190,7 @@ async function collectPostRecoveryReads(report) {
 
 let currentIdentity;
 let jobIdentity;
+let coldProbeIdentity;
 
 async function injectAiServiceKill(report, coachSessionId) {
   currentPhase = 'fault:ai-service-kill';
@@ -247,14 +248,35 @@ async function injectRedisRestart(report) {
 }
 
 async function injectMongoSlow(report) {
+  // The failpoint delays every `find` command, not every HTTP request. A request whose session
+  // and membership cache entries (10 s TTL, see sessionCache.js / membershipCache.js) have expired
+  // issues several sequential finds (session, memberships, organization populate, resumes), so it
+  // takes about N x the injected delay. The gated burst therefore runs on an identity seeded just
+  // before the fault (caches loaded, the one-command path); the cold-cache cost is measured
+  // separately on an identity whose caches expired, and reported as a diagnostic, not gated.
+  const faultIdentity = await seedSyntheticUser();
   currentPhase = 'fault:mongo-slow';
   const start = Date.now() - report.loadStart;
   dockerMongo(`db.adminCommand({configureFailPoint:'failCommand', mode:{times:1000}, data:{failCommands:['find'], blockConnection:true, blockTimeMS:${MONGO_BLOCK_TIME_MS}}})`);
   const mongoReadSamples = Promise.all(
-    Array.from({ length: MONGO_READ_BURST_SIZE }, () => recordRead(report, currentIdentity))
+    Array.from({ length: MONGO_READ_BURST_SIZE }, () => recordRead(report, faultIdentity))
+  );
+  const coldStart = Date.now();
+  const coldProbe = request(`${API}/api/v1/resumes`, coldProbeIdentity).then(
+    (response) => ({ status: response.status, durationMs: Date.now() - coldStart }),
+    () => ({ status: 0, durationMs: Date.now() - coldStart }),
   );
   await sleep(4500);
   await mongoReadSamples;
+  const probe = await coldProbe;
+  report.mongoSlowDiagnostics = {
+    label: 'SIMULATED, single CI-runner stack; not gated',
+    injectedDelayMs: MONGO_BLOCK_TIME_MS,
+    coldCacheProbe: {
+      ...probe,
+      approxSequentialFinds: Math.round(probe.durationMs / MONGO_BLOCK_TIME_MS),
+    },
+  };
   dockerMongo("db.adminCommand({configureFailPoint:'failCommand', mode:'off'})");
   const faultEndedAt = markFaultEnded();
   currentPhase = 'recovery:mongo-slow';
@@ -371,6 +393,7 @@ async function main() {
     await waitForApi();
     currentIdentity = await seedSyntheticUser();
     jobIdentity = await seedSyntheticUser();
+    coldProbeIdentity = await seedSyntheticUser();
     const session = await request(`${API}/api/v1/coaching/sessions`, { method: 'POST', ...currentIdentity, body: {} });
     if (session.status !== 201 || !session.body?.id) throw new Error('could not create synthetic coaching session');
     await createSyntheticResume();

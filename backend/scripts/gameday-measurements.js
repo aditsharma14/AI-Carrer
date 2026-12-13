@@ -14,6 +14,8 @@ const REQUEST_BUDGET = {
   steadyReadIntervalMs: 1200,
   mongoReadBurstRequests: 20,
   readIdentitySetupRequests: 3,
+  mongoFaultIdentitySetupRequests: 3,
+  mongoColdProbeRequests: 1,
   aiFallbackRequests: 3,
   postRecoveryReadSamplesPerIdentity: 20,
   jobStatusPollIntervalMs: 2000,
@@ -30,10 +32,11 @@ function percentile(values, p) {
 function plannedGeneralRequestBudgetsPer60s() {
   return {
     loadIdentity: Math.ceil(REQUEST_BUDGET.loadWindowMs / REQUEST_BUDGET.steadyReadIntervalMs)
-      + REQUEST_BUDGET.mongoReadBurstRequests
       + REQUEST_BUDGET.readIdentitySetupRequests
       + REQUEST_BUDGET.aiFallbackRequests
       + REQUEST_BUDGET.postRecoveryReadSamplesPerIdentity,
+    mongoFaultIdentity: REQUEST_BUDGET.mongoFaultIdentitySetupRequests + REQUEST_BUDGET.mongoReadBurstRequests,
+    mongoColdProbeIdentity: REQUEST_BUDGET.mongoFaultIdentitySetupRequests + REQUEST_BUDGET.mongoColdProbeRequests,
     jobIdentity: Math.ceil(REQUEST_BUDGET.loadWindowMs / REQUEST_BUDGET.jobStatusPollIntervalMs)
       + REQUEST_BUDGET.jobIdentitySetupAndSubmissionRequests
       + REQUEST_BUDGET.maxMongoRecoveryChecksPer60s
