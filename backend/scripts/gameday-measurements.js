@@ -1,6 +1,7 @@
 const TARGETS = {
   outsideFaultErrorRate: 0.02,
   outsideFaultReadP95Ms: 1500,
+  outsideFaultReadSamples: 40,
   mongoSlowReadSamples: 10,
   mongoSlowReadP95HeadroomMs: 1500,
   recoveryMs: 30000,
@@ -10,10 +11,11 @@ const TARGETS = {
 const REQUEST_BUDGET = {
   maxGeneralRequestsPer60s: 100,
   loadWindowMs: 60000,
-  steadyReadIntervalMs: 1000,
+  steadyReadIntervalMs: 1200,
   mongoReadBurstRequests: 20,
   readIdentitySetupRequests: 3,
   aiFallbackRequests: 3,
+  postRecoveryReadSamplesPerIdentity: 20,
   jobStatusPollIntervalMs: 2000,
   jobIdentitySetupAndSubmissionRequests: 8,
   maxMongoRecoveryChecksPer60s: 30,
@@ -30,10 +32,12 @@ function plannedGeneralRequestBudgetsPer60s() {
     loadIdentity: Math.ceil(REQUEST_BUDGET.loadWindowMs / REQUEST_BUDGET.steadyReadIntervalMs)
       + REQUEST_BUDGET.mongoReadBurstRequests
       + REQUEST_BUDGET.readIdentitySetupRequests
-      + REQUEST_BUDGET.aiFallbackRequests,
+      + REQUEST_BUDGET.aiFallbackRequests
+      + REQUEST_BUDGET.postRecoveryReadSamplesPerIdentity,
     jobIdentity: Math.ceil(REQUEST_BUDGET.loadWindowMs / REQUEST_BUDGET.jobStatusPollIntervalMs)
       + REQUEST_BUDGET.jobIdentitySetupAndSubmissionRequests
-      + REQUEST_BUDGET.maxMongoRecoveryChecksPer60s,
+      + REQUEST_BUDGET.maxMongoRecoveryChecksPer60s
+      + REQUEST_BUDGET.postRecoveryReadSamplesPerIdentity,
   };
 }
 
@@ -87,6 +91,9 @@ function evaluate(report) {
   const reads = measureReads(report.reads, report.faults);
   const rateLimitResponses = countRateLimitResponses(report.timeline, report.faults);
   if (!reads.outsideFaultRequests) failures.push('no read load samples outside injected fault windows');
+  if (reads.outsideFaultRequests < TARGETS.outsideFaultReadSamples) {
+    failures.push(`outside-fault read samples below ${TARGETS.outsideFaultReadSamples}`);
+  }
   if (reads.outsideFaultErrorRate === null || reads.outsideFaultErrorRate > TARGETS.outsideFaultErrorRate) {
     failures.push(`outside-fault read error rate exceeded ${TARGETS.outsideFaultErrorRate}`);
   }

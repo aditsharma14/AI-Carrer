@@ -110,6 +110,10 @@ Every entry has a milestone in the roadmap's "Technical-debt placement" table.
 3. **Record new debt here** when a shortcut is taken on purpose, with its interest and who owns it.
 4. **Review quarterly:** drop entries whose interest never materialized; promote any that did.
 
+## 7b. Debt ratchet gate
+
+The CI job `Technical debt ratchet` compares the active `TD-*` IDs in this register with the base commit. It fails on any newly active debt ID and on removing an existing ID without preserving it in the `Paid down` history. Paying down debt is allowed; silently deleting or renaming an entry is not. The check is implemented by `docs/audit-evidence/debt-ratchet.js` and covered by `backend/test/debtRatchet.test.js`. It compares inventory IDs, not wording or estimated interest, so reviewers must still inspect changes to an existing entry.
+
 ## 8. Debt deliberately NOT being paid
 
 | Item | Why |

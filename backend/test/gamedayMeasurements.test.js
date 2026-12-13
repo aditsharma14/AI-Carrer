@@ -5,6 +5,7 @@ const require = createRequire(import.meta.url);
 const {
   evaluate,
   percentile,
+  TARGETS,
   REQUEST_BUDGET,
   plannedGeneralRequestBudgetsPer60s,
 } = require('../scripts/gameday-measurements');
@@ -14,6 +15,11 @@ const passing = () => ({
     { atMs: 1000, durationMs: 100, status: 200 },
     { atMs: 2000, durationMs: 150, status: 200 },
     { atMs: 12000, durationMs: 2800, status: 200 },
+    ...Array.from({ length: 40 }, (_, index) => ({
+      atMs: 100 + index * 100,
+      durationMs: 100 + (index % 3),
+      status: 200,
+    })),
   ],
   faults: [
     { name: 'ai-service-kill', startMs: 5000, endMs: 7000, recoveryMs: 3000 },
@@ -27,6 +33,23 @@ describe('simulated game-day measurement gates', () => {
   it('uses nearest-rank p95 and passes at the configured boundaries', () => {
     expect(percentile([100, 200, 300, 400], 95)).toBe(400);
     expect(evaluate(passing()).passed).toBe(true);
+  });
+
+  it('requires at least 40 outside-fault reads', () => {
+    const report = passing();
+    report.reads = [
+      ...Array.from({ length: 39 }, (_, index) => ({
+        atMs: 1000 + index * 50,
+        durationMs: 100,
+        status: 200,
+      })),
+      { atMs: 12000, durationMs: 1000, status: 200 },
+    ];
+
+    const result = evaluate(report);
+
+    expect(result.reads.outsideFaultRequests).toBe(39);
+    expect(result.failures).toContain('outside-fault read samples below 40');
   });
 
   it('fails when fallback, incident recovery, or accepted-job resolution misses its target', () => {
@@ -90,10 +113,18 @@ describe('simulated game-day measurement gates', () => {
     const budgets = plannedGeneralRequestBudgetsPer60s();
 
     expect(Math.max(...Object.values(budgets))).toBeLessThanOrEqual(REQUEST_BUDGET.maxGeneralRequestsPer60s);
+    expect(REQUEST_BUDGET.steadyReadIntervalMs).toBeGreaterThanOrEqual(1000);
+    expect(REQUEST_BUDGET.jobStatusPollIntervalMs).toBeGreaterThanOrEqual(2000);
+    expect(REQUEST_BUDGET.postRecoveryReadSamplesPerIdentity * 2).toBe(TARGETS.outsideFaultReadSamples);
   });
 
   it('fails on any 429 outside a fault and its 30-second recovery window', () => {
     const report = passing();
+    report.reads = [
+      { atMs: 1000, durationMs: 100, status: 200 },
+      { atMs: 2000, durationMs: 150, status: 200 },
+      { atMs: 12000, durationMs: 2800, status: 200 },
+    ];
     report.reads.push({ atMs: 44001, durationMs: 10, status: 429 });
     report.timeline = [{
       atMs: 44001,

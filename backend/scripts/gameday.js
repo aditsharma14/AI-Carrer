@@ -4,6 +4,7 @@ const path = require('node:path');
 const {
   evaluate,
   REQUEST_BUDGET,
+  TARGETS,
   countRateLimitResponses,
 } = require('./gameday-measurements');
 
@@ -166,6 +167,25 @@ async function recoverApiRead(identity) {
       return false;
     }
   }, 30000, 1000);
+}
+
+async function collectPostRecoveryReads(report) {
+  const recoveryWindowEndMs = Math.max(...report.faults.map((fault) => {
+    const faultEndedAtMs = fault.faultEndedAtMs ?? fault.endMs;
+    return Math.max(fault.endMs ?? faultEndedAtMs, faultEndedAtMs + TARGETS.recoveryMs);
+  }));
+  await waitUntil(report.loadStart + recoveryWindowEndMs + 100);
+  currentPhase = 'steady-load';
+
+  for (let i = 0; i < REQUEST_BUDGET.postRecoveryReadSamplesPerIdentity; i++) {
+    await Promise.all([
+      recordRead(report, currentIdentity),
+      recordRead(report, jobIdentity),
+    ]);
+    if (i + 1 < REQUEST_BUDGET.postRecoveryReadSamplesPerIdentity) {
+      await sleep(STEADY_READ_INTERVAL_MS);
+    }
+  }
 }
 
 let currentIdentity;
@@ -375,6 +395,7 @@ async function main() {
     await injectQueueBacklog(report, jobResumeId, jobIdentity);
     await waitUntil(loadEnd);
     await load;
+    await collectPostRecoveryReads(report);
     currentPhase = 'complete';
     report.elapsedMs = Date.now() - report.loadStart;
     report.result = evaluate(report);
