@@ -8,7 +8,8 @@
     "verify": "node ops/dev/verify.js",
     "verify:quick": "node ops/dev/verify.js --quick",
     "dev:stack": "docker compose --profile seed up --build",
-    "seed": "node backend/scripts/seed-dev.js"
+    "seed": "node backend/scripts/seed-dev.js",
+    "eval:real-models": "node ops/real/run-real-models.js"
   },
   "keywords": [],
   "author": "",
