@@ -29,7 +29,7 @@ describe('integration harness', () => {
     const expectation = process.env.AI_SERVICE_EXPECT || 'off';
     const names = res.body.checks.map((c) => c.name).sort();
     const required = res.body.checks.filter((c) => c.name !== 'ai-service');
-    expect(required.map((c) => c.name)).toEqual(['mongodb', 'queue', 'redis']);
+    expect(required.map((c) => c.name).sort()).toEqual(['mongodb', 'queue', 'redis']);
     expect(required.every((c) => c.ok)).toBe(true);
     if (expectation === 'off') {
       // PASS-1: no AI service configured, so no ai-service check and no degraded list.
