@@ -15,4 +15,12 @@ const setTenant = (tenantId) => {
 };
 const currentTenant = () => storage.getStore()?.tenant;
 
-module.exports = { runWithRequestId, currentRequestId, setTenant, currentTenant };
+// The request's own store object, so a handler that runs later (a response 'finish' listener is not inside the request's async context)
+// can still read what the request recorded. Used by the audit middleware to know whether a service already wrote an audit event.
+const requestState = () => storage.getStore();
+const markAudited = () => {
+  const store = storage.getStore();
+  if (store) store.audited = true;
+};
+
+module.exports = { runWithRequestId, currentRequestId, setTenant, currentTenant, requestState, markAudited };

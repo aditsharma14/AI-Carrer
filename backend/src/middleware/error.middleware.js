@@ -1,4 +1,5 @@
 const ApiError = require('../lib/ApiError');
+const { reportError } = require('../lib/errorReporter');
 
 // The single funnel for every error in the system. A controller throws, a
 // service throws, an AI provider call fails, a Mongoose validator rejects —
@@ -31,6 +32,9 @@ module.exports = function errorHandler(err, req, res, _next) {
     message: apiError.message,
     stack: err.stack,
   });
+
+  // Optional, off unless SENTRY_DSN is set; never throws or waits (lib/errorReporter.js). Server errors only.
+  if (apiError.statusCode >= 500) reportError(err, { requestId: req.requestId, tenant: req.tenant?.id, route: req.route?.path });
 
   res.status(apiError.statusCode).json({
     code: apiError.code,

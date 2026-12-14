@@ -163,6 +163,8 @@ module.exports = {
   },
   // The Python AI service (docs/adr/0013). Node stays the product API; a capability moves to the service only
   // when its flag is on, and always keeps its JavaScript path as the fallback while the service is down or slow.
+  // Optional error reporting to a Sentry-compatible endpoint (lib/errorReporter.js). Empty (the default) sends nothing anywhere.
+  errorReporting: { dsn: process.env.SENTRY_DSN || '', environment: process.env.SENTRY_ENVIRONMENT || process.env.NODE_ENV || 'development' },
   aiService: {
     url: (process.env.AI_SERVICE_URL || '').replace(/\/+$/, ''), // empty: the service is not used at all
     secret: process.env.AI_SERVICE_SECRET || '', // shared HMAC secret (the service refuses calls without a valid signature)

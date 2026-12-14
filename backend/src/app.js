@@ -70,6 +70,9 @@ app.use(cookieParser());
 // in resolveTenant() or on the route itself. See rateLimit.middleware.js.
 app.use(rateLimitTier('ip'));
 
+// R7: the floor under the services' own audit events; see middleware/auditMutations.js.
+app.use('/api/v1', require('./middleware/auditMutations'));
+
 // Matches the frontend's axiosClient baseURL (http://localhost:4000/api/v1).
 app.use('/api/v1', routes);
 

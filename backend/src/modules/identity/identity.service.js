@@ -94,6 +94,7 @@ async function signup({ name, email, password, organizationName, role }, context
     return { created: user, response: { user: toPublicUser(user), ...tokens } };
   });
   // After the commit, and never an error: the account exists whether or not the email could be queued.
+  await auditService.record(null, result.created._id, 'auth.signup', { targetType: 'User', targetId: result.created._id }); // R7: the one sign-up route had no event
   await accountRecoveryService.sendVerificationFor(result.created);
   return result.response;
 }

@@ -53,6 +53,7 @@ describe('outbound fetch allowlist', () => {
     'ai/client/providers/openModelChat.js', // model provider: base URL from the environment
     'ai/serviceClient.js', // the Python AI service: URL from the environment, requests HMAC-signed
     'lib/health.js', // readiness probe of the configured AI service
+    'lib/errorReporter.js', // optional Sentry-compatible reporting: DSN from the environment, off by default
   ]);
   const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
   const src = path.resolve(__dirname, '../src');

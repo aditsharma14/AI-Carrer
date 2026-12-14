@@ -54,6 +54,8 @@ const VARS = [
   int('ACCOUNT_TOKEN_MAX_PER_HOUR', 1),
   int('AUTH_TOKEN_RESPONSE_FLOOR_MS'),
   secret('METRICS_TOKEN'),
+  str('SENTRY_ENVIRONMENT'),
+  secret('SENTRY_DSN', { url: ['https:', 'http:'] }), // optional Sentry-compatible error reporting; empty = off (lib/errorReporter.js)
 
   oneOf('EMAIL_PROVIDER', ['log', 'smtp', 'dev']),
   str('EMAIL_FROM'),
