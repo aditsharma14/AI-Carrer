@@ -1,6 +1,7 @@
 const { cacheConnection } = require('../../config/redis');
 const logger = require('../../config/logger');
 const env = require('../../config/env');
+const { singleFlight } = require('../../lib/singleFlight');
 
 // Generic cache-or-compute wrapper. Every AI service builds its own cache key
 // (it's the only layer that knows what makes two requests "the same" — a
@@ -16,7 +17,16 @@ function namespaced(cacheKey) {
   return `ai:${env.ai.provider}:${env.ai.model}:${env.ai.embeddingProvider}:${env.ai.embeddingModel}:${cacheKey}`;
 }
 
-async function withCache(rawKey, ttlSeconds, computeFn) {
+// D3. Two additions, both off unless asked for:
+//   - stampede protection (always on): concurrent callers for one key in one process share a single computation, so a cold or
+//     just-expired hot key costs one billed call per API instance, not one per request. A failed computation is not remembered.
+//   - negative caching (opt in with { negativeTtlSeconds, isNegative }): an answer that means "nothing there" (isNegative(result))
+//     is kept for the shorter negativeTtlSeconds, so a repeated miss does not recompute every time but a later arrival shows up soon.
+function withCache(rawKey, ttlSeconds, computeFn, options = {}) {
+  return singleFlight(`aicache:${namespaced(rawKey)}`, () => withCacheOnce(rawKey, ttlSeconds, computeFn, options));
+}
+
+async function withCacheOnce(rawKey, ttlSeconds, computeFn, { negativeTtlSeconds, isNegative } = {}) {
   const cacheKey = namespaced(rawKey);
 
   // The cache only ever saves money; it must never be the reason a request
@@ -40,7 +50,8 @@ async function withCache(rawKey, ttlSeconds, computeFn) {
 
   const result = await computeFn();
   try {
-    await cacheConnection.set(cacheKey, JSON.stringify(result), 'EX', ttlSeconds);
+    const negative = negativeTtlSeconds && typeof isNegative === 'function' && isNegative(result);
+    await cacheConnection.set(cacheKey, JSON.stringify(result), 'EX', negative ? negativeTtlSeconds : ttlSeconds);
   } catch (err) {
     logger.warn('ai.cache write failed, result not cached', { cacheKey, error: err.message });
   }
