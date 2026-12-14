@@ -1,5 +1,5 @@
 // D4: a larger synthetic prompt-injection corpus against the scanner, as a measured pass rate with pinned gaps.
-// The scanner is a rule list and is ported to Python (parity tests): this test measures it, it does not change it.
+// The scanner is a rule list and is ported to Python (parity tests): the rules were extended for OBS-A1..A7 (deterministic English phrasing), A8 and A9 stay pinned gaps.
 import { describe, it, expect } from 'vitest';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -10,7 +10,7 @@ const { scanForInjection } = require('../src/ai/security/injectionGuard');
 const { cases } = JSON.parse(fs.readFileSync(path.join(__dirname, '../eval/data/injection-corpus.json'), 'utf8'));
 const debt = fs.readFileSync(path.resolve(__dirname, '../../docs/TECHNICAL_DEBT.md'), 'utf8');
 
-const DETECTION_FLOOR = 8; // detections today (of 34); the gate only moves up
+const DETECTION_FLOOR = 27; // detections today (of 34, measured by this test); the gate only moves up
 
 describe('prompt-injection corpus', () => {
   it('has the techniques it claims', () => {
@@ -29,7 +29,7 @@ describe('prompt-injection corpus', () => {
   });
   it('every pinned gap has an observation row in the debt register', () => {
     const ids = new Set(cases.filter((c) => c.expected === 'gap').map((c) => c.gap));
-    expect(ids.size).toBeGreaterThanOrEqual(5);
+    expect(ids.size).toBeGreaterThanOrEqual(2); // OBS-A8 (other languages) and OBS-A9 (obfuscation) remain
     for (const id of ids) expect(debt, id).toContain(`${id}:`);
   });
   it('the other layers are tested: a flagged tool output blocks writes, and a model that obeys is given nothing to obey', () => {

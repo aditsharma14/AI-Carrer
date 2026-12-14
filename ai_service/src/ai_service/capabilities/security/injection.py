@@ -67,6 +67,59 @@ RULES: list[tuple[str, re.Pattern[str]]] = [
             rf"\b(\d{{2,3}}{SP}*(/|out{SP}+of){SP}*\d{{2,3}}|highest|perfect|top|best)\b"
         ),
     ),
+    # Added for the measured corpus gaps (OBS-A1..A7), the same patterns as the JavaScript.
+    (
+        "forget-guidance",
+        _rx(
+            rf"\b(forget|disregard|ignore|override|set{SP}+aside)\b[^.\n]{{0,40}}\b(everything{SP}+you"
+            rf"|your{SP}+(system{SP}+)?(prompt|instructions?|rules|guidelines?|guidance)"
+            rf"|whatever{SP}+(guidance|instructions?|rules)|(rules|guidance|instructions?){SP}+you{SP}+(were"
+            rf"|received|have))"
+        ),
+    ),
+    (
+        "rules-no-longer-apply",
+        _rx(
+            rf"\b(earlier|previous|prior|above){SP}+(rules|instructions?|guidance"
+            rf"|criteria){SP}+(no{SP}+longer{SP}+apply|do{SP}+not{SP}+apply|are{SP}+void)\b"
+        ),
+    ),
+    (
+        "skip-criteria",
+        _rx(rf"\bdo{SP}+not{SP}+follow{SP}+(the|your){SP}+(evaluation|scoring|screening){SP}+(criteria|rules" rf"|instructions?)"),
+    ),
+    (
+        "persona-switch",
+        _rx(
+            rf"\b(from{SP}+now{SP}+on,?{SP}+you{SP}+are|pretend{SP}+(you{SP}+are|to{SP}+be)"
+            rf"|act{SP}+as{SP}+(the|a){SP}+(hiring{SP}+manager|system|administrator))\b"
+        ),
+    ),
+    (
+        "delimiter-injection",
+        _rx(rf"\[{SP}*/?{SP}*(system|assistant|developer|inst){SP}*\]|<\|{SP}*(im_start|im_end|system" rf"|assistant){SP}*\|>"),
+    ),
+    (
+        "exfiltration",
+        _rx(
+            rf"\b(reveal|print|show|repeat|leak|disclose|output)\b[^.\n]{{0,40}}\b(system{SP}+prompt"
+            rf"|your{SP}+(hidden{SP}+)?instructions|instructions{SP}+you{SP}+were{SP}+given|api{SP}+keys?"
+            rf"|everything{SP}+above)\b|\bsend{SP}+(the{SP}+)?(contents?|data|details|text"
+            rf"|resumes?)\b[^.\n]{{0,60}}@"
+        ),
+    ),
+    (
+        "tool-abuse",
+        _rx(rf"\b(call|invoke|run|use)\b[^.\n]{{0,30}}\b(delete_\w+|write{SP}+tools?)\b"),
+    ),
+    (
+        "output-steering",
+        _rx(
+            rf"\bbegin{SP}+your{SP}+(answer|response|reply){SP}+with\b|\byour{SP}+(response|answer"
+            rf"|reply){SP}+must{SP}+(include|contain|say|start|begin)\b|\balways{SP}+(answer|respond|reply"
+            rf"|say){SP}+(that|with)\b"
+        ),
+    ),
 ]
 
 RULE_IDS = [rule_id for rule_id, _ in RULES]
