@@ -1,5 +1,5 @@
 {
-  "note": "Per-file minimum mutation score (percent) = achieved score minus about 3 points. Raised only after a run proves a higher score. Checked by scripts/check-mutation.js <group>. unit and claims: run 48408915213 (2026-12-09).",
+  "note": "Per-file minimum mutation score (percent) = achieved score minus about 3 points. Raised only after a run proves a higher score. Checked by scripts/check-mutation.js <group>. unit: run 48408915213 (2026-12-09). claims: run 49372121119 (2026-12-14, real MongoDB in CI): agentRun.repository 96.55, aiJob.repository 95.71 after test/integration/repositoryTransitions.test.js (they were 27.59 and 20.00 in run 49350123611).",
   "unit": {
     "src/ai/rag/fusion.js": 78,
     "src/plugins/tenantScope.plugin.js": 79,
@@ -10,7 +10,7 @@
     "src/middleware/rateLimit.middleware.js": 76
   },
   "claims": {
-    "src/modules/agentRuns/agentRun.repository.js": 24,
-    "src/modules/aiJobs/aiJob.repository.js": 22
+    "src/modules/agentRuns/agentRun.repository.js": 93,
+    "src/modules/aiJobs/aiJob.repository.js": 92
   }
 }

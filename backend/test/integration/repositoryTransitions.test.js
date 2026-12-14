@@ -52,6 +52,9 @@ describe('job and agent-run repositories: every transition, on a real database',
     expect(await jobs().markFailed(u.organization.id, failing._id, 'boom')).toMatchObject({ status: 'failed_needs_review', error: 'boom' });
     expect(await jobs().markFailed(u.organization.id, failing._id, 'again')).toBeNull(); // already failed
     expect(await coll('aijobs').findOne({ _id: failing._id })).toMatchObject({ error: 'boom' });
+    // a row that is still queued can be failed too (the guard names both statuses)
+    const waiting = await newJob(u, { status: 'queued' });
+    expect(await jobs().markFailed(u.organization.id, waiting._id, 'never ran')).toMatchObject({ status: 'failed_needs_review', error: 'never ran' });
   });
 
   it('jobs: the claim returns the updated row and a stale-queued scan sees only old queued rows, oldest first, within the limit', async () => {

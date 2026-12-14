@@ -8,7 +8,8 @@ const { generate, OUT, typeOf } = require('../scripts/gen-contract-types');
 
 describe('JSDoc types generated from the AI contracts (R-16)', () => {
   it('the committed types.js is exactly what the generator produces from the schemas', () => {
-    expect(fs.readFileSync(OUT, 'utf8').replace(/\r\n/g, '\n')).toBe(generate());
+    // Stryker (mutation run, in place) prepends '// @ts-nocheck' to every source file; that line is not part of the generated text.
+    expect(fs.readFileSync(OUT, 'utf8').replace(/\r\n/g, '\n').replace(/^\/\/ @ts-nocheck\n/, '')).toBe(generate());
   });
   it('every contract schema has a typedef', () => {
     const dir = path.dirname(OUT);
