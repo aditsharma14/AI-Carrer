@@ -4,6 +4,7 @@
 // without choosing a budget (test/retryBudgets.test.js). A budget over MAX_ATTEMPTS needs a reason in this file.
 const MAX_ATTEMPTS = 5;
 const DEFAULT_ATTEMPTS = 3;
+/** @type {Record<string, number>} */
 const RETRY_BUDGETS = {
   'resume-parse': 3,
   'ats-score': 3,
@@ -16,6 +17,7 @@ const RETRY_BUDGETS = {
   'embed-resume-version': 3,
   'embed-job': 3,
 };
+/** @param {string} queueName */
 const attemptsFor = (queueName) => RETRY_BUDGETS[queueName] ?? DEFAULT_ATTEMPTS;
 
 module.exports = { RETRY_BUDGETS, attemptsFor, MAX_ATTEMPTS, DEFAULT_ATTEMPTS };

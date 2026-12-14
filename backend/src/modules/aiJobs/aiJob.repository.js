@@ -49,12 +49,17 @@ module.exports = {
   },
 
   // The dead-letter view (D2): this organization's final-failed rows, oldest first, optionally of one type.
+  /** @param {*} orgId @param {{ type?: string, limit?: number }} [options] */
   listFailed(orgId, { type, limit = 50 } = {}) {
-    return AiJob.find({ orgId, status: 'failed_needs_review', ...(type ? { type } : {}) }).sort({ updatedAt: 1 }).limit(limit).lean();
+    /** @type {Record<string, any>} */
+    const filter = { orgId, status: 'failed_needs_review' };
+    if (type) filter.type = type;
+    return AiJob.find(filter).sort({ updatedAt: 1 }).limit(limit).lean();
   },
 
   // failed_needs_review -> queued, for a deliberate replay (queue/replay.js). Compare-and-set on the failed status, so a row
   // that was already replayed (or finished) is left alone. The attempt counter restarts: a replay gets a full retry budget.
+  /** @param {*} orgId @param {*} jobId */
   requeueFailed(orgId, jobId) {
     return AiJob.findOneAndUpdate({ _id: jobId, orgId, status: 'failed_needs_review' }, { $set: { status: 'queued', attempts: 0, error: null } }, { new: true });
   },
