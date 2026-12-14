@@ -124,6 +124,13 @@ The CI job `Technical debt ratchet` compares the active `TD-*` IDs in this regis
 | Converting to TypeScript | Excluded by the project constraints |
 | Reducing the 449-line landing page | Marketing content, low interest |
 
+## Recorded observations (no debt ID: the CI debt ratchet rejects new active IDs)
+
+| Observation | Evidence | Consequence |
+|---|---|---|
+| A cold-cache authenticated request does 4 sequential Mongo finds (session, memberships, organization populate, resumes), so p95 under a slow Mongo is about 4x the injected delay (SIMULATED: about 4.04 s at 1 s per command). Warm-cache requests do 1 find. | docs/GAMEDAY_POSTMORTEM.md, runs 49088702787, 49089397190, 49090830984, 49091178096 | The game-day gate measures the warm path; the cold path is an ungated diagnostic. Candidate for D5 profiling. |
+| `backend/test/debtRatchet.test.js` fails to start on a local Windows machine (`describe` undefined); it passes in CI. | CI run 49088324963 | Local-only; run it in CI. |
+
 ## Paid down
 
 Updated as milestones complete. A row here means the debt is gone and its test is green in CI on `main`.

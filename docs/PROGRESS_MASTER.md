@@ -68,4 +68,39 @@
 
 needs-owner: real-model keys (Groq/HF) for any real-model number; retention limits for AuditLog and Notification (docs/DATA_LIFECYCLE.md); real traffic to replace the placeholder org quota defaults (60/min, 8 in flight); global fairness across API instances.
 
-next: task 14 and R1 to R4 (no task definitions for them exist in the repo; see report).
+next: 14 (first todo). Definitions in the Task definitions section below.
+
+## Task definitions
+
+Order: 14, R1, R2, R3, R4 | R5, R6, R7, R8 | 15, 16, 17, 18, 19 | 20, 21, 22, 23 | D1, D2, D3 | D4, D5, D6 | T4, E1, E2, E3. Checkpoints (stop and report): R4, R8, 19, 23, D3, D6, E3.
+
+14 Observability: structured logs (requestId, tenant, no PII), Prometheus metrics (HTTP, queue depth, AI calls with latency, tokens, cost, fallback rate, agent steps), docs/SLOS.md with 3-4 SLOs, alert rules as code, a runbook per alert with a test that each alert links to an existing runbook.
+R1 Fail-fast config: validate every env var at startup with a schema (required in production, no defaults for secrets, reject placeholders such as "changeme"); tests per rule; the process refuses to boot with a clear message.
+R2 Graceful lifecycle: SIGTERM drains HTTP, stops taking queue jobs, finishes or re-queues in-flight work, closes Mongo and Redis; a test that kills the process mid-request and mid-job and asserts no lost or duplicated work; same for the AI service.
+R3 Health: separate liveness and readiness (Mongo, Redis, queue required; AI service as degraded not down); a test per dependency down.
+R4 Backup and restore: dump and restore scripts, a CI job that restores into an empty real DB and runs integrity and smoke queries, docs/BACKUP_RESTORE.md with RPO and RTO as targets, not measured.
+R5 Security hardening: security headers, CORS, cookie flags tests; request size and timeout limits; SSRF guard on outbound fetches; lockfile pinning checks; SBOM in CI; non-root, read-only-filesystem container checks in CI.
+R6 Release and rollback: a tagged release workflow running the full suite, building images, running the docker smoke test, generating a changelog from commits, with a documented one-command rollback and a CI test that a down migration restores the previous state on seed data.
+R7 Audit and cost visibility: every mutating route writes an audit event (route-coverage test); per-tenant usage and cost counters exposed as metrics; optional Sentry-compatible error hook, off by default.
+R8 Staging-in-CI: boot the full stack from release images, seed, run E2E and a 60-second load test, assert SLO targets, record numbers in docs/PERFORMANCE.md labelled "CI runner, not production".
+15 OpenAPI generated from route validation schemas, served at /api/v1/openapi.json; CI fails on an undocumented route or a frontend call to one.
+16 Type checking of JavaScript via tsc --checkJs strict (no TypeScript source files) on tenant plugin, ai/runtime, ai/client, identity, repositories; CI gate; record % files covered; types from ai/contracts via JSDoc.
+17 Frontend: error and offline states on every fetching screen, axe in CI (zero serious), bundle budget, coverage floors raised by at least 10 points with component tests on the weakest screens.
+18 Security model: STRIDE per component mapped to tests; gitleaks, npm audit and pip-audit gates; a regression test per closed finding.
+19 DX and docs-as-tests: one-command dev stack with seed data; npm run verify with a clear message per stage; README quick start executed in CI from a clean checkout; env vars in code and .env.example must match (test fails on drift).
+20 Code health: knip (dead code), jscpd (duplication), complexity cap, madge (cycles) in CI; fix findings, never raise caps; one typed error taxonomy (code, httpStatus, retryable, userMessage) used by every route, with a test that no route returns a raw stack, plus a frontend mapping test.
+21 docs/FAILURE_MODES.md as a dependency x failure matrix; every cell has a test or an explicit "known gap" linked to the debt register.
+22 CSV and REST connector adapters with schema mapping, validation report and dry-run on synthetic fixtures, with tests.
+23 Architecture fitness checks in CI (no cross-boundary imports, orgId-first repository signatures, no DB driver in the AI image, every AI capability has a JS fallback and a parity test); flake detector; per-suite time budgets; a route-coverage matrix test (every route has auth, RBAC and tenant tests).
+D1 Consistency model: write docs/CONSISTENCY.md and tests for every multi-step write (apply, approval, delete/export): what is atomic, what is eventually consistent, and the ordering and duplicate-delivery guarantees, each backed by a test. Add a model-based test (random operation sequences against a reference model) for the job and application state machine, fixed seed in CI.
+D2 Backpressure and queue correctness: poison-message quarantine with a dead-letter queue and a replay command, retry budgets per job type, and a test that a poisoned job doesn't block the queue. Measure the quiet-tenant latency under flood and gate it.
+D3 Cache correctness: stampede protection, negative caching, a TTL and invalidation matrix, and a test that a stale read can never cross tenants.
+D4 Agent runtime hardening: step and tool budgets enforced, a prompt-injection test corpus run against the guardrails (pass-rate gate, pinned gaps listed with debt ids), and a deterministic replay test from a recorded trace.
+D5 Performance engineering: profile the top 3 hot paths (include the cold-cache 4-find path if profiling agrees), commit before/after benchmarks with the gate, and write one short docs/PERF_CASE_STUDY.md with the measured change and what didn't help.
+D6 Public API quality: consistent pagination, error shapes, rate-limit headers, and an idempotency contract in OpenAPI. Add contract tests generated from the spec, and a breaking-change detector in CI that diffs the spec against the v1 snapshot.
+T4 Mutation: raise the claims-path (real-DB) job score above 75% whole-file, or document per function why the rest can't be killed. Ratchet every per-file floor to achieved minus 3.
+E1 Real-model slot: make the real-model eval and pytest -m real runs reproducible with one command, with results written to docs/REAL_MODEL_RESULTS.md. Do NOT run them without keys; build the slot and mark it needs-owner.
+E2 Architecture decision log: back-fill ADRs for the 10 biggest decisions, each linking the commit, test and CI run that enforce it.
+E3 docs/EVIDENCE.md: claim, number, script, CI run, NOT measured. Every README claim must link to a row, and a CI test fails on a README number that isn't in the table.
+
+Run rules (summary): commit as aditsharma14, no trailers or AI mentions; push only when the previous push is green on all jobs and PASS-1/2/3 (33 files / 596 tests each, never fewer); red CI: fix forward once, else revert and mark blocked; never weaken a gate; label CI-runner results SIMULATED; at most 4 lines of notes per task; a task over about 20 tool calls becomes partial. Known local-only flakes: ragEval timeout (TD-51), debtRatchet.test.js on Windows.
