@@ -9,6 +9,7 @@ const KNOWN_SKILLS = [
 ];
 
 // The known skills that appear in `text` (case-insensitive substring match).
+/** @param {string} text */
 function skillsIn(text) {
   const lower = String(text).toLowerCase();
   return KNOWN_SKILLS.filter((skill) => lower.includes(skill));

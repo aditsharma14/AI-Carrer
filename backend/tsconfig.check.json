@@ -1,0 +1,24 @@
+{
+  "//": "R-16: type-check selected JavaScript with `tsc --checkJs` in strict mode. No TypeScript files exist or are added; this file only lists what is checked. Run from the repo root: npm run typecheck:backend.",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "target": "ES2022",
+    "module": "node16",
+    "moduleResolution": "node16",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "types": ["node"],
+    "typeRoots": ["../node_modules/@types", "./node_modules/@types"],
+    "maxNodeModuleJsDepth": 0
+  },
+  "include": [
+    "src/plugins/tenantScope.plugin.js",
+    "src/ai/runtime/*.js",
+    "src/ai/client/*.js",
+    "src/modules/identity/*.js",
+    "src/modules/*/*.repository.js"
+  ]
+}

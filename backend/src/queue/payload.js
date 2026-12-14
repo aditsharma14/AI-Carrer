@@ -14,9 +14,11 @@
 const PAYLOAD_VERSION = 1;
 const SUPPORTED_VERSIONS = [1];
 
+/** @param {Record<string, any>} data */
 const withVersion = (data) => ({ ...data, v: PAYLOAD_VERSION });
 
 // Returns a human-readable problem, or null when this worker can handle the payload.
+/** @param {Record<string, any>} data */
 function payloadVersionProblem(data) {
   const v = data && data.v !== undefined ? data.v : 1;
   if (SUPPORTED_VERSIONS.includes(v)) return null;

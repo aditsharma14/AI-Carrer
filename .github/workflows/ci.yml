@@ -58,6 +58,10 @@ jobs:
           retention-days: 30
       # ESLint (recommended + no-unused-vars + no-shadow): fails on any error (DEBT-01).
       - run: npm run lint
+      # R-16: strict tsc --checkJs on the tenant plugin, ai/runtime, ai/client, identity and repositories, as a per-file ratchet.
+      # TypeScript is a root devDependency (no .ts files; backend/package-lock.json is untouched).
+      - run: npm ci --prefix .. --ignore-scripts
+      - run: npm run typecheck
       # Tests run on the stub AI provider and fake credentials (test/setup.js),
       # so CI never needs secrets or network access to an AI API.
       # The unit suite with a coverage report and a gate just below the measured numbers (vitest.config.mjs). The integration

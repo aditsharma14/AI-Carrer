@@ -9,6 +9,7 @@ const mongoose = require('mongoose');
 // Needs a replica set (or Atlas). docker-compose and CI both run one.
 // Services call this through the module object (`transaction.run(...)`) so a unit
 // test can substitute it without a database.
+/** @param {(session: import('mongoose').ClientSession) => Promise<any>} fn */
 function run(fn) {
   return mongoose.connection.transaction((session) => fn(session));
 }

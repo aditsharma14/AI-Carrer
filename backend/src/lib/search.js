@@ -5,11 +5,13 @@ const MAX_SEARCH_LENGTH = 100;
 
 const REGEX_SPECIAL_CHARACTERS = /[.*+?^${}()|[\]\\]/g;
 
+/** @param {string} text */
 function escapeRegex(text) {
   return String(text).replace(REGEX_SPECIAL_CHARACTERS, '\\$&');
 }
 
 // A `{ $regex, $options }` filter for a case-insensitive substring match.
+/** @param {string} search */
 function titleSearchFilter(search) {
   return { $regex: escapeRegex(String(search).slice(0, MAX_SEARCH_LENGTH)), $options: 'i' };
 }
