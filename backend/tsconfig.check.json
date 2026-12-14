@@ -18,6 +18,7 @@
     "src/plugins/tenantScope.plugin.js",
     "src/ai/runtime/*.js",
     "src/ai/client/*.js",
+    "src/ai/contracts/types.js",
     "src/modules/identity/*.js",
     "src/modules/*/*.repository.js"
   ]

@@ -10,3 +10,7 @@ Measured locally (2026-12-14): 119 files in the program, 39 clean (32.8%), 1366 
 Most errors are missing JSDoc `@param` types (TS7006/TS7031); the biggest files are accountData.service.js, runtime.js, aiClient.js, identity.service.js.
 
 Not done: generating JSDoc typedefs from `ai/contracts/*.schema.json` (partial; recorded in docs/PROGRESS_MASTER.md).
+
+## Types from the AI contracts
+
+`node backend/scripts/gen-contract-types.js --write` generates `backend/src/ai/contracts/types.js` (JSDoc `@typedef`s, one per contract schema and `$defs` entry, types only) from the same `*.schema.json` files both runtimes validate against; a test fails when it is stale. Use it as `/** @type {import('../contracts/types').LlmCompleteRequest} */`. The file is part of the strict check and has no errors. It is not yet applied to the code that builds or reads those payloads, which is where most of the baseline errors are.
