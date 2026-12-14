@@ -20,7 +20,7 @@ const EMBEDDING_PROVIDERS = {
   aiservice: () => require('./aiServiceEmbeddings'), // the Python AI service (ADR 0013)
 };
 
-function resolve(registry, kind, providerName) {
+function resolve(/** @type {any} */ registry, /** @type {any} */ kind, /** @type {any} */ providerName) {
   const load = registry[providerName];
   if (!load) {
     throw new Error(
@@ -30,11 +30,11 @@ function resolve(registry, kind, providerName) {
   return load();
 }
 
-function getProvider(providerName) {
+function getProvider(/** @type {any} */ providerName) {
   return resolve(COMPLETION_PROVIDERS, 'AI', providerName);
 }
 
-function getEmbeddingProvider(providerName) {
+function getEmbeddingProvider(/** @type {any} */ providerName) {
   return resolve(EMBEDDING_PROVIDERS, 'Embedding', providerName);
 }
 

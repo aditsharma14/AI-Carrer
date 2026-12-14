@@ -5,32 +5,32 @@ const accountDataService = require('./accountData.service');
 // One answer for every forgot-password request, whatever the address (AUTH-02).
 const FORGOT_PASSWORD_ANSWER = { message: 'If an account exists for that email, a reset link has been sent.' };
 
-async function forgotPassword(req, res) {
+async function forgotPassword(/** @type {any} */ req, /** @type {any} */ res) {
   await accountRecoveryService.requestPasswordReset(req.body.email);
   res.status(202).json(FORGOT_PASSWORD_ANSWER);
 }
 
-async function resetPassword(req, res) {
+async function resetPassword(/** @type {any} */ req, /** @type {any} */ res) {
   await accountRecoveryService.resetPassword(req.body);
   res.status(200).json({ message: 'Your password has been changed. Sign in with the new password.' });
 }
 
-async function verifyEmail(req, res) {
+async function verifyEmail(/** @type {any} */ req, /** @type {any} */ res) {
   res.status(200).json(await accountRecoveryService.verifyEmail(req.body));
 }
 
-async function resendVerification(req, res) {
+async function resendVerification(/** @type {any} */ req, /** @type {any} */ res) {
   const result = await accountRecoveryService.requestEmailVerification(req.user.id);
   res.status(202).json(result);
 }
 
-async function exportAccount(req, res) {
+async function exportAccount(/** @type {any} */ req, /** @type {any} */ res) {
   const document = await accountDataService.exportAccount(req.user.id, req.body.password);
   res.set('Content-Disposition', 'attachment; filename="account-export.json"');
   res.status(200).json(document);
 }
 
-async function deleteAccount(req, res) {
+async function deleteAccount(/** @type {any} */ req, /** @type {any} */ res) {
   const result = await accountDataService.deleteAccount(req.user.id, req.body.password);
   // Same flags the cookie was set with, or the browser keeps it (identity.controller.js).
   res.clearCookie('refreshToken', { httpOnly: true, secure: env.nodeEnv === 'production', sameSite: env.cookie.sameSite, path: env.cookie.path });

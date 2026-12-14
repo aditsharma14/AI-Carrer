@@ -8,7 +8,7 @@
 
 const ApiError = require('./ApiError');
 
-function encodeCursor(doc) {
+function encodeCursor(/** @type {any} */ doc) {
   if (!doc) return null;
   const payload = JSON.stringify({ createdAt: doc.createdAt, id: String(doc._id) });
   return Buffer.from(payload, 'utf8').toString('base64url');
@@ -16,7 +16,7 @@ function encodeCursor(doc) {
 
 // A cursor comes from the client, so it is untrusted: anything that is not a
 // cursor this module produced is a 400, never a 500 (API-05).
-function decodeCursor(cursor) {
+function decodeCursor(/** @type {any} */ cursor) {
   if (!cursor) return null;
   let payload;
   try {
@@ -32,7 +32,7 @@ function decodeCursor(cursor) {
 
 // Build the Mongo filter for "give me the page after this cursor."
 // Tie-broken by _id in case two documents share the same createdAt millisecond.
-function cursorFilter(cursor) {
+function cursorFilter(/** @type {any} */ cursor) {
   const decoded = decodeCursor(cursor);
   if (!decoded) return {};
   return {
@@ -45,7 +45,7 @@ function cursorFilter(cursor) {
 
 // Repositories fetch `limit + 1` documents; this turns that into a page plus
 // "is there more." Fetching one extra row is cheaper than a separate COUNT query.
-function buildPage(docs, limit) {
+function buildPage(/** @type {any} */ docs, /** @type {any} */ limit) {
   const hasMore = docs.length > limit;
   const page = hasMore ? docs.slice(0, limit) : docs;
   return {

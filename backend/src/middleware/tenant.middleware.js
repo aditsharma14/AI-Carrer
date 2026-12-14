@@ -17,7 +17,7 @@ const callerLimiter = rateLimitTier('general');
 // whole Organization document, not an id. String() of that document prints its
 // fields, which is not an id and fails every tenant-scoped query with a CastError.
 // A populated document and a bare ObjectId both expose the id as `_id`.
-function orgIdOf(membership) {
+function orgIdOf(/** @type {any} */ membership) {
   return String(membership.orgId?._id ?? membership.orgId);
 }
 
@@ -28,7 +28,7 @@ function orgIdOf(membership) {
 //     multi-organization user act in an organization they did not mean. (The web app
 //     always sends the header; see frontend shared/api/axiosClient.js.)
 function resolveTenant() {
-  const middleware = async function (req, res, next) {
+  const middleware = async function (/** @type {any} */ req, /** @type {any} */ res, /** @type {any} */ next) {
     try {
       const requestedOrgId = req.headers['x-org-id'];
 
@@ -39,7 +39,7 @@ function resolveTenant() {
 
       let membership;
       if (requestedOrgId) {
-        membership = memberships.find((m) => orgIdOf(m) === String(requestedOrgId));
+        membership = memberships.find((/** @type {any} */ m) => orgIdOf(m) === String(requestedOrgId));
         if (!membership) return next(ApiError.forbidden('User is not a member of the requested organization'));
       } else if (memberships.length === 1) {
         membership = memberships[0];

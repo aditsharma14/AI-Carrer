@@ -12,16 +12,16 @@
 //   publicRoute('why')        no authentication, by design (signup, login, refresh)
 //
 // The markers do nothing at run time: they are labels the test reads.
-function marker(type, reason) {
+function marker(/** @type {any} */ type, /** @type {any} */ reason) {
   if (typeof reason !== 'string' || reason.trim().length < 10) {
     throw new Error(`${type}() needs a reason of at least a few words saying why no capability or role is required`);
   }
-  const middleware = (req, res, next) => next();
+  const middleware = (/** @type {any} */ req, /** @type {any} */ res, /** @type {any} */ next) => next();
   middleware.policy = { type, reason };
   return middleware;
 }
 
-const selfScope = (reason) => marker('self', reason);
-const publicRoute = (reason) => marker('public', reason);
+const selfScope = (/** @type {any} */ reason) => marker('self', reason);
+const publicRoute = (/** @type {any} */ reason) => marker('public', reason);
 
 module.exports = { selfScope, publicRoute };

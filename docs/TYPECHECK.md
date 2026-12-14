@@ -6,7 +6,7 @@
 It is a **ratchet**: `backend/typecheck-baseline.json` holds the error count per file. CI fails if any file gets more errors, if a new file
 has errors, or if a file has fewer (then run `node scripts/typecheck-ratchet.js --write` to lock the improvement in).
 
-Measured locally (2026-12-14): 121 files in the program, 51 clean (42.1%), 1336 errors in 70 files (started at 1391 errors and 39 of 119 clean; sixteen small files were fully typed with JSDoc, plus the generated contract types).
+Measured locally (2026-12-14): 121 files in the program, 57 clean (47.1%), 1296 errors in 64 files (started at 1391 errors and 39 of 119 clean; sixteen small files were fully typed with JSDoc, plus the generated contract types).
 Most errors are missing JSDoc `@param` types (TS7006/TS7031); the biggest files are accountData.service.js, runtime.js, aiClient.js, identity.service.js.
 
 Not done: generating JSDoc typedefs from `ai/contracts/*.schema.json` (partial; recorded in docs/PROGRESS_MASTER.md).
