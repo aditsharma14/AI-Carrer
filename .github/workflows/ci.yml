@@ -184,6 +184,12 @@ jobs:
           AI_SERVICE_EXPECT: fallback
       # Last on purpose: this test stops the Redis service container (OPS-01), so
       # nothing that needs Redis may run after it.
+      # R4: seed synthetic data, back it up, restore into a new EMPTY database, check counts, content checksums and indexes, then run
+      # smoke queries through the app's repositories against the restored copy (docs/BACKUP_RESTORE.md).
+      - name: Backup and restore into an empty database (R4)
+        run: node scripts/backup-restore-check.js
+        env:
+          BACKUP_SOURCE_URI: mongodb://localhost:27017/ai_career_backup_source?directConnection=true
       - name: Redis outage test (stops the Redis service)
         run: npm run test:integration:redis-down
         env:
