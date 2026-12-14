@@ -1,0 +1,28 @@
+# R-18: deeper scans that run on a schedule and on demand. They do not gate pushes (their first results are not yet known);
+# the gates that do run on every push are `ops/security/secret-scan.js` (in the unit suite), `ops/security/audit-ratchet.js` and CodeQL.
+name: Security scans
+on:
+  schedule: [{ cron: '17 3 * * 1' }]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: gitleaks (pinned release binary, whole history)
+        run: |
+          curl -sSfL -o gl.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz
+          tar -xzf gl.tgz gitleaks
+          ./gitleaks detect --source . --redact --no-banner --verbose
+  pip-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pip-audit
+      - run: |
+          for f in $(git ls-files 'ai_service/*requirements*.txt'); do echo "== $f"; pip-audit -r "$f"; done

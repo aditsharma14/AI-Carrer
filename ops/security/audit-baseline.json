@@ -1,0 +1,17 @@
+{
+ "note": "ratchet: high and critical advisories per package (whole tree, dev included) may not rise; lower after fixing",
+ "backend": {
+  "info": 0,
+  "low": 0,
+  "moderate": 8,
+  "high": 0,
+  "critical": 0
+ },
+ "frontend": {
+  "info": 0,
+  "low": 1,
+  "moderate": 0,
+  "high": 0,
+  "critical": 1
+ }
+}

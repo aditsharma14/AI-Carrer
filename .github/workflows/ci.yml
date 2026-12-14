@@ -84,6 +84,8 @@ jobs:
       - run: node scripts/record-differential.js && git diff --exit-code -- ../ai_service/tests/goldens/differential.golden.json
       # Fail on known-vulnerable production dependencies of the API.
       - run: npm audit --omit=dev --audit-level=high
+      # R-18: high and critical advisories over the whole tree (dev included) may not rise above ops/security/audit-baseline.json.
+      - run: node ../ops/security/audit-ratchet.js
 
   # Real-database integration tests (milestone M1.0): the actual Express app over
   # HTTP against a real MongoDB replica set and a real Redis. Nothing is mocked.
