@@ -21,3 +21,17 @@
 ## Found by the plan test
 - The audit-log page sorts by `(createdAt desc, _id desc)` but its index was `(orgId, createdAt)`: Mongo did an index scan **plus an in-memory SORT** (first CI run, 48634943971). The index is now `(orgId, createdAt, _id)`. Existing deployments keep the old index until it is dropped by hand; the new one is created on the next index sync.
 - The actor- and action-filtered audit queries, and the cursor (second-page) forms of all three, are now in the plan test and their indexes carry `_id` too.
+
+## Staging in CI (R8): full stack, E2E, 60-second load, SLO assertions
+**CI runner, not production.** Synthetic data, stub AI provider, a shared GitHub Actions runner (2-4 vCPU VM). Workflow `staging.yml` (started by hand), run [49268549752](https://github.com/aditsharma14/AI-Carrer/actions/runs/49268549752) on commit c70447e. The stack (API, worker, MongoDB, Redis, web) is built in the run from the same Dockerfiles `release.yml` publishes; it is not pulled from the registry because no release image exists before a tag.
+
+| measured (`backend/scripts/staging-load.js`) | value | SLO asserted (docs/SLOS.md) |
+|---|---|---|
+| E2E journeys (Playwright, 2 specs) | 2 passed in 12.4 s | pass |
+| load window | 60.8 s, 6 synthetic identities, 800 ms think time, one queued ATS request per identity every 10 s | - |
+| requests | 450 (7.41 per second): 414 x 200, 36 x 202, no 429, no 5xx | zero 429; availability 99.5% |
+| availability (not 5xx) | 100% | 99.5% |
+| non-AI latency, 414 requests | p50 7.2 ms, p95 15.7 ms, p99 23.1 ms, max 26.3 ms | p95 under 2000 ms |
+| accepted background jobs | 36 accepted, 36 terminal, 0 failed, slowest 88 ms after the window | all terminal within 120 s |
+
+Not measured: anything near saturation (7 requests a second is a floor, chosen to stay under the API's own per-caller and per-address limits, not a capacity figure); real AI provider latency (stub provider); cold-cache requests under a slow database (see the game-day postmortem); a single run, so no variance. The load shape is closed-loop, so latency under overload is not shown. The AI-service and fallback SLOs are not exercised.
