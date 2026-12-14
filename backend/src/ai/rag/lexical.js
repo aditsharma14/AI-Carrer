@@ -9,16 +9,11 @@ const STOPWORDS = new Set(
 // Keeps skill-shaped tokens whole: node.js, c++, c#, ci/cd, k8s.
 const TOKEN = /[a-z0-9][a-z0-9+#]*(?:[./][a-z0-9+#]+)*[+#]*/g;
 
-// D5: String.match with a global regex returns the matched strings directly; matchAll built a match array (index, input, groups)
-// per token that this function never read. Same tokens in the same order (test/tokenizeEquivalence.test.js), about 1.7x faster
-// (docs/PERF_CASE_STUDY.md).
 function tokenize(text) {
-  const matches = String(text || '').toLowerCase().match(TOKEN);
-  if (!matches) return [];
   const out = [];
-  for (let i = 0; i < matches.length; i++) {
-    const token = matches[i];
-    if (token.length < 2 && !(token >= 'a' && token <= 'z')) continue;
+  for (const match of String(text || '').toLowerCase().matchAll(TOKEN)) {
+    const token = match[0];
+    if (token.length < 2 && !/^[a-z]$/.test(token)) continue;
     if (STOPWORDS.has(token)) continue;
     out.push(token);
   }
