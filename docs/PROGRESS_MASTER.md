@@ -55,16 +55,16 @@
 | T1 | dropped: not SDE-3 scope | - | - |
 | T2 | dropped: not SDE-3 scope | - | - |
 | T3 | dropped: not SDE-3 scope | - | - |
-| T4 | todo | - | - |
-| D1 | todo | - | - |
-| D2 | todo | - | - |
-| D3 | todo | - | - |
-| D4 | todo | - | - |
-| D5 | todo | - | - |
-| D6 | todo | - | - |
-| E1 | todo | - | - |
-| E2 | todo | - | - |
-| E3 | todo | - | - |
+| T4 | needs-owner (partial): analysed nightly claims-path mutation report (run 49132167197): agentRun.repository 8 killed/1 survived/20 NoCoverage, aiJob.repository 14/2/39; only claim and claimAwaiting are exercised, survivors are findOneAndUpdate option literals ({new}); a real-DB mutation run is not possible locally (no Mongo) | docs/MUTATION_NOTES.md | - |
+| D1 | done: reference-model property test for the application state machine, 8 seeds | 0127343 | CI 49288355562 |
+| D2 | partial: retry budgets, failed-job replay (list/requeue + script), docs/QUEUE_OPERATIONS.md; quiet-tenant flood latency gate NOT done | 54e7952 | CI 49288355562 |
+| D3 | done locally: stampede protection + negative cache, test/cacheCorrectness.test.js | d4e53c4 | pending push |
+| D4 | partial locally: injection corpus 34 cases, scanner detects 8 (OBS-A1..A9 record the gaps) | e1a9ace | pending push |
+| D5 | done locally: tokenize 1.73x (scripts/perf-tokenize.js, measured), RRF change did not help | 57696ef | pending push |
+| D6 | done locally: OpenAPI headers, breaking-change check + v1 snapshot, generated contract tests | 5154b3e | pending push |
+| E1 | done locally (slot only): npm run eval:real-models; docs/REAL_MODEL_RESULTS.md says NOT RUN, numbers needs-owner | cab60d8 | pending push |
+| E2 | done locally: ADRs 0016-0025 | 099d475 | pending push |
+| E3 | done locally: docs/EVIDENCE.md + test, README fixed | 9328801 | pending push |
 
 needs-owner: real-model keys (Groq/HF) for any real-model number; retention limits for AuditLog and Notification (docs/DATA_LIFECYCLE.md); real traffic to replace the placeholder org quota defaults (60/min, 8 in flight); global fairness across API instances; backup schedule and real RPO/RTO (R4); an external /ready probe for ApiNotReady (14); first real release tag to prove release.yml (R6); regenerating backend/package-lock.json to add the 125 missing hashes (R5); a real Sentry project, and carrying the tenant into queue workers so worker AI cost is not `none` (R7).
 
