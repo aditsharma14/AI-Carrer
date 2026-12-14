@@ -1,0 +1,65 @@
+name: Staging in CI
+
+# R8. Boots the whole stack (API, worker, MongoDB, Redis, web) from the same Dockerfiles the release workflow publishes, runs the
+# browser journeys against it, then a 60-second load test with the proposed SLOs of docs/SLOS.md asserted. Started by hand: it
+# publishes nothing and deploys nothing. The images are BUILT here from the release Dockerfiles, not pulled from the registry, because
+# a release image exists only after a tag is pushed. Numbers are from a shared CI runner (a small VM) on the stub AI provider with
+# synthetic data: "CI runner, not production".
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  staging:
+    name: Stack, E2E, 60 s load, SLO assertions
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and start the stack (stub AI provider)
+        run: |
+          printf 'AI_PROVIDER=stub\nEMBEDDING_PROVIDER=stub\nRATE_LIMIT_AUTH_MAX=1000\n' > backend/.env
+          docker compose up -d --build mongo redis api worker web
+      - name: Wait for the API and the web app
+        run: |
+          for i in $(seq 1 60); do
+            api=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:4000/ready || true)
+            web=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/healthz || true)
+            [ "$api" = "200" ] && [ "$web" = "200" ] && echo "ready after ${i} tries" && exit 0
+            sleep 2
+          done
+          echo "stack never became ready"; docker compose ps; docker compose logs --tail=80 api web
+          exit 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: End-to-end journeys against the stack
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test
+        working-directory: e2e
+        env:
+          CI: 'true'
+      - name: Load test (60 s) with SLO assertions
+        run: node backend/scripts/staging-load.js
+        env:
+          STAGING_API_URL: http://127.0.0.1:4000
+          STAGING_RESULTS_PATH: ${{ github.workspace }}/staging-results.json
+      - name: Record the numbers in the job summary
+        if: always()
+        run: |
+          if [ -f staging-results.json ]; then
+            { echo '### Staging in CI (CI runner, not production)'; echo; echo '```json'; cat staging-results.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: staging-results-${{ github.run_id }}
+          path: staging-results.json
+          if-no-files-found: warn
+      - name: Stack logs on failure
+        if: failure()
+        run: docker compose logs --tail=200 api worker web
