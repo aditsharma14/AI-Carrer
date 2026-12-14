@@ -58,6 +58,19 @@ describe('live rows match the repository', () => {
   });
 });
 
+describe('the back-filled ADRs (0016 to 0025) point at things that exist', () => {
+  const adrs = fs.readdirSync(path.join(ROOT, 'docs/adr')).filter((f) => /^00(1[6-9]|2\d)-.*\.md$/.test(f));
+  it('there are ten, each with commit, tests and a CI run link, and every test file it names exists', () => {
+    expect(adrs).toHaveLength(10);
+    for (const f of adrs) {
+      const text = read(`docs/adr/${f}`);
+      expect(text, f).toMatch(/- Commit: `[0-9a-f]{7}/);
+      expect(text, f).toMatch(/- CI run: \[\d+\]\(https:\/\/github\.com\/aditsharma14\/AI-Carrer\/actions\/runs\/\d+\)/);
+      for (const m of text.matchAll(/`(backend\/[\w./-]+)`/g)) expect(fs.existsSync(path.join(ROOT, m[1])), `${f}: ${m[1]}`).toBe(true);
+    }
+  });
+});
+
 describe('the README states no number without a row', () => {
   // Version numbers, ports and HTTP status codes are names of things, not claims.
   const NOT_CLAIMS = /(Express|React|Tailwind CSS|Vite|Node\.js|llama|ES)\s*[0-9][0-9.]*|localhost:\d+|:\d{4,5}\b|v\d+|\bnode 2\d\b|llama3\.1|\d+\.\d+\.\d+|\b[2-5]\d\d\b/gi;

@@ -21,6 +21,16 @@ our minds**. The code shows what was built; these show what was rejected and why
 | [0013](0013-python-ai-service-strangler.md) | AI capabilities move into a Python Flask service, one at a time (strangler) | Accepted |
 | [0014](0014-mask-protected-attributes-before-scoring.md) | Mask the name and graduation year before a resume is embedded or scored (R-33) | Accepted |
 | [0015](0015-account-lifecycle.md) | Account lifecycle: hashed single-use tokens, inventory-driven pseudonymising erase (AUTH-01, DATA-02, R-06) | Accepted |
+| [0016](0016-fail-fast-config-schema.md) | Every environment variable is declared in one schema, and a bad deployment refuses to boot | Accepted |
+| [0017](0017-idempotency-keys-and-outbox.md) | Idempotency keys for retried writes and a transactional outbox for follow-up work | Accepted |
+| [0018](0018-resilience-primitives.md) | One composable resilience layer: timeout, jittered retry, bulkhead, circuit breaker | Accepted |
+| [0019](0019-per-org-fairness.md) | Per-organization AI quota, in-flight bulkhead and queue fairness against a noisy neighbour | Accepted |
+| [0020](0020-alerts-and-slos-as-code.md) | Alert rules and SLO targets are code, generated and drift-tested, with a runbook entry each | Accepted |
+| [0021](0021-backup-restore-in-javascript.md) | Backup and restore in plain JavaScript with verification, restore-tested in CI | Accepted |
+| [0022](0022-ratchets-not-thresholds.md) | Quality gates are ratchets: a number may move one way only | Accepted |
+| [0023](0023-openapi-from-the-route-table.md) | The OpenAPI document is generated from the route table and the validation schemas | Accepted |
+| [0024](0024-verified-release-and-staging-in-ci.md) | A release is verified before it is published, and staging runs in CI | Accepted |
+| [0025](0025-audit-floor-and-tenant-metrics.md) | Every mutating route writes an audit event, and usage metrics carry a bounded tenant label | Accepted |
 
 ## Template
 
