@@ -23,4 +23,8 @@ const markAudited = () => {
   if (store) store.audited = true;
 };
 
-module.exports = { runWithRequestId, currentRequestId, setTenant, currentTenant, requestState, markAudited };
+// Work that is not an HTTP request (a queue job) runs in its tenant's context too, so logs carry the tenant and AI spend is
+// attributed to it (metrics.observeAiCall reads currentTenant()). `requestId` is the id of the request that enqueued the job when known.
+const runWithTenant = (tenantId, fn, requestId) => storage.run({ requestId, ...(tenantId ? { tenant: String(tenantId) } : {}) }, fn);
+
+module.exports = { runWithTenant, runWithRequestId, currentRequestId, setTenant, currentTenant, requestState, markAudited };

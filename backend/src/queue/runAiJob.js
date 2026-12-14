@@ -3,6 +3,7 @@ const env = require('../config/env');
 const logger = require('../config/logger');
 const aiJobRepository = require('../modules/aiJobs/aiJob.repository');
 const { payloadVersionProblem } = require('./payload');
+const { runWithTenant } = require('../lib/requestContext');
 
 // The ONE place an AI job's lifecycle is managed (JOB-01, DEBT-01). It replaces the
 // claim / try / markFailed / rethrow block that was copied into five processors.
@@ -33,7 +34,12 @@ const { payloadVersionProblem } = require('./payload');
 //                             because a follow-up (a notification) failed.
 //   onFinalFailure(data, err) runs once, on the final failed attempt, for cleanup.
 function runAiJob(queueName, handler, { onDone, onFinalFailure } = {}) {
-  return async function processAiJob(job) {
+  // The tenant travels in the job payload; running the whole job inside its context attributes logs and AI cost to that tenant (R7 gap).
+  return function processAiJob(job) {
+    return runWithTenant(job.data?.orgId, () => processInTenant(job), job.data?.aiJobId && `job:${job.data.aiJobId}`);
+  };
+
+  async function processInTenant(job) {
     const data = job.data || {};
     const { aiJobId, orgId } = data;
     const log = { queue: queueName, aiJobId };
@@ -94,7 +100,7 @@ function runAiJob(queueName, handler, { onDone, onFinalFailure } = {}) {
         logger.error('ai job follow-up failed (the job itself succeeded)', { ...log, error: err.message });
       }
     }
-  };
+  }
 }
 
 module.exports = { runAiJob };

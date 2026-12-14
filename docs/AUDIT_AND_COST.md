@@ -17,3 +17,6 @@ Metrics on `/metrics`: `tenant_requests_total{tenant,status_class}`, `tenant_ai_
 
 ## Error reporting (off by default)
 `SENTRY_DSN` (empty by default) enables posting server errors (5xx) to a Sentry-compatible endpoint (`backend/src/lib/errorReporter.js`). It sends the error type, message and stack with email-shaped strings masked, the request id, the tenant id and the route pattern; never bodies, headers or cookies. Two-second timeout, at most 5 in flight, never throws. `SENTRY_ENVIRONMENT` sets the environment tag. Tested against a stubbed `fetch`; no real Sentry project was contacted.
+
+## Update: worker cost attribution
+Queue jobs now run inside their organization's context (`runAiJob` wraps each job in `runWithTenant(job.data.orgId)`), so AI spend and log lines made by the worker carry the job's tenant instead of `none`. Tested in `backend/test/workerTenantAttribution.test.js` (handler sees the tenant, cost lands on it, concurrent jobs do not leak into each other). Jobs that are not AI jobs (notification, email, analytics) do not spend AI cost and are unchanged.

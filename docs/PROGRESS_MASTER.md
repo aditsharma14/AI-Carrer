@@ -70,6 +70,9 @@ needs-owner: real-model keys (Groq/HF) for any real-model number; retention limi
 
 next: checkpoint R8 reached. After 'continue': 15.
 
+## Unattended run (4 h window)
+Start: Mon Dec 14 16:34:33 IST 2026 (11:04 UTC). Stop starting new tasks 19:54 IST (14:24 UTC). Hard stop 20:34 IST (15:04 UTC). Order: 0 (worker cost attribution), 15, 17, 16, 19, 18, 20, 21, 23, 22, D1..E3.
+
 ## Task definitions
 
 Order: 14, R1, R2, R3, R4 | R5, R6, R7, R8 | 15, 16, 17, 18, 19 | 20, 21, 22, 23 | D1, D2, D3 | D4, D5, D6 | T4, E1, E2, E3. Checkpoints (stop and report): R4, R8, 19, 23, D3, D6, E3.
