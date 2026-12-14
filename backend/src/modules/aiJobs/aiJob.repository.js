@@ -48,6 +48,17 @@ module.exports = {
     return AiJob.findOneAndUpdate({ _id: jobId, orgId, status: 'processing' }, { $set: { status: 'queued', lastError: errorMessage } }, { new: true });
   },
 
+  // The dead-letter view (D2): this organization's final-failed rows, oldest first, optionally of one type.
+  listFailed(orgId, { type, limit = 50 } = {}) {
+    return AiJob.find({ orgId, status: 'failed_needs_review', ...(type ? { type } : {}) }).sort({ updatedAt: 1 }).limit(limit).lean();
+  },
+
+  // failed_needs_review -> queued, for a deliberate replay (queue/replay.js). Compare-and-set on the failed status, so a row
+  // that was already replayed (or finished) is left alone. The attempt counter restarts: a replay gets a full retry budget.
+  requeueFailed(orgId, jobId) {
+    return AiJob.findOneAndUpdate({ _id: jobId, orgId, status: 'failed_needs_review' }, { $set: { status: 'queued', attempts: 0, error: null } }, { new: true });
+  },
+
   // queued | processing -> failed_needs_review. A row that is already done (or already
   // failed) is left alone: a late failure must never overwrite a result.
   markFailed(orgId, jobId, errorMessage) {

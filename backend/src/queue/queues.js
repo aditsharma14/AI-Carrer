@@ -5,6 +5,7 @@ const ApiError = require('../lib/ApiError');
 const logger = require('../config/logger');
 const aiJobRepository = require('../modules/aiJobs/aiJob.repository');
 const { withVersion } = require('./payload');
+const { attemptsFor } = require('./retryBudgets');
 const { claim: claimQueueOrg, release: releaseQueueOrg } = require('../lib/orgQueueFairness');
 
 // One queue per job type (not one generic queue dispatched by a `type`
@@ -42,7 +43,7 @@ const DEFAULT_JOB_OPTIONS = {
 };
 
 function makeQueue(name) {
-  return new Queue(name, { connection: queueConnection, defaultJobOptions: DEFAULT_JOB_OPTIONS });
+  return new Queue(name, { connection: queueConnection, defaultJobOptions: { ...DEFAULT_JOB_OPTIONS, attempts: attemptsFor(name) } });
 }
 
 const queues = {
