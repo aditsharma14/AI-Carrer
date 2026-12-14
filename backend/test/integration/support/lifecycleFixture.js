@@ -41,9 +41,9 @@ async function runWorker() {
   const worker = new Worker(
     queueName,
     async (job) => {
-      await probe().updateOne({ _id: `started:${job.id}` }, { $inc: { n: 1 } }, { upsert: true });
+      await probe().updateOne({ _id: `${queueName}:started:${job.id}` }, { $inc: { n: 1 } }, { upsert: true });
       await sleep(Number(process.env.FIXTURE_WORK_MS) || 2000);
-      await probe().updateOne({ _id: `done:${job.id}` }, { $inc: { n: 1 } }, { upsert: true });
+      await probe().updateOne({ _id: `${queueName}:done:${job.id}` }, { $inc: { n: 1 } }, { upsert: true });
     },
     { connection: createConnection(), concurrency: 1, lockDuration: 3000, stalledInterval: 1000 }
   );

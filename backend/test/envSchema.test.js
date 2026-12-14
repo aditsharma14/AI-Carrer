@@ -91,12 +91,18 @@ describe('env schema: types and ranges (every environment)', () => {
     [{ AI_PROVIDER: 'openai' }, 'AI_PROVIDER must be one of: stub, groq, huggingface, ollama'],
     [{ NODE_ENV: 'prod' }, 'NODE_ENV must be one of: development, test, production'],
     [{ AI_PRICING: '{nope' }, 'AI_PRICING must be valid JSON'],
-    [{ MONGODB_URI: 'http://x' }, 'MONGODB_URI must use mongodb: or mongodb+srv:'],
     [{ OLLAMA_BASE_URL: 'not a url' }, 'OLLAMA_BASE_URL must be a URL'],
     [{ JWT_ACCESS_TTL: 'soon' }, 'JWT_ACCESS_TTL has an invalid format'],
     [{ LOG_LEVEL: 'verbose' }, 'LOG_LEVEL must be one of: error, warn, info, debug'],
   ])('%j -> %s', (over, message) => {
     expect(bad(over)).toContain(message);
+  });
+  it('checks the MONGODB_URI shape in production only (scripts use placeholders), and accepts multi-host replica-set URIs', () => {
+    expect(bad({ MONGODB_URI: 'bench-placeholder' })).toEqual([]);
+    expect(problems({ MONGODB_URI: 'http://x' })).toContain('MONGODB_URI must use mongodb: or mongodb+srv:');
+    expect(problems({ MONGODB_URI: 'not-a-uri' }).join()).toMatch(/MONGODB_URI must (use|be)/);
+    expect(problems({ MONGODB_URI: 'mongodb://a:27017,b:27017,c:27017/app?replicaSet=rs0' })).toEqual([]);
+    expect(problems({ MONGODB_URI: 'mongodb+srv://user:pw@cluster0.abcde.mongodb.net/app' })).toEqual([]);
   });
   it('lists every problem at once and an empty string counts as unset', () => {
     const list = bad({ PORT: 'x', AI_TIMEOUT_MS: 'y', LOG_LEVEL: '' });

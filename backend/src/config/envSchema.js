@@ -32,7 +32,7 @@ const VARS = [
   str('FRONTEND_DIST_DIR'),
   str('MATCH_CALIBRATION_FILE'),
 
-  url('MONGODB_URI', ['mongodb:', 'mongodb+srv:'], { required: true }),
+  url('MONGODB_URI', ['mongodb:', 'mongodb+srv:'], { required: true, urlInProductionOnly: true }),
   str('REDIS_HOST', { prod: true }),
   int('REDIS_PORT', 1, { max: 65535 }),
   secret('REDIS_PASSWORD'),
@@ -126,7 +126,9 @@ function checkValue(spec, value, problems) {
     try { JSON.parse(value); } catch { problems.push(`${name} must be valid JSON`); }
   } else if (spec.kind === 'url' || spec.url) {
     try {
-      const parsed = new URL(value);
+      // A replica-set URI lists several hosts (mongodb://a:27017,b:27017/db), which the WHATWG URL parser rejects: check the scheme only.
+      const parsed = spec.name === 'MONGODB_URI' ? { protocol: `${value.split('//')[0]}`, host: value.split('//')[1] } : new URL(value);
+      if (!parsed.host) throw new Error('no host');
       if (!(spec.protocols || spec.url).includes(parsed.protocol)) problems.push(`${name} must use ${(spec.protocols || spec.url).join(' or ')}`);
     } catch { problems.push(`${name} must be a URL`); }
   }
@@ -149,7 +151,8 @@ function validateEnv(source = process.env) {
       }
       continue;
     }
-    checkValue(spec, value, problems);
+    // Scripts and tests run with placeholder URIs; the URL shape is enforced where it matters, in production.
+    if (!(spec.urlInProductionOnly && !production)) checkValue(spec, value, problems);
     if (production && spec.secret && !spec.jwt && (PLACEHOLDER.test(value) || (spec.name !== 'REDIS_PASSWORD' && spec.name !== 'SMTP_URL' && value.length < MIN_OTHER_SECRET_LENGTH))) {
       problems.push(`${spec.name} looks like a placeholder or is shorter than ${MIN_OTHER_SECRET_LENGTH} characters`);
     }

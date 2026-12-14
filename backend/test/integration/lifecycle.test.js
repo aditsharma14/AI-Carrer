@@ -83,13 +83,13 @@ describe.skipIf(!posix)('graceful lifecycle (real processes)', () => {
     const worker = start('worker', { FIXTURE_QUEUE: queueName });
     await worker.waitFor('WORKER READY');
     const job = await queue.add('work', {}, { attempts: 3 });
-    for (let i = 0; i < 100 && !(await probe.findOne({ _id: `started:${job.id}` })); i += 1) await sleep(100);
-    expect(await probe.findOne({ _id: `started:${job.id}` })).toBeTruthy();
+    for (let i = 0; i < 100 && !(await probe.findOne({ _id: `${queueName}:started:${job.id}` })); i += 1) await sleep(100);
+    expect(await probe.findOne({ _id: `${queueName}:started:${job.id}` })).toBeTruthy();
 
     worker.child.kill('SIGTERM');
     expect(await worker.exited).toEqual({ code: 0, signal: null });
-    expect((await probe.findOne({ _id: `done:${job.id}` })).n).toBe(1);
-    expect((await probe.findOne({ _id: `started:${job.id}` })).n).toBe(1);
+    expect((await probe.findOne({ _id: `${queueName}:done:${job.id}` })).n).toBe(1);
+    expect((await probe.findOne({ _id: `${queueName}:started:${job.id}` })).n).toBe(1);
     expect(await job.getState()).toBe('completed');
   }, 60000);
 
@@ -100,18 +100,18 @@ describe.skipIf(!posix)('graceful lifecycle (real processes)', () => {
     const first = start('worker', { FIXTURE_QUEUE: queueName });
     await first.waitFor('WORKER READY');
     const job = await queue.add('work', {}, { attempts: 3 });
-    for (let i = 0; i < 100 && !(await probe.findOne({ _id: `started:${job.id}` })); i += 1) await sleep(100);
+    for (let i = 0; i < 100 && !(await probe.findOne({ _id: `${queueName}:started:${job.id}` })); i += 1) await sleep(100);
     first.child.kill('SIGKILL');
     await first.exited;
-    expect(await probe.findOne({ _id: `done:${job.id}` })).toBeNull(); // died before finishing: nothing was recorded as done
+    expect(await probe.findOne({ _id: `${queueName}:done:${job.id}` })).toBeNull(); // died before finishing: nothing was recorded as done
 
     const second = start('worker', { FIXTURE_QUEUE: queueName });
     await second.waitFor('WORKER READY');
-    for (let i = 0; i < 300 && !(await probe.findOne({ _id: `done:${job.id}` })); i += 1) await sleep(100);
-    const done = await probe.findOne({ _id: `done:${job.id}` });
+    for (let i = 0; i < 300 && !(await probe.findOne({ _id: `${queueName}:done:${job.id}` })); i += 1) await sleep(100);
+    const done = await probe.findOne({ _id: `${queueName}:done:${job.id}` });
     expect(done, 'the stalled job must be picked up again').toBeTruthy();
     expect(done.n).toBe(1); // completed exactly once
-    expect((await probe.findOne({ _id: `started:${job.id}` })).n).toBe(2); // at-least-once delivery: it started twice, so side effects must be idempotent
+    expect((await probe.findOne({ _id: `${queueName}:started:${job.id}` })).n).toBe(2); // at-least-once delivery: it started twice, so side effects must be idempotent
     second.child.kill('SIGTERM');
     expect((await second.exited).code).toBe(0);
   }, 90000);
