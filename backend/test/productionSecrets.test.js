@@ -54,7 +54,7 @@ describe('production JWT secret validation (SEC-01)', () => {
     const envFile = fileURLToPath(new URL('../src/config/env.js', import.meta.url));
     const run = (env) =>
       execFileSync(process.execPath, ['-e', 'require(process.argv[1]); console.log("LOADED")', envFile], {
-        env: { ...process.env, MONGODB_URI: 'mongodb://x', ...env },
+        env: { ...process.env, MONGODB_URI: 'mongodb://x', CLIENT_ORIGIN: 'https://app.example.org', REDIS_HOST: 'redis', GROQ_API_KEY: '', HF_TOKEN: '', ...env },
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'pipe'],
       });

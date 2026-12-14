@@ -91,7 +91,7 @@ describe('the development mail transport', () => {
     const run = (provider) =>
       spawnSync(process.execPath, ['-e', "require('./src/config/env')"], {
         cwd: process.cwd(),
-        env: { ...process.env, NODE_ENV: 'production', EMAIL_PROVIDER: provider, JWT_ACCESS_SECRET: 'x'.repeat(40), JWT_REFRESH_SECRET: 'y'.repeat(40), MONGODB_URI: 'mongodb://localhost/x' },
+        env: { ...process.env, NODE_ENV: 'production', EMAIL_PROVIDER: provider, JWT_ACCESS_SECRET: 'x'.repeat(40), JWT_REFRESH_SECRET: 'y'.repeat(40), MONGODB_URI: 'mongodb://localhost/x', CLIENT_ORIGIN: 'https://app.example.org', REDIS_HOST: 'redis' },
         encoding: 'utf8',
       });
     const dev = run('dev');

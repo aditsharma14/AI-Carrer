@@ -1,0 +1,180 @@
+// One schema for every environment variable the backend reads (R1). env.js runs it at startup, so a bad deployment fails on
+// boot with every problem listed at once, instead of misbehaving under traffic. test/envSchema.test.js scans src/ and fails if
+// a process.env.X appears that is not declared here, so the schema cannot silently go stale.
+//
+// Rules, in short: types and ranges are checked whenever a value is set; "prod" variables must be set when NODE_ENV=production;
+// secrets never have a literal default and are rejected in production when they look like a placeholder (change-me, example...).
+// Messages name the variable and the rule, never the value.
+const { productionSecretProblems } = require('./secrets');
+
+const PLACEHOLDER = /change-?me|dev-?only|placeholder|example|your[-_]|todo|replace-?me|insecure|not-?a-?secret|^(secret|password|test|xxx+|\*+)$/i;
+const MIN_OTHER_SECRET_LENGTH = 16;
+
+const int = (name, min = 0, extra = {}) => ({ name, kind: 'int', min, ...extra });
+const bool = (name, extra = {}) => ({ name, kind: 'bool', ...extra });
+const str = (name, extra = {}) => ({ name, kind: 'string', ...extra });
+const url = (name, protocols, extra = {}) => ({ name, kind: 'url', protocols, ...extra });
+const oneOf = (name, values, extra = {}) => ({ name, kind: 'enum', values, ...extra });
+const secret = (name, extra = {}) => ({ name, kind: 'string', secret: true, ...extra });
+
+const VARS = [
+  oneOf('NODE_ENV', ['development', 'test', 'production']),
+  int('PORT', 1, { max: 65535 }),
+  str('CLIENT_ORIGIN', { prod: true }),
+  int('SHUTDOWN_DRAIN_MS'),
+  str('TRUST_PROXY'),
+  oneOf('COOKIE_SAMESITE', ['lax', 'strict', 'none']),
+  str('COOKIE_PATH'),
+  oneOf('LOG_LEVEL', ['error', 'warn', 'info', 'debug']),
+  str('FEATURE_FLAGS'),
+  bool('RUN_WORKER_IN_API'),
+  bool('SERVE_FRONTEND_FROM_API'),
+  str('FRONTEND_DIST_DIR'),
+  str('MATCH_CALIBRATION_FILE'),
+
+  url('MONGODB_URI', ['mongodb:', 'mongodb+srv:'], { required: true }),
+  str('REDIS_HOST', { prod: true }),
+  int('REDIS_PORT', 1, { max: 65535 }),
+  secret('REDIS_PASSWORD'),
+  bool('REDIS_TLS'),
+  oneOf('RATE_LIMIT_STORE', ['memory', 'redis']),
+  int('RATE_LIMIT_IP_MAX', 1),
+  int('RATE_LIMIT_AUTH_MAX', 1),
+  int('ORG_AI_PER_MIN', 1),
+  int('ORG_AI_MAX_INFLIGHT', 1),
+
+  secret('JWT_ACCESS_SECRET', { required: true, jwt: true }),
+  secret('JWT_REFRESH_SECRET', { required: true, jwt: true }),
+  str('JWT_ACCESS_TTL', { pattern: /^\d+(ms|s|m|h|d)?$/ }),
+  str('JWT_REFRESH_TTL', { pattern: /^\d+(ms|s|m|h|d)?$/ }),
+  int('SESSION_CACHE_TTL_MS'),
+  int('TENANT_CACHE_TTL_MS'),
+  int('VERIFY_TOKEN_TTL_MS', 1),
+  int('RESET_TOKEN_TTL_MS', 1),
+  int('ACCOUNT_TOKEN_MAX_PER_HOUR', 1),
+  int('AUTH_TOKEN_RESPONSE_FLOOR_MS'),
+  secret('METRICS_TOKEN'),
+
+  oneOf('EMAIL_PROVIDER', ['log', 'smtp', 'dev']),
+  str('EMAIL_FROM'),
+  secret('SMTP_URL', { url: ['smtp:', 'smtps:'] }),
+
+  oneOf('AI_PROVIDER', ['stub', 'groq', 'huggingface', 'ollama']),
+  oneOf('EMBEDDING_PROVIDER', ['stub', 'huggingface', 'ollama', 'aiservice']),
+  str('AI_FALLBACK_PROVIDERS'),
+  str('AI_MODEL'),
+  str('EMBEDDING_MODEL'),
+  oneOf('AI_JSON_MODE', ['json_object', 'none']),
+  int('AI_MAX_TOKENS', 1),
+  int('AI_TIMEOUT_MS', 1),
+  int('AI_MAX_ATTEMPTS_PER_PROVIDER', 1),
+  int('AI_BREAKER_THRESHOLD', 1),
+  int('AI_BREAKER_COOLDOWN_MS', 1),
+  { name: 'AI_PRICING', kind: 'json' },
+  int('AI_QUEUE_CONCURRENCY', 1),
+  int('AI_JOB_LEASE_MS', 1),
+  int('QUEUE_ENQUEUE_TIMEOUT_MS', 1),
+  int('QUEUE_SWEEP_INTERVAL_MS', 1),
+  int('QUEUE_SWEEP_AGE_MS', 1),
+  int('VECTOR_SEARCH_MAX_CANDIDATES', 1),
+  int('COACH_CONTEXT_MAX_TOKENS', 1),
+  secret('GROQ_API_KEY'),
+  url('GROQ_BASE_URL', ['http:', 'https:']),
+  secret('HF_TOKEN'),
+  url('HF_BASE_URL', ['http:', 'https:']),
+  url('HF_EMBEDDING_URL', ['http:', 'https:']),
+  url('OLLAMA_BASE_URL', ['http:', 'https:']),
+
+  url('AI_SERVICE_URL', ['http:', 'https:']),
+  secret('AI_SERVICE_SECRET'),
+  secret('AGENT_TOOL_TOKEN_SECRET'),
+  int('AI_SERVICE_TIMEOUT_MS', 1),
+  int('AI_SERVICE_EMBED_TIMEOUT_MS', 1),
+  int('AI_SERVICE_DEADLINE_MS', 1),
+  int('AI_SERVICE_MAX_PAYLOAD_BYTES', 1),
+  int('AI_SERVICE_BREAKER_THRESHOLD', 1),
+  int('AI_SERVICE_BREAKER_COOLDOWN_MS', 1),
+  bool('AI_SERVICE_MATCH'),
+  bool('AI_SERVICE_RETRIEVAL'),
+  bool('AI_SERVICE_LLM'),
+  bool('AI_SERVICE_PARSE'),
+  bool('AI_SERVICE_COACH'),
+  bool('AI_SERVICE_AGENT'),
+  int('AGENT_MAX_STEPS', 1),
+  int('AGENT_MAX_TOTAL_TOKENS', 1),
+  int('AGENT_MAX_WALL_MS', 1),
+  int('AGENT_MAX_TOOL_CALLS_PER_STEP', 1),
+  int('AGENT_MAX_TOOL_ERRORS', 1),
+  int('AGENT_TOOL_TIMEOUT_MS', 1),
+  int('AGENT_TOOL_RETRIES', 0),
+];
+
+const isSet = (value) => value !== undefined && value !== '';
+
+function checkValue(spec, value, problems) {
+  const { name } = spec;
+  if (spec.kind === 'int') {
+    if (!/^-?\d+$/.test(value)) return problems.push(`${name} must be an integer`);
+    const n = Number(value);
+    if (n < spec.min) problems.push(`${name} must be at least ${spec.min}`);
+    if (spec.max !== undefined && n > spec.max) problems.push(`${name} must be at most ${spec.max}`);
+  } else if (spec.kind === 'bool') {
+    if (value !== 'true' && value !== 'false') problems.push(`${name} must be 'true' or 'false'`);
+  } else if (spec.kind === 'enum') {
+    if (!spec.values.includes(value)) problems.push(`${name} must be one of: ${spec.values.join(', ')}`);
+  } else if (spec.kind === 'json') {
+    try { JSON.parse(value); } catch { problems.push(`${name} must be valid JSON`); }
+  } else if (spec.kind === 'url' || spec.url) {
+    try {
+      const parsed = new URL(value);
+      if (!(spec.protocols || spec.url).includes(parsed.protocol)) problems.push(`${name} must use ${(spec.protocols || spec.url).join(' or ')}`);
+    } catch { problems.push(`${name} must be a URL`); }
+  }
+  if (spec.pattern && !spec.pattern.test(value)) problems.push(`${name} has an invalid format`);
+}
+
+// Returns every problem found (an empty list means the configuration is acceptable).
+function validateEnv(source = process.env) {
+  const problems = [];
+  const production = (source.NODE_ENV || 'development') === 'production';
+  const get = (name) => (isSet(source[name]) ? source[name] : undefined);
+
+  for (const spec of VARS) {
+    const value = get(spec.name);
+    if (value === undefined) {
+      if (spec.required) problems.push(`${spec.name} is required`);
+      else if (spec.prod && production) {
+        const skip = spec.name === 'REDIS_HOST' && source.RATE_LIMIT_STORE === 'memory';
+        if (!skip) problems.push(`${spec.name} is required in production`);
+      }
+      continue;
+    }
+    checkValue(spec, value, problems);
+    if (production && spec.secret && !spec.jwt && (PLACEHOLDER.test(value) || (spec.name !== 'REDIS_PASSWORD' && spec.name !== 'SMTP_URL' && value.length < MIN_OTHER_SECRET_LENGTH))) {
+      problems.push(`${spec.name} looks like a placeholder or is shorter than ${MIN_OTHER_SECRET_LENGTH} characters`);
+    }
+  }
+
+  if (production) {
+    // JWT strength rules live in secrets.js (length, placeholder, access != refresh) so they stay in one place.
+    problems.push(...productionSecretProblems({ accessSecret: get('JWT_ACCESS_SECRET'), refreshSecret: get('JWT_REFRESH_SECRET') }).filter((p) => !problems.includes(p)));
+    if (get('AI_SERVICE_URL') && !get('AI_SERVICE_SECRET')) problems.push('AI_SERVICE_SECRET is required in production when AI_SERVICE_URL is set (the service refuses unsigned calls)');
+    const providers = [get('AI_PROVIDER') || 'stub', ...(get('AI_FALLBACK_PROVIDERS') || '').split(',').map((p) => p.trim()).filter(Boolean)];
+    if (providers.includes('groq') && !get('GROQ_API_KEY')) problems.push('GROQ_API_KEY is required in production when groq is the provider or a fallback');
+    if ((providers.includes('huggingface') || get('EMBEDDING_PROVIDER') === 'huggingface') && !get('HF_TOKEN')) problems.push('HF_TOKEN is required in production when huggingface is used');
+    if (get('EMAIL_PROVIDER') === 'smtp' && !get('SMTP_URL')) problems.push('SMTP_URL is required when EMAIL_PROVIDER=smtp');
+  }
+  if (get('AI_SERVICE_URL') && get('AI_SERVICE_AGENT') === 'true' && !get('AI_SERVICE_SECRET') && !get('AGENT_TOOL_TOKEN_SECRET') && production) {
+    problems.push('AGENT_TOOL_TOKEN_SECRET or AI_SERVICE_SECRET is required for agent run tokens');
+  }
+  return [...new Set(problems)];
+}
+
+function assertValidEnv(source = process.env) {
+  const problems = validateEnv(source);
+  if (problems.length) {
+    throw new Error(`Invalid configuration, refusing to start:\n${problems.map((p) => `  - ${p}`).join('\n')}\nSee backend/.env.example for every variable.`);
+  }
+}
+
+module.exports = { VARS, validateEnv, assertValidEnv };

@@ -2,6 +2,7 @@ require('dotenv').config();
 
 const { parseTrustProxy, parseSameSite } = require('./parsers');
 const { assertProductionSecrets } = require('./secrets');
+const { assertValidEnv } = require('./envSchema');
 
 // Anything the app cannot run without. If one of these is missing, we want
 // the process to crash on boot — not 10 minutes into production traffic when
@@ -256,3 +257,7 @@ module.exports = {
 
   ai: buildAiConfig(),
 };
+
+// Last, so the specific checks above keep their own messages; this one covers every variable's type, range, enum and
+// production requirements in a single list (config/envSchema.js, R1).
+assertValidEnv(process.env);
