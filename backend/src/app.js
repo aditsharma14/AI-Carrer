@@ -31,15 +31,14 @@ app.use(cors({ origin: env.clientOrigin, credentials: true }));
 // hit this every few seconds from multiple nodes, and it needs neither a
 // JSON body nor a budget shared with real traffic.
 // /health = liveness (process is up, touches nothing else).
-// /ready  = readiness (MongoDB, Redis and the queue connection reachable, not shutting down). The AI service is optional: down means
-//           a `degraded` list and still 200, because every capability has a JavaScript fallback.
+// /ready  = readiness (MongoDB + Redis reachable, not shutting down).
 app.get('/health', (req, res) => res.status(200).json({ status: 'ok' }));
 // Prometheus scrape endpoint. Before rate limiting and body parsing, like the
 // probes, so a scraper never competes with real traffic for its budget.
 app.get('/metrics', metricsHandler);
 app.get('/ready', async (req, res) => {
-  const { ready, status, checks, degraded } = await readiness();
-  res.status(ready ? 200 : 503).json({ status, ...(degraded?.length ? { degraded } : {}), checks });
+  const { ready, status, checks } = await readiness();
+  res.status(ready ? 200 : 503).json({ status, checks });
 });
 
 // Ahead of body parsing so a malformed-JSON request still gets a requestId

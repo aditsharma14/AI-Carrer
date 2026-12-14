@@ -26,7 +26,7 @@ describe('integration harness', () => {
     const res = await harness.request('GET', '/ready', { root: true });
     expect(res.status).toBe(200);
     expect(res.body.status).toBe('ready');
-    expect(res.body.checks.map((c) => c.name).sort()).toEqual(['mongodb', 'queue', 'redis']);
+    expect(res.body.checks.map((c) => c.name).sort()).toEqual(['mongodb', 'redis']);
     expect(res.body.checks.every((c) => c.ok)).toBe(true);
   });
 

@@ -55,8 +55,6 @@ platform will stop sending traffic but will not restart the process in a loop.
 - **`redis: ...`:** Redis is down or full, or `REDIS_TLS`/`REDIS_HOST` is wrong. Managed Redis
   that requires encryption needs `REDIS_TLS=true`.
 - **`shutting_down`:** a deploy or restart is in progress. It should clear within about a minute.
-- **`queue: ...`:** the queue's Redis connection is down (it is separate from the cache connection). Required: the API returns 503.
-- **`degraded: ["ai-service"]`** with status 200: the optional Python AI service is unreachable or its breaker is open. The API is serving on JavaScript fallbacks; it is not unready. See "AI features fail or are slow".
 
 ### Users cannot sign in, or are signed out constantly
 
