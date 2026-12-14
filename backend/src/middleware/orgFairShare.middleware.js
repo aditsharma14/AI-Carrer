@@ -1,5 +1,6 @@
 const rateLimit = require('express-rate-limit');
 const rateLimitTier = require('./rateLimit.middleware');
+const ApiError = require('../lib/ApiError');
 
 // Noisy-neighbour control for the AI routes (S1). The per-user tiers give one organization (users x 10 AI calls a minute) of budget,
 // so a big or misbehaving tenant could take most of the shared model capacity. Two limits are applied per ORGANIZATION on top:
@@ -20,7 +21,8 @@ function orgFairShare({ perMinute = num(process.env.ORG_AI_PER_MIN, 60), maxInFl
     keyGenerator: (req) => `org:${req.tenant?.id ?? 'none'}`,
     store: store || rateLimitTier.buildStore('orgAi'),
     skip: (req) => !req.tenant, // not an organization request: the per-user tiers already apply
-    handler: (req, res) => res.status(429).json({ code: 'ORG_QUOTA_EXCEEDED', message: 'Your organization has used its AI request budget for this minute.' }),
+    // through the error funnel, so the body has the one error shape (code, message, details, requestId)
+    handler: (req, res, next) => next(new ApiError(429, 'ORG_QUOTA_EXCEEDED', 'Your organization has used its AI request budget for this minute.')),
   });
 
   return function orgFairShareMiddleware(req, res, next) {
@@ -32,7 +34,7 @@ function orgFairShare({ perMinute = num(process.env.ORG_AI_PER_MIN, 60), maxInFl
       const n = inFlight.get(org) || 0;
       if (n >= maxInFlight) {
         res.set('Retry-After', '1');
-        return res.status(429).json({ code: 'ORG_BUSY', message: 'Your organization has too many AI requests running at once. Try again in a moment.' });
+        return next(new ApiError(429, 'ORG_BUSY', 'Your organization has too many AI requests running at once. Try again in a moment.'));
       }
       inFlight.set(org, n + 1);
       let released = false;

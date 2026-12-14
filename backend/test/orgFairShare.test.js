@@ -20,6 +20,7 @@ async function serve(options) {
   app.use(orgFairShare(options));
   app.get('/', (req, res) => new Promise((resolve) => gates.push(() => { res.json({ ok: true }); resolve(); })));
   app.get('/fast', (req, res) => res.json({ ok: true }));
+  app.use(require('../src/middleware/error.middleware'));
   server = http.createServer(app);
   await new Promise((r) => server.listen(0, r));
   const base = `http://127.0.0.1:${server.address().port}`;

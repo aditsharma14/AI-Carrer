@@ -1,0 +1,18 @@
+{
+ "BAD_REQUEST": { "status": 400, "retryable": false },
+ "INVALID_TOKEN": { "status": 400, "retryable": false },
+ "UNAUTHORIZED": { "status": 401, "retryable": false },
+ "FORBIDDEN": { "status": 403, "retryable": false },
+ "REAUTH_FAILED": { "status": 403, "retryable": false },
+ "NOT_FOUND": { "status": 404, "retryable": false },
+ "CONFLICT": { "status": 409, "retryable": false },
+ "LAST_ADMIN": { "status": 409, "retryable": false },
+ "PAYLOAD_TOO_LARGE": { "status": 413, "retryable": false },
+ "IDEMPOTENCY_KEY_REUSED": { "status": 422, "retryable": false },
+ "RATE_LIMITED": { "status": 429, "retryable": true },
+ "ORG_QUOTA_EXCEEDED": { "status": 429, "retryable": true },
+ "ORG_BUSY": { "status": 429, "retryable": true },
+ "INTERNAL": { "status": 500, "retryable": true },
+ "SERVICE_UNAVAILABLE": { "status": 503, "retryable": true },
+ "AI_SERVICE_UNAVAILABLE": { "status": 503, "retryable": true }
+}
