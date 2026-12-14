@@ -17,7 +17,8 @@ const MAPPING = {
   open: { source: 'Open', transform: 'bool' },
   skills: { source: 'Skills', transform: 'list' },
 };
-const csv = fs.readFileSync(path.join(__dirname, 'fixtures/connectors/jobs.csv'), 'utf8');
+// git may check the fixture out with CRLF on Windows; the content is the same file, so normalise to LF (CRLF is tested on its own below)
+const csv = fs.readFileSync(path.join(__dirname, 'fixtures/connectors/jobs.csv'), 'utf8').replace(/\r\n/g, '\n');
 
 describe('csv reader', () => {
   it('handles quotes, embedded commas and newlines, CRLF, and reports the first physical line of each record', () => {
@@ -26,6 +27,10 @@ describe('csv reader', () => {
     expect(rows).toHaveLength(5);
     expect(rows[0].values.Description).toBe('Build services,\nown reliability of queues and workers.');
     expect(rows.map((r) => r.line)).toEqual([2, 4, 5, 6, 7]);
+  });
+  it('CRLF record ends, with a CRLF kept inside a quoted field', () => {
+    const { rows } = parseCsv('a,b\r\n"x\r\ny",2\r\n3,4\r\n');
+    expect(rows.map((r) => r.values)).toEqual([{ a: 'x\r\ny', b: '2' }, { a: '3', b: '4' }]);
   });
   it('doubled quotes, a BOM and a missing final newline', () => {
     const { rows } = parseCsv('﻿a,b\n"he said ""hi""",2');
