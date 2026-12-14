@@ -90,6 +90,8 @@ jobs:
       - run: node ../ops/security/audit-ratchet.js
       # R-20: circular requires, unused files, over-complex functions and duplicated blocks may not rise (ops/health/baseline.json).
       - run: node ../ops/health/code-health.js
+      # D6: no breaking change against the accepted v1 API snapshot (docs/openapi.v1.snapshot.json); additions pass.
+      - run: node ../ops/api/breaking-changes.js
 
   # Real-database integration tests (milestone M1.0): the actual Express app over
   # HTTP against a real MongoDB replica set and a real Redis. Nothing is mocked.

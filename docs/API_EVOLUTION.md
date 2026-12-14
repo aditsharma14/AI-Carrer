@@ -13,3 +13,11 @@
 
 ## OpenAPI (R-15)
 `GET /api/v1/openapi.json` serves an OpenAPI 3.1 document generated from the real route table and each route's Zod validation schema (`backend/src/openapi/`). A committed copy is `docs/openapi.json`; regenerate with `node backend/scripts/openapi.js --write`. `backend/test/openapi.test.js` fails when a route has no one-line summary in `openapi/descriptions.js` (undocumented route), when a summary has no route, when the committed copy drifts, and when a frontend `axiosClient` call matches no documented operation. Not described: response bodies (the code has no response schemas); only the shared error shape and the status classes.
+
+## Public API quality (D6)
+
+- **Breaking-change detector:** `node ops/api/breaking-changes.js` diffs the generated OpenAPI document with `docs/openapi.v1.snapshot.json` (the accepted v1). A removed route, method or response, a parameter that became required, a new required body field, a changed type, a lost enum value, a tightened limit, or a public route that now needs a token fails CI; additions pass. `--accept` rewrites the snapshot, a deliberate decision.
+- **Idempotency contract in the spec:** every route behind `idempotent()` documents the optional `Idempotency-Key` header (8 to 128 characters of letters, digits, - or _) and the 422 for a reused key; the behaviour is tested in `test/integration/idempotencyOutbox.test.js`.
+- **Rate-limit headers in the spec:** `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` on success, `Retry-After` on a 429; `test/apiContract.test.js` checks the limiter really sends them. The 429 body now goes through the error funnel (it carries `requestId`; it used to be `{ code, message }` only).
+- **Contract tests generated from the spec:** for every request body, a sample built from the spec passes the real validation schema and dropping any required field fails it (two cross-field rules are listed by name).
+- **Pagination:** cursor-only with a fixed page size; `limit` exists on `GET /audit-log` and `GET /candidates/search` only (OBS-P1 in the debt register).
