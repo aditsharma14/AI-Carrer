@@ -18,7 +18,7 @@ What is enforced, where, and what is not covered. Every row names the test or CI
 ## Found while doing this
 
 - **Fixed:** an oversized or malformed JSON body was answered `500 Internal server error`; it is now 413 and 400.
-- **Not fixed, owner decision:** 125 of 543 entries in `backend/package-lock.json` have neither a `resolved` URL nor an `integrity` hash (the other three lockfiles have none). `npm ci` still installs the locked version, but nothing verifies the bytes. The check holds this at 125 (`ops/security/supply-chain-baseline.json`) and fails if it rises or falls without the baseline being lowered. Regenerating the lockfile fills them in but rewrites a generated file.
+- **Fixed:** 125 of 543 entries in `backend/package-lock.json` had neither a `resolved` URL nor an `integrity` hash. `scripts/fix-lockfile-integrity.js` filled in those two fields from the npm registry (no version changed; the sorted name@version list is identical). The baseline in `ops/security/supply-chain-baseline.json` is now 0 and `backend/test/lockfileIntegrity.test.js` fails if any entry loses a hash.
 - The SSRF guard is not wired to a call site because no route fetches a user-supplied URL today (the allowlist test is what notices the day that changes).
 
 ## Not covered
