@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 const require = createRequire(import.meta.url);
 const express = require('express');
 const rateLimitTier = require('../../src/middleware/rateLimit.middleware');
+const errorHandler = require('../../src/middleware/error.middleware');
 const RedisRateLimitStore = require('../../src/middleware/redisRateLimitStore');
 const { cacheConnection } = require('../../src/config/redis');
 
@@ -26,6 +27,7 @@ function startInstance() {
   const store = new RedisRateLimitStore({ client: () => cacheConnection, prefix: `rl:test:${run}:` });
   app.use(rateLimitTier('general', { limit: LIMIT, store }));
   app.get('/ping', (req, res) => res.json({ ok: true }));
+  app.use(errorHandler); // the 429 is an ApiError now, answered by the one error funnel
   return new Promise((resolve) => {
     const server = app.listen(0, () => resolve({ server, url: `http://127.0.0.1:${server.address().port}` }));
   });
