@@ -203,6 +203,10 @@ jobs:
         run: node scripts/backup-restore-check.js
         env:
           BACKUP_SOURCE_URI: mongodb://localhost:27017/ai_career_backup_source?directConnection=true
+      - name: Every migration reverts cleanly on seed data (R6)
+        run: node scripts/migration-rollback-check.js
+        env:
+          MONGODB_URI: mongodb://localhost:27017/ai_career_migration_check?directConnection=true
       - name: Redis outage test (stops the Redis service)
         run: npm run test:integration:redis-down
         env:
