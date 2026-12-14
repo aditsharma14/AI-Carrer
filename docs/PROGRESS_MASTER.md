@@ -61,7 +61,7 @@
 | D2 | partial: retry budgets, failed-job replay (list/requeue + script), docs/QUEUE_OPERATIONS.md; quiet-tenant flood latency gate NOT done | 54e7952 | CI 49288355562 |
 | D3 | done locally: stampede protection + negative cache, test/cacheCorrectness.test.js | d4e53c4 | CI 49290965332 green |
 | D4 | partial locally: injection corpus 34 cases, scanner detects 8 (OBS-A1..A9 record the gaps) | e1a9ace | CI 49290965332 green |
-| D5 | pushed in 5154b3e with D6 and kept (not reverted); its own tests passed in CI 49312397356 Integration; tokenize 1.73x measured | 57696ef | CI 49312397356 (Backend tests job red only at the code-health step, caused by D6) |
+| D5 | blocked, reverted by dd7ddb6: tokenize was 1.73x locally but its CI gate (1.15x, my guess) measured 1.11x on the CI runner (CI 49331759097, SIMULATED) and failed the Backend job; lowering the gate was not allowed. To resume: re-apply 57696ef with a gate derived from repeated CI measurements by the owner | 57696ef | CI 49331759097 red |
 | D6 | blocked: pushed 5154b3e, CI red twice (typecheck ratchet on rateLimit.middleware, rateLimitShared test lacked the error funnel; after fix-forward 4c2d7b2 the code-health ratchet failed: complexFunctions 14 > 13, openapi/build.js build() = 22). Reverted by e3ef92e. To resume: split build() below complexity 20, re-apply 5154b3e | 5154b3e, revert e3ef92e | CI 49294330733, 49312397356 |
 | E1 | done locally (slot only): npm run eval:real-models; docs/REAL_MODEL_RESULTS.md says NOT RUN, numbers needs-owner | cab60d8 | committed locally, not pushed (time) |
 | E2 | done locally: ADRs 0016-0025 | 099d475 | committed locally, not pushed (time) |
