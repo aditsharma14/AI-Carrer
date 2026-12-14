@@ -7,4 +7,12 @@ const storage = new AsyncLocalStorage();
 const runWithRequestId = (requestId, fn) => storage.run({ requestId }, fn);
 const currentRequestId = () => storage.getStore()?.requestId;
 
-module.exports = { runWithRequestId, currentRequestId };
+// The organization the request resolved to, set by the tenant middleware once membership is known, so every log line
+// below it carries the tenant without passing it around. Mutates the request's own store; no effect outside a request.
+const setTenant = (tenantId) => {
+  const store = storage.getStore();
+  if (store && tenantId) store.tenant = String(tenantId);
+};
+const currentTenant = () => storage.getStore()?.tenant;
+
+module.exports = { runWithRequestId, currentRequestId, setTenant, currentTenant };

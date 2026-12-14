@@ -2,6 +2,7 @@
 // useful thing beyond `console.log`: every line is JSON with a `requestId`
 // attached, so in production you can grep one request's entire journey
 // (route -> service -> AI call -> DB write) out of a sea of concurrent logs.
+const { currentTenant } = require('../lib/requestContext');
 const LEVELS = ['error', 'warn', 'info', 'debug'];
 
 // LOG_LEVEL=error|warn|info|debug hides anything less severe. The default
@@ -12,13 +13,31 @@ function enabled(level) {
   return LEVELS.indexOf(level) <= (configured === -1 ? LEVELS.length - 1 : configured);
 }
 
+// Log lines must not carry personal data (R-PII). Values under these keys are replaced, and anything shaped like an
+// email address is masked wherever it appears in a string. Only plain objects and arrays are walked (to a bounded depth);
+// Error objects and other class instances pass through unchanged so existing behaviour is kept.
+const SENSITIVE_KEY = /^(email|e-mail|phone|mobile|name|fullname|firstname|lastname|password|passwd|secret|token|accesstoken|refreshtoken|authorization|cookie|set-cookie|apikey|api_key|resumetext|rawtext)$/i;
+const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+const isPlain = (value) => value !== null && typeof value === 'object' && (Object.getPrototypeOf(value) === Object.prototype || Array.isArray(value));
+
+function redact(value, depth = 0) {
+  if (typeof value === 'string') return value.replace(EMAIL, '[email]');
+  if (!isPlain(value) || depth > 4) return value;
+  if (Array.isArray(value)) return value.map((item) => redact(item, depth + 1));
+  const out = {};
+  for (const [key, item] of Object.entries(value)) out[key] = SENSITIVE_KEY.test(key) ? '[redacted]' : redact(item, depth + 1);
+  return out;
+}
+
 function formatLine(level, requestId, message, meta) {
+  const tenant = currentTenant();
   return JSON.stringify({
     ts: new Date().toISOString(),
     level,
     requestId: requestId || undefined,
-    message,
-    ...meta,
+    tenant: tenant || undefined,
+    message: redact(message),
+    ...redact(meta),
   });
 }
 
@@ -44,3 +63,4 @@ function makeLogger(requestId) {
 // Default export: an unscoped logger for use during boot, before any request exists.
 module.exports = makeLogger();
 module.exports.makeLogger = makeLogger;
+module.exports.redact = redact;

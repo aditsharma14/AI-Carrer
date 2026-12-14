@@ -53,3 +53,32 @@ describe('LOG_LEVEL', () => {
     expect(out).toHaveBeenCalledTimes(3);
   });
 });
+
+describe('log content', () => {
+  const requestContext = require('../src/lib/requestContext');
+  const capture = (fn) => {
+    const lines = [];
+    const out = vi.spyOn(process.stdout, 'write').mockImplementation((line) => { lines.push(JSON.parse(line)); return true; });
+    try { fn(); } finally { out.mockRestore(); }
+    return lines;
+  };
+
+  it('masks personal data in meta and messages but keeps useful fields', () => {
+    delete process.env.LOG_LEVEL;
+    const [line] = capture(() => logger.info('sent mail to ada@example.test', { email: 'ada@example.test', nested: { password: 'x', note: 'cc bob@example.test', status: 500 }, name: 'Ada' }));
+    expect(JSON.stringify(line)).not.toMatch(/example\.test|"x"|Ada/);
+    expect(line.email).toBe('[redacted]');
+    expect(line.nested.status).toBe(500);
+  });
+
+  it('adds the tenant once the request context has one, and not otherwise', () => {
+    delete process.env.LOG_LEVEL;
+    const [bare] = capture(() => logger.info('boot'));
+    expect(bare.tenant).toBeUndefined();
+    const [scoped] = capture(() => requestContext.runWithRequestId('req-1', () => {
+      requestContext.setTenant('org-9');
+      logger.child('req-1').info('hello');
+    }));
+    expect(scoped).toMatchObject({ requestId: 'req-1', tenant: 'org-9' });
+  });
+});

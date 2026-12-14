@@ -151,3 +151,25 @@ purged per user; note the request date so the backup rotation can be checked.
 
 Write three lines: **what happened, how it was found, what stops it happening again.** If a check or
 an alert would have caught it sooner, add it (`scripts/check-deployment.js`, or an alert above).
+
+## Alert runbooks
+
+Every alert in `ops/alerts/alerts.js` links to a section here; `backend/test/alerts.test.js` fails if one does not. Thresholds are starting points, not measured values.
+
+`ApiNotReady` -> incident section "`/ready` returns 503" above. `AiBreakerOpen` and `AiFallbackRateHigh` -> "AI features fail or are slow". `QueueBacklog` -> "Queue backlog". The sections below are for the other alerts.
+
+### High 5xx error rate
+
+Alert `HighErrorRate`. 1. Find the route: `sum by (route) (rate(http_requests_total{status_class="5xx"}[5m]))`. 2. Take a `requestId` from a failing response header and grep the JSON logs for it (logs carry `requestId` and `tenant`, never emails or names). 3. If one dependency is down, follow its section; if it began with a deploy, roll back.
+
+### Slow responses
+
+Alert `SlowRequests`. Check `histogram_quantile(0.95, sum by (le, route) (rate(http_request_duration_seconds_bucket[5m])))` for the route, then `nodejs_eventloop_lag_seconds` and Mongo latency. A cold session or membership cache costs four sequential Mongo reads per request (docs/GAMEDAY_POSTMORTEM.md), so a slow Mongo is felt about four times over.
+
+### Failed jobs rising
+
+Alert `FailedJobsRising`. Jobs have used all attempts. List failed jobs for the queue, read the failure reason, fix the cause, then re-enqueue. A resume left `failed_needs_review` is the user-visible signal.
+
+### AI spend above budget
+
+Alert `AiSpendHigh`. Find the provider and caller: `sum by (provider) (increase(ai_cost_usd_total[1d]))`. Look for a retry loop (`ai_calls_total` outcome labels) or a flood from one tenant; the per-organization quota limits damage. Cost uses `AI_PRICING`, so the figure is only as good as that table.

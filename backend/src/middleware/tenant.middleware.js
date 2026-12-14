@@ -1,4 +1,5 @@
 const ApiError = require('../lib/ApiError');
+const { setTenant } = require('../lib/requestContext');
 const membershipRepository = require('../modules/identity/membership.repository');
 const membershipCache = require('../modules/identity/membershipCache');
 const rateLimitTier = require('./rateLimit.middleware');
@@ -47,6 +48,7 @@ function resolveTenant() {
       }
 
       req.tenant = { id: orgIdOf(membership), role: membership.role, membershipId: String(membership._id) };
+      setTenant(req.tenant.id);
       callerLimiter(req, res, next);
     } catch (err) {
       next(err);
