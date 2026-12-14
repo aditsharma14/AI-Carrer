@@ -1,0 +1,17 @@
+# Performance case study: the tokenizer (D5)
+
+Local numbers (Windows laptop, Node 24; not production, not the CI runner): `node backend/scripts/perf-tokenize.js`.
+
+**Profiled:** the three hot pure functions that `scripts/bench.js` already tracks, by relative cost per call: `tokenize` (200 sentences: 0.155 ms), `reciprocalRankFusion` (4 lists x 500: 0.14 ms), `maskResumeText` (60 sentences: 0.28 ms). `tokenize` matters most: `bm25Rank` tokenizes every candidate document on every query, so it runs once per document per search.
+
+**Changed:** `tokenize` used `String.matchAll`, which builds a match array (with `index`, `input`, `groups`) per token that the function never reads. It now uses `String.match` with the same global regex, which returns the matched strings directly.
+
+| | before | after |
+|---|---|---|
+| `tokenize`, 200 sentences | 0.1587 ms/call | 0.0920 ms/call (1.73x; four runs 1.68x to 1.86x) |
+
+**Kept the behaviour:** `backend/test/tokenizeEquivalence.test.js` compares the new function with the old one (kept as the reference in `scripts/perf-tokenize.js`) on 400 random texts with fixed seeds and on the edge cases. The Python differential golden is unchanged (`node scripts/record-differential.js` produces no diff). **Gate:** `node scripts/perf-tokenize.js` fails if the new tokenizer is not at least 1.15x faster than the reference in the same process (CI backend job); the older `npm run bench:check` gate (4x slower than its normalised baseline) still applies.
+
+**What did not help:** `reciprocalRankFusion`. Replacing `forEach` closures and the per-entry `rankings.map` with plain loops and `new Array(n).fill(null)` measured 0.1395 ms against 0.1389 ms: the `sort` dominates, so the change was not made. `maskResumeText` was not changed: it is a scan with many small rules, ported to Python and held by a golden file, so a rewrite is risky for a gain that was not measured.
+
+**Not done:** the cold-cache authenticated request (4 sequential MongoDB finds, recorded in `docs/TECHNICAL_DEBT.md`) was not profiled; it needs a real database.
