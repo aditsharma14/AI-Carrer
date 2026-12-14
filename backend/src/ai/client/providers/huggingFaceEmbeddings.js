@@ -16,6 +16,7 @@ function embeddingUrl() {
 
 // Sentence-embedding models return one vector per input. Raw transformer
 // models return one vector per TOKEN — mean-pool those into one.
+/** @param {*} output */
 function toSentenceVector(output) {
   if (Array.isArray(output[0])) {
     const dims = output[0].length;
@@ -26,6 +27,7 @@ function toSentenceVector(output) {
   return output;
 }
 
+/** @param {*} texts */
 async function embedMany(texts) {
   if (!env.ai.huggingface.token) {
     throw new AiProviderError('EMBEDDING_PROVIDER=huggingface needs HF_TOKEN', { code: 'auth' });
@@ -50,6 +52,7 @@ async function embedMany(texts) {
   return vectors;
 }
 
+/** @param {*} text */
 async function embed(text) {
   const [vector] = await embedMany([text]);
   return vector;

@@ -11,6 +11,7 @@
 // A number of hops (or a list of trusted addresses / CIDR ranges) is accepted.
 // `true` is refused: it trusts every X-Forwarded-For header, so any client could
 // claim any address and walk around rate limits.
+/** @param {*} value */
 function parseTrustProxy(value) {
   const v = String(value ?? '').trim();
   if (v === '' || v === 'false' || v === '0') return false;
@@ -31,6 +32,7 @@ function parseTrustProxy(value) {
 //   none   needed when the web app and API are on DIFFERENT sites (for example
 //          two *.onrender.com hosts). Requires HTTPS, so it is only accepted in
 //          production, where cookies are already marked Secure.
+/** @param {*} value @param {*} nodeEnv */
 function parseSameSite(value, nodeEnv) {
   const v = String(value || 'lax').trim().toLowerCase();
   if (!['lax', 'strict', 'none'].includes(v)) {

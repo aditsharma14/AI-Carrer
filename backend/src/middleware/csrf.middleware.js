@@ -6,6 +6,7 @@ const ApiError = require('../lib/ApiError');
 // refuses. So requiring a custom header proves the request came from our own web app (or
 // a non-browser client), not from a hostile page riding the user's cookie. The value does
 // not matter, only that the header is present.
+/** @param {*} req @param {*} res @param {*} next */
 function requireCustomHeader(req, res, next) {
   if (!req.get('x-requested-with')) {
     return next(ApiError.forbidden('Missing X-Requested-With header'));

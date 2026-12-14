@@ -1,6 +1,7 @@
 // Server-sent events over a token source (task 4). `source(signal)` is an async iterable of strings that MUST stop
 // producing (and stop spending) when `signal` aborts. The response closing (client cancel) aborts the signal.
 // NOT yet wired to a provider or a route: providers here are non-streaming (ollama sets stream:false).
+/** @param {*} res @param {*} source @param {{ onSpent?: Function }} [options] */
 async function pipeSse(res, source, { onSpent } = {}) {
   const ctrl = new AbortController();
   res.on('close', () => ctrl.abort());

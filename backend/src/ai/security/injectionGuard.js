@@ -49,11 +49,13 @@ const RULES = [
   },
 ];
 
+/** @param {string} sentence */
 function matchingRules(sentence) {
   return RULES.filter((rule) => rule.pattern.test(sentence)).map((rule) => rule.id);
 }
 
 // Read-only check.
+/** @param {*} text */
 function scanForInjection(text) {
   const rules = new Set();
   for (const line of String(text).split('\n')) {
@@ -65,6 +67,7 @@ function scanForInjection(text) {
 // Returns the text with every matching sentence replaced by a fixed marker,
 // plus what was found. Line breaks and untouched sentences are preserved
 // exactly, so a clean resume comes back byte-for-byte identical.
+/** @param {*} text */
 function redactInjection(text) {
   const rules = new Set();
   let redactions = 0;

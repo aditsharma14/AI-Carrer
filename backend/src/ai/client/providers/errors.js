@@ -2,6 +2,7 @@
 // "the model declined / produced junk / the server was down" apart by `code`
 // no matter which provider is configured.
 class AiProviderError extends Error {
+  /** @param {string} message @param {{ code?: string, details?: any }} [options] */
   constructor(message, { code, details } = {}) {
     super(message);
     this.name = 'AiProviderError';

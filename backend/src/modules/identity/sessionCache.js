@@ -9,8 +9,10 @@ const entries = new Map();
 const MAX_ENTRIES = 10000;
 let ttlMs = env.session.cacheTtlMs;
 
+/** @param {*} sessionId */
 const isKnownActive = (sessionId) => ttlMs > 0 && (entries.get(String(sessionId)) ?? 0) > Date.now();
 
+/** @param {*} sessionId */
 function markActive(sessionId) {
   if (ttlMs <= 0) return;
   if (entries.size >= MAX_ENTRIES) entries.clear();
@@ -19,4 +21,4 @@ function markActive(sessionId) {
 
 const clear = () => entries.clear();
 
-module.exports = { isKnownActive, markActive, clear, setTtlMs: (value) => { ttlMs = value; entries.clear(); } };
+module.exports = { isKnownActive, markActive, clear, setTtlMs: (/** @type {number} */ value) => { ttlMs = value; entries.clear(); } };

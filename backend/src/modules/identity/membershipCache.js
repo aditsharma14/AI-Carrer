@@ -14,6 +14,7 @@ const entries = new Map();
 const MAX_ENTRIES = 5000;
 let ttlMs = env.tenant.cacheTtlMs;
 
+/** @param {*} userId @param {() => Promise<any>} load */
 async function getOrLoad(userId, load) {
   if (ttlMs <= 0) return load();
   const key = String(userId);
@@ -30,4 +31,4 @@ function invalidate() {
   entries.clear();
 }
 
-module.exports = { getOrLoad, invalidate, setTtlMs: (value) => { ttlMs = value; entries.clear(); } };
+module.exports = { getOrLoad, invalidate, setTtlMs: (/** @type {number} */ value) => { ttlMs = value; entries.clear(); } };
