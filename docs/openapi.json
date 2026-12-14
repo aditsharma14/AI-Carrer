@@ -71,34 +71,8 @@
         },
         "x-rate-limit-tier": "auth",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -163,34 +137,8 @@
         },
         "x-rate-limit-tier": "auth",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -230,34 +178,8 @@
         },
         "x-rate-limit-tier": "auth",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -301,34 +223,8 @@
         },
         "x-rate-limit-tier": "general",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -372,34 +268,8 @@
         },
         "x-rate-limit-tier": "general",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -443,34 +313,8 @@
         },
         "x-rate-limit-tier": "general",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -540,34 +384,8 @@
         },
         "x-rate-limit-tier": "general",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -633,34 +451,8 @@
         },
         "x-rate-limit-tier": "auth",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -728,34 +520,8 @@
         },
         "x-rate-limit-tier": "auth",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -799,34 +565,8 @@
         },
         "x-rate-limit-tier": "general",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -870,34 +610,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -964,34 +678,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -1035,34 +723,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -1136,34 +798,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -1216,34 +852,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -1303,34 +913,8 @@
         },
         "x-rate-limit-tier": "auth",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -1395,34 +979,8 @@
         },
         "x-rate-limit-tier": "auth",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -1482,34 +1040,8 @@
         },
         "x-rate-limit-tier": "auth",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -1553,34 +1085,8 @@
         },
         "x-rate-limit-tier": "auth",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -1643,34 +1149,8 @@
         },
         "x-rate-limit-tier": "auth",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -1723,34 +1203,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -1879,34 +1333,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -1950,34 +1378,8 @@
         },
         "x-rate-limit-tier": "aiHeavy",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -2021,34 +1423,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -2101,34 +1477,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -2260,34 +1610,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -2338,34 +1662,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -2418,34 +1716,8 @@
         },
         "x-rate-limit-tier": "aiHeavy",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -2513,34 +1785,8 @@
         },
         "x-rate-limit-tier": "aiHeavy",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -2584,34 +1830,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -2665,34 +1885,8 @@
         },
         "x-rate-limit-tier": "aiHeavy",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -2736,34 +1930,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -2805,34 +1973,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -2905,34 +2047,8 @@
         },
         "x-rate-limit-tier": "aiHeavy",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -3005,34 +2121,8 @@
         },
         "x-rate-limit-tier": "aiHeavy",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -3076,34 +2166,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -3156,34 +2220,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -3234,34 +2272,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -3314,34 +2326,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -3416,34 +2402,8 @@
         },
         "x-rate-limit-tier": "general",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -3496,34 +2456,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -3584,34 +2518,8 @@
         },
         "x-rate-limit-tier": "aiHeavy",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -3689,34 +2597,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -3746,11 +2628,7 @@
         "tags": [
           "jobs"
         ],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/IdempotencyKey"
-          }
-        ],
+        "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -3808,44 +2686,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "422": {
-            "description": "IDEMPOTENCY_KEY_REUSED: the key was already used for a different request body.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -3902,34 +2744,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -4023,34 +2839,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -4137,34 +2927,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -4204,9 +2968,6 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "$ref": "#/components/parameters/IdempotencyKey"
           }
         ],
         "security": [
@@ -4220,44 +2981,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "422": {
-            "description": "IDEMPOTENCY_KEY_REUSED: the key was already used for a different request body.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -4330,34 +3055,8 @@
         },
         "x-rate-limit-tier": "aiHeavy",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -4401,34 +3100,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -4488,34 +3161,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -4568,34 +3215,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -4668,34 +3289,8 @@
         },
         "x-rate-limit-tier": "aiHeavy",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -4739,34 +3334,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -4810,34 +3379,8 @@
         },
         "x-rate-limit-tier": "aiHeavy",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -4881,34 +3424,8 @@
         },
         "x-rate-limit-tier": "aiHeavy",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -4962,34 +3479,8 @@
         },
         "x-rate-limit-tier": "general",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -5065,34 +3556,8 @@
         },
         "x-rate-limit-tier": "general",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -5140,34 +3605,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -5215,34 +3654,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -5290,34 +3703,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -5370,34 +3757,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -5481,34 +3842,8 @@
         },
         "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
         "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
+            "description": "Success. The response body is not described by a schema in the code."
           },
           "4XX": {
             "description": "Client error.",
@@ -5539,46 +3874,6 @@
       "bearerAuth": {
         "type": "http",
         "scheme": "bearer"
-      }
-    },
-    "parameters": {
-      "IdempotencyKey": {
-        "name": "Idempotency-Key",
-        "in": "header",
-        "required": false,
-        "description": "Optional, 8 to 128 characters of letters, digits, - or _. A retry with the same key and body returns the first result and creates nothing twice; the same key with a different body is 422; a request still running is 409.",
-        "schema": {
-          "type": "string",
-          "minLength": 8,
-          "maxLength": 128,
-          "pattern": "^[A-Za-z0-9_-]+$"
-        }
-      }
-    },
-    "headers": {
-      "RateLimitLimit": {
-        "description": "Requests allowed in the window (IETF draft RateLimit headers).",
-        "schema": {
-          "type": "integer"
-        }
-      },
-      "RateLimitRemaining": {
-        "description": "Requests left in the window.",
-        "schema": {
-          "type": "integer"
-        }
-      },
-      "RateLimitReset": {
-        "description": "Seconds until the window resets.",
-        "schema": {
-          "type": "integer"
-        }
-      },
-      "RetryAfter": {
-        "description": "Seconds to wait before retrying.",
-        "schema": {
-          "type": "integer"
-        }
       }
     },
     "schemas": {

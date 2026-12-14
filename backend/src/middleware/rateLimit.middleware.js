@@ -1,5 +1,4 @@
 const rateLimit = require('express-rate-limit');
-const ApiError = require('../lib/ApiError');
 const { ipKeyGenerator } = require('express-rate-limit');
 const env = require('../config/env');
 const RedisRateLimitStore = require('./redisRateLimitStore');
@@ -54,8 +53,7 @@ function rateLimitTier(tierName, overrides = {}) {
     legacyHeaders: false,
     keyGenerator,
     store: overrides.store || buildStore(name),
-    // through the error funnel (middleware/error.middleware.js), so the body has the one error shape with a requestId (R-20)
-    handler: (/** @type {any} */ req, /** @type {any} */ res, /** @type {any} */ next) => next(ApiError.tooManyRequests('Too many requests, please slow down.')),
+    message: { code: 'RATE_LIMITED', message: 'Too many requests, please slow down.' },
   });
   limiter.rateTier = name; // read by test/routePolicy.test.js
   return limiter;

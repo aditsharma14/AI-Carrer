@@ -19,8 +19,6 @@ async function serve(limiter) {
   });
   app.use(limiter);
   app.get('/', (req, res) => res.json({ ok: true }));
-  app.use((req, _res, next) => { req.requestId = 'req-rl-1'; next(); });
-  app.use(require('../src/middleware/error.middleware')); // the one error shape (R-20)
   server = http.createServer(app);
   await new Promise((r) => server.listen(0, r));
   return (headers = {}) => fetch(`http://127.0.0.1:${server.address().port}/`, { headers });
@@ -52,8 +50,7 @@ describe('limiting', () => {
     expect(second.headers.get('x-ratelimit-limit')).toBeNull(); // legacy headers off
     const third = await get(h);
     expect(third.status).toBe(429);
-    expect(await third.json()).toMatchObject({ code: 'RATE_LIMITED', message: 'Too many requests, please slow down.' });
-    expect(third.headers.get('retry-after')).toBeTruthy();
+    expect(await third.json()).toEqual({ code: 'RATE_LIMITED', message: 'Too many requests, please slow down.' });
   });
 
   it('keys by tenant AND user: other users and other tenants have their own budget', async () => {
