@@ -13,6 +13,10 @@ module.exports = function errorHandler(err, req, res, _next) {
       apiError = ApiError.badRequest('Validation failed', err.errors);
     } else if (err.name === 'CastError') {
       apiError = ApiError.badRequest(`Invalid value for ${err.path}`);
+    } else if (err.type === 'entity.too.large') {
+      apiError = new ApiError(413, 'PAYLOAD_TOO_LARGE', 'Request body is too large'); // body-parser: over the JSON limit (R5)
+    } else if (err.type === 'entity.parse.failed' || err.type === 'encoding.unsupported') {
+      apiError = ApiError.badRequest('Malformed request body'); // body-parser: not valid JSON (R5)
     } else if (err.code === 11000) {
       apiError = ApiError.conflict('Duplicate resource');
     } else {

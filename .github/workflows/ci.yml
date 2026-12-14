@@ -43,6 +43,19 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
+      # R5: lockfile pinning (hashes, registry-only URLs, no `npm install` in images or workflows; the unhashed count is a ratchet),
+      # and a CycloneDX software bill of materials of the production dependencies, kept as an artifact.
+      - name: Supply-chain check (lockfiles)
+        run: node ../ops/security/check-supply-chain.js ..
+      - name: SBOM (CycloneDX, production dependencies)
+        run: |
+          npm sbom --sbom-format cyclonedx --omit dev > sbom-backend.cdx.json
+          node -e "const b=require('./sbom-backend.cdx.json'); console.log('SBOM backend', b.components.length, 'components')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom-backend
+          path: backend/sbom-backend.cdx.json
+          retention-days: 30
       # ESLint (recommended + no-unused-vars + no-shadow): fails on any error (DEBT-01).
       - run: npm run lint
       # Tests run on the stub AI provider and fake credentials (test/setup.js),
@@ -263,6 +276,15 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - name: SBOM (CycloneDX, production dependencies)
+        run: |
+          npm sbom --sbom-format cyclonedx --omit dev > sbom-frontend.cdx.json
+          node -e "const b=require('./sbom-frontend.cdx.json'); console.log('SBOM frontend', b.components.length, 'components')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom-frontend
+          path: frontend/sbom-frontend.cdx.json
+          retention-days: 30
       - run: npm run lint
       # Tests with a coverage report and a gate just below the measured numbers (vite.config.js).
       - run: npm run test:coverage
@@ -318,6 +340,29 @@ jobs:
           tags: single:ci
       - name: The single-service image contains the built frontend and the API
         run: docker run --rm --entrypoint sh single:ci -c 'test -f public/index.html && ls public/assets | head -3 && test -f src/server.js'
+      # R5: the images run unprivileged and keep working with a read-only root filesystem, no capabilities and no privilege escalation.
+      - name: Build the API image for the container checks (layers cached from the build above)
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          push: false
+          load: true
+          tags: api:ci
+          cache-from: type=gha,scope=backend
+      - name: Containers run as a non-root user
+        run: |
+          for image in api:ci ai-service:ci single:ci; do
+            uid=$(docker run --rm --entrypoint id "$image" -u)
+            echo "$image runs as uid $uid"
+            [ "$uid" != "0" ] || { echo "$image runs as root"; exit 1; }
+          done
+      - name: The API image runs read-only, without capabilities, and the app directory is not writable
+        run: |
+          docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp --entrypoint node api:ci \
+            -e "require('node:fs').writeFileSync('/tmp/probe','1'); console.log('read-only root, tmpfs /tmp writable, uid', process.getuid())"
+          if docker run --rm --read-only --entrypoint sh api:ci -c 'touch /app/probe 2>/dev/null'; then echo "/app is writable"; exit 1; fi
+          if docker run --rm --read-only --entrypoint sh api:ci -c 'touch /tmp/probe 2>/dev/null'; then echo "/tmp writable without a tmpfs on a read-only root"; exit 1; fi
+          echo "read-only checks passed"
 
   # Two browser journeys (a job seeker, a recruiter) through the real web app, API, worker, MongoDB and Redis from docker compose,
   # on the stub AI provider. A failed attempt keeps a Playwright trace, uploaded below. One retry at most.

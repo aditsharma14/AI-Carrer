@@ -11,6 +11,7 @@ const ApiError = require('./lib/ApiError');
 const routes = require('./routes');
 const { readiness } = require('./lib/health');
 const { httpMetrics, metricsHandler } = require('./lib/metrics');
+const { JSON_BODY_LIMIT } = require('./lib/serverLimits');
 
 const app = express();
 
@@ -61,7 +62,7 @@ app.use('/internal/agent-tools', require('./ai/agentCallback/agentToolCallback')
 const frontend = env.serveFrontendFromApi ? require('./lib/frontendFromApi').createFrontend(env.frontendDistDir) : null;
 if (frontend) app.use(frontend.assets);
 
-app.use(express.json());
+app.use(express.json({ limit: JSON_BODY_LIMIT }));
 app.use(cookieParser());
 
 // First pass of the general limit: by IP, for every request, because nobody is

@@ -130,6 +130,7 @@ The CI job `Technical debt ratchet` compares the active `TD-*` IDs in this regis
 |---|---|---|
 | A cold-cache authenticated request does 4 sequential Mongo finds (session, memberships, organization populate, resumes), so p95 under a slow Mongo is about 4x the injected delay (SIMULATED: about 4.04 s at 1 s per command). Warm-cache requests do 1 find. | docs/GAMEDAY_POSTMORTEM.md, runs 49088702787, 49089397190, 49090830984, 49091178096 | The game-day gate measures the warm path; the cold path is an ungated diagnostic. Candidate for D5 profiling. |
 | `backend/test/debtRatchet.test.js` fails to start on a local Windows machine (`describe` undefined); it passes in CI. | CI run 49088324963 | Local-only; run it in CI. |
+| `backend/package-lock.json`: 125 of 543 entries have neither an integrity hash nor a resolved URL (the other lockfiles: 0). | `node ops/security/check-supply-chain.js`, 14 Dec 2026 | Held by a ratchet baseline (`ops/security/supply-chain-baseline.json`); regenerating the lockfile is an owner decision. See docs/SECURITY_HARDENING.md. |
 
 ## Paid down
 

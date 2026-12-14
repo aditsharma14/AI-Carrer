@@ -10,6 +10,7 @@ const { startBackgroundWorkers } = require('./queue/background');
 const { describeFeatures } = require('./lib/features');
 const { apiShutdownSteps } = require('./lib/apiShutdown');
 const app = require('./app');
+const { applyServerLimits } = require('./lib/serverLimits');
 
 async function start() {
   await connectDb();
@@ -24,6 +25,8 @@ async function start() {
     logger.info('features enabled', features); // names only, never a value
     warnings.forEach((warning) => logger.warn('production config notice', { notice: warning }));
   });
+
+  applyServerLimits(server); // slow-client timeouts (R5)
 
   // RUN_WORKER_IN_API=true: the queue workers and the sweeper share this process (a host with no free background worker).
   const background = env.runWorkerInApi ? startBackgroundWorkers() : null;
