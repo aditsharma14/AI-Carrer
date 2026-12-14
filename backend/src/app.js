@@ -38,6 +38,8 @@ app.get('/health', (req, res) => res.status(200).json({ status: 'ok' }));
 // Prometheus scrape endpoint. Before rate limiting and body parsing, like the
 // probes, so a scraper never competes with real traffic for its budget.
 app.get('/metrics', metricsHandler);
+// The API description, generated from the route table (openapi/build.js). Public like /health: it describes, it does not reveal data.
+app.get('/api/v1/openapi.json', (req, res) => res.json(require('./openapi/build').build()));
 app.get('/ready', async (req, res) => {
   const { ready, status, checks, degraded } = await readiness();
   res.status(ready ? 200 : 503).json({ status, ...(degraded?.length ? { degraded } : {}), checks });
