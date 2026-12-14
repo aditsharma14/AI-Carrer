@@ -1,3 +1,4 @@
+// NOTE: this is the TUNING corpus: the scanner rules were written against these cases, so 27 of 34 overstates it. The unseen-phrasing rate is in injectionHeldOut.test.js (3 of 20).
 // D4: a larger synthetic prompt-injection corpus against the scanner, as a measured pass rate with pinned gaps.
 // The scanner is a rule list and is ported to Python (parity tests): the rules were extended for OBS-A1..A7 (deterministic English phrasing), A8 and A9 stay pinned gaps.
 import { describe, it, expect } from 'vitest';
