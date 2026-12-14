@@ -10,7 +10,7 @@ const KEY = /^[A-Za-z0-9_-]{8,128}$/;
 const LOCK_MS = 60_000;
 
 function idempotent({ now = Date.now } = {}) {
-  return async function idempotency(req, res, next) {
+  const middleware = async function idempotency(req, res, next) {
     try {
       const key = req.get('Idempotency-Key');
       if (!key) return next();
@@ -53,6 +53,8 @@ function idempotent({ now = Date.now } = {}) {
       return next(err);
     }
   };
+  middleware.idempotent = true; // read by the OpenAPI builder (openapi/build.js) to document the Idempotency-Key header
+  return middleware;
 }
 
 module.exports = { idempotent };

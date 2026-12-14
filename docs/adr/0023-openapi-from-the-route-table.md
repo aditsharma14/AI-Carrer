@@ -17,7 +17,7 @@ Response bodies are not described (the code has no response schemas). Cross-fiel
 ## Enforced by
 
 - Commit: `9566186`
-- Tests: `backend/test/openapi.test.js`
+- Tests: `backend/test/openapi.test.js`, `backend/test/apiContract.test.js`
 - CI run: [49274275111](https://github.com/aditsharma14/AI-Carrer/actions/runs/49274275111)
 
 ## Revisit when
