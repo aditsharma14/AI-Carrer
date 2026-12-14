@@ -299,6 +299,9 @@ jobs:
           path: frontend/coverage
           retention-days: 14
       - run: npm run build
+      # R-17: gzip budget for the built JavaScript (entry, largest chunk, total); ratchets down only.
+      - name: Bundle budget
+        run: npm run check:bundle
       # Fail on known-vulnerable production dependencies of the web app.
       - run: npm audit --omit=dev --audit-level=high
 

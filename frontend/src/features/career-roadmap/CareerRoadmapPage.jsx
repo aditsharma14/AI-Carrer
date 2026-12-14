@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { cn } from '../../shared/lib/cn';
 import { EmptyState } from '../../shared/components/EmptyState';
 import { Skeleton } from '../../shared/components/Skeleton';
+import { ErrorState } from '../../shared/components/ErrorState';
 import { Badge } from '../../shared/components/Badge';
 import { fadeUp, staggerContainer } from '../../shared/lib/motion';
 import { useLatestSkillGap } from '../coaching/hooks';
@@ -25,6 +26,8 @@ export function CareerRoadmapPage() {
   const learning = useLatestLearningRecommendations();
 
   const isLoading = skillGap.isLoading || learning.isLoading;
+  const isError = skillGap.isError || learning.isError;
+  const retry = () => { skillGap.refetch(); learning.refetch(); };
   const gaps = [...(skillGap.data?.gaps || [])].sort((a, b) =>
     a.priority === 'high' ? -1 : b.priority === 'high' ? 1 : 0
   );
@@ -44,7 +47,9 @@ export function CareerRoadmapPage() {
 
       {isLoading && <Skeleton className="h-64 w-full" />}
 
-      {!isLoading && gaps.length === 0 && (
+      {isError && <ErrorState title="Couldn't load your roadmap" onRetry={retry} />}
+
+      {!isLoading && !isError && gaps.length === 0 && (
         <EmptyState
           icon={Map}
           title="No roadmap yet"

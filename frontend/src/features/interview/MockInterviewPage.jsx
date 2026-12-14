@@ -10,6 +10,7 @@ import { Card } from '../../shared/components/Card';
 import { Badge } from '../../shared/components/Badge';
 import { EmptyState } from '../../shared/components/EmptyState';
 import { CardSkeleton } from '../../shared/components/Skeleton';
+import { ErrorState } from '../../shared/components/ErrorState';
 import { fadeUp, staggerContainer } from '../../shared/lib/motion';
 import { useGenerateInterview, useStartMockSession, useMockSessions } from './hooks';
 
@@ -27,7 +28,7 @@ export function MockInterviewPage() {
   const [type, setType] = useState('behavioral');
   const generate = useGenerateInterview();
   const startSession = useStartMockSession();
-  const { items: sessions, isLoading: loadingSessions } = useMockSessions();
+  const { items: sessions, isLoading: loadingSessions, isError: sessionsError, refetch: refetchSessions } = useMockSessions();
 
   async function handleStart() {
     try {
@@ -56,7 +57,7 @@ export function MockInterviewPage() {
             onChange={(e) => setTargetRole(e.target.value)}
             className="flex-1"
           />
-          <FilterSelect value={type} onChange={setType} options={TYPE_OPTIONS} />
+          <FilterSelect ariaLabel="Interview type" value={type} onChange={setType} options={TYPE_OPTIONS} />
           <Button onClick={handleStart} disabled={!targetRole} loading={generate.isLoading || startSession.isPending}>
             Start <ChevronRight size={15} />
           </Button>
@@ -68,7 +69,9 @@ export function MockInterviewPage() {
 
         {loadingSessions && <CardSkeleton />}
 
-        {!loadingSessions && sessions.length === 0 && (
+        {sessionsError && <ErrorState title="Couldn't load your sessions" onRetry={refetchSessions} />}
+
+        {!loadingSessions && !sessionsError && sessions.length === 0 && (
           <EmptyState icon={Mic} title="No sessions yet" description="Your completed and in-progress sessions will show up here." />
         )}
 

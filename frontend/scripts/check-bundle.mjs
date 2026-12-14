@@ -1,0 +1,25 @@
+// R-17. Bundle budget: gzip sizes of the built JavaScript (dist/assets) against a committed budget. Run after `vite build`:
+//   node scripts/check-bundle.mjs            check (exit 1 over budget)
+//   node scripts/check-bundle.mjs --print    show the measured sizes
+// The budget sits a little above the measured size on 2026-12-14 and only ever goes DOWN (lower it when a build gets smaller; raising it
+// needs a reason in the commit). It catches an accidental heavy dependency, not a 2% drift.
+import fs from 'node:fs';
+import path from 'node:path';
+import zlib from 'node:zlib';
+
+const BUDGET_KB = { entry: 135, largestOtherChunk: 112, totalJs: 400 };
+const dir = path.resolve(import.meta.dirname, '../dist/assets');
+const files = fs.readdirSync(dir).filter((f) => f.endsWith('.js'));
+const gzipKb = (f) => zlib.gzipSync(fs.readFileSync(path.join(dir, f))).length / 1024;
+const sizes = files.map((f) => ({ f, kb: gzipKb(f) })).sort((a, b) => b.kb - a.kb);
+const entry = sizes.find((s) => s.f.startsWith('index-'));
+const others = sizes.filter((s) => s !== entry);
+const measured = { entry: entry?.kb ?? 0, largestOtherChunk: others[0]?.kb ?? 0, totalJs: sizes.reduce((n, s) => n + s.kb, 0) };
+
+console.log(`JS files: ${files.length}`);
+for (const [k, v] of Object.entries(measured)) console.log(`${k}: ${v.toFixed(1)} kB gzip (budget ${BUDGET_KB[k]} kB)${k === 'largestOtherChunk' ? `  [${others[0]?.f}]` : ''}`);
+const over = Object.entries(measured).filter(([k, v]) => v > BUDGET_KB[k]);
+if (!process.argv.includes('--print') && over.length) {
+  console.error(`bundle budget exceeded: ${over.map(([k, v]) => `${k} ${v.toFixed(1)} > ${BUDGET_KB[k]} kB`).join('; ')}`);
+  process.exit(1);
+}

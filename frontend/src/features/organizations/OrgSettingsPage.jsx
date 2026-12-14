@@ -5,16 +5,18 @@ import { Button } from '../../shared/components/Button';
 import { Card, CardHeader } from '../../shared/components/Card';
 import { Badge } from '../../shared/components/Badge';
 import { Skeleton } from '../../shared/components/Skeleton';
+import { ErrorState } from '../../shared/components/ErrorState';
 import { fadeUp } from '../../shared/lib/motion';
 import { useOrgSettings, useUpdateOrgSettings } from './hooks';
 
 export function OrgSettingsPage() {
-  const { data, isLoading } = useOrgSettings();
+  const { data, isLoading, isError, refetch } = useOrgSettings();
 
   // Guard before the form mounts (rather than initializing state to empty
   // values and syncing from `data` via an effect) — by the time OrgSettingsForm
   // renders, `data` is guaranteed to exist, so useState's initial value is
   // already correct and never needs a second render to catch up.
+  if (isError) return <div className="max-w-xl mx-auto"><ErrorState title="Couldn't load the organization settings" onRetry={refetch} /></div>;
   if (isLoading || !data) return <Skeleton className="h-64 w-full max-w-xl mx-auto" />;
 
   return <OrgSettingsForm data={data} />;

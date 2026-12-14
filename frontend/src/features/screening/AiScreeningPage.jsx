@@ -5,6 +5,7 @@ import { Sparkles } from 'lucide-react';
 import { Button } from '../../shared/components/Button';
 import { FilterSelect } from '../../shared/components/FilterSelect';
 import { Badge } from '../../shared/components/Badge';
+import { ErrorState } from '../../shared/components/ErrorState';
 import { DataTable } from '../../shared/components/DataTable';
 import { EmptyState } from '../../shared/components/EmptyState';
 import { Users } from 'lucide-react';
@@ -25,7 +26,7 @@ function verdict(score) {
 export function AiScreeningPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const jobId = searchParams.get('jobId') || '';
-  const { items: jobs } = useJobs({ status: 'open' });
+  const { items: jobs, isError: jobsError, refetch: refetchJobs } = useJobs({ status: 'open' });
   const { items: candidates, isLoading, isError, refetch } = useRankedCandidates(jobId);
   const summary = useCandidateSummary(jobId);
   const [summarized, setSummarized] = useState({});
@@ -83,7 +84,9 @@ export function AiScreeningPage() {
         options={jobs.map((j) => ({ value: j.id, label: j.title }))}
       />
 
-      {!jobId && <EmptyState icon={Users} title="Select a job to start screening" />}
+      {jobsError && <ErrorState title="Couldn't load your jobs" onRetry={refetchJobs} />}
+
+      {!jobId && !jobsError && <EmptyState icon={Users} title="Select a job to start screening" />}
 
       {jobId && (
         <DataTable

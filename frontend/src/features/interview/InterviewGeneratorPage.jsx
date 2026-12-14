@@ -52,7 +52,7 @@ export function InterviewGeneratorPage() {
               className="flex-1"
             />
           )}
-          <FilterSelect value={type} onChange={setType} options={TYPE_OPTIONS} />
+          <FilterSelect ariaLabel="Interview type" value={type} onChange={setType} options={TYPE_OPTIONS} />
           <Button onClick={handleGenerate} disabled={!jobId && !targetRole} loading={generate.isLoading}>
             <Sparkles size={15} /> Generate
           </Button>

@@ -3,17 +3,19 @@ import { GraduationCap } from 'lucide-react';
 import { Card, CardHeader } from '../../shared/components/Card';
 import { EmptyState } from '../../shared/components/EmptyState';
 import { Skeleton } from '../../shared/components/Skeleton';
+import { ErrorState } from '../../shared/components/ErrorState';
 import { useLatestLearningRecommendations } from './hooks';
 
 export function LearningRecsWidget() {
-  const { data, isLoading } = useLatestLearningRecommendations();
+  const { data, isLoading, isError, refetch } = useLatestLearningRecommendations();
   const items = data?.items || [];
 
   return (
     <Card>
       <CardHeader title="Learning Recommendations" />
       {isLoading && <Skeleton className="h-20 w-full" />}
-      {!isLoading && items.length === 0 && <EmptyState icon={GraduationCap} title="No recommendations yet" />}
+      {isError && <ErrorState title="Couldn't load recommendations" onRetry={refetch} />}
+      {!isLoading && !isError && items.length === 0 && <EmptyState icon={GraduationCap} title="No recommendations yet" />}
       {items.length > 0 && (
         <ul className="space-y-2">
           {items.slice(0, 3).map((item, i) => (

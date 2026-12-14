@@ -4,6 +4,7 @@ import { Briefcase, Users, Clock, TrendingUp } from 'lucide-react';
 import { AnalyticsCard } from '../../shared/components/AnalyticsCard';
 import { ChartCard } from '../../shared/components/ChartCard';
 import { Skeleton } from '../../shared/components/Skeleton';
+import { ErrorState } from '../../shared/components/ErrorState';
 import { fadeUp, staggerContainer } from '../../shared/lib/motion';
 import { useAnalyticsOverview, useHiringFunnel, useTimeToHire } from './hooks';
 
@@ -11,6 +12,8 @@ export function HiringAnalyticsPage() {
   const overview = useAnalyticsOverview();
   const funnel = useHiringFunnel();
   const timeToHire = useTimeToHire();
+  const failed = [overview, funnel, timeToHire].some((q) => q.isError);
+  const retry = () => [overview, funnel, timeToHire].forEach((q) => q.isError && q.refetch());
 
   return (
     <div className="space-y-6">
@@ -18,6 +21,8 @@ export function HiringAnalyticsPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Hiring Analytics</h1>
         <p className="text-sm text-slate-500 mt-1">Funnel health and hiring velocity across your organization.</p>
       </motion.div>
+
+      {failed && <ErrorState title="Couldn't load the analytics" onRetry={retry} />}
 
       {overview.isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-5">

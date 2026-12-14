@@ -1,13 +1,14 @@
 import { Briefcase, Users, Clock } from 'lucide-react';
 import { AnalyticsCard } from '../../shared/components/AnalyticsCard';
 import { Skeleton } from '../../shared/components/Skeleton';
+import { ErrorState } from '../../shared/components/ErrorState';
 import { useAnalyticsOverview } from './hooks';
 
 // The recruiter dashboard's equivalent of the seeker's ATS/skill-gap widgets —
 // three KPIs a recruiter scans first thing, pulled from the precomputed
 // orgStats aggregate rather than three separate live counts.
 export function RecruiterOverviewWidget() {
-  const { data, isLoading } = useAnalyticsOverview();
+  const { data, isLoading, isError, refetch } = useAnalyticsOverview();
 
   if (isLoading) {
     return (
@@ -16,6 +17,8 @@ export function RecruiterOverviewWidget() {
       </div>
     );
   }
+
+  if (isError) return <div className="col-span-full"><ErrorState title="Couldn't load the overview" onRetry={refetch} /></div>;
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 col-span-full">

@@ -9,15 +9,16 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.js',
-    // `npm run test:coverage`. The gate sits just below the numbers measured on 2026-12-07 (statements 32.58, branches 30.92,
-    // functions 23.61, lines 34.47, after the axiosClient tests). It fails the run if coverage falls; raise it when the numbers rise, never lower it.
+    // `npm run test:coverage`. The gate sits just below the numbers measured on 2026-12-14 after the screen tests (statements 56.34, branches
+    // 54.08, functions 41.19, lines 60.12; they were 32.97 / 30.92 / 23.91 / 34.91 on 2026-12-07). It fails the run if coverage falls; raise it when
+    // the numbers rise, never lower it.
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{js,jsx}'],
       exclude: ['src/**/*.test.{js,jsx}', 'src/test/**'],
       reporter: ['text-summary', 'json-summary', 'lcov'],
       reportsDirectory: 'coverage',
-      thresholds: { statements: 32, branches: 30, functions: 23, lines: 34 },
+      thresholds: { statements: 55, branches: 52, functions: 40, lines: 58 },
     },
   },
 })

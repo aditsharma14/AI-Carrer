@@ -26,7 +26,7 @@ export function CandidateRankingPage() {
   const [sort, setSort] = useState('score');
   const [selected, setSelected] = useState([]);
 
-  const { items: jobs } = useJobs({ status: 'open' });
+  const { items: jobs, isError: jobsError, refetch: refetchJobs } = useJobs({ status: 'open' });
   const { items: candidates, isLoading, isError, refetch, hasMore, loadMore, isLoadingMore } = useRankedCandidates(jobId, sort);
 
   function toggleSelect(id) {
@@ -62,7 +62,9 @@ export function CandidateRankingPage() {
         {jobId && <FilterSelect value={sort} onChange={setSort} options={SORT_OPTIONS} />}
       </div>
 
-      {!jobId && (
+      {jobsError && <ErrorState title="Couldn't load your jobs" onRetry={refetchJobs} />}
+
+      {!jobId && !jobsError && (
         <EmptyState icon={Users} title="Select a job to view ranked candidates" />
       )}
 
