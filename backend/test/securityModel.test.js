@@ -34,10 +34,10 @@ describe('threat model (docs/THREAT_MODEL.md)', () => {
 
 describe('secret scan', () => {
   it('finds each kind of secret and ignores ordinary text', () => {
-    expect(scanText('-----BEGIN RSA PRIVATE KEY-----')).toContain('private-key');
+    expect(scanText('-----BEGIN ' + 'RSA PRIVATE KEY-----')).toContain('private-key');
     expect(scanText(`k=AKIA${'A'.repeat(16)}`)).toContain('aws-access-key');
     expect(scanText(`t=ghp_${'a'.repeat(36)}`)).toContain('github-token');
-    expect(scanText('mongodb://admin:hunter22pw@db.internal.corp/app')).toContain('url-credentials');
+    expect(scanText('mongodb://admin:' + 'hunter22pw' + '@db.internal.corp/app')).toContain('url-credentials');
     expect(scanText('mongodb://localhost:27017/x and https://example.org/path')).toEqual([]);
   });
   it('the repository has no un-allowlisted findings', () => {
