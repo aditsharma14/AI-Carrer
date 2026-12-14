@@ -119,7 +119,7 @@ describe('env schema: coverage and boot', () => {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) walk(full);
         else if (entry.name.endsWith('.js')) {
-          for (const m of fs.readFileSync(full, 'utf8').matchAll(/process\.env\.([A-Z0-9_]+)/g)) if (!declared.has(m[1]) && !full.endsWith('envSchema.js')) missing.add(m[1]);
+          for (const m of fs.readFileSync(full, 'utf8').matchAll(/process\.env\.([A-Z0-9_]+)/g)) if (!declared.has(m[1]) && !full.endsWith('envSchema.js') && !m[1].startsWith('__STRYKER_')) missing.add(m[1]); // __STRYKER_* is injected into the source by the mutation run, not read by the app
         }
       }
     };
