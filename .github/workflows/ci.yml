@@ -81,8 +81,8 @@ jobs:
       # Coarse performance gate (4x the committed normalised baseline, or worse than linear scaling): CI-runner numbers, not production.
       - run: npm run bench:check
       # D5: the current tokenizer must stay faster than the reference it replaced (same process, so machine speed cancels).
-      # Measurement mode while the gate is being calibrated: five runs, never fails on speed (docs/PERF_CASE_STUDY.md). The equivalence test is the hard gate.
-      - run: for i in 1 2 3 4 5; do node scripts/perf-tokenize.js --measure; done
+      # D5 speed gate calibrated from CI-runner measurements (docs/PERF_CASE_STUDY.md); the equivalence test is the hard gate on behaviour.
+      - run: node scripts/perf-tokenize.js
       # The Python differential golden must be exactly what the JavaScript produces now (task 10).
       - run: node scripts/record-differential.js && git diff --exit-code -- ../ai_service/tests/goldens/differential.golden.json
       # Fail on known-vulnerable production dependencies of the API.

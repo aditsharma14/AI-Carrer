@@ -8,7 +8,8 @@ const { createRng } = require('../eval/lib/rng');
 // --measure: print the ratio and never fail on speed (used to collect CI-runner measurements). Without it, the ratio must reach MIN_SPEEDUP.
 // MIN_SPEEDUP is calibrated from repeated CI-runner measurements (docs/PERF_CASE_STUDY.md); the equivalence test is the hard gate on behaviour.
 const MEASURE = process.argv.includes('--measure');
-const MIN_SPEEDUP = 1.0;
+// 1.05 = the lowest ratio seen on a CI runner (1.11x, one earlier run) minus a 0.06 margin; the five calibration runs measured 1.19 to 1.22 (docs/PERF_CASE_STUDY.md).
+const MIN_SPEEDUP = 1.05;
 const STOPWORDS = new Set(('a an and are as at be but by for from has have in into is it its of on or our that the their this to was were will with you your we they he she not no can able job role work working experience years year team strong good using use used').split(/\s+/));
 const TOKEN = /[a-z0-9][a-z0-9+#]*(?:[./][a-z0-9+#]+)*[+#]*/g;
 function tokenizeReference(text) {
