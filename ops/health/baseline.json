@@ -1,0 +1,33 @@
+{
+ "note": "ratchet: numbers only go down. complexity cap 20, duplicate window 12 lines",
+ "circular": 1,
+ "unusedFiles": 0,
+ "complexFunctions": 13,
+ "duplicateBlocks": 0,
+ "detail": {
+  "cycles": [
+   [
+    "backend/src/ai/client/aiClient.js",
+    "backend/src/ai/client/providers/aiServiceEmbeddings.js",
+    "backend/src/ai/client/providers/index.js",
+    "backend/src/ai/serviceClient.js",
+    "backend/src/lib/metrics.js"
+   ]
+  ],
+  "unused": [],
+  "complexByFile": {
+   "backend/src/ai/agentCallback/agentToolCallback.js": 1,
+   "backend/src/ai/agentCallback/runToken.js": 1,
+   "backend/src/ai/client/aiClient.js": 1,
+   "backend/src/ai/client/providers/openModelChat.js": 1,
+   "backend/src/ai/runtime/runtime.js": 1,
+   "backend/src/ai/runtime/serviceDriver.js": 1,
+   "backend/src/ai/serviceClient.js": 1,
+   "backend/src/config/envSchema.js": 2,
+   "backend/src/lib/jsonSchema.js": 1,
+   "backend/src/lib/ssrfGuard.js": 1,
+   "backend/src/modules/coaching/coaching.service.js": 1,
+   "backend/src/modules/matching/matching.service.js": 1
+  }
+ }
+}
