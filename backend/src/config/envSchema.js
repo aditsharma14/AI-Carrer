@@ -28,6 +28,7 @@ const VARS = [
   oneOf('LOG_LEVEL', ['error', 'warn', 'info', 'debug']),
   str('FEATURE_FLAGS'),
   bool('RUN_WORKER_IN_API'),
+  bool('MASK_PROTECTED_ATTRIBUTES'), // read through an injected env object (ai/privacy/maskAttributes.js), which the process.env scan cannot see
   bool('SERVE_FRONTEND_FROM_API'),
   str('FRONTEND_DIST_DIR'),
   str('MATCH_CALIBRATION_FILE'),

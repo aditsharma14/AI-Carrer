@@ -67,6 +67,15 @@ docker compose up --build
 
 Starts MongoDB, Redis, the API (`http://localhost:4000`), the queue worker and the web app (`http://localhost:8080`). The API and worker are one image run with different commands. Health endpoints: `/health` (liveness, touches nothing) and `/ready` (readiness: MongoDB and Redis reachable, returns 503 while shutting down). Both processes finish in-flight work on `SIGTERM` before exiting. To reach Ollama running on your host, set `OLLAMA_BASE_URL=http://host.docker.internal:11434`.
 
+### One command: stack, demo data, checks
+
+```bash
+npm run dev:stack      # docker compose --profile seed up --build: the whole stack plus synthetic demo accounts and jobs
+npm run verify         # lint, strict types, backend and frontend tests, build and bundle budget; one PASS/FAIL line per stage
+```
+
+Demo sign-ins (local only): `recruiter@demo.example` / `Demo-Recruiter-2026!`, `seeker@demo.example` / `Demo-Seeker-2026!`. `npm run verify:quick` skips the slow stages. The commands in this section and in Getting Started are checked against the repository by `backend/test/docsAsTests.test.js`.
+
 ### Frontend
 
 ```bash

@@ -4,7 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "verify": "node ops/dev/verify.js",
+    "verify:quick": "node ops/dev/verify.js --quick",
+    "dev:stack": "docker compose --profile seed up --build",
+    "seed": "node backend/scripts/seed-dev.js"
   },
   "keywords": [],
   "author": "",

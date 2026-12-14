@@ -111,6 +111,18 @@ services:
     depends_on:
       - api
 
+  # Demo data (synthetic) through the real API: `docker compose --profile seed up --build` (npm run dev:stack). Runs once and exits.
+  seed:
+    build: ./backend
+    profiles: [seed]
+    # the release image has no scripts/; the one seed script is mounted read-only
+    volumes: ["./backend/scripts/seed-dev.js:/app/seed-dev.js:ro"]
+    command: ["node", "seed-dev.js", "--api", "http://api:4000"]
+    restart: "no"
+    depends_on:
+      api:
+        condition: service_healthy
+
 volumes:
   mongo-data:
   redis-data:
