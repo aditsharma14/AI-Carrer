@@ -34,11 +34,11 @@
 | S8 | done: SIMULATED postmortem documents the initial threshold finding, 49002603679/49074494827's repeated Mongo stall, the harness rate-limit finding and its diagnosis, and the unresolved Mongo source; records measured recovery/jobs/fallback, distinguishes observed from planned sample changes, and preserves the red gate | [GAMEDAY_POSTMORTEM.md](GAMEDAY_POSTMORTEM.md) | - |
 | S9 | done: four RFCs record the accepted per-key budget (96/88 planned), 40-read outside-fault sampling, recovery-window policy, unchanged Mongo p95 gate and unresolved cause, and simulated evidence contract | [RFC 001](rfcs/001-simulated-load-budget.md), [RFC 002](rfcs/002-fault-recovery-measurement.md), [RFC 003](rfcs/003-mongo-slow-p95-investigation.md), [RFC 004](rfcs/004-simulated-game-day-evidence.md) | - |
 | S10 | done: CI debt-ratchet step ran and passed on 06625bb (40 active entries, no new IDs); CI 49088324963 green on all 8 jobs, PASS-1/2/3 each 33 files / 596 tests | 06625bb | [49088324963](https://github.com/aditsharma14/AI-Carrer/actions/runs/49088324963) |
-| 14 | todo | - | - |
-| R1 | todo | - | - |
-| R2 | todo | - | - |
-| R3 | todo | - | - |
-| R4 | todo | - | - |
+| 14 | done: tenant + requestId on every log line, email/PII masking in logs, 8 alert rules as code (ops/alerts, generated YAML drift-tested), docs/SLOS.md (5 proposed SLOs, targets not measured), runbook section per alert with a link test and a test that every alert metric is exported | 4fd20e8 | [49226185138](https://github.com/aditsharma14/AI-Carrer/actions/runs/49226185138) |
+| R1 | done: config/envSchema.js declares all env vars (a test scans src/ for undeclared ones), types/ranges/enums everywhere, production-required vars, placeholder and short-secret rejection, boot-refusal test; MONGODB_URI shape enforced in production only (scripts use placeholders) | ecdfb87, 1caecb0 | [49226185138](https://github.com/aditsharma14/AI-Carrer/actions/runs/49226185138) |
+| R2 | done: real-process tests (CI, Linux): SIGTERM mid-request (/ready 503, in-flight and in-drain requests finish, exit 0), SIGTERM mid-job (finishes once, not rerun), SIGKILL mid-job (requeued, completion recorded once, started twice = at-least-once); AI service SIGTERM mid-request finished 200 in 3960 ms, exit 0 (SIMULATED, CI runner). Not run locally (no Redis, Windows) | df425dd, 1caecb0 | [49226185138](https://github.com/aditsharma14/AI-Carrer/actions/runs/49226185138) |
+| R3 | BLOCKED (reverted e9f9f11): queue check + AI service as degraded was built with a test per dependency, but it broke test/integration/harness.test.js in two passes (the first red hid the second: with the AI service configured /ready lists an extra ai-service check). Fix is known (that test must expect queue, and ai-service per pass with degraded when down) and was not pushed because the rule allows one fix-forward. needs-owner: re-attempt R3? | 0bfcc11 (reverted) | [49224222659](https://github.com/aditsharma14/AI-Carrer/actions/runs/49224222659) red; revert green [49226185138](https://github.com/aditsharma14/AI-Carrer/actions/runs/49226185138) |; R3 re-attempt decision (reverted after two reds); backup schedule and real RPO/RTO (R4); AI service/alert thresholds need real traffic
+| R4 | done: scripts/backup.js, restore.js (empty target only, checksum + count + index verification), restore-smoke.js (29 checks through app repositories incl. schema index diff), CI step; CI restored 25 collections / 16 synthetic documents, integrity ok, 29 smoke checks passed (SIMULATED, CI runner); RPO/RTO are targets, not measured; docs/BACKUP_RESTORE.md | fcb218c | [49226185138](https://github.com/aditsharma14/AI-Carrer/actions/runs/49226185138) |
 | R5 | todo | - | - |
 | R6 | todo | - | - |
 | R7 | todo | - | - |
@@ -68,7 +68,7 @@
 
 needs-owner: real-model keys (Groq/HF) for any real-model number; retention limits for AuditLog and Notification (docs/DATA_LIFECYCLE.md); real traffic to replace the placeholder org quota defaults (60/min, 8 in flight); global fairness across API instances.
 
-next: 14 (first todo). Definitions in the Task definitions section below.
+next: checkpoint R4 reached. After 'continue': R5 (R3 is blocked, needs-owner).
 
 ## Task definitions
 
