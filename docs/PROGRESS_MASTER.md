@@ -43,15 +43,15 @@
 | R6 | done, release workflow NOT run (needs a tag): release.yml now verifies (green CI on the same commit, compose boot, migration round trip) before publishing, then writes a changelog release; ops/release/changelog.js and rollback.js tested on a throwaway git repo; CI proves every migration's down + up restores the exact state on seed data (SIMULATED) | 0cd6172 | [49261003360](https://github.com/aditsharma14/AI-Carrer/actions/runs/49261003360) |
 | R7 | done: request audit floor for every mutating route (route-coverage test; sign-up had no event, now auth.signup), per-tenant request, AI token and cost metrics with 50-tenant label cap (worker work is `none`), optional Sentry-compatible hook off by default (stubbed fetch only) | 3738b0e | [49264799024](https://github.com/aditsharma14/AI-Carrer/actions/runs/49264799024) |
 | R8 | done: staging.yml (manual): stack built from the release Dockerfiles, E2E 2 passed, 60 s load 450 requests, availability 100%, non-AI p95 15.7 ms, 36/36 jobs terminal, SLO asserts passed. CI runner, not production; numbers in docs/PERFORMANCE.md | c70447e | [49268549752](https://github.com/aditsharma14/AI-Carrer/actions/runs/49268549752) (staging) |
-| 15 | todo | - | - |
-| 16 | todo | - | - |
-| 17 | todo | - | - |
-| 18 | todo | - | - |
-| 19 | todo | - | - |
-| 20 | todo | - | - |
-| 21 | todo | - | - |
-| 22 | todo | - | - |
-| 23 | todo | - | - |
+| 15 | done: OpenAPI 3.1 generated from the route table and zod schemas, served at /api/v1/openapi.json, committed copy drift-tested, every frontend call matched to an operation (8 tests); also task 0 (worker AI cost carries the tenant, 3 tests, 756b4f4) | 9566186 | [49274275111](https://github.com/aditsharma14/AI-Carrer/actions/runs/49274275111) PASS-1/2/3 34 files each |
+| 16 | partial: strict tsc --checkJs ratchet (npm run typecheck, CI backend job): 119 files in the program, 39 clean (32.8%), 1366 errors baseline; JSDoc typedefs from ai/contracts NOT done | 2984119 | [49277533824](https://github.com/aditsharma14/AI-Carrer/actions/runs/49277533824) |
+| 17 | done: error states + retry on every fetching screen, list pages now report loading/error (real defect), axe zero serious/critical on 23 screens, offline tests, bundle budget (entry 125.2 / 135 kB gzip), frontend coverage floors 32/30/23/34 -> 55/52/40/58 (measured 57.5/54.3/42.4/61.3) | 597cd1b | [49277533824](https://github.com/aditsharma14/AI-Carrer/actions/runs/49277533824) |
+| 18 | partial, pushed 8a25e9d, CI pending: STRIDE docs/THREAT_MODEL.md mapped to tests (checked), secret-scan gate, npm audit high/critical ratchet, regression table for closed findings; gitleaks and pip-audit are in security.yml (scheduled/manual, never run: the local gitleaks download was refused) | 8a25e9d | pending |
+| 19 | done locally, pushed with 8a25e9d, CI pending: npm run dev:stack (compose seed profile, synthetic accounts and jobs via the API), npm run verify (6 stages, PASS/FAIL each, --quick), env/README drift tests (found MASK_PROTECTED_ATTRIBUTES undeclared). README quick start is CHECKED against the repo by a test, not executed in CI | b6812b4 | pending |
+| 20 | local commits 370cb23, ffc4c8b: errorCodes.json catalog + one-funnel test + no-raw-stack test + frontend message mapping test (org quota answers now carry requestId); code-health ratchets (circular 1, unused 0, complex>20: 13, duplicate 0) as in-repo scripts because madge/knip/jscpd conflict with TypeScript 7 | 370cb23, ffc4c8b | not pushed |
+| 21 | local 3209b1d: docs/FAILURE_MODES.md 7 dependencies x down/slow/wrong, every cell a test or a gap (OBS-F1..F3 in the debt register), checked by a test | 3209b1d | not pushed |
+| 22 | local: CSV + REST connectors, mapping, validation report, dry run (10 tests); library only, no route | see git log | not pushed |
+| 23 | partial, local e54c6b6: boundary, orgId-first, no-DB-driver-in-AI-image, capability fallback+parity table, route-coverage matrix (59 of 63 routes named by a test); flake detector and per-suite time budgets NOT done | e54c6b6 | not pushed |
 | T1 | dropped: not SDE-3 scope | - | - |
 | T2 | dropped: not SDE-3 scope | - | - |
 | T3 | dropped: not SDE-3 scope | - | - |
@@ -68,7 +68,7 @@
 
 needs-owner: real-model keys (Groq/HF) for any real-model number; retention limits for AuditLog and Notification (docs/DATA_LIFECYCLE.md); real traffic to replace the placeholder org quota defaults (60/min, 8 in flight); global fairness across API instances; backup schedule and real RPO/RTO (R4); an external /ready probe for ApiNotReady (14); first real release tag to prove release.yml (R6); regenerating backend/package-lock.json to add the 125 missing hashes (R5); a real Sentry project, and carrying the tenant into queue workers so worker AI cost is not `none` (R7).
 
-next: checkpoint R8 reached. After 'continue': 15.
+next: unattended run in progress; see the rows above. First todo: D1.
 
 ## Unattended run (4 h window)
 Start: Mon Dec 14 16:34:33 IST 2026 (11:04 UTC). Stop starting new tasks 19:54 IST (14:24 UTC). Hard stop 20:34 IST (15:04 UTC). Order: 0 (worker cost attribution), 15, 17, 16, 19, 18, 20, 21, 23, 22, D1..E3.
