@@ -3,7 +3,7 @@
 First window: 11:04 to about 15:04 UTC (14 Dec 2026). Second window (the continuation brief): about 17:42 to about 20:30 UTC. Times are read from the runner and approximate.
 
 ## Final state of main
-- Last commit with CI verified green: FINALSHA, CI run FINALRUN (all 8 jobs). PASS-1/2/3: FINALPASS.
+- Last commit with CI verified green: 13f6340, CI run 49377888880 (all 8 jobs). PASS-1/2/3: 35 files / 603 tests each.
 - No red commit is left on main. Red runs during the work, all resolved: 5154b3e (D5 and D6 together: typecheck ratchet, missing error funnel in a test, then complexity ratchet and a speed gate set before it had run in CI), reverted and re-applied correctly; 99d0501 (D5 gate failed at 1.11x on the runner), reverted by fe93fcd; one E2E install-step hang on e4f7215 (cancelled in `playwright install`, passed on re-run of that job).
 
 ## Tasks
