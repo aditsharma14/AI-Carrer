@@ -67,7 +67,7 @@ function bulkOpHasOrgId(op) {
   return { type, ok: false }; // an op type we do not know is not assumed safe
 }
 
-module.exports = function tenantScopePlugin(/** @type {{ pre: (arg0: string, arg1: { (): void; (ops: any): void; (docs: any): void; (): void; }) => void; }} */ schema) {
+module.exports = function tenantScopePlugin(/** @type {import('mongoose').Schema} */ schema) {
   for (const method of SCOPED_QUERY_METHODS) {
     schema.pre(method, function () {
       const filter = this.getFilter();

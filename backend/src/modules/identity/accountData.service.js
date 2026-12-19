@@ -23,6 +23,7 @@ require('../jobs/job.model');
 require('../learning/learningRec.model');
 require('../matching/matchResult.model');
 require('../notifications/notification.model');
+require('../feedback/feedback.model');
 require('../resumes/resume.model');
 require('../resumes/resumeVersion.model');
 require('../resumes/uploadedFile.model');
@@ -115,6 +116,7 @@ async function exportAccount(userId, password) {
     learningRecommendations: await list('LearningRec', { userId }),
     mockInterviews: await list('MockInterviewSession', { userId }),
     notifications: (await list('Notification', { userId })).map((n) => ({ type: n.type, message: n.message, readAt: n.readAt, createdAt: n.createdAt })),
+    feedback: (/** @type {any[]} */ (await list('Feedback', { userId }))).map((f) => ({ message: f.message, rating: f.rating ?? null, page: f.page ?? null, createdAt: f.createdAt })),
     agentRuns: (await list('AgentRun', { userId })).map((r) => ({ id: String(r._id), agent: r.agent, status: r.status, input: r.input, replyPreview: r.replyPreview, startedAt: r.startedAt })),
     jobsCreated: (await list('Job', { createdBy: userId })).map((j) => ({ id: String(j._id), title: j.title, status: j.status, createdAt: j.createdAt })),
     interviewSetsCreated: (await list('InterviewSet', { createdBy: userId })).map((s) => ({ id: String(s._id), targetRole: s.targetRole, type: s.type, questions: s.questions, createdAt: s.createdAt })),

@@ -4,6 +4,10 @@
 module.exports = {
   'POST /auth/signup': 'Create an account with its own organization and start a session.',
   'POST /auth/login': 'Sign in; sets the refresh cookie and returns an access token.',
+  'POST /feedback': 'Leave a note (message, optional 1 to 5 rating and page) from the in-app feedback widget.',
+  'GET /feedback': 'The notes people left in this organization (organization administrators only).',
+  'GET /demo/accounts': 'The one-click demo sign-ins (label, role, description). 404 unless DEMO_MODE=true.',
+  'POST /demo/login': 'Sign in as a seeded demo account by key, with no password; sets the refresh cookie. 404 unless DEMO_MODE=true.',
   'POST /auth/refresh': 'Rotate the refresh token (cookie) and return a new access token.',
   'POST /auth/logout': 'End the current session.',
   'POST /auth/logout-all': 'End every session of the signed-in user.',

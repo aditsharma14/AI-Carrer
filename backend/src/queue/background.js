@@ -14,10 +14,12 @@ function startBackgroundWorkers({ starters } = {}) {
     analytics: () => require('./workers/analyticsWorker').startAnalyticsWorker(),
     sweeper: () => require('./sweeper').startSweeper(),
     outbox: () => require('../modules/outbox/outbox.relay').startOutboxRelay(require('../modules/outbox/outbox.handlers')),
+    demo: () => require('../modules/demo/demoScheduler').startDemoScheduler(), // does nothing unless DEMO_MODE=true
   };
   const workers = [...s.ai(), ...s.notification(), s.analytics()];
   const sweeper = s.sweeper();
   const outbox = s.outbox ? s.outbox() : null;
+  const demo = s.demo ? s.demo() : null;
   let stopped = false;
   return {
     workers,
@@ -31,6 +33,7 @@ function startBackgroundWorkers({ starters } = {}) {
       stopped = true;
       sweeper.stop();
       outbox?.stop();
+      demo?.stop();
       const results = await Promise.allSettled(workers.map((w) => w.close()));
       const failed = results.filter((r) => r.status === 'rejected');
       if (failed.length) logger.error('some workers did not close cleanly', { count: failed.length });

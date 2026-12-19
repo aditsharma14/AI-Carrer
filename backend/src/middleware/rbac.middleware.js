@@ -59,7 +59,7 @@ function roleHasCapability(role, capability) {
  * @param {any} capability
  */
 function requirePermission(capability) {
-  const middleware = function (/** @type {{ tenant: { role: any; }; }} */ req, /** @type {any} */ res, /** @type {import('express').NextFunction} */ next) {
+  const middleware = function (/** @type {any} */ req, /** @type {any} */ res, /** @type {import('express').NextFunction} */ next) {
     const role = req.tenant && req.tenant.role;
     const granted = PERMISSIONS[role] || [];
     const allowed = granted.some((/** @type {any} */ g) => capabilityMatches(g, capability));
@@ -76,7 +76,7 @@ function requirePermission(capability) {
  * @param {any[]} roles
  */
 function requireRole(...roles) {
-  const middleware = function (/** @type {{ tenant: { role: any; }; }} */ req, /** @type {any} */ res, /** @type {import('express').NextFunction} */ next) {
+  const middleware = function (/** @type {any} */ req, /** @type {any} */ res, /** @type {import('express').NextFunction} */ next) {
     if (!req.tenant || !roles.includes(req.tenant.role)) {
       return next(ApiError.forbidden(`Requires one of roles: ${roles.join(', ')}`));
     }

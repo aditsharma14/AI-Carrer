@@ -29,6 +29,7 @@ module.exports = {
   LearningRec: { ttl: null, ends: 'deleted with the account' },
   MatchResult: { ttl: null, ends: 'deleted with the candidate\'s account' },
   Notification: { ttl: null, ends: 'deleted with the account; NO age limit is set, so old notifications accumulate (open question for the owner)' },
+  Feedback: { ttl: null, ends: 'deleted with the account (and with an organization that is erased); the text is also written to the application log without a name or address' },
   Outbox: { ttl: 7 * DAY, ends: 'a delivered row expires 7 days after it was sent; a pending or dead row is kept until handled' },
   Resume: { ttl: null, ends: 'deleted with the account' },
   ResumeVersion: { ttl: null, ends: 'removed with its resume' },

@@ -165,6 +165,8 @@ async function removeMember(req, res) {
 }
 
 module.exports = {
+  setRefreshCookie, // the demo sign-in (modules/demo) sets the same cookie
+  contextOf,
   signup,
   login,
   refresh,

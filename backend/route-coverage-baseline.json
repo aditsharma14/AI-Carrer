@@ -1,5 +1,5 @@
 {
- "routes": 63,
+ "routes": 67,
  "uncovered": 4,
  "uncoveredRoutes": [
   "POST /coaching/sessions/:sessionId/messages/stream",

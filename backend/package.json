@@ -35,6 +35,8 @@
     "test:integration:local": "node scripts/integration-local.js",
     "test:integration:redis-down": "vitest run --config vitest.integration.redisdown.config.mjs",
     "migrate": "node scripts/migrate.js",
+    "demo:seed": "node scripts/demo-reset.js",
+    "demo:reset": "node scripts/demo-reset.js --reset",
     "bench": "node scripts/bench.js",
     "capacity": "node scripts/capacity-model.js",
     "cost": "node scripts/cost-model.js",

@@ -9,6 +9,7 @@ const { productionSecretProblems } = require('./secrets');
 
 const PLACEHOLDER = /change-?me|dev-?only|placeholder|example|your[-_]|todo|replace-?me|insecure|not-?a-?secret|^(secret|password|test|xxx+|\*+)$/i;
 const MIN_OTHER_SECRET_LENGTH = 16;
+const MIN_DEMO_PASSWORD_LENGTH = 12;
 
 const int = (/** @type {string} */ name, min = 0, extra = {}) => ({ name, kind: 'int', min, ...extra });
 const bool = (/** @type {string} */ name, extra = {}) => ({ name, kind: 'bool', ...extra });
@@ -110,6 +111,11 @@ const VARS = [
   int('AGENT_MAX_TOOL_ERRORS', 1),
   int('AGENT_TOOL_TIMEOUT_MS', 1),
   int('AGENT_TOOL_RETRIES', 0),
+
+  // Public demo (modules/demo): seeded accounts, refused destructive actions, one-click sign-in. Off unless asked for.
+  bool('DEMO_MODE'),
+  secret('DEMO_PASSWORD'),
+  int('DEMO_RESET_HOUR_UTC', 0, { max: 23 }),
 ];
 
 const isSet = (/** @type {string | undefined} */ value) => value !== undefined && value !== '';
@@ -146,7 +152,7 @@ function checkValue(spec, value, problems) {
 // Returns every problem found (an empty list means the configuration is acceptable).
 function validateEnv(source = process.env) {
   /**
-   * @type {Iterable<string> | null | undefined}
+   * @type {string[]}
    */
   const problems = [];
   const production = (source.NODE_ENV || 'development') === 'production';
@@ -180,6 +186,12 @@ function validateEnv(source = process.env) {
   }
   if (get('AI_SERVICE_URL') && get('AI_SERVICE_AGENT') === 'true' && !get('AI_SERVICE_SECRET') && !get('AGENT_TOOL_TOKEN_SECRET') && production) {
     problems.push('AGENT_TOOL_TOKEN_SECRET or AI_SERVICE_SECRET is required for agent run tokens');
+  }
+  // A demo signs people in without a password prompt and seeds accounts, so it must not start without its own strong password.
+  if (get('DEMO_MODE') === 'true') {
+    const password = get('DEMO_PASSWORD');
+    if (!password) problems.push('DEMO_PASSWORD is required when DEMO_MODE=true');
+    else if (password.length < MIN_DEMO_PASSWORD_LENGTH) problems.push(`DEMO_PASSWORD must be at least ${MIN_DEMO_PASSWORD_LENGTH} characters`);
   }
   return [...new Set(problems)];
 }

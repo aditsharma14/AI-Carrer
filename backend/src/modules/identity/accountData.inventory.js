@@ -12,6 +12,7 @@ const OWNED = [
   ['LearningRec', 'userId'],
   ['MockInterviewSession', 'userId'],
   ['Notification', 'userId'],
+  ['Feedback', 'userId'],
   ['AgentRun', 'userId'],
   ['Application', 'candidateUserId'], // their applications, held by the employer's organization
   ['MatchResult', 'candidateUserId'],

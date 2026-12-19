@@ -7,6 +7,7 @@
  "NOT_FOUND": { "status": 404, "retryable": false },
  "CONFLICT": { "status": 409, "retryable": false },
  "LAST_ADMIN": { "status": 409, "retryable": false },
+ "DEMO_MODE": { "status": 403, "retryable": false },
  "PAYLOAD_TOO_LARGE": { "status": 413, "retryable": false },
  "IDEMPOTENCY_KEY_REUSED": { "status": 422, "retryable": false },
  "RATE_LIMITED": { "status": 429, "retryable": true },

@@ -27,6 +27,7 @@ function mutatingRoutes() {
 const PUBLIC_ROUTES = {
   'POST /auth/signup': { action: 'auth.signup' },
   'POST /auth/login': { action: 'auth.login' },
+  'POST /demo/login': { action: 'demo.login' },
   'POST /auth/forgot-password': { action: 'auth.password_reset_requested' },
   'POST /auth/reset-password': { action: 'auth.password_reset' },
   'POST /auth/verify-email': { action: 'auth.email_verified' },

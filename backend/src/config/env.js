@@ -166,6 +166,8 @@ module.exports = {
   },
   // The Python AI service (docs/adr/0013). Node stays the product API; a capability moves to the service only
   // when its flag is on, and always keeps its JavaScript path as the fallback while the service is down or slow.
+  // Public demo (modules/demo). The password is read once here and never logged; the accounts it protects are seeded, synthetic ones.
+  demo: { enabled: process.env.DEMO_MODE === 'true', password: process.env.DEMO_PASSWORD || '', resetHourUtc: Number(process.env.DEMO_RESET_HOUR_UTC || 3) },
   // Optional error reporting to a Sentry-compatible endpoint (lib/errorReporter.js). Empty (the default) sends nothing anywhere.
   errorReporting: { dsn: process.env.SENTRY_DSN || '', environment: process.env.SENTRY_ENVIRONMENT || process.env.NODE_ENV || 'development' },
   aiService: {

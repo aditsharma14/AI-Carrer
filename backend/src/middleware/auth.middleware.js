@@ -8,7 +8,7 @@ const sessionCache = require('../modules/identity/sessionCache');
 // should this request see" is a separate concern (tenant.middleware.js),
 // because one user can belong to more than one organization.
 /**
- * @param {{ headers: { authorization: string; }; user: { id: any; sessionId: any; }; }} req
+ * @param {any} req
  * @param {any} res
  * @param {import('express').NextFunction} next
  */
