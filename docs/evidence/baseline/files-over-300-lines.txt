@@ -1,0 +1,8 @@
+    518 ai_service/src/ai_service/lab/render.py
+    417 ai_service/src/ai_service/capabilities/masking.py
+    385 backend/src/ai/client/aiClient.js
+    359 ai_service/src/ai_service/lab/traces.py
+    354 backend/src/ai/privacy/maskAttributes.js
+    349 backend/src/lib/metrics.js
+    324 ai_service/src/ai_service/capabilities/agent/loop.py
+    308 ai_service/src/ai_service/service/models.py

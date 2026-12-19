@@ -1,0 +1,25 @@
+== frontend-test-coverage: npm run test:coverage
+
+> frontend@0.0.0 test:coverage
+> vitest run --coverage
+
+
+ RUN  v4.1.12 C:/MyCode/AI-Carrer/frontend
+      Coverage enabled with v8
+
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+
+ Test Files  26 passed (26)
+      Tests  217 passed | 12 skipped (229)
+   Start at  23:54:30
+   Duration  24.71s (transform 6.65s, setup 13.60s, import 60.16s, tests 40.74s, environment 127.63s)
+
+ % Coverage report from v8
+
+=============================== Coverage summary ===============================
+Statements   : 59.92% ( 788/1315 )
+Branches     : 59.59% ( 553/928 )
+Functions    : 44.77% ( 270/603 )
+Lines        : 63.68% ( 733/1151 )
+================================================================================
+exit=0

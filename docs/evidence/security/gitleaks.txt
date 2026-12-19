@@ -1,0 +1,21 @@
+Unable to find image 'ghcr.io/gitleaks/gitleaks:v8.21.2' locally
+v8.21.2: Pulling from gitleaks/gitleaks
+43aa3c0c54b2: Pulling fs layer
+3e97f466b634: Pulling fs layer
+94c7366c1c30: Pulling fs layer
+4874c05f69ad: Pulling fs layer
+43aa3c0c54b2: Download complete
+4874c05f69ad: Download complete
+94c7366c1c30: Download complete
+94c7366c1c30: Pull complete
+03242aded468: Download complete
+3e97f466b634: Download complete
+3e97f466b634: Pull complete
+4874c05f69ad: Pull complete
+43aa3c0c54b2: Pull complete
+Digest: sha256:0e99e8821643ea5b235718642b93bb32486af9c8162c8b8731f7cbdc951a7f46
+Status: Downloaded newer image for ghcr.io/gitleaks/gitleaks:v8.21.2
+[90m6:27PM[0m [32mINF[0m 456 commits scanned.
+[90m6:27PM[0m [32mINF[0m scan completed in 13.5s
+[90m6:27PM[0m [31mWRN[0m leaks found: 17
+exit=1

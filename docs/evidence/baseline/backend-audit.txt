@@ -1,0 +1,28 @@
+== backend-audit: npm audit --omit=dev
+# npm audit report
+
+mongodb  >=6.7.0 <7.9.0
+Severity: moderate
+MongoDB Node.js Driver: OIDC ENVIRONMENT confusion bypasses ALLOWED_HOSTS and leaks human-callback bearer tokens - https://github.com/advisories/GHSA-c5cf-gf4q-92vj
+fix available via `npm audit fix --force`
+Will install mongoose@9.13.6, which is outside the stated dependency range
+node_modules/mongodb
+  mongoose  0.0.3 - 0.0.6 || 8.5.0 - 9.12.3
+  Depends on vulnerable versions of mongodb
+  node_modules/mongoose
+
+semver  7.0.0 - 7.8.5
+Severity: moderate
+node-semver has Regular Expression Denial of Service (ReDoS) in range parsing - https://github.com/advisories/GHSA-rfgr-cjwv-66j6
+fix available via `npm audit fix --force`
+Will install bullmq@6.9.0, which is a breaking change
+node_modules/semver
+  bullmq  5.66.1 - 6.7.0
+  Depends on vulnerable versions of semver
+  node_modules/bullmq
+
+4 moderate severity vulnerabilities
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+exit=1

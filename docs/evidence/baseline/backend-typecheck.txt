@@ -1,0 +1,8 @@
+== backend-typecheck: npm run typecheck
+
+> backend@1.0.0 typecheck
+> node scripts/typecheck-ratchet.js
+
+typecheck (strict, checkJs): 121 files in the program, 57 clean (47.1%), 1296 errors in 64 files
+typecheck ratchet holds
+exit=0

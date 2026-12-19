@@ -133,7 +133,8 @@ describe('env schema: coverage and boot', () => {
 
   it('the process refuses to boot with a clear message and a non-zero exit', () => {
     const env = { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, NODE_ENV: 'production', MONGODB_URI: 'mongodb://localhost:1/x', JWT_ACCESS_SECRET: GOOD_PROD.JWT_ACCESS_SECRET, JWT_REFRESH_SECRET: GOOD_PROD.JWT_REFRESH_SECRET, METRICS_TOKEN: 'changeme' };
-    const run = spawnSync(process.execPath, ['src/server.js'], { cwd: path.resolve(__dirname, '..'), env, encoding: 'utf8', timeout: 20000 });
+    // cwd is a scratch dir so dotenv cannot pick up a developer's backend/.env (the test must not depend on the machine)
+    const run = spawnSync(process.execPath, [path.resolve(__dirname, '../src/server.js')], { cwd: require('os').tmpdir(), env, encoding: 'utf8', timeout: 20000 });
     expect(run.status).not.toBe(0);
     expect(run.stderr).toMatch(/Invalid configuration, refusing to start/);
     expect(run.stderr).toMatch(/CLIENT_ORIGIN is required in production/);

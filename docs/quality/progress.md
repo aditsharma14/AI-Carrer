@@ -1,0 +1,50 @@
+# Progress (tick each box with its commit subject)
+
+## Step 0
+- [x] plan.md, progress.md, OWNER-TASKS.md written
+- [x] before.md with baseline outputs under docs/evidence/baseline/ (docs: quality plan, progress, owner tasks and the measured baseline)
+- [x] boot-refusal test made hermetic (test: boot-refusal test no longer reads a developer .env)
+
+## Phase 1: security and hygiene
+- [x] gitleaks full history run, output saved (security: gitleaks run over full history; 17 synthetic fixtures fingerprinted, 0 leaks after)
+- [ ] pip-audit: requirements.txt done (no known vulnerabilities); other requirements files still to run
+- [x] npm audit (backend, frontend, e2e, root) run, output saved; high/critical fixed in root and frontend by upgrade; backend has 10 moderate (mongodb/mongoose, bullmq/semver, qs, minimatch) that need a breaking major, recorded not ignored
+- [ ] Trivy on every image run, HIGH/CRITICAL fixed by upgrade
+- [ ] Security workflow green on main (real run, run id recorded)
+
+## Phase 2: deploy-ready and live demo
+- [ ] prod compose overlay + Caddy + arm64 CI build
+- [ ] backup + restore drill run locally
+- [ ] DEMO_MODE (seed, guards, nightly reset, login buttons)
+- [ ] privacy/terms, analytics (off), feedback widget, export/delete, waitlist flag
+- [ ] OWNER-TASKS for Phase 2
+
+## Phase 3: AI quality
+- [ ] injection detection improved, second fresh held-out set, OBS-A8/A9/A10
+- [ ] evals stub / ollama / groq, CI stub gate, weekly real-model workflow
+- [ ] latency + cost measured, caching measured
+
+## Phase 4: backend types and structure
+- [ ] strict checkJs over backend/src to 0 errors
+- [ ] no file over 300 lines + CI size check
+- [ ] mutation floors 90+ on security-relevant files
+
+## Phase 5: frontend (5a-5k)
+- [ ] 5a TypeScript strict + generated API types
+- [ ] 5b tokens + light/dark + kit
+- [ ] 5c workshop
+- [ ] 5d UX states, palette, shortcuts, reduced motion
+- [ ] 5e responsive checks
+- [ ] 5f axe + keyboard journeys
+- [ ] 5g visual regression
+- [ ] 5h performance + Lighthouse gates
+- [ ] 5i coverage 90/85, MSW, e2e journeys
+- [ ] 5j public pages
+- [ ] 5k FRONTEND.md + ADRs
+
+## Phase 6-10
+- [ ] 6 gates (coverage, property, fuzz, mutation in CI)
+- [ ] 7 operations (alerts, drills, email via Mailpit)
+- [ ] 8 docs and story
+- [ ] 9 audit prompt written, owner runs audit rounds
+- [ ] 10 final report

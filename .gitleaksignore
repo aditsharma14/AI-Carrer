@@ -1,0 +1,19 @@
+# Synthetic test fixtures that trip generic-api-key (values read by hand 2026-12-19; scan: docs/evidence/security/gitleaks.txt).
+# One fingerprint per finding (commit:file:rule:line), so a real key anywhere else still fails the scan.
+ecdfb87f8e6c6e4c0c48a9eff3e007b33427aea0:backend/test/envSchema.test.js:generic-api-key:15
+ecdfb87f8e6c6e4c0c48a9eff3e007b33427aea0:backend/test/envSchema.test.js:generic-api-key:16
+ecdfb87f8e6c6e4c0c48a9eff3e007b33427aea0:backend/test/envSchema.test.js:generic-api-key:69
+40eaeb53dcb587ad435292a1ef3378325952181b:backend/test/idempotencyOutboxFlight.test.js:generic-api-key:30
+40eaeb53dcb587ad435292a1ef3378325952181b:backend/test/idempotencyOutboxFlight.test.js:generic-api-key:99
+40eaeb53dcb587ad435292a1ef3378325952181b:backend/test/idempotencyOutboxFlight.test.js:generic-api-key:100
+70b1edb1c8ee3e0653bcd0b2ac3c02d6b3d2d1ce:backend/test/chaos.test.js:generic-api-key:42
+e97409e5c12b636e98db29e05934757a49f32708:backend/scripts/record-agent-goldens.js:generic-api-key:84
+e97409e5c12b636e98db29e05934757a49f32708:ai_service/tests/goldens/agent_loop.golden.json:generic-api-key:6939
+e97409e5c12b636e98db29e05934757a49f32708:ai_service/tests/goldens/agent_loop.golden.json:generic-api-key:6953
+e97409e5c12b636e98db29e05934757a49f32708:backend/test/agentRuntime.test.js:generic-api-key:297
+dd5a417578699935ca53453940c99031bcbce516:ai_service/tests/goldens/agent_loop.golden.json:generic-api-key:6939
+dd5a417578699935ca53453940c99031bcbce516:ai_service/tests/goldens/agent_loop.golden.json:generic-api-key:6953
+f94c16e90a9dca8fa830bd833cd81ccd4b588fd1:backend/scripts/record-agent-goldens.js:generic-api-key:71
+f94c16e90a9dca8fa830bd833cd81ccd4b588fd1:ai_service/tests/goldens/agent_loop.golden.json:generic-api-key:2992
+f94c16e90a9dca8fa830bd833cd81ccd4b588fd1:ai_service/tests/goldens/agent_loop.golden.json:generic-api-key:3006
+9060e2944db4c0b5db0852209929b379c75940a4:backend/test/agentRuntime.test.js:generic-api-key:297

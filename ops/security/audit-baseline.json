@@ -9,9 +9,9 @@
  },
  "frontend": {
   "info": 0,
-  "low": 1,
+  "low": 0,
   "moderate": 0,
   "high": 0,
-  "critical": 1
+  "critical": 0
  }
 }

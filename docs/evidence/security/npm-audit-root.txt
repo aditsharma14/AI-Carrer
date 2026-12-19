@@ -1,0 +1,16 @@
+# npm audit report
+
+shell-quote  <=1.10.0
+Severity: critical
+shell-quote: Quadratic-complexity Denial of Service in `parse()` (CWE-407) - https://github.com/advisories/GHSA-395f-4hp3-45gv
+shell-quote: `quote()` command injection via a line terminator in a token after a `{ comment }` token - https://github.com/advisories/GHSA-pqg4-j6r4-53mv
+fix available via `npm audit fix`
+node_modules/shell-quote
+  concurrently  9.2.1 - 9.2.3 || 10.0.0 - 10.0.3
+  Depends on vulnerable versions of shell-quote
+  node_modules/concurrently
+
+2 vulnerabilities (1 high, 1 critical)
+
+To address all issues, run:
+  npm audit fix
