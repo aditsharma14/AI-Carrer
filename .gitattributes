@@ -1,2 +1,7 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# LF everywhere in the repository and in working trees, so prettier/eslint (endOfLine lf) agree on Windows checkouts too.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
+*.pdf binary
