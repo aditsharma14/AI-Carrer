@@ -5,7 +5,7 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {{ ownerUserId: any, mimetype: any, size: any, data: string | any[] }} param1
-   * @param {{ session: ClientSession }} param2
+   * @param {{ session: import('mongoose').ClientSession }} param2
    */
   async create(orgId, { ownerUserId, mimetype, size, data }, { session } = {}) {
     const [file] = await UploadedFile.create([{ orgId, ownerUserId, mimetype, size, data }], { session });

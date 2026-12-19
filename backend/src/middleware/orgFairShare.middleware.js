@@ -25,10 +25,10 @@ function orgFairShare({ perMinute = num(process.env.ORG_AI_PER_MIN, 60), maxInFl
     store: store || rateLimitTier.buildStore('orgAi'),
     skip: (/** @type {{ tenant: any; }} */ req) => !req.tenant, // not an organization request: the per-user tiers already apply
     // through the error funnel, so the body has the one error shape (code, message, details, requestId)
-    handler: (/** @type {any} */ req, /** @type {any} */ res, /** @type {(arg0: ApiError) => any} */ next) => next(new ApiError(429, 'ORG_QUOTA_EXCEEDED', 'Your organization has used its AI request budget for this minute.')),
+    handler: (/** @type {any} */ req, /** @type {any} */ res, /** @type {import('express').NextFunction} */ next) => next(new ApiError(429, 'ORG_QUOTA_EXCEEDED', 'Your organization has used its AI request budget for this minute.')),
   });
 
-  return function orgFairShareMiddleware(/** @type {{ tenant: { id: any; }; }} */ req, /** @type {{ headersSent: any; set: (arg0: string, arg1: string) => void; on: (arg0: string, arg1: { (): void; (): void; }) => void; }} */ res, /** @type {(arg0: ApiError | undefined) => any} */ next) {
+  return function orgFairShareMiddleware(/** @type {{ tenant: { id: any; }; }} */ req, /** @type {{ headersSent: any; set: (arg0: string, arg1: string) => void; on: (arg0: string, arg1: { (): void; (): void; }) => void; }} */ res, /** @type {import('express').NextFunction} */ next) {
     windowQuota(req, res, (/** @type {any} */ err) => {
       if (err) return next(err);
       if (res.headersSent) return undefined;

@@ -83,7 +83,7 @@ module.exports = {
   /**
    * @param {import("mongoose").Types.ObjectId} orgId
    * @param {any} jobId
-   * @param {{ session: ClientSession }} param2
+   * @param {{ session: import('mongoose').ClientSession }} param2
    */
   incrementApplicantCount(orgId, jobId, { session } = {}) {
     return Job.findOneAndUpdate({ _id: jobId, orgId }, { $inc: { applicantCount: 1 } }, { session });

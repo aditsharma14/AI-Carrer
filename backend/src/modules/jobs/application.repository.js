@@ -5,7 +5,7 @@ module.exports = {
   /**
    * @param {import("mongoose").Types.ObjectId} orgId
    * @param {{ jobId: ObjectId, candidateUserId: any, candidateOrgId: any, resumeId: any }} param1
-   * @param {{ session: ClientSession }} param2
+   * @param {{ session: import('mongoose').ClientSession }} param2
    */
   async create(orgId, { jobId, candidateUserId, candidateOrgId, resumeId }, { session } = {}) {
     const [application] = await Application.create(

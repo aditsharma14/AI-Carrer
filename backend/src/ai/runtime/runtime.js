@@ -48,8 +48,7 @@ function budgetFor(overrides = {}) {
 }
 
 /**
- * @param {{ id: any; usage: any; }} run
- * @param {{ status: any; reason: any; reply: any; degraded: boolean; pending?: { tool: any; description: any; args: any; }; }} extra
+ * @param {{ agent: any, input?: any, ctx: any, options?: any }} param0
  */
 async function runAgent({ agent, input, ctx, options = {} }) {
   const store = options.store || require('../../modules/agentRuns/agentRun.repository');

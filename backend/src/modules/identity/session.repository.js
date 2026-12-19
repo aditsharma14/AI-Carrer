@@ -7,7 +7,8 @@ module.exports = {
    * @param {{ userId?: import("mongoose").ObjectIdQueryTypeCasting | undefined; familyId?: string | RegExp | undefined; tokenHash?: string | RegExp | undefined; deviceLabel?: string | RegExp | undefined; lastUsedAt?: import("mongoose").DateQueryTypeCasting | undefined; expiresAt?: import("mongoose").DateQueryTypeCasting | undefined; revokedAt?: import("mongoose").DateQueryTypeCasting | null | undefined; createdAt?: import("mongoose").DateQueryTypeCasting | undefined; updatedAt?: import("mongoose").DateQueryTypeCasting | undefined; _id?: import("mongoose").ObjectIdQueryTypeCasting | undefined; }} data
    */
   /**
-   * @param {{ session: any }} param1
+   * @param {any} data
+   * @param {{ session?: any }} [options]
    */
   async create(data, { session } = {}) {
     const [created] = await Session.create([data], { session });
@@ -59,7 +60,7 @@ module.exports = {
 
   /**
    * @param {import("mongoose").Types.ObjectId} userId
-   * @param {{ session: ClientSession }} param1
+   * @param {{ session: import('mongoose').ClientSession }} param1
    */
   async revokeAllForUser(userId, { session } = {}) {
     const result = await Session.updateMany({ userId, revokedAt: null }, { $set: { revokedAt: new Date() } }, { session });

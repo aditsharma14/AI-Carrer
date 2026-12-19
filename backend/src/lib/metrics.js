@@ -28,7 +28,7 @@ const httpRequests = new client.Counter({
 /**
  * @param {{ method: any; route: { path: any; }; tenant: { id: any; }; }} req
  * @param {{ on: (arg0: string, arg1: () => void) => void; statusCode: number; }} res
- * @param {() => void} next
+ * @param {import('express').NextFunction} next
  */
 function httpMetrics(req, res, next) {
   const stop = httpDuration.startTimer();

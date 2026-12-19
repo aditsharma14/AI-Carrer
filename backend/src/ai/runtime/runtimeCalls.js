@@ -27,7 +27,8 @@ function foldResults(results) {
 }
 
 /**
- * @param {{ role: any; orgId: any; userId: any; }} ctx
+ * @param {{ id: any; usage: any; }} run
+ * @param {{ status: any; reason: any; reply: any; degraded: boolean; pending?: { tool: any; description: any; args: any; }; }} extra
  */
 function result(run, extra) {
   return { runId: run.id, usage: { ...run.usage }, ...extra };

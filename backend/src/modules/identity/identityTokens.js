@@ -50,7 +50,7 @@ const labelOf = (/** @type {any} */ deviceLabel) => String(deviceLabel || '').sl
 /**
  * @param {mongoose.Document<unknown, {}, { name: string; email: string; passwordHash: string; emailVerifiedAt?: NativeDate | null | undefined; } & mongoose.DefaultTimestampProps, { id: string; }, { timestamps: true; }> & Omit<{ name: string; email: string; passwordHash: string; emailVerifiedAt?: NativeDate | null | undefined; } & mongoose.DefaultTimestampProps & { _id: mongoose.Types.ObjectId; } & { __v: number; }, "id"> & mongoose.HydratedDocumentOverrides<{ id: string; }>} user
  * @param {{ deviceLabel: any }} param1
- * @param {{ session: ClientSession }} param2
+ * @param {{ session: import('mongoose').ClientSession }} param2
  */
 async function startSession(user, { deviceLabel } = {}, { session } = {}) {
   const sessionId = new mongoose.Types.ObjectId();

@@ -10,7 +10,7 @@ const sessionCache = require('../modules/identity/sessionCache');
 /**
  * @param {{ headers: { authorization: string; }; user: { id: any; sessionId: any; }; }} req
  * @param {any} res
- * @param {(arg0: unknown) => void} next
+ * @param {import('express').NextFunction} next
  */
 async function authenticate(req, res, next) {
   const header = req.headers.authorization || '';

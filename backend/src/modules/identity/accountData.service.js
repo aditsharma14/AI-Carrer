@@ -76,10 +76,7 @@ async function exportAccount(userId, password) {
    * @type {any[]}
    */
   const truncated = [];
-  /**
-   * @param {{ select: any, sort?: any }} param2
-   */
-  const list = async (/** @type {string} */ name, /** @type {mongoose._QueryFilterLooseId<Record<string, any>>} */ filter, { select, sort = { createdAt: -1 } } = {}) => {
+  const list = async (/** @type {string} */ name, /** @type {mongoose._QueryFilterLooseId<Record<string, any>>} */ filter, { select, sort = { createdAt: -1 } } = /** @type {any} */ ({})) => {
     const rows = await model(name).find(filter, select, X()).sort(sort).limit(EXPORT_LIMIT + 1).lean();
     if (rows.length > EXPORT_LIMIT) {
       truncated.push(name);
