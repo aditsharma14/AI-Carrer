@@ -34,7 +34,7 @@ async function scoreJobsForResume({ resumeOrgId, resumeVersion, userId, jobs }) 
       // Open jobs are visible to every seeker (job.repository listOpenAcrossOrgs), so reading
       // their vectors across tenants exposes nothing the job list does not. The owner list
       // is exactly the page of jobs being scored.
-      const rows = await vectorStore.listChunks({ acrossOrgs: true, ownerType: 'job', ownerIds: jobs.map((j) => String(j._id)) });
+      const rows = await vectorStore.listChunks({ acrossOrgs: true, ownerType: 'job', ownerIds: jobs.map((/** @type {{ _id: any; }} */ j) => String(j._id)) });
       for (const row of rows) jobChunksByOwner.set(row.ownerId, [...(jobChunksByOwner.get(row.ownerId) || []), row]);
     }
   } catch (err) {
@@ -47,16 +47,16 @@ async function scoreJobsForResume({ resumeOrgId, resumeVersion, userId, jobs }) 
   if (resumeChunks.length === 0) requestOnce(`resumeVersion:${versionId}`, () => embeddingJobs.requestResumeVersionEmbedding(resumeOrgId, versionId, userId));
 
   const resumeSkills = resumeVersion.structuredData?.skills || [];
-  const resumeVectors = resumeChunks.map((c) => c.vector);
-  const jobInputs = jobs.map((job) => ({
+  const resumeVectors = resumeChunks.map((/** @type {{ vector: any; }} */ c) => c.vector);
+  const jobInputs = jobs.map((/** @type {{ _id: any; title: any; description: any; requirements: { skills: any; }; }} */ job) => ({
     id: String(job._id),
     title: job.title,
     description: job.description ?? null,
     skills: job.requirements?.skills || [],
-    vectors: (jobChunksByOwner.get(String(job._id)) || []).map((c) => c.vector),
+    vectors: (jobChunksByOwner.get(String(job._id)) || []).map((/** @type {{ vector: any; }} */ c) => c.vector),
   }));
   // The resume's text is only read for a keyword score, so it is only built (and sent) when some job needs one.
-  const needsText = resumeVectors.length === 0 || jobInputs.some((j) => j.vectors.length === 0);
+  const needsText = resumeVectors.length === 0 || jobInputs.some((/** @type {{ vectors: string | any[]; }} */ j) => j.vectors.length === 0);
   const maskedVersion = needsText ? maskResumeVersion(resumeVersion) : resumeVersion; // name and graduation year never reach a score
   const resumeText = needsText ? [maskedVersion.rawText, JSON.stringify(maskedVersion.structuredData || {})].filter(Boolean).join(' ') : '';
   const input = { resumeSkills, resumeText, resumeVectors, jobs: jobInputs };
@@ -67,14 +67,14 @@ async function scoreJobsForResume({ resumeOrgId, resumeVersion, userId, jobs }) 
     enabled: env.aiService.flags.match,
     payload: () => toWire(input),
     fallback: async () => ({ results: scoreJobsLocal(input) }),
-    check: (response) => {
-      const ids = new Set(response.results.map((r) => r.jobId));
-      if (response.results.length !== jobInputs.length || jobInputs.some((j) => !ids.has(j.id))) throw new AiServiceError('bad_response', 'AI service returned results for a different set of jobs');
+    check: (/** @type {{ results: any[]; }} */ response) => {
+      const ids = new Set(response.results.map((/** @type {{ jobId: any; }} */ r) => r.jobId));
+      if (response.results.length !== jobInputs.length || jobInputs.some((/** @type {{ id: any; }} */ j) => !ids.has(j.id))) throw new AiServiceError('bad_response', 'AI service returned results for a different set of jobs');
     },
   });
 
-  const byJob = new Map(result.results.map((r) => [r.jobId, r]));
-  return jobs.map((job) => {
+  const byJob = new Map(result.results.map((/** @type {{ jobId: any; }} */ r) => [r.jobId, r]));
+  return jobs.map((/** @type {{ _id: any; orgId: any; createdBy: any; }} */ job) => {
     const jobId = String(job._id);
     const scored = byJob.get(jobId);
     if (scored.scoreMethod === 'keyword') {
@@ -87,12 +87,12 @@ async function scoreJobsForResume({ resumeOrgId, resumeVersion, userId, jobs }) 
 }
 
 // Stored vectors are Float32Arrays; JSON needs plain arrays (the values are the same doubles, so the Python side computes on exactly what JavaScript would).
-const toWire = (input) => ({ ...input, resumeVectors: input.resumeVectors.map((v) => Array.from(v)), jobs: input.jobs.map((j) => ({ ...j, vectors: j.vectors.map((v) => Array.from(v)) })) });
+const toWire = (/** @type {{ resumeSkills?: any; resumeText?: string; resumeVectors: any; jobs: any; }} */ input) => ({ ...input, resumeVectors: input.resumeVectors.map((/** @type {ArrayLike<any> | Iterable<any>} */ v) => Array.from(v)), jobs: input.jobs.map((/** @type {{ vectors: any[]; }} */ j) => ({ ...j, vectors: j.vectors.map((/** @type {ArrayLike<any> | Iterable<any>} */ v) => Array.from(v)) })) });
 
 // The scoring of one page of jobs against one resume, in JavaScript. Pure: vectors and texts in, scores out. The Python service
 // implements the same function (ai_service/service/blueprints/match.py) and parity tests compare the two.
 function scoreJobsLocal({ resumeSkills, resumeText, resumeVectors, jobs }) {
-  return jobs.map((job) => {
+  return jobs.map((/** @type {{ skills: any[]; vectors: string | any[]; id: any; }} */ job) => {
     const { matchedSkills, gapSkills } = diffSkills(resumeSkills, job.skills);
     if (resumeVectors.length > 0 && job.vectors.length > 0) {
       return { jobId: job.id, score: semanticScore(job.vectors, resumeVectors), scoreMethod: 'semantic', matchedSkills, gapSkills };
@@ -104,15 +104,25 @@ function scoreJobsLocal({ resumeSkills, resumeText, resumeVectors, jobs }) {
 // The semantic score itself, from vectors alone (no store): for each job chunk its best cosine
 // against the resume's chunks, averaged, as a percentage. Exported so the evaluation lab
 // (backend/scripts/score-cli.js) measures THIS function, not a reimplementation.
+/**
+ * @param {any[]} jobVectors
+ * @param {any[]} resumeVectors
+ */
 function semanticScore(jobVectors, resumeVectors) {
-  const best = jobVectors.map((jv) => Math.max(...resumeVectors.map((rv) => cosine(jv, rv))));
-  return toPercent(best.reduce((sum, v) => sum + v, 0) / best.length);
+  const best = jobVectors.map((/** @type {string | any[]} */ jv) => Math.max(...resumeVectors.map((/** @type {string | any[]} */ rv) => cosine(jv, rv))));
+  return toPercent(best.reduce((/** @type {any} */ sum, /** @type {any} */ v) => sum + v, 0) / best.length);
 }
 
-const toPercent = (similarity) => Math.max(0, Math.min(100, Math.round(similarity * 100)));
+const toPercent = (/** @type {number} */ similarity) => Math.max(0, Math.min(100, Math.round(similarity * 100)));
 
 // Listed skills when the job has them (the share the resume has); otherwise how many of the
 // job text's words appear in the resume.
+/**
+ * @param {{ title: any; description: any; }} job
+ * @param {any} resumeText
+ * @param {string | any[]} matchedSkills
+ * @param {string | any[]} gapSkills
+ */
 function keywordScoreFromText(job, resumeText, matchedSkills, gapSkills) {
   const listed = matchedSkills.length + gapSkills.length;
   if (listed > 0) return Math.round((matchedSkills.length / listed) * 100);
@@ -122,11 +132,15 @@ function keywordScoreFromText(job, resumeText, matchedSkills, gapSkills) {
 // At most one embed request per owner per few minutes, so refreshing the feed while the job
 // is queued does not queue it again. Embedding is idempotent, so a duplicate would be wasted
 // work, not wrong data. Fire and forget: the response never waits for it.
+/**
+ * @param {string} key
+ * @param {{ (): Promise<void>; (): Promise<void>; (): any; }} request
+ */
 function requestOnce(key, request) {
   withCache(`embed-requested:${key}`, REQUEST_THROTTLE_SECONDS, async () => {
     await request();
     return true;
-  }).catch((err) => logger.warn('could not request an embedding', { key, error: err.message }));
+  }).catch((/** @type {{ message: any; }} */ err) => logger.warn('could not request an embedding', { key, error: err.message }));
 }
 
 module.exports = { scoreJobsForResume, scoreJobsLocal, semanticScore, keywordScoreFromText };

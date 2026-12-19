@@ -9,14 +9,21 @@ const { maskResumeText } = require('../privacy/maskAttributes');
 const SHORTLIST_SIZE = 20;
 const EXPLAIN_TOP_N = 3;
 
+/**
+ * @param {string} skill
+ */
 function normalize(skill) {
   return skill.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+/**
+ * @param {any[]} resumeSkills
+ * @param {any[]} jobSkills
+ */
 function diffSkills(resumeSkills, jobSkills) {
   const normalizedResumeSkills = new Set(resumeSkills.map(normalize));
-  const matchedSkills = jobSkills.filter((skill) => normalizedResumeSkills.has(normalize(skill)));
-  const gapSkills = jobSkills.filter((skill) => !normalizedResumeSkills.has(normalize(skill)));
+  const matchedSkills = jobSkills.filter((/** @type {any} */ skill) => normalizedResumeSkills.has(normalize(skill)));
+  const gapSkills = jobSkills.filter((/** @type {any} */ skill) => !normalizedResumeSkills.has(normalize(skill)));
   return { matchedSkills, gapSkills };
 }
 
@@ -41,12 +48,12 @@ async function scoreApplications({ jobDescription, jobSkills, applications }) {
     aiClient.embed(jobDescription, { inputType: 'query' }),
     aiClient.embedMany(
       // masked (name, contact details, graduation year) before it is embedded: the score must not depend on them (R-33)
-      applications.map((app) => maskResumeText(app.resumeText)),
+      applications.map((/** @type {{ resumeText: string; }} */ app) => maskResumeText(app.resumeText)),
       { inputType: 'document' }
     ),
   ]);
 
-  return applications.map((app, i) => {
+  return applications.map((/** @type {{ resumeSkills: any; applicationId: any; }} */ app, /** @type {string | number} */ i) => {
     const similarity = cosineSimilarity(jobVector, resumeVectors[i]);
     const { matchedSkills, gapSkills } = diffSkills(app.resumeSkills, jobSkills);
     return {
@@ -62,7 +69,7 @@ async function scoreApplications({ jobDescription, jobSkills, applications }) {
 async function matchApplicationsToJob({ jobTitle, jobDescription, jobSkills, applications }) {
   const scored = await scoreApplications({ jobDescription, jobSkills, applications });
 
-  const ranked = scored.sort((a, b) => b.score - a.score);
+  const ranked = scored.sort((/** @type {{ score: number; }} */ a, /** @type {{ score: number; }} */ b) => b.score - a.score);
   const shortlist = ranked.slice(0, Math.min(SHORTLIST_SIZE, ranked.length));
 
   for (const candidate of shortlist.slice(0, EXPLAIN_TOP_N)) {

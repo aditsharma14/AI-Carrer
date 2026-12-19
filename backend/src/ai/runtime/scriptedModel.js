@@ -13,7 +13,13 @@
 //
 // A step may also carry { toolCalls: [...] } (several in one step), { throw: Error } or
 // { delayMs } (to hit a time budget).
+/**
+ * @param {string | any[]} steps
+ */
 function scriptedModel(steps) {
+  /**
+   * @type {{ promptVersion: any; messages: any; tools: any[]; }[]}
+   */
   const calls = [];
   let index = 0;
   async function complete({ promptVersion, messages, tools = [], usage }) {

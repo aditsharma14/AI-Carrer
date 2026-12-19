@@ -8,6 +8,9 @@ const LIMITS = {
 // The JSON body limit app.js passes to express.json(); Express's default made explicit so a change is a visible diff.
 const JSON_BODY_LIMIT = '100kb';
 
+/**
+ * @param {{ headersTimeout: number; requestTimeout: number; keepAliveTimeout: number; }} server
+ */
 function applyServerLimits(server, limits = LIMITS) {
   server.headersTimeout = limits.headersTimeoutMs;
   server.requestTimeout = limits.requestTimeoutMs;

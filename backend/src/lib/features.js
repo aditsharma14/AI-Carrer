@@ -1,6 +1,9 @@
 // Which optional features this process runs with, as NAMES ONLY. It is logged once at startup so an operator can see what a deployed
 // instance is doing (and that, say, the AI service is off) without reading its dashboard. It never returns a value from the
 // environment: no URL, no key, no token, no host name. A test feeds it fake secrets and checks none appear.
+/**
+ * @param {{ aiService: { flags: {}; url: any; secret: any; }; ai: { provider: any; fallbackProviders: any; embeddingProvider: any; }; email: { provider: any; }; rateLimit: { store: any; }; trustProxy: any; cookie: { sameSite: any; }; metricsToken: any; nodeEnv: string; runWorkerInApi: any; serveFrontendFromApi: any; }} env
+ */
 function describeFeatures(env) {
   const flags = env.aiService?.flags || {};
   const features = {

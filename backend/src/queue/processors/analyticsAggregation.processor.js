@@ -14,7 +14,7 @@ const { payloadVersionProblem } = require('../payload');
 // recompute on a cache miss, so the dashboard works correctly without this
 // ever running. This is the seam for once a real status-change event exists
 // to enqueue it from, instead of relying on the staleness window.
-module.exports = async function processAnalyticsAggregationJob(job) {
+module.exports = async function processAnalyticsAggregationJob(/** @type {{ data: Record<string, any>; }} */ job) {
   const problem = payloadVersionProblem(job.data);
   if (problem) return logger.error('analytics-aggregation job refused', { problem });
   const { orgId } = job.data;

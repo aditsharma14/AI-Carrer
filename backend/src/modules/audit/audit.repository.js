@@ -4,6 +4,9 @@ const { cursorFilter, buildPage } = require('../../lib/pagination');
 module.exports = {
   // One organization's entries, newest first. orgId is required and always part of the filter (the tenantScope plugin refuses a query
   // without it); entries with no organization (sign-in, password change: account-level events) are never in an organization's log.
+  /**
+   * @param {any} orgId
+   */
   listByOrg(orgId, { cursor, actor, action, limit = 50 } = {}) {
     const filter = { orgId, ...cursorFilter(cursor) };
     if (actor) filter.actorUserId = actor;

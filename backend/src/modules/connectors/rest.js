@@ -4,7 +4,7 @@
 // to another origin.
 async function readRest({ transport, url, headers = {}, itemsPath = 'items', nextPath = 'next', maxPages = 20, maxItems = 10_000, timeoutMs = 10_000 }) {
   const origin = new URL(url).origin;
-  const pick = (obj, p) => p.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
+  const pick = (/** @type {any} */ obj, /** @type {string} */ p) => p.split('.').reduce((/** @type {{ [x: string]: any; } | null} */ o, /** @type {string | number} */ k) => (o == null ? undefined : o[k]), obj);
   const items = [];
   let next = url;
   for (let page = 0; next && page < maxPages; page += 1) {

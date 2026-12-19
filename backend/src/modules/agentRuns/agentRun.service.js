@@ -6,6 +6,9 @@ const ApiError = require('../../lib/ApiError');
 const auditService = require('../audit/audit.service');
 
 // What a client may see of a run. Steps carry redacted summaries, never raw tool output.
+/**
+ * @param {{ orgId: import("mongoose").Types.ObjectId; userId: import("mongoose").Types.ObjectId; agent: string; status: "running" | "completed" | "budget_exceeded" | "awaiting_approval" | "rejected" | "failed"; budget: any; steps: any[]; startedAt: NativeDate; input?: any; pending?: any; usage?: { steps: number; toolCalls: number; tokensIn: number; tokensOut: number; activeMs: number; } | null | undefined; reason?: string | null | undefined; replyPreview?: string | null | undefined; finishedAt?: NativeDate | null | undefined; createdAt: NativeDate; updatedAt: NativeDate; } & { _id: import("mongoose").Types.ObjectId; } & { __v: number; } & Required<{ _id: import("mongoose").Types.ObjectId; }>} run
+ */
 function present(run) {
   return {
     id: String(run._id),
@@ -23,6 +26,11 @@ function present(run) {
 
 // A run is visible to the person who started it and to an org_admin of the organization it ran in.
 // Anyone else gets the same 404 as for a run that does not exist: its existence is not revealed.
+/**
+ * @param {any} orgId
+ * @param {any} userId
+ * @param {any} runId
+ */
 async function getRun(orgId, userId, runId) {
   const run = await agentRunRepository.findByIdScoped(orgId, runId);
   if (!run) throw ApiError.notFound('Agent run');
@@ -35,6 +43,12 @@ async function getRun(orgId, userId, runId) {
 
 // The owner's decision on a run waiting for approval. Only the owner can decide, and only once:
 // claimAwaiting is a compare-and-set, so a second request finds the run no longer waiting.
+/**
+ * @param {any} orgId
+ * @param {any} userId
+ * @param {any} runId
+ * @param {string} decision
+ */
 async function decide(orgId, userId, runId, decision) {
   const claimed = await agentRunRepository.claimAwaiting(orgId, userId, runId);
   if (!claimed) {

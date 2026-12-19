@@ -16,10 +16,10 @@ const emailJobSchema = z.object({
 
 // SMTP says whether a failure is worth retrying: 4xx is temporary (greylisting,
 // rate limit, mailbox busy), 5xx is permanent (bad address, rejected content).
-const isPermanent = (err) => typeof err.responseCode === 'number' && err.responseCode >= 500;
+const isPermanent = (/** @type {unknown} */ err) => typeof err.responseCode === 'number' && err.responseCode >= 500;
 
 // Invoked by queue/workers/notificationWorker.js for each 'email' job.
-module.exports = async function processEmailJob(job) {
+module.exports = async function processEmailJob(/** @type {{ data: unknown; }} */ job) {
   const problem = payloadVersionProblem(job.data);
   if (problem) throw new UnrecoverableError(problem);
 

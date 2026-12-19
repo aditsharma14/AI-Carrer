@@ -17,7 +17,7 @@ const { REDACTION } = require('../security/injectionGuard');
 // latency, provider failures), so a logged call can be traced to the prompt that produced it.
 // It is NOT yet stored on the AiJob record: until it is, a stored parse cannot be tied back
 // to its prompt version from the database alone.
-module.exports = function buildResumeParserPrompt(rawText) {
+module.exports = function buildResumeParserPrompt(/** @type {any} */ rawText) {
   return [
     {
       role: 'system',

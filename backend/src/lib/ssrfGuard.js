@@ -7,11 +7,17 @@ const dns = require('node:dns').promises;
 
 const BLOCKED_HOSTNAMES = new Set(['localhost', 'metadata.google.internal', 'metadata']);
 
+/**
+ * @param {string} ip
+ */
 function ipv4Parts(ip) {
   return ip.split('.').map(Number);
 }
 
 // True for loopback, private, link-local (cloud metadata 169.254.169.254), CGNAT, multicast, reserved and unspecified addresses.
+/**
+ * @param {string} ip
+ */
 function isPrivateAddress(ip) {
   const family = net.isIP(ip);
   if (family === 4) {
@@ -36,6 +42,9 @@ function isPrivateAddress(ip) {
 }
 
 class UnsafeUrlError extends Error {
+  /**
+   * @param {string | undefined} message
+   */
   constructor(message) {
     super(message);
     this.name = 'UnsafeUrlError';
@@ -44,7 +53,10 @@ class UnsafeUrlError extends Error {
 
 // Resolves the host and refuses when ANY address it resolves to is private (a name can point inside). Returns the parsed URL.
 // `lookup` is injectable for tests. Allowed schemes default to https only. Embedded credentials are refused.
-async function assertSafeOutboundUrl(input, { allowHttp = false, lookup = (host) => dns.lookup(host, { all: true }) } = {}) {
+/**
+ * @param {string | URL} input
+ */
+async function assertSafeOutboundUrl(input, { allowHttp = false, lookup = (/** @type {string} */ host) => dns.lookup(host, { all: true }) } = {}) {
   let url;
   try {
     url = new URL(input);

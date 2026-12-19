@@ -21,6 +21,9 @@ const MAX_JSON_ATTEMPTS = 2;
 // Leading system messages are instructions; any later role:'system' entry
 // is treated as data and sent as user content, so resume text can never
 // gain instruction authority.
+/**
+ * @param {any} messages
+ */
 function normalizeMessages(messages) {
   const system = [];
   const out = [];
@@ -43,11 +46,14 @@ function normalizeMessages(messages) {
 
 // JSON Schema for a zod schema, tightened for strict constrained decoding:
 // every object closed (additionalProperties:false) with all keys required.
+/**
+ * @param {any} schema
+ */
 function toStrictJsonSchema(schema) {
   const json = z.toJSONSchema(schema);
   delete json.$schema;
 
-  const tighten = (node) => {
+  const tighten = (/** @type {{ [s: string]: any; } | ArrayLike<any>} */ node) => {
     if (!node || typeof node !== 'object') return;
     if (node.type === 'object' && node.properties) {
       node.additionalProperties = false;
@@ -62,6 +68,9 @@ function toStrictJsonSchema(schema) {
   return json;
 }
 
+/**
+ * @param {z.core.ZodStandardJSONSchemaPayload<any> | null} jsonSchema
+ */
 function jsonInstruction(jsonSchema) {
   return (
     'Respond with ONLY a single JSON object — no prose, no markdown code fences — that matches this JSON Schema:\n' +
@@ -69,6 +78,10 @@ function jsonInstruction(jsonSchema) {
   );
 }
 
+/**
+ * @param {string | any[]} messages
+ * @param {string} instruction
+ */
 function withJsonInstruction(messages, instruction) {
   if (messages[0]?.role === 'system') {
     return [{ role: 'system', content: `${messages[0].content}\n\n${instruction}` }, ...messages.slice(1)];
@@ -77,6 +90,9 @@ function withJsonInstruction(messages, instruction) {
 }
 
 // Models often wrap JSON in ```json fences or add a sentence around it.
+/**
+ * @param {any} text
+ */
 function extractJson(text) {
   const trimmed = (text || '').trim();
   const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
@@ -93,6 +109,9 @@ function extractJson(text) {
 
 // A tool offers the JSON schema of its arguments (ai/runtime/tool.js builds it from the tool's
 // Zod input); one that gives none is argument-free.
+/**
+ * @param {any[]} tools
+ */
 function toFunctionTools(tools) {
   return tools.map(({ name, description, parameters }) => ({
     type: 'function',
@@ -149,7 +168,7 @@ async function runChat({ send, messages, schema, structured = false, tools = [],
       }
       problem = parsed.error.issues
         .slice(0, 5)
-        .map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
+        .map((/** @type {{ path: any[]; message: any; }} */ issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
         .join('; ');
     } catch (err) {
       problem = err.message;
@@ -171,6 +190,9 @@ async function runChat({ send, messages, schema, structured = false, tools = [],
 }
 
 // fetch with a timeout and a readable error for non-2xx responses.
+/**
+ * @param {string | URL | Request} url
+ */
 async function postJson(url, { headers = {}, body, timeoutMs, providerName }) {
   let response;
   try {

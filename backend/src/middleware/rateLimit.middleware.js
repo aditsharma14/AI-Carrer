@@ -15,6 +15,9 @@ const RedisRateLimitStore = require('./redisRateLimitStore');
 // req.ip: a raw IPv6 address has a huge number of equivalent representations,
 // so comparing it as a plain string lets an attacker bypass the limit just by
 // varying the address format. ipKeyGenerator normalizes that.
+/**
+ * @param {{ tenant: { id: any; }; user: { id: any; }; ip: string; }} req
+ */
 function keyGenerator(req) {
   if (req.tenant) return `org:${req.tenant.id}:user:${req.user.id}`;
   if (req.user) return `user:${req.user.id}`;
@@ -38,12 +41,18 @@ const TIERS = {
 
 // Counters live in Redis (shared by every API instance) unless RATE_LIMIT_STORE=memory.
 // The Redis client is looked up on first use, so building a limiter opens no connection.
+/**
+ * @param {any} tierName
+ */
 function buildStore(tierName) {
   if (env.rateLimit.store !== 'redis') return undefined; // express-rate-limit's in-process default
   return new RedisRateLimitStore({ client: () => require('../config/redis').cacheConnection, prefix: `rl:${tierName}:` });
 }
 
 // overrides: { store, limit } - for tests, which need a small limit or a specific store.
+/**
+ * @param {string} tierName
+ */
 function rateLimitTier(tierName, overrides = {}) {
   const name = TIERS[tierName] ? tierName : 'general';
   const tier = TIERS[name];

@@ -9,6 +9,9 @@ module.exports = {
   // serves every organization, so it has no single orgId to filter by. It reads only
   // stranded 'queued' rows and re-adds them to the queue under their own orgId; it
   // changes no data and returns nothing to any user.
+  /**
+   * @param {Date} olderThan
+   */
   findStaleQueued(olderThan, limit = 100) {
     return AiJob.find({ status: 'queued', updatedAt: { $lt: olderThan } }, null, { allowCrossTenant: true })
       .sort({ updatedAt: 1 })
@@ -16,6 +19,10 @@ module.exports = {
       .lean();
   },
 
+  /**
+   * @param {any} orgId
+   * @param {any} jobId
+   */
   findByIdScoped(orgId, jobId) {
     return AiJob.findOne({ _id: jobId, orgId });
   },
@@ -28,6 +35,10 @@ module.exports = {
   // queued -> processing, counting the attempt. Also takes over a 'processing' row
   // whose lease has run out (the worker holding it crashed). Null when another
   // delivery holds it, or it is already finished.
+  /**
+   * @param {any} orgId
+   * @param {any} jobId
+   */
   claim(orgId, jobId, { leaseMs }) {
     const expired = new Date(Date.now() - leaseMs);
     return AiJob.findOneAndUpdate(
@@ -38,12 +49,22 @@ module.exports = {
   },
 
   // processing -> done.
+  /**
+   * @param {any} orgId
+   * @param {any} jobId
+   * @param {any} result
+   */
   complete(orgId, jobId, result) {
     return AiJob.findOneAndUpdate({ _id: jobId, orgId, status: 'processing' }, { $set: { status: 'done', result, error: null, lastError: null } }, { new: true });
   },
 
   // processing -> queued, after a failed attempt that BullMQ will retry. The message
   // is kept in lastError, not `error`, which the API only reports for a final failure.
+  /**
+   * @param {any} orgId
+   * @param {any} jobId
+   * @param {any} errorMessage
+   */
   release(orgId, jobId, errorMessage) {
     return AiJob.findOneAndUpdate({ _id: jobId, orgId, status: 'processing' }, { $set: { status: 'queued', lastError: errorMessage } }, { new: true });
   },
@@ -66,6 +87,11 @@ module.exports = {
 
   // queued | processing -> failed_needs_review. A row that is already done (or already
   // failed) is left alone: a late failure must never overwrite a result.
+  /**
+   * @param {any} orgId
+   * @param {import("mongoose").Types.ObjectId} jobId
+   * @param {string} errorMessage
+   */
   markFailed(orgId, jobId, errorMessage) {
     return AiJob.findOneAndUpdate({ _id: jobId, orgId, status: { $in: ['queued', 'processing'] } }, { $set: { status: 'failed_needs_review', error: errorMessage } }, { new: true });
   },

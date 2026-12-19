@@ -14,7 +14,7 @@ module.exports = function buildSkillGapPrompt({ targetRole, gaps, strengths }) {
       content:
         dataBlock(
           'candidate_data',
-          `Target role: ${targetRole}\nGaps: ${gaps.map((g) => g.skill).join(', ') || 'none'}\n` +
+          `Target role: ${targetRole}\nGaps: ${gaps.map((/** @type {{ skill: any; }} */ g) => g.skill).join(', ') || 'none'}\n` +
             `Strengths: ${strengths.join(', ') || 'none'}`
         ) + '\n\nWrite 2-3 encouraging, specific sentences.',
     },

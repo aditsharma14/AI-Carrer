@@ -8,6 +8,9 @@ const LEVELS = ['error', 'warn', 'info', 'debug'];
 // LOG_LEVEL=error|warn|info|debug hides anything less severe. The default
 // (debug) prints everything, which is the behaviour before this existed. Read
 // per call, so tests and scripts can change it without reloading the module.
+/**
+ * @param {string} level
+ */
 function enabled(level) {
   const configured = LEVELS.indexOf(process.env.LOG_LEVEL);
   return LEVELS.indexOf(level) <= (configured === -1 ? LEVELS.length - 1 : configured);
@@ -18,17 +21,26 @@ function enabled(level) {
 // Error objects and other class instances pass through unchanged so existing behaviour is kept.
 const SENSITIVE_KEY = /^(email|e-mail|phone|mobile|name|fullname|firstname|lastname|password|passwd|secret|token|accesstoken|refreshtoken|authorization|cookie|set-cookie|apikey|api_key|resumetext|rawtext)$/i;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
-const isPlain = (value) => value !== null && typeof value === 'object' && (Object.getPrototypeOf(value) === Object.prototype || Array.isArray(value));
+const isPlain = (/** @type {null} */ value) => value !== null && typeof value === 'object' && (Object.getPrototypeOf(value) === Object.prototype || Array.isArray(value));
 
+/**
+ * @param {{ [s: string]: any; } | ArrayLike<any>} value
+ */
 function redact(value, depth = 0) {
   if (typeof value === 'string') return value.replace(EMAIL, '[email]');
   if (!isPlain(value) || depth > 4) return value;
-  if (Array.isArray(value)) return value.map((item) => redact(item, depth + 1));
+  if (Array.isArray(value)) return value.map((/** @type {{ [s: string]: any; } | ArrayLike<any>} */ item) => redact(item, depth + 1));
   const out = {};
   for (const [key, item] of Object.entries(value)) out[key] = SENSITIVE_KEY.test(key) ? '[redacted]' : redact(item, depth + 1);
   return out;
 }
 
+/**
+ * @param {string} level
+ * @param {any} requestId
+ * @param {any} message
+ * @param {any} meta
+ */
 function formatLine(level, requestId, message, meta) {
   const tenant = currentTenant();
   return JSON.stringify({
@@ -41,11 +53,14 @@ function formatLine(level, requestId, message, meta) {
   });
 }
 
+/**
+ * @param {undefined} [requestId]
+ */
 function makeLogger(requestId) {
   const logger = {};
 
   for (const level of LEVELS) {
-    logger[level] = (message, meta) => {
+    logger[level] = (/** @type {any} */ message, /** @type {any} */ meta) => {
       if (!enabled(level)) return;
       const line = formatLine(level, requestId, message, meta);
       // errors go to stderr so they're easy to separate from normal traffic
@@ -56,7 +71,7 @@ function makeLogger(requestId) {
   }
 
   // requestId.middleware.js calls this to get a logger scoped to one request.
-  logger.child = (childRequestId) => makeLogger(childRequestId);
+  logger.child = (/** @type {any} */ childRequestId) => makeLogger(childRequestId);
   return logger;
 }
 

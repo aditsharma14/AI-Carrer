@@ -2,6 +2,9 @@ const AccountToken = require('./accountToken.model');
 
 // Account tokens are not tenant-scoped (see accountToken.model.js).
 module.exports = {
+  /**
+   * @param {{ userId?: import("mongoose").ObjectIdQueryTypeCasting | undefined; purpose?: RegExp | "verify_email" | "reset_password" | undefined; tokenHash?: string | RegExp | undefined; expiresAt?: import("mongoose").DateQueryTypeCasting | undefined; email?: string | RegExp | null | undefined; usedAt?: import("mongoose").DateQueryTypeCasting | null | undefined; createdAt?: import("mongoose").DateQueryTypeCasting | undefined; updatedAt?: import("mongoose").DateQueryTypeCasting | undefined; _id?: import("mongoose").ObjectIdQueryTypeCasting | undefined; }} data
+   */
   create(data, { session } = {}) {
     return AccountToken.create([data], { session }).then(([row]) => row);
   },
@@ -17,15 +20,27 @@ module.exports = {
   },
 
   // Tokens of this purpose issued to this person since `since` (the per-person hourly limit).
+  /**
+   * @param {any} userId
+   * @param {any} purpose
+   * @param {Date} since
+   */
   countSince(userId, purpose, since) {
     return AccountToken.countDocuments({ userId, purpose, createdAt: { $gte: since } });
   },
 
   // A newer link replaces the older ones: spend every unused token of this purpose.
+  /**
+   * @param {any} userId
+   * @param {any} purpose
+   */
   invalidateUnused(userId, purpose, { session } = {}) {
     return AccountToken.updateMany({ userId, purpose, usedAt: null }, { $set: { usedAt: new Date() } }, { session });
   },
 
+  /**
+   * @param {any} userId
+   */
   deleteAllForUser(userId, { session } = {}) {
     return AccountToken.deleteMany({ userId }, { session });
   },

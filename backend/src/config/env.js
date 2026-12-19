@@ -51,6 +51,9 @@ const DEFAULT_JSON_MODES = { groq: 'json_object', huggingface: 'none' };
 
 // AI_PRICING is JSON, USD per million tokens per provider (see ai/client/pricing.js).
 // Invalid JSON fails at boot instead of silently reporting no cost.
+/**
+ * @param {string | undefined} raw
+ */
 function parsePricing(raw) {
   if (!raw) return {};
   try {
@@ -77,11 +80,11 @@ function buildAiConfig() {
   const provider = process.env.AI_PROVIDER || 'stub';
   const embeddingProvider = process.env.EMBEDDING_PROVIDER || 'stub';
 
-  const modelFor = (name) =>
+  const modelFor = (/** @type {string} */ name) =>
     name === provider && process.env.AI_MODEL ? process.env.AI_MODEL : DEFAULT_CHAT_MODELS[name];
-  const embeddingModelFor = (name) =>
+  const embeddingModelFor = (/** @type {string} */ name) =>
     name === embeddingProvider && process.env.EMBEDDING_MODEL ? process.env.EMBEDDING_MODEL : DEFAULT_EMBEDDING_MODELS[name];
-  const jsonModeFor = (name) =>
+  const jsonModeFor = (/** @type {string} */ name) =>
     name === provider && process.env.AI_JSON_MODE ? process.env.AI_JSON_MODE : DEFAULT_JSON_MODES[name] || 'none';
 
   return {

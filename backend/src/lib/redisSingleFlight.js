@@ -7,9 +7,14 @@ const { singleFlight } = require('./singleFlight');
 // protects the backend from a stampede, it never becomes a reason for a request to fail. A failure is not published.
 const RELEASE = "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end";
 
-async function redisSingleFlight(redis, key, compute, { lockMs = 10_000, resultMs = 3_000, waitMs = 5_000, pollMs = 50, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), now = Date.now, local = true } = {}) {
+/**
+ * @param {{ set: (arg0: string, arg1: string, arg2: string, arg3: number, arg4: string | undefined) => Promise<any>; eval: (arg0: string, arg1: number, arg2: string, arg3: string) => Promise<any>; get: (arg0: string) => any; }} redis
+ * @param {any} key
+ * @param {() => any} compute
+ */
+async function redisSingleFlight(redis, key, compute, { lockMs = 10_000, resultMs = 3_000, waitMs = 5_000, pollMs = 50, sleep = (/** @type {number | undefined} */ ms) => new Promise((r) => setTimeout(r, ms)), now = Date.now, local = true } = {}) {
   // `local: false` skips the in-process layer: what a second API instance sees (used by the tests to stand in for one).
-  const run = (fn) => (local ? singleFlight(`rsf:${key}`, fn) : fn());
+  const run = (/** @type {{ (): Promise<any>; (): any; }} */ fn) => (local ? singleFlight(`rsf:${key}`, fn) : fn());
   return run(async () => {
     const owner = crypto.randomUUID();
     let leader;

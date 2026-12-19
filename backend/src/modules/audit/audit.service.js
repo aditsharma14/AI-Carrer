@@ -12,6 +12,11 @@ const { markAudited } = require('../../lib/requestContext');
 // Deliberately fire-and-forget: a failure to write an audit entry must
 // never fail the request that triggered it (inviting a member should not
 // 500 because the audit log insert hiccuped) — logged instead, never thrown.
+/**
+ * @param {any} orgId
+ * @param {any} actorUserId
+ * @param {any} action
+ */
 async function record(orgId, actorUserId, action, { targetType = null, targetId = null, metadata = null } = {}) {
   markAudited(); // a service wrote a specific event for this request: the generic request audit (middleware/auditMutations.js) stands down
   try {
@@ -23,13 +28,16 @@ async function record(orgId, actorUserId, action, { targetType = null, targetId 
 
 // The organization's log for its administrator: a page of entries, newest first, each with the actor's name where the account still
 // exists (an erased account's entries carry a pseudonymous id and no name, see DATA_LIFECYCLE.md).
+/**
+ * @param {any} orgId
+ */
 async function list(orgId, query = {}) {
   const page = await auditRepository.listByOrg(orgId, query);
-  const actorIds = [...new Set(page.items.map((e) => String(e.actorUserId)))];
+  const actorIds = [...new Set(page.items.map((/** @type {{ actorUserId: any; }} */ e) => String(e.actorUserId)))];
   const users = actorIds.length ? await userRepository.findNamesByIds(actorIds) : [];
   const nameById = new Map(users.map((u) => [String(u._id), u.name]));
   return {
-    items: page.items.map((e) => ({
+    items: page.items.map((/** @type {{ _id: any; createdAt: any; actorUserId: any; action: any; targetType: any; targetId: any; metadata: any; }} */ e) => ({
       id: String(e._id),
       at: e.createdAt,
       actorUserId: String(e.actorUserId),

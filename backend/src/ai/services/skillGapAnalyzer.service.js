@@ -13,6 +13,9 @@ const ROLE_SKILL_MAP = {
 };
 const GENERIC_FALLBACK = ['communication', 'leadership', 'project management', 'problem solving'];
 
+/**
+ * @param {string} targetRole
+ */
 function getRequiredSkillsForRole(targetRole) {
   const key = Object.keys(ROLE_SKILL_MAP).find((role) => targetRole.toLowerCase().includes(role));
   return key ? ROLE_SKILL_MAP[key] : GENERIC_FALLBACK;
@@ -23,17 +26,24 @@ function getRequiredSkillsForRole(targetRole) {
 // the same skill. This is the embedding-similarity fallback from
 // docs/ARCHITECTURE.md §5.2's failure-handling note, used here as the
 // primary mechanism since there's no real embedding model configured yet.
+/**
+ * @param {string} skill
+ */
 function normalize(skill) {
   return skill.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+/**
+ * @param {any[]} resumeSkills
+ * @param {any[]} requiredSkills
+ */
 function computeGapsAndStrengths(resumeSkills, requiredSkills) {
   const normalizedResumeSkills = new Set(resumeSkills.map(normalize));
-  const missing = requiredSkills.filter((skill) => !normalizedResumeSkills.has(normalize(skill)));
+  const missing = requiredSkills.filter((/** @type {any} */ skill) => !normalizedResumeSkills.has(normalize(skill)));
 
   // Heuristic priority, not a real ML ranking: earlier entries in the
   // role's required-skills list are treated as more core to the role.
-  const gaps = missing.map((skill, index) => ({
+  const gaps = missing.map((/** @type {any} */ skill, /** @type {number} */ index) => ({
     skill,
     priority: index < 2 ? 'high' : index < 4 ? 'medium' : 'low',
   }));

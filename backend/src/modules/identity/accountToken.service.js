@@ -11,8 +11,8 @@ const accountTokenRepository = require('./accountToken.repository');
 const SECRET_BYTES = 32;
 const SECRET_LENGTH = 43; // base64url of 32 bytes, no padding
 
-const hash = (secret) => crypto.createHash('sha256').update(secret).digest('hex');
-const ttlFor = (purpose) => (purpose === 'reset_password' ? env.accountTokens.resetTtlMs : env.accountTokens.verifyTtlMs);
+const hash = (/** @type {string | NodeJS.ArrayBufferView<ArrayBufferLike>} */ secret) => crypto.createHash('sha256').update(secret).digest('hex');
+const ttlFor = (/** @type {string} */ purpose) => (purpose === 'reset_password' ? env.accountTokens.resetTtlMs : env.accountTokens.verifyTtlMs);
 
 async function issue({ userId, purpose, email = null }, { session } = {}) {
   const secret = crypto.randomBytes(SECRET_BYTES).toString('base64url');
@@ -22,6 +22,9 @@ async function issue({ userId, purpose, email = null }, { session } = {}) {
 }
 
 // Splits and checks the shape only; whether the token is real is the database's answer.
+/**
+ * @param {string | string[]} token
+ */
 function parse(token) {
   if (typeof token !== 'string' || token.length > 200) return null;
   const dot = token.indexOf('.');
@@ -35,15 +38,23 @@ function parse(token) {
 
 // The spent token's row, or null for a token that is malformed, unknown, tampered with, already used
 // or expired. The caller cannot tell which, and neither can the person who sent it.
+/**
+ * @param {any} token
+ * @param {any} purpose
+ */
 async function consume(token, purpose, { session } = {}) {
   const parsed = parse(token);
   if (!parsed) return null;
   return accountTokenRepository.consume({ userId: parsed.userId, purpose, tokenHash: hash(parsed.secret) }, { session });
 }
 
-const invalidateAllUnused = (userId, purpose, options) => accountTokenRepository.invalidateUnused(userId, purpose, options);
+const invalidateAllUnused = (/** @type {any} */ userId, /** @type {any} */ purpose, /** @type {{} | undefined} */ options) => accountTokenRepository.invalidateUnused(userId, purpose, options);
 
 // Has this person already been sent the maximum number of tokens of this kind this hour?
+/**
+ * @param {any} userId
+ * @param {any} purpose
+ */
 async function overHourlyLimit(userId, purpose) {
   const since = new Date(Date.now() - 60 * 60 * 1000);
   return (await accountTokenRepository.countSince(userId, purpose, since)) >= env.accountTokens.maxPerHour;

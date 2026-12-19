@@ -7,6 +7,9 @@ const SECRET_VALUE = /\b(Bearer\s+[A-Za-z0-9._~+/=-]{8,}|sk-[A-Za-z0-9_-]{12,}|g
 const MASK = '[redacted]';
 const MAX_DEPTH = 6;
 
+/**
+ * @param {{ [s: string]: any; } | ArrayLike<any> | null | undefined} value
+ */
 function redactSecrets(value, depth = 0) {
   if (value === null || value === undefined) return value;
   if (typeof value === 'string') return value.replace(SECRET_VALUE, MASK);
@@ -20,6 +23,9 @@ function redactSecrets(value, depth = 0) {
 }
 
 // A short, redacted, single-string view of any value, for a trace line.
+/**
+ * @param {any} value
+ */
 function summarize(value, max = 400) {
   let text;
   try {

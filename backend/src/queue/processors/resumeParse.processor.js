@@ -38,6 +38,10 @@ async function loadFile({ aiJobId, orgId, fileId, fileBuffer, mimetype }) {
 }
 
 // Failing to delete must never fail a parse that worked: the TTL removes it anyway.
+/**
+ * @param {any} orgId
+ * @param {any} fileId
+ */
 async function deleteFile(orgId, fileId) {
   if (!fileId) return;
   try {
@@ -71,7 +75,7 @@ module.exports = runAiJob(
   {
     // A failed notification must never undo or re-run a parse that already succeeded
     // (runAiJob swallows and logs errors from here). The dedupe key makes a repeat harmless.
-    onDone: async ({ aiJobId, orgId, userId, resumeId }, result) => {
+    onDone: async ({ aiJobId, orgId, userId, resumeId }, /** @type {{ versionId: any; }} */ result) => {
       // The new version gets its embeddings in the background (RAG-01); never able to fail the parse.
       if (result?.versionId) await embeddingJobs.requestResumeVersionEmbedding(orgId, result.versionId, userId);
       await notificationService.notify(orgId, userId, {

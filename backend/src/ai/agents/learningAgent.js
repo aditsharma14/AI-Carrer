@@ -12,7 +12,7 @@ const getPreviousRecommendations = defineTool({
   permission: 'learning:read',
   input: z.object({}),
   output: z.union([z.array(z.string()), z.object({ message: z.string() })]),
-  handler: async (_args, ctx) => {
+  handler: async (/** @type {any} */ _args, /** @type {{ orgId: any; userId: any; }} */ ctx) => {
     const previous = await learningRepository.findLatestByUser(ctx.orgId, ctx.userId);
     return previous ? previous.items.map((item) => item.title) : { message: 'No previous recommendations' };
   },
@@ -35,11 +35,11 @@ const saveLearningPlan = defineTool({
   write: true,
   input: z.object({ items: z.array(ITEM).min(1).max(20) }),
   output: z.object({ saved: z.literal(true), planId: z.string(), count: z.number() }),
-  describe: ({ items }) => `Save a learning plan with ${items.length} resource${items.length === 1 ? '' : 's'}: ${items.map((i) => i.title).join('; ')}`,
-  handler: async ({ items }, ctx) => {
+  describe: ({ items }) => `Save a learning plan with ${items.length} resource${items.length === 1 ? '' : 's'}: ${items.map((/** @type {{ title: any; }} */ i) => i.title).join('; ')}`,
+  handler: async ({ items }, /** @type {{ orgId: any; userId: any; bindings: { skillGapReportId: any; }; }} */ ctx) => {
     const rec = await learningRepository.create(ctx.orgId, ctx.userId, {
       skillGapReportId: ctx.bindings.skillGapReportId,
-      items: items.map((i) => ({ ...i, url: i.url ?? null })),
+      items: items.map((/** @type {{ url: any; }} */ i) => ({ ...i, url: i.url ?? null })),
     });
     return { saved: true, planId: String(rec._id), count: items.length };
   },
@@ -51,7 +51,7 @@ const agent = {
   tools: [getPreviousRecommendations],
   build: ({ targetRole, gaps }) => ({
     promptVersion: 'learningRecommender.v2',
-    buildMessages: (toolResult) => learningRecommenderService.buildMessages({ targetRole, gaps, toolResult }),
+    buildMessages: (/** @type {any} */ toolResult) => learningRecommenderService.buildMessages({ targetRole, gaps, toolResult }),
     turn: () => ({ kind: 'learning', targetRole, gaps }),
     fallback: () => ({ items: gaps.map(({ skill }) => ({ skill, title: 'Recommended courses', provider: 'Coursera', url: 'https://www.coursera.org' })) }),
   }),
@@ -68,7 +68,7 @@ const planAgent = {
   bindingsFrom: ({ skillGapReportId }) => ({ skillGapReportId }),
   build: ({ targetRole, gaps }) => ({
     promptVersion: 'learningRecommender.v2',
-    buildMessages: (toolResult) => learningRecommenderService.buildMessages({ targetRole, gaps, toolResult }),
+    buildMessages: (/** @type {any} */ toolResult) => learningRecommenderService.buildMessages({ targetRole, gaps, toolResult }),
     turn: () => ({ kind: 'learning', targetRole, gaps }),
     fallback: () => ({ items: gaps.map(({ skill }) => ({ skill, title: 'Recommended courses', provider: 'Coursera', url: 'https://www.coursera.org' })) }),
   }),

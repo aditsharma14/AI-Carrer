@@ -28,6 +28,10 @@ const SCOPED_QUERY_METHODS = [
 // bulkWrite op types whose `filter` selects existing documents.
 const FILTERED_BULK_OPS = ['updateOne', 'updateMany', 'replaceOne', 'deleteOne', 'deleteMany'];
 
+/**
+ * @param {string} method
+ * @param {any} modelName
+ */
 function refuseQuery(method, modelName) {
   return new Error(
     `Refusing to run ${method} on ${modelName} without an orgId filter. ` +
@@ -40,6 +44,11 @@ function refuseQuery(method, modelName) {
 // no caller needs one, and an option Mongoose does not know may be forwarded
 // to the server. Intentionally global bulk work belongs on Model.collection
 // (the native driver), where it is explicit and easy to find in review.
+/**
+ * @param {string} method
+ * @param {any} modelName
+ * @param {string} reason
+ */
 function refuseModelOp(method, modelName, reason) {
   return new Error(
     `Refusing to run ${method} on ${modelName}: ${reason}. ` +
@@ -48,6 +57,9 @@ function refuseModelOp(method, modelName, reason) {
   );
 }
 
+/**
+ * @param {{ [x: string]: { filter: { orgId: any; }; }; insertOne?: any; }} op
+ */
 function bulkOpHasOrgId(op) {
   const [type] = Object.keys(op);
   if (type === 'insertOne') return { type, ok: Boolean(op.insertOne?.document?.orgId) };
@@ -55,7 +67,7 @@ function bulkOpHasOrgId(op) {
   return { type, ok: false }; // an op type we do not know is not assumed safe
 }
 
-module.exports = function tenantScopePlugin(schema) {
+module.exports = function tenantScopePlugin(/** @type {{ pre: (arg0: string, arg1: { (): void; (ops: any): void; (docs: any): void; (): void; }) => void; }} */ schema) {
   for (const method of SCOPED_QUERY_METHODS) {
     schema.pre(method, function () {
       const filter = this.getFilter();
@@ -66,14 +78,14 @@ module.exports = function tenantScopePlugin(schema) {
   }
 
   // `this` is the Model for these two.
-  schema.pre('bulkWrite', function (ops) {
-    ops.forEach((op, index) => {
+  schema.pre('bulkWrite', function (/** @type {any[]} */ ops) {
+    ops.forEach((/** @type {any} */ op, /** @type {any} */ index) => {
       const { type, ok } = bulkOpHasOrgId(op);
       if (!ok) throw refuseModelOp('bulkWrite', this.modelName, `operation ${index} (${type}) has no orgId`);
     });
   });
 
-  schema.pre('insertMany', function (docs) {
+  schema.pre('insertMany', function (/** @type {any} */ docs) {
     const list = Array.isArray(docs) ? docs : [docs];
     list.forEach((doc, index) => {
       if (!doc?.orgId) throw refuseModelOp('insertMany', this.modelName, `document ${index} has no orgId`);

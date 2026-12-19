@@ -11,9 +11,12 @@ const MESSAGE_OVERHEAD_TOKENS = 4;
 const SUMMARY_SHARE = 0.15; // of the budget, reserved for the summary of dropped turns
 const SNIPPET_CHARS = 100;
 
-const estimateTokens = (text) => Math.ceil(String(text ?? '').length / CHARS_PER_TOKEN) + MESSAGE_OVERHEAD_TOKENS;
+const estimateTokens = (/** @type {string} */ text) => Math.ceil(String(text ?? '').length / CHARS_PER_TOKEN) + MESSAGE_OVERHEAD_TOKENS;
 
 // messages: [{ role, text }] oldest first. Returns { history, earlierSummary, dropped, tokens }.
+/**
+ * @param {string | any[]} messages
+ */
 function fitHistory(messages, { maxTokens }) {
   const summaryBudget = Math.floor(maxTokens * SUMMARY_SHARE);
   const keepBudget = maxTokens - summaryBudget;

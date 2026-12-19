@@ -3,6 +3,12 @@
 // error formats. With it, error.middleware.js has exactly one shape to map
 // to an HTTP response, no matter which layer threw.
 class ApiError extends Error {
+  /**
+   * @param {number} statusCode
+   * @param {string} code
+   * @param {string | undefined} message
+   * @param {{ organizations: { orgId: string; name: any; otherMembers: number; }[]; } | undefined} [details]
+   */
   constructor(statusCode, code, message, details) {
     super(message);
     this.statusCode = statusCode;
@@ -10,6 +16,10 @@ class ApiError extends Error {
     this.details = details; // optional extra info (e.g. Zod validation issues)
   }
 
+  /**
+   * @param {string} message
+   * @param {undefined} [details]
+   */
   static badRequest(message, details) {
     return new ApiError(400, 'BAD_REQUEST', message, details);
   }
@@ -22,6 +32,9 @@ class ApiError extends Error {
   static notFound(resource = 'Resource') {
     return new ApiError(404, 'NOT_FOUND', `${resource} not found`);
   }
+  /**
+   * @param {string} message
+   */
   static conflict(message) {
     return new ApiError(409, 'CONFLICT', message);
   }
@@ -31,6 +44,9 @@ class ApiError extends Error {
   static serviceUnavailable(message = 'Service temporarily unavailable') {
     return new ApiError(503, 'SERVICE_UNAVAILABLE', message);
   }
+  /**
+   * @param {undefined} [details]
+   */
   static internal(message = 'Internal server error', details) {
     return new ApiError(500, 'INTERNAL', message, details);
   }

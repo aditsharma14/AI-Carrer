@@ -23,6 +23,9 @@ const BCRYPT_COST = 12;
 const INVALID_LINK = 'This link is invalid or has expired. Request a new one.';
 const invalidLink = () => new ApiError(400, 'INVALID_TOKEN', INVALID_LINK);
 
+/**
+ * @param {any} email
+ */
 async function requestPasswordReset(email, { mail = accountMail } = {}) {
   await withFloor(env.accountTokens.responseFloorMs, async () => {
     try {
@@ -63,6 +66,9 @@ async function resetPassword({ token, password }, { mail = accountMail } = {}) {
 }
 
 // Sends a fresh verification link to the signed-in person's own address.
+/**
+ * @param {any} userId
+ */
 async function requestEmailVerification(userId, { mail = accountMail } = {}) {
   const user = await userRepository.findById(userId);
   if (!user) throw ApiError.notFound('User');
@@ -76,6 +82,9 @@ async function requestEmailVerification(userId, { mail = accountMail } = {}) {
 }
 
 // Called at signup and when the address changes; never throws (the account exists either way).
+/**
+ * @param {{ _id: any; email: any; name: any; }} user
+ */
 async function sendVerificationFor(user, { mail = accountMail } = {}) {
   try {
     const token = await accountTokenService.issue({ userId: user._id, purpose: 'verify_email', email: user.email });

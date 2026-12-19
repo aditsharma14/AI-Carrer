@@ -7,6 +7,11 @@ const sessionCache = require('../modules/identity/sessionCache');
 // Answers "who is this?" — and only that. Figuring out "which org's data
 // should this request see" is a separate concern (tenant.middleware.js),
 // because one user can belong to more than one organization.
+/**
+ * @param {{ headers: { authorization: string; }; user: { id: any; sessionId: any; }; }} req
+ * @param {any} res
+ * @param {(arg0: unknown) => void} next
+ */
 async function authenticate(req, res, next) {
   const header = req.headers.authorization || '';
   const [scheme, token] = header.split(' ');

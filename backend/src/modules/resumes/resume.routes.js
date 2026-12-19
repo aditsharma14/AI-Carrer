@@ -16,7 +16,7 @@ const router = express.Router();
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB, matches the frontend's stated limit
-  fileFilter: (req, file, cb) => {
+  fileFilter: (/** @type {any} */ req, /** @type {{ mimetype: string; }} */ file, /** @type {(arg0: Error | null, arg1: boolean | undefined) => void} */ cb) => {
     const allowed = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
     // This only checks the declared mimetype — fast rejection of obviously
     // wrong uploads. The real security check (magic bytes) happens inside

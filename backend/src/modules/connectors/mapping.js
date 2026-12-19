@@ -2,20 +2,28 @@
 // convert it. Nothing here writes anywhere: it turns source rows into target records plus a report of what is wrong.
 //   mapping = { target: { source: 'Job Title', required: true, transform: 'trim'|'lower'|'int'|'bool'|'list'|'enum', values: [...] , max: 120 } }
 const TRANSFORMS = {
-  trim: (v) => String(v).trim(),
-  lower: (v) => String(v).trim().toLowerCase(),
-  int: (v) => { const n = Number(String(v).trim()); if (!Number.isInteger(n)) throw new Error('not a whole number'); return n; },
-  bool: (v) => { const s = String(v).trim().toLowerCase(); if (['true', 'yes', '1'].includes(s)) return true; if (['false', 'no', '0'].includes(s)) return false; throw new Error('not yes/no'); },
-  list: (v) => String(v).split(/[;|]/).map((s) => s.trim()).filter(Boolean),
-  enum: (v, spec) => { const s = String(v).trim().toLowerCase().replace(/[\s-]+/g, '_'); if (!spec.values.includes(s)) throw new Error(`must be one of ${spec.values.join(', ')}`); return s; },
+  trim: (/** @type {any} */ v) => String(v).trim(),
+  lower: (/** @type {any} */ v) => String(v).trim().toLowerCase(),
+  int: (/** @type {any} */ v) => { const n = Number(String(v).trim()); if (!Number.isInteger(n)) throw new Error('not a whole number'); return n; },
+  bool: (/** @type {any} */ v) => { const s = String(v).trim().toLowerCase(); if (['true', 'yes', '1'].includes(s)) return true; if (['false', 'no', '0'].includes(s)) return false; throw new Error('not yes/no'); },
+  list: (/** @type {any} */ v) => String(v).split(/[;|]/).map((s) => s.trim()).filter(Boolean),
+  enum: (/** @type {any} */ v, /** @type {{ values: string[]; }} */ spec) => { const s = String(v).trim().toLowerCase().replace(/[\s-]+/g, '_'); if (!spec.values.includes(s)) throw new Error(`must be one of ${spec.values.join(', ')}`); return s; },
 };
 
 // Source columns the mapping needs that the file does not have: reported once, before any row.
+/**
+ * @param {Iterable<any> | null | undefined} header
+ * @param {{ [s: string]: any; } | ArrayLike<any>} mapping
+ */
 function missingColumns(header, mapping) {
   const have = new Set(header);
   return [...new Set(Object.values(mapping).map((s) => s.source))].filter((c) => !have.has(c));
 }
 
+/**
+ * @param {{ [x: string]: any; }} values
+ * @param {ArrayLike<any> | { [s: string]: any; }} mapping
+ */
 function mapRow(values, mapping) {
   const record = {};
   const errors = [];

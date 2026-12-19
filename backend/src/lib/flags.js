@@ -8,8 +8,11 @@ const crypto = require('node:crypto');
 //   otherwise          -> the default given at the call site
 // A flag that is not mentioned, or a FEATURE_FLAGS value that is not valid JSON, gives the call site's default: a typo in the setting never
 // switches a feature off that was meant to be on. Flags are read from the environment at call time, so a restart applies a change.
-const bucket = (name, orgId) => crypto.createHash('sha256').update(`${name}:${orgId}`).digest().readUInt32BE(0) % 100;
+const bucket = (/** @type {any} */ name, /** @type {any} */ orgId) => crypto.createHash('sha256').update(`${name}:${orgId}`).digest().readUInt32BE(0) % 100;
 
+/**
+ * @param {string | undefined} raw
+ */
 function parse(raw) {
   try {
     const v = JSON.parse(raw || '{}');
@@ -19,6 +22,9 @@ function parse(raw) {
   }
 }
 
+/**
+ * @param {string | number} name
+ */
 function isEnabled(name, { orgId, defaultValue = true, raw = process.env.FEATURE_FLAGS } = {}) {
   const flag = parse(raw)[name];
   if (!flag || typeof flag !== 'object') return defaultValue;

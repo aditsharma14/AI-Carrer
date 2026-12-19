@@ -22,6 +22,9 @@ const reg = { registers: [registry] };
 // scope (a queue worker, a public route) is "none". Per-process: sum across instances in the query, and a restart reassigns the cap.
 const TENANT_LABEL_CAP = 50;
 const seenTenants = new Set();
+/**
+ * @param {any} id
+ */
 function tenantLabel(id) {
   if (!id) return 'none';
   const key = String(id);
@@ -75,6 +78,11 @@ const httpRequests = new client.Counter({
   ...reg,
 });
 
+/**
+ * @param {{ method: any; route: { path: any; }; tenant: { id: any; }; }} req
+ * @param {{ on: (arg0: string, arg1: () => void) => void; statusCode: number; }} res
+ * @param {() => void} next
+ */
 function httpMetrics(req, res, next) {
   const stop = httpDuration.startTimer();
   res.on('finish', () => {
@@ -210,7 +218,7 @@ function observeVectorSearch({ store, seconds, truncated }) {
   vectorSearchDuration.observe({ store }, seconds);
   if (truncated) vectorSearchTruncated.inc({ store });
 }
-const observeRetrievalDegraded = (feature, reason) => retrievalDegraded.inc({ feature, reason });
+const observeRetrievalDegraded = (/** @type {any} */ feature, /** @type {any} */ reason) => retrievalDegraded.inc({ feature, reason });
 
 // ----------------------------------------------------------- AI service
 // Calls to the Python AI service (docs/adr/0013), by capability and outcome, and how often a capability was
@@ -298,6 +306,9 @@ const observeAgentTool = ({ agent, tool, outcome }) => agentToolCalls.inc({ agen
 // behind. Registered by the processes that own the queues (server.js,
 // worker.js) rather than at import, so loading this file never needs Redis.
 let queueGaugeRegistered = false;
+/**
+ * @param {() => { [s: string]: any; } | ArrayLike<any>} getQueues
+ */
 function registerQueueDepth(getQueues) {
   if (queueGaugeRegistered) return;
   queueGaugeRegistered = true;
@@ -326,12 +337,20 @@ function registerQueueDepth(getQueues) {
 // Off in production unless METRICS_TOKEN is set (metrics reveal internals, and a
 // scrape endpoint on the public internet should never be open by default). With
 // a token, requests need `Authorization: Bearer <token>`.
+/**
+ * @param {any} header
+ * @param {string} token
+ */
 function tokenMatches(header, token) {
   const expected = Buffer.from(`Bearer ${token}`);
   const given = Buffer.from(header || '');
   return given.length === expected.length && crypto.timingSafeEqual(given, expected);
 }
 
+/**
+ * @param {{ get: (arg0: string) => any; }} req
+ * @param {{ status: (arg0: number) => { (): any; new (): any; end: { (): any; new (): any; }; set: { (arg0: string, arg1: string): { (): any; new (): any; end: { (): any; new (): any; }; }; new (): any; }; }; set: (arg0: string, arg1: string) => void; end: (arg0: string) => any; }} res
+ */
 async function metricsHandler(req, res) {
   const token = env.metricsToken;
   if (!token && env.nodeEnv === 'production') return res.status(404).end();

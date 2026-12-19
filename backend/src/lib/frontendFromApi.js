@@ -15,8 +15,8 @@ const express = require('express');
 const API_PREFIXES = ['/api/', '/internal/'];
 const RESERVED = ['/api', '/internal', '/health', '/ready', '/metrics'];
 
-const isApiPath = (p) => RESERVED.includes(p) || API_PREFIXES.some((prefix) => p.startsWith(prefix));
-const looksLikeFile = (p) => path.extname(p) !== '';
+const isApiPath = (/** @type {string} */ p) => RESERVED.includes(p) || API_PREFIXES.some((prefix) => p.startsWith(prefix));
+const looksLikeFile = (/** @type {string} */ p) => path.extname(p) !== '';
 
 // The same policy as frontend/security-headers.conf, for a same-origin API (connect-src 'self').
 const FRONTEND_HEADERS = {
@@ -26,6 +26,9 @@ const FRONTEND_HEADERS = {
   'Referrer-Policy': 'strict-origin-when-cross-origin',
 };
 
+/**
+ * @param {string} dir
+ */
 function createFrontend(dir) {
   const root = path.resolve(dir);
   const indexFile = path.join(root, 'index.html');
@@ -42,12 +45,12 @@ function createFrontend(dir) {
     },
   });
   return {
-    assets: (req, res, next) => (isApiPath(req.path) || !['GET', 'HEAD'].includes(req.method) ? next() : files(req, res, next)),
-    fallback: (req, res, next) => {
+    assets: (/** @type {import("node:http").IncomingMessage} */ req, /** @type {express.Response<any, Record<string, any>>} */ res, next) => (isApiPath(req.path) || !['GET', 'HEAD'].includes(req.method) ? next() : files(req, res, next)),
+    fallback: (/** @type {{ method: string; path: any; }} */ req, /** @type {{ setHeader: (arg0: string, arg1: string) => void; sendFile: (arg0: string, arg1: (err: any) => any) => any; }} */ res, /** @type {(arg0: undefined) => any} */ next) => {
       if (!['GET', 'HEAD'].includes(req.method) || isApiPath(req.path) || looksLikeFile(req.path)) return next();
       Object.entries(FRONTEND_HEADERS).forEach(([k, v]) => res.setHeader(k, v));
       res.setHeader('Cache-Control', 'no-cache');
-      return res.sendFile(indexFile, (err) => (err ? next(err) : undefined));
+      return res.sendFile(indexFile, (/** @type {any} */ err) => (err ? next(err) : undefined));
     },
   };
 }

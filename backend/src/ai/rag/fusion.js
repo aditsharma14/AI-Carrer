@@ -6,10 +6,13 @@
 const RRF_K = 60;
 
 // rankings: array of arrays of ids, best first. Returns [{ id, score, ranks: [rank|null, ...] }].
+/**
+ * @param {any[]} rankings
+ */
 function reciprocalRankFusion(rankings, k = RRF_K) {
   const fused = new Map();
-  rankings.forEach((list, listIndex) => {
-    list.forEach((id, i) => {
+  rankings.forEach((/** @type {any[]} */ list, /** @type {string | number} */ listIndex) => {
+    list.forEach((/** @type {any} */ id, /** @type {number} */ i) => {
       const entry = fused.get(id) || { id, score: 0, ranks: rankings.map(() => null) };
       entry.score += 1 / (k + i + 1);
       entry.ranks[listIndex] = i + 1;

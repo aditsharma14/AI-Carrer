@@ -7,8 +7,11 @@ const repo = require('./outbox.repository');
 // dedupeKey). A failing row is retried with exponential backoff and parked as 'dead' after MAX_ATTEMPTS (it is kept, not lost).
 const MAX_ATTEMPTS = 8;
 const LEASE_MS = 30_000;
-const backoffMs = (attempts) => Math.min(60_000 * 2 ** (attempts - 1), 60 * 60_000);
+const backoffMs = (/** @type {number} */ attempts) => Math.min(60_000 * 2 ** (attempts - 1), 60 * 60_000);
 
+/**
+ * @param {{ [x: string]: any; }} handlers
+ */
 async function relayOnce(handlers, { now = () => new Date(), limit = 50, repository = repo } = {}) {
   const summary = { sent: 0, retried: 0, dead: 0, unknownType: 0 };
   for (let i = 0; i < limit; i++) {
@@ -35,6 +38,9 @@ async function relayOnce(handlers, { now = () => new Date(), limit = 50, reposit
   return summary;
 }
 
+/**
+ * @param {any} handlers
+ */
 function startOutboxRelay(handlers, { intervalMs = env.queue.sweepIntervalMs } = {}) {
   let running = false;
   const timer = setInterval(async () => {

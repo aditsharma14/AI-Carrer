@@ -37,6 +37,10 @@ const EVIDENCE_PER_CANDIDATE = 3;
 //
 // IF SEMANTIC IS UNAVAILABLE (provider down, nothing embedded yet, store error) the answer is
 // lexical only and says so in `degraded`; search never fails because of it.
+/**
+ * @param {any} orgId
+ * @param {any} actorUserId
+ */
 async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
   if (jobId) {
     const job = await jobRepository.findByIdScoped(orgId, jobId);
@@ -75,8 +79,11 @@ async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
   const ownerIds = [...pool.keys()];
 
   // --- the chunks to rank: ONLY those of candidates in the tenant-scoped pool above (BM25 and fusion run in rankHybrid)
+  /**
+   * @type {{ id: string; text: any; }[]}
+   */
   const lexicalDocs = [];
-  for (const [versionId, { chunks }] of pool) chunks.forEach((chunk, index) => lexicalDocs.push({ id: `${versionId}:${index}`, text: chunk.text }));
+  for (const [versionId, { chunks }] of pool) chunks.forEach((/** @type {{ text: any; }} */ chunk, /** @type {any} */ index) => lexicalDocs.push({ id: `${versionId}:${index}`, text: chunk.text }));
 
   // --- semantic: best effort
   let vectorChunkHits = null; // [{ id: 'versionId:chunkIndex', score }], best first; null when semantic ranking is unavailable
@@ -97,7 +104,7 @@ async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
       });
       response.scanned = scanned;
       response.truncated = truncated;
-      vectorChunkHits = hits.map((hit) => ({ id: `${hit.ownerId}:${hit.chunkIndex}`, score: hit.score }));
+      vectorChunkHits = hits.map((/** @type {{ ownerId: any; chunkIndex: any; score: any; }} */ hit) => ({ id: `${hit.ownerId}:${hit.chunkIndex}`, score: hit.score }));
       vectorByOwner = groupChunks(vectorChunkHits);
       response.mode = 'hybrid';
     }
@@ -114,7 +121,7 @@ async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
   const { lexicalChunks, fused } = await rankHybrid({ query: q, chunks: lexicalDocs, vectorHits: response.mode === 'hybrid' ? vectorChunkHits : null });
   const lexicalByOwner = groupChunks(lexicalChunks);
 
-  const reranked = rerankByRecency(fused.map((f) => ({ ...f, createdAt: pool.get(f.id).application.createdAt })))
+  const reranked = rerankByRecency(fused.map((/** @type {{ id: any; }} */ f) => ({ ...f, createdAt: pool.get(f.id).application.createdAt })))
     .sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : 1))
     .slice(0, limit);
 
@@ -129,7 +136,7 @@ async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
 
       // Claims ("this candidate has the skills you asked for") are checked against the
       // evidence cited, by the same grounding that checks the resume parser's output.
-      const claimed = (version.structuredData?.skills || []).filter((skill) => queryCanon.has(canonicalSkill(skill)));
+      const claimed = (version.structuredData?.skills || []).filter((/** @type {any} */ skill) => queryCanon.has(canonicalSkill(skill)));
       for (const skill of claimed) addSupportingChunk(evidence, chunks, entry.id, skill, queryTerms);
       const { kept } = groundSkills(claimed, evidence.map((e) => e.text).join('\n'));
 
@@ -156,19 +163,27 @@ async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
 
 // Candidates (among those already in scope) whose DISPLAY name the query names. Read from the account's `name`, which is never
 // embedded or scored: it lists people, it does not rank them (see nameSearch.js).
+/**
+ * @param {any} q
+ * @param {any[]} scoped
+ * @param {number} limit
+ */
 async function nameMatchesFor(q, scoped, limit) {
   if (scoped.length === 0) return [];
-  const users = await userRepository.findNamesByIds(scoped.map((a) => a.candidateUserId));
+  const users = await userRepository.findNamesByIds(scoped.map((/** @type {{ candidateUserId: any; }} */ a) => a.candidateUserId));
   const nameOf = new Map(users.map((u) => [String(u._id), u.name]));
   return findNameMatches(
     q,
-    scoped.map((a) => ({ candidateId: String(a.candidateUserId), applicationId: String(a._id), jobId: String(a.jobId), status: a.status, name: nameOf.get(String(a.candidateUserId)) })),
+    scoped.map((/** @type {{ candidateUserId: any; _id: any; jobId: any; status: any; }} */ a) => ({ candidateId: String(a.candidateUserId), applicationId: String(a._id), jobId: String(a.jobId), status: a.status, name: nameOf.get(String(a.candidateUserId)) })),
     limit
   );
 }
 
 // [{ id: 'versionId:chunkIndex', score }] (best first) -> Map(versionId -> [{ chunkIndex, score }]),
 // the Map ordered by each version's best chunk, so its key order is the version ranking.
+/**
+ * @param {any} rankedChunks
+ */
 function groupChunks(rankedChunks) {
   const byOwner = new Map();
   for (const { id, score } of rankedChunks) {
@@ -181,6 +196,9 @@ function groupChunks(rankedChunks) {
   return byOwner;
 }
 
+/**
+ * @param {any[]} terms
+ */
 function canonicalTerms(terms) {
   const out = new Set(terms.map(canonicalSkill));
   for (let i = 0; i + 1 < terms.length; i++) out.add(canonicalSkill(`${terms[i]} ${terms[i + 1]}`));
@@ -191,9 +209,12 @@ function canonicalTerms(terms) {
 // chunks, each with the character spans where a query term occurs. The id resolves to a stored
 // chunk: `<resumeVersionId>:<chunkIndex>` is the (ownerId, chunkIndex) of its Embedding row.
 function buildEvidence({ versionId, chunks, queryTerms, lexical = [], vector = [] }) {
+  /**
+   * @type {{ chunkId: string; chunkIndex: any; chunkType: any; text: any; spans: { start: number; end: number; }[]; via: any[]; }[]}
+   */
   const evidence = [];
   const seen = new Set();
-  const add = (chunkIndex, via) => {
+  const add = (/** @type {string | number} */ chunkIndex, /** @type {string} */ via) => {
     const chunk = chunks[chunkIndex];
     if (!chunk || evidence.length >= EVIDENCE_PER_CANDIDATE) return;
     if (seen.has(chunkIndex)) {
@@ -213,13 +234,26 @@ function buildEvidence({ versionId, chunks, queryTerms, lexical = [], vector = [
 
 // A claimed skill must be backed by a cited chunk; if the chosen evidence does not mention it,
 // cite the first chunk that does. If no chunk does, nothing is added and grounding drops the claim.
+/**
+ * @param {any[]} evidence
+ * @param {any[]} chunks
+ * @param {any} versionId
+ * @param {any} skill
+ * @param {Iterable<any> | null | undefined} queryTerms
+ */
 function addSupportingChunk(evidence, chunks, versionId, skill, queryTerms) {
-  if (evidence.some((e) => isSupported(skill, e.text))) return;
-  const index = chunks.findIndex((c) => isSupported(skill, c.text));
-  if (index === -1 || evidence.some((e) => e.chunkIndex === index)) return;
+  if (evidence.some((/** @type {{ text: any; }} */ e) => isSupported(skill, e.text))) return;
+  const index = chunks.findIndex((/** @type {{ text: any; }} */ c) => isSupported(skill, c.text));
+  if (index === -1 || evidence.some((/** @type {{ chunkIndex: any; }} */ e) => e.chunkIndex === index)) return;
   evidence.push({ chunkId: `${versionId}:${index}`, chunkIndex: index, chunkType: chunks[index].type, text: chunks[index].text, spans: termSpans(chunks[index].text, queryTerms), via: ['claim'] });
 }
 
+/**
+ * @param {any} orgId
+ * @param {any} actorUserId
+ * @param {any} jobId
+ * @param {{ query?: any; mode: any; degraded: any; searched: any; scanned?: number; truncated?: boolean; unindexed?: number; items: any; nameMatches: any; }} response
+ */
 async function recordSearch(orgId, actorUserId, jobId, response) {
   // Searching people's resumes is recorded (AUD-01), like viewing them. The query text is
   // not stored: it can contain anything a recruiter types.

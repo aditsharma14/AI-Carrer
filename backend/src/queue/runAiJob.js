@@ -33,12 +33,19 @@ const { runWithTenant } = require('../lib/requestContext');
 //                             and swallowed: finished work is never undone or re-run
 //                             because a follow-up (a notification) failed.
 //   onFinalFailure(data, err) runs once, on the final failed attempt, for cleanup.
+/**
+ * @param {any} queueName
+ * @param {(arg0: any, arg1: { aiJobId: any; orgId: any; job: any; }) => any} handler
+ */
 function runAiJob(queueName, handler, { onDone, onFinalFailure } = {}) {
   // The tenant travels in the job payload; running the whole job inside its context attributes logs and AI cost to that tenant (R7 gap).
-  return function processAiJob(job) {
+  return function processAiJob(/** @type {{ data: { orgId: any; aiJobId: any; }; }} */ job) {
     return runWithTenant(job.data?.orgId, () => processInTenant(job), job.data?.aiJobId && `job:${job.data.aiJobId}`);
   };
 
+  /**
+   * @param {{ data: {}; opts: { attempts: number; }; attemptsMade: any; }} job
+   */
   async function processInTenant(job) {
     const data = job.data || {};
     const { aiJobId, orgId } = data;

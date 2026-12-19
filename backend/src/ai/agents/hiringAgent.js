@@ -14,7 +14,7 @@ const getFullResume = defineTool({
   permission: 'candidate:view',
   input: z.object({}),
   output: z.union([z.record(z.string(), z.unknown()), z.object({ message: z.string() })]),
-  handler: async (_args, ctx) => {
+  handler: async (/** @type {any} */ _args, /** @type {{ bindings: { candidateOrgId: any; resumeId: any; }; }} */ ctx) => {
     const { candidateOrgId, resumeId } = ctx.bindings;
     const resume = await resumeRepository.findByIdScoped(candidateOrgId, resumeId);
     return resume?.currentVersionId?.structuredData || { message: 'Resume not available' };
@@ -28,7 +28,7 @@ const agent = {
   tools: [getFullResume],
   build: ({ candidateProfile, matchResult }) => ({
     promptVersion: 'candidateSummary.v2',
-    buildMessages: (toolResult) => candidateSummaryService.buildMessages({ candidateProfile, matchResult, toolResult }),
+    buildMessages: (/** @type {any} */ toolResult) => candidateSummaryService.buildMessages({ candidateProfile, matchResult, toolResult }),
     turn: () => ({ kind: 'hiring', candidateProfile, matchResult }), // what the AI service builds the prompt from (only the name and the match fields are sent)
     fallback: () => 'I could not complete this candidate summary within my limits.',
   }),

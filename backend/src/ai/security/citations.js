@@ -8,8 +8,11 @@
 const CITATION = /\[c:([A-Za-z0-9_.:-]+)\]/g;
 const ABSTAIN_REPLY = "I don't have enough information in your background to answer that reliably. Could you tell me more?";
 
-const extractCitations = (reply) => [...new Set([...String(reply || '').matchAll(CITATION)].map((m) => m[1]))];
+const extractCitations = (/** @type {string} */ reply) => [...new Set([...String(reply || '').matchAll(CITATION)].map((m) => m[1]))];
 
+/**
+ * @param {any} reply
+ */
 function verifyCitations(reply, retrieved = []) {
   const known = new Set(retrieved.map((c) => String(c.id)));
   const cited = extractCitations(reply);
@@ -20,8 +23,13 @@ function verifyCitations(reply, retrieved = []) {
 // Faithfulness: every sentence that cites a chunk must be supported by THAT chunk, as decided by
 // `judge(claim, evidence) -> boolean | Promise<boolean>`. Tests pass a scripted judge. The real-model
 // slot (makeModelJudge) asks an LLM; it is NOT executed in CI (see docs/AI_LAB_RESULTS.md).
+/**
+ * @param {any} reply
+ * @param {{ map: (arg0: (c: any) => any[]) => Iterable<readonly [any, any]> | null | undefined; }} retrieved
+ * @param {(arg0: string, arg1: any) => any} judge
+ */
 async function checkFaithfulness(reply, retrieved, judge) {
-  const byId = new Map(retrieved.map((c) => [String(c.id), c.text]));
+  const byId = new Map(retrieved.map((/** @type {{ id: any; text: any; }} */ c) => [String(c.id), c.text]));
   const unsupported = [];
   let checked = 0;
   for (const sentence of String(reply || '').split(/(?<=[.!?])\s+/)) {
@@ -35,13 +43,20 @@ async function checkFaithfulness(reply, retrieved, judge) {
   return { faithful: unsupported.length === 0, checked, unsupported };
 }
 
+/**
+ * @param {(arg0: string) => string | PromiseLike<string>} ask
+ */
 function makeModelJudge(ask) {
   // ask(prompt) -> string. Real-model slot, not executed in CI.
-  return async (claim, evidence) => /^\s*yes\b/i.test(await ask(`Evidence:\n${evidence}\n\nClaim: ${claim}\n\nIs the claim fully supported by the evidence? Answer yes or no.`));
+  return async (/** @type {any} */ claim, /** @type {any} */ evidence) => /^\s*yes\b/i.test(await ask(`Evidence:\n${evidence}\n\nClaim: ${claim}\n\nIs the claim fully supported by the evidence? Answer yes or no.`));
 }
 
 // The gate used on a model reply: abstain when nothing was retrieved for a question that needs
 // grounding, or when any cited id was not retrieved.
+/**
+ * @param {any} reply
+ * @param {string | any[] | undefined} retrieved
+ */
 function groundReply(reply, retrieved, { needsGrounding = false } = {}) {
   const v = verifyCitations(reply, retrieved);
   if (!v.ok) return { reply: ABSTAIN_REPLY, abstained: true, reason: 'unretrieved_citation', invalid: v.invalid };

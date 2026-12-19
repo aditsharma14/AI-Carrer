@@ -10,12 +10,12 @@ const { productionSecretProblems } = require('./secrets');
 const PLACEHOLDER = /change-?me|dev-?only|placeholder|example|your[-_]|todo|replace-?me|insecure|not-?a-?secret|^(secret|password|test|xxx+|\*+)$/i;
 const MIN_OTHER_SECRET_LENGTH = 16;
 
-const int = (name, min = 0, extra = {}) => ({ name, kind: 'int', min, ...extra });
-const bool = (name, extra = {}) => ({ name, kind: 'bool', ...extra });
-const str = (name, extra = {}) => ({ name, kind: 'string', ...extra });
-const url = (name, protocols, extra = {}) => ({ name, kind: 'url', protocols, ...extra });
-const oneOf = (name, values, extra = {}) => ({ name, kind: 'enum', values, ...extra });
-const secret = (name, extra = {}) => ({ name, kind: 'string', secret: true, ...extra });
+const int = (/** @type {string} */ name, min = 0, extra = {}) => ({ name, kind: 'int', min, ...extra });
+const bool = (/** @type {string} */ name, extra = {}) => ({ name, kind: 'bool', ...extra });
+const str = (/** @type {string} */ name, extra = {}) => ({ name, kind: 'string', ...extra });
+const url = (/** @type {string} */ name, /** @type {string[]} */ protocols, extra = {}) => ({ name, kind: 'url', protocols, ...extra });
+const oneOf = (/** @type {string} */ name, /** @type {string[]} */ values, extra = {}) => ({ name, kind: 'enum', values, ...extra });
+const secret = (/** @type {string} */ name, extra = {}) => ({ name, kind: 'string', secret: true, ...extra });
 
 const VARS = [
   oneOf('NODE_ENV', ['development', 'test', 'production']),
@@ -112,8 +112,13 @@ const VARS = [
   int('AGENT_TOOL_RETRIES', 0),
 ];
 
-const isSet = (value) => value !== undefined && value !== '';
+const isSet = (/** @type {string | undefined} */ value) => value !== undefined && value !== '';
 
+/**
+ * @param {{ name: any; kind?: any; min?: any; max?: any; values?: any; url?: any; protocols?: any; pattern?: any; }} spec
+ * @param {string | URL} value
+ * @param {string[]} problems
+ */
 function checkValue(spec, value, problems) {
   const { name } = spec;
   if (spec.kind === 'int') {
@@ -140,9 +145,12 @@ function checkValue(spec, value, problems) {
 
 // Returns every problem found (an empty list means the configuration is acceptable).
 function validateEnv(source = process.env) {
+  /**
+   * @type {Iterable<string> | null | undefined}
+   */
   const problems = [];
   const production = (source.NODE_ENV || 'development') === 'production';
-  const get = (name) => (isSet(source[name]) ? source[name] : undefined);
+  const get = (/** @type {string} */ name) => (isSet(source[name]) ? source[name] : undefined);
 
   for (const spec of VARS) {
     const value = get(spec.name);

@@ -36,6 +36,9 @@
 //                                           but exceptModel).
 const METHODS = ['upsert', 'search', 'listChunks', 'ownersWithVectors', 'prune', 'deleteByOwner'];
 
+/**
+ * @param {{ [x: string]: any; }} store
+ */
 function assertVectorStore(store) {
   for (const method of METHODS) {
     if (typeof store[method] !== 'function') throw new Error(`VectorStore is missing ${method}()`);

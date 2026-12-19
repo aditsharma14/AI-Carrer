@@ -15,10 +15,17 @@ const TRANSITIONS = {
   rejected: [],
 };
 
+/**
+ * @param {string | number} from
+ */
 function allowedNext(from) {
   return TRANSITIONS[from] || [];
 }
 
+/**
+ * @param {any} from
+ * @param {any} to
+ */
 function canTransition(from, to) {
   return allowedNext(from).includes(to);
 }

@@ -9,7 +9,7 @@ const ApiError = require('../lib/ApiError');
 //     slow model calls of one tenant cannot occupy every worker slot. The slot is released when the response ends or the client goes away.
 // The window counter is shared through Redis like the other tiers; the in-flight count is per API process (a bulkhead protects THIS
 // process's slots), so the cluster-wide ceiling is ORG_AI_MAX_INFLIGHT x instances.
-const num = (v, d) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : d);
+const num = (/** @type {string | undefined} */ v, /** @type {number} */ d) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : d);
 const inFlight = new Map();
 
 function orgFairShare({ perMinute = num(process.env.ORG_AI_PER_MIN, 60), maxInFlight = num(process.env.ORG_AI_MAX_INFLIGHT, 8), store } = {}) {
@@ -18,15 +18,15 @@ function orgFairShare({ perMinute = num(process.env.ORG_AI_PER_MIN, 60), maxInFl
     limit: perMinute,
     standardHeaders: true,
     legacyHeaders: false,
-    keyGenerator: (req) => `org:${req.tenant?.id ?? 'none'}`,
+    keyGenerator: (/** @type {{ tenant: { id: any; }; }} */ req) => `org:${req.tenant?.id ?? 'none'}`,
     store: store || rateLimitTier.buildStore('orgAi'),
-    skip: (req) => !req.tenant, // not an organization request: the per-user tiers already apply
+    skip: (/** @type {{ tenant: any; }} */ req) => !req.tenant, // not an organization request: the per-user tiers already apply
     // through the error funnel, so the body has the one error shape (code, message, details, requestId)
-    handler: (req, res, next) => next(new ApiError(429, 'ORG_QUOTA_EXCEEDED', 'Your organization has used its AI request budget for this minute.')),
+    handler: (/** @type {any} */ req, /** @type {any} */ res, /** @type {(arg0: ApiError) => any} */ next) => next(new ApiError(429, 'ORG_QUOTA_EXCEEDED', 'Your organization has used its AI request budget for this minute.')),
   });
 
-  return function orgFairShareMiddleware(req, res, next) {
-    windowQuota(req, res, (err) => {
+  return function orgFairShareMiddleware(/** @type {{ tenant: { id: any; }; }} */ req, /** @type {{ headersSent: any; set: (arg0: string, arg1: string) => void; on: (arg0: string, arg1: { (): void; (): void; }) => void; }} */ res, /** @type {(arg0: ApiError | undefined) => any} */ next) {
+    windowQuota(req, res, (/** @type {any} */ err) => {
       if (err) return next(err);
       if (res.headersSent) return undefined;
       const org = req.tenant?.id;
@@ -52,4 +52,4 @@ function orgFairShare({ perMinute = num(process.env.ORG_AI_PER_MIN, 60), maxInFl
   };
 }
 
-module.exports = { orgFairShare, inFlightCount: (org) => inFlight.get(org) || 0 };
+module.exports = { orgFairShare, inFlightCount: (/** @type {any} */ org) => inFlight.get(org) || 0 };

@@ -9,10 +9,18 @@ module.exports = {
   // but it used to be dropped here, so every job was created as a draft even when
   // the recruiter chose "open", and no candidate could ever see or apply to it.
   // Left undefined, the schema default ('draft') applies.
+  /**
+   * @param {any} orgId
+   * @param {any} createdBy
+   */
   createJob(orgId, createdBy, { title, location, employmentType, description, skills, status }) {
     return Job.create({ orgId, createdBy, title, location, employmentType, description, status, requirements: { skills } });
   },
 
+  /**
+   * @param {any} orgId
+   * @param {any} jobId
+   */
   findByIdScoped(orgId, jobId) {
     return Job.findOne({ _id: jobId, orgId });
   },
@@ -22,14 +30,25 @@ module.exports = {
   // from the job document itself rather than from req.tenant. See
   // application.model.js's header comment for why this is a deliberate,
   // narrow exception rather than a tenant-isolation gap.
+  /**
+   * @param {any} jobId
+   */
   findOpenByIdAnyOrg(jobId) {
     return Job.findOne({ _id: jobId, status: 'open' }, null, { allowCrossTenant: true });
   },
 
+  /**
+   * @param {any} orgId
+   * @param {any} jobId
+   * @param {import("mongoose").UpdateQuery<{ orgId: import("mongoose").Types.ObjectId; createdBy: import("mongoose").Types.ObjectId; title: string; location: string; employmentType: "full_time" | "part_time" | "contract" | "internship"; description: string; status: "draft" | "open" | "closed"; applicantCount: number; requirements?: { skills: string[]; } | null | undefined; } & import("mongoose").DefaultTimestampProps> | undefined} updates
+   */
   updateJob(orgId, jobId, updates) {
     return Job.findOneAndUpdate({ _id: jobId, orgId }, updates, { new: true });
   },
 
+  /**
+   * @param {any} orgId
+   */
   async listByOrg(orgId, { cursor, status, search, limit = 20 } = {}) {
     const filter = { orgId, ...cursorFilter(cursor) };
     if (status) filter.status = status;
@@ -56,12 +75,20 @@ module.exports = {
     return buildPage(docs, limit);
   },
 
+  /**
+   * @param {import("mongoose").Types.ObjectId} orgId
+   * @param {any} jobId
+   */
   incrementApplicantCount(orgId, jobId, { session } = {}) {
     return Job.findOneAndUpdate({ _id: jobId, orgId }, { $inc: { applicantCount: 1 } }, { session });
   },
 
   // Cheap count, used by analytics.service.js — no reason to pull full
   // documents just to report a number on a dashboard card.
+  /**
+   * @param {any} orgId
+   * @param {string} status
+   */
   countByOrgAndStatus(orgId, status) {
     return Job.countDocuments({ orgId, status });
   },

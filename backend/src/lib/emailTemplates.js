@@ -2,7 +2,7 @@
 // an organization name or a person's name is typed by a user, and without
 // escaping it a name like `<img src=x onerror=...>` would be injected into an
 // email sent from OUR address, which is a phishing vector.
-const escapeHtml = (value) =>
+const escapeHtml = (/** @type {string} */ value) =>
   String(value)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -11,7 +11,7 @@ const escapeHtml = (value) =>
     .replace(/'/g, '&#39;');
 
 // Header values must never contain line breaks (header injection).
-const oneLine = (value) => String(value).replace(/[\r\n]+/g, ' ').trim();
+const oneLine = (/** @type {string} */ value) => String(value).replace(/[\r\n]+/g, ' ').trim();
 
 const ROLE_LABELS = {
   org_admin: 'an administrator',
@@ -20,7 +20,7 @@ const ROLE_LABELS = {
   interviewer: 'an interviewer',
   seeker: 'a candidate',
 };
-const roleLabel = (role) => ROLE_LABELS[role] || `a ${String(role).replace(/_/g, ' ')}`;
+const roleLabel = (/** @type {string | number} */ role) => ROLE_LABELS[role] || `a ${String(role).replace(/_/g, ' ')}`;
 
 function orgInvite({ inviterName, orgName, role, loginUrl }) {
   const who = oneLine(inviterName || 'A colleague');

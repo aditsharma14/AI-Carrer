@@ -12,7 +12,7 @@ const getResumeSummary = defineTool({
   permission: 'interview:practice',
   input: z.object({}),
   output: z.union([z.string(), z.object({ message: z.string() })]),
-  handler: async (_args, ctx) => {
+  handler: async (/** @type {any} */ _args, /** @type {{ orgId: any; userId: any; }} */ ctx) => {
     const { items } = await resumeRepository.listByOrgUser(ctx.orgId, ctx.userId, { limit: 1 });
     if (!items[0]) return { message: 'No resume on file' };
     const resume = await resumeRepository.findByIdScoped(ctx.orgId, items[0]._id);
@@ -26,7 +26,7 @@ const agent = {
   tools: [getResumeSummary],
   build: ({ targetRole, transcript }) => ({
     promptVersion: 'mockInterviewAgent.v2',
-    buildMessages: (toolResult) => mockInterviewAgentService.buildMessages({ targetRole, transcript, toolResult }),
+    buildMessages: (/** @type {any} */ toolResult) => mockInterviewAgentService.buildMessages({ targetRole, transcript, toolResult }),
     turn: () => ({ kind: 'interview', targetRole, transcript }),
     fallback: () => ({
       strengths: [],

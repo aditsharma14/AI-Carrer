@@ -11,7 +11,7 @@ function apiShutdownSteps({ drainMs, server, background, disconnectDb, cacheConn
       name: 'http',
       run: () =>
         new Promise((resolve, reject) => {
-          server.close((err) => (err ? reject(err) : resolve()));
+          server.close((/** @type {any} */ err) => (err ? reject(err) : resolve()));
           server.closeIdleConnections?.();
         }),
     },

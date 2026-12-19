@@ -21,10 +21,17 @@ const DATA_TAGS = [
 
 const TAG_PATTERN = new RegExp(`<\\s*(/?)\\s*(${DATA_TAGS.join('|')})\\b`, 'gi');
 
+/**
+ * @param {string} text
+ */
 function neutralizeTags(text) {
-  return text.replace(TAG_PATTERN, (_, slash, tag) => `&lt;${slash}${tag}`);
+  return text.replace(TAG_PATTERN, (/** @type {any} */ _, /** @type {any} */ slash, /** @type {any} */ tag) => `&lt;${slash}${tag}`);
 }
 
+/**
+ * @param {string} tag
+ * @param {any} value
+ */
 function dataBlock(tag, value) {
   if (!DATA_TAGS.includes(tag)) throw new Error(`dataBlock: unknown tag '${tag}' — add it to DATA_TAGS`);
   const text = typeof value === 'string' ? value : JSON.stringify(value);

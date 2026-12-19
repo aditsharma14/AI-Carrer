@@ -8,6 +8,10 @@ const aiJobRepository = require('./aiJob.repository');
 // Scope (RBAC-01): a job is readable by the member who started it and by an org_admin.
 // Any other member of the organization gets 404, the same answer as for a job that does
 // not exist, so they cannot even confirm it is there. (A job holds parsed resume data.)
+/**
+ * @param {{ tenant: { id: any; role: string; }; params: { jobId: any; }; user: { id: any; }; }} req
+ * @param {{ status: (arg0: number) => { (): any; new (): any; json: { (arg0: { status: "queued" | "processing" | "done" | "failed_needs_review"; result: any; error: string | null | undefined; }): void; new (): any; }; }; }} res
+ */
 async function getStatus(req, res) {
   const job = await aiJobRepository.findByIdScoped(req.tenant.id, req.params.jobId);
   const isCreator = job && String(job.createdBy) === String(req.user.id);

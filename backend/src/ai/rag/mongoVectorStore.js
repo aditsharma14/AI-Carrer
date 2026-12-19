@@ -31,9 +31,12 @@ function scopeFilter({ orgId, acrossOrgs, ownerType, ownerIds, model }) {
 
 function createMongoVectorStore({ maxCandidates = env.retrieval?.maxCandidates ?? 5000 } = {}) {
   const store = {
+    /**
+     * @param {any[]} records
+     */
     async upsert(records) {
       if (records.length === 0) return { inserted: 0, existing: 0 };
-      const ops = records.map((r) => ({
+      const ops = records.map((/** @type {{ orgId: any; ownerType: any; ownerId: any; chunkIndex: any; model: any; contentHash: any; chunkType: any; text: any; dimension: any; vector: string | any[]; }} */ r) => ({
         updateOne: {
           filter: { orgId: r.orgId, ownerType: r.ownerType, ownerId: r.ownerId, chunkIndex: r.chunkIndex, model: r.model, contentHash: r.contentHash },
           // $setOnInsert: a chunk already stored is never rewritten.
@@ -103,7 +106,7 @@ function createMongoVectorStore({ maxCandidates = env.retrieval?.maxCandidates ?
 
     async prune({ orgId, ownerType, ownerId, model, keep }) {
       const filter = { orgId, ownerType, ownerId, model: model || currentEmbeddingModel() };
-      if (keep.length > 0) filter.$nor = keep.map((k) => ({ chunkIndex: k.chunkIndex, contentHash: k.contentHash }));
+      if (keep.length > 0) filter.$nor = keep.map((/** @type {{ chunkIndex: any; contentHash: any; }} */ k) => ({ chunkIndex: k.chunkIndex, contentHash: k.contentHash }));
       const res = await Embedding.deleteMany(filter);
       return { deleted: res.deletedCount };
     },

@@ -17,9 +17,15 @@ const logger = require('../config/logger');
 // html }) that resolves to { messageId }. Email bodies can carry sign-in, invite or reset
 // links, so in 'log' and 'smtp' mode they are never logged.
 const OUTBOX_LIMIT = 100;
+/**
+ * @type {any[]}
+ */
 const outbox = [];
 let devCounter = 0;
 const devTransport = {
+  /**
+   * @param {{ to: any; subject: any; text: any; }} message
+   */
   async sendMail(message) {
     devCounter += 1;
     const messageId = `dev-${devCounter}`;
@@ -33,6 +39,9 @@ const devTransport = {
 // What the dev transport has "sent", newest last. A test reads it; clear() empties it.
 const devOutbox = { messages: () => outbox.map((m) => ({ ...m })), clear: () => { outbox.length = 0; } };
 
+/**
+ * @type {nodemailer.Mail<nodemailer.SMTPSentMessageInfo, nodemailer.SMTPTransportOptions> | null}
+ */
 let cachedTransport = null;
 function getTransport() {
   if (env.email.provider === 'dev') return devTransport;
@@ -45,14 +54,20 @@ function getTransport() {
 }
 
 // "jane.doe@example.com" -> "j***@example.com"
+/**
+ * @param {any} address
+ */
 function maskEmail(address) {
   const [local = '', domain = ''] = String(address).split('@');
   return `${local.slice(0, 1)}***@${domain}`;
 }
 
 const breakers = new WeakMap(); // one breaker per transport: a test's fake transport never shares state with the real one
+/**
+ * @param {object} transport
+ */
 function smtpCall(transport) {
-  if (!breakers.has(transport)) breakers.set(transport, resilient((message) => transport.sendMail(message), { timeoutMs: 15_000, retries: 0, breaker: { threshold: 5, cooldownMs: 30_000 }, bulkhead: 10 }));
+  if (!breakers.has(transport)) breakers.set(transport, resilient((/** @type {any} */ message) => transport.sendMail(message), { timeoutMs: 15_000, retries: 0, breaker: { threshold: 5, cooldownMs: 30_000 }, bulkhead: 10 }));
   return breakers.get(transport);
 }
 

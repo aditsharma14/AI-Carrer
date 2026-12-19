@@ -4,6 +4,9 @@ const { estimateCostUsd } = require('./pricing');
 // so it can never grow without limit. costUsd is null when no price is configured for the provider
 // (unknown is not free). Not persisted: durable accounting is a separate concern.
 const MAX_ROWS = 1000;
+/**
+ * @type {any[]}
+ */
 let rows = [];
 
 function record({ provider, model, outcome, tokensIn = 0, tokensOut = 0, latencyMs = 0, promptVersion }) {

@@ -11,27 +11,38 @@
 const crypto = require('node:crypto');
 
 const COLLECTION = 'schema_migrations';
-const checksum = (m) => crypto.createHash('sha256').update(`${m.id}\n${m.up}\n${m.down || ''}`).digest('hex').slice(0, 16);
+const checksum = (/** @type {{ id: any; up: any; down: any; }} */ m) => crypto.createHash('sha256').update(`${m.id}\n${m.up}\n${m.down || ''}`).digest('hex').slice(0, 16);
 
+/**
+ * @param {any[]} migrations
+ */
 function validate(migrations) {
-  const ids = migrations.map((m) => m.id);
-  if (ids.some((id) => !/^\d{4}_[a-z0-9_]+$/.test(id))) throw new Error('migration ids look like 0001_name');
+  const ids = migrations.map((/** @type {{ id: any; }} */ m) => m.id);
+  if (ids.some((/** @type {string} */ id) => !/^\d{4}_[a-z0-9_]+$/.test(id))) throw new Error('migration ids look like 0001_name');
   if (new Set(ids).size !== ids.length) throw new Error('duplicate migration id');
   if (ids.join() !== [...ids].sort().join()) throw new Error('migrations must be listed in id order');
   for (const m of migrations) if (typeof m.up !== 'function') throw new Error(`${m.id}: up is required`);
 }
 
+/**
+ * @param {{ collection: (arg0: string) => { (): any; new (): any; find: { (arg0: {}): { (): any; new (): any; toArray: { (): any; new (): any; }; }; new (): any; }; }; }} db
+ * @param {any[]} migrations
+ */
 async function status(db, migrations) {
   validate(migrations);
-  const applied = new Map((await db.collection(COLLECTION).find({}).toArray()).map((r) => [r._id, r]));
-  return migrations.map((m) => ({ id: m.id, applied: applied.has(m.id), changed: applied.has(m.id) && applied.get(m.id).checksum !== checksum(m) }));
+  const applied = new Map((await db.collection(COLLECTION).find({}).toArray()).map((/** @type {{ _id: any; }} */ r) => [r._id, r]));
+  return migrations.map((/** @type {{ id: any; }} */ m) => ({ id: m.id, applied: applied.has(m.id), changed: applied.has(m.id) && applied.get(m.id).checksum !== checksum(m) }));
 }
 
+/**
+ * @param {{ collection: (arg0: string) => { (): any; new (): any; updateOne: { (arg0: { _id: any; }, arg1: { $set: { checksum: string; appliedAt: Date; }; }, arg2: { upsert: boolean; }): any; new (): any; }; deleteOne: { (arg0: { _id: any; }): any; new (): any; }; }; }} db
+ * @param {{ map: (arg0: (m: any) => any[]) => Iterable<readonly [any, any]> | null | undefined; }} migrations
+ */
 async function migrate(db, migrations, { direction = 'up', dryRun = false, steps = 1 } = {}) {
   const rows = await status(db, migrations);
-  const changed = rows.filter((r) => r.changed);
-  if (changed.length) throw new Error(`applied migration changed after it ran: ${changed.map((r) => r.id).join(', ')}`);
-  const byId = new Map(migrations.map((m) => [m.id, m]));
+  const changed = rows.filter((/** @type {{ changed: any; }} */ r) => r.changed);
+  if (changed.length) throw new Error(`applied migration changed after it ran: ${changed.map((/** @type {{ id: any; }} */ r) => r.id).join(', ')}`);
+  const byId = new Map(migrations.map((/** @type {{ id: any; }} */ m) => [m.id, m]));
   const report = { direction, dryRun, ran: [], skipped: [] };
 
   if (direction === 'up') {
@@ -52,7 +63,7 @@ async function migrate(db, migrations, { direction = 'up', dryRun = false, steps
     return report;
   }
 
-  const toRevert = rows.filter((r) => r.applied).reverse().slice(0, steps);
+  const toRevert = rows.filter((/** @type {{ applied: any; }} */ r) => r.applied).reverse().slice(0, steps);
   for (const r of toRevert) if (typeof byId.get(r.id).down !== 'function') throw new Error(`${r.id} has no down; nothing was reverted`);
   for (const r of toRevert) {
     if (dryRun) {

@@ -11,6 +11,9 @@ const MAX_BATCH = 64; // the contract's limit
 const MAX_TEXT_CHARS = 20_000; // the contract's limit; the model reads about 256 tokens anyway
 const MAX_BATCH_CHARS = 200_000;
 
+/**
+ * @param {any} texts
+ */
 function batches(texts) {
   const out = [];
   let current = [];
@@ -28,8 +31,11 @@ function batches(texts) {
   return out;
 }
 
+/**
+ * @param {any[]} texts
+ */
 async function embedMany(texts, { inputType } = {}) {
-  const clipped = texts.map((t) => String(t).slice(0, MAX_TEXT_CHARS));
+  const clipped = texts.map((/** @type {any} */ t) => String(t).slice(0, MAX_TEXT_CHARS));
   const vectors = [];
   for (const batch of batches(clipped)) {
     let result;
@@ -47,6 +53,10 @@ async function embedMany(texts, { inputType } = {}) {
   return vectors;
 }
 
+/**
+ * @param {any} text
+ * @param {{} | undefined} options
+ */
 async function embed(text, options) {
   const [vector] = await embedMany([text], options);
   return vector;

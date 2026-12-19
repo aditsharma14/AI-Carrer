@@ -8,6 +8,10 @@ const { enqueueJob, QUEUE_NAMES } = require('../../queue/queues');
 // dedupeKey makes the call idempotent: a retried or re-delivered job that calls
 // notify() again with the same key gets the existing notification back and nothing
 // is queued a second time.
+/**
+ * @param {any} orgId
+ * @param {any} userId
+ */
 async function notify(orgId, userId, { type, message, link = null, dedupeKey }) {
   let notification;
   try {

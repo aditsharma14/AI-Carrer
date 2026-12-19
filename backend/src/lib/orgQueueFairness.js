@@ -3,6 +3,10 @@ const ApiError = require('./ApiError');
 const memoryWindow = new Map();
 const memoryJobs = new Map();
 
+/**
+ * @param {string | undefined} value
+ * @param {number} fallback
+ */
 function positive(value, fallback) {
   return Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : fallback;
 }
@@ -36,6 +40,9 @@ async function release({ orgId }) {
   else memoryJobs.set(orgId, left);
 }
 
+/**
+ * @param {number} count
+ */
 function priorityFor(count) {
   if (!count || count < 2) return undefined;
   return Math.min(100, 100 - count);

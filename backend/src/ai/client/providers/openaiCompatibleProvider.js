@@ -9,6 +9,9 @@ const { AiProviderError } = require('./errors');
 //   jsonMode: 'json_schema' — constrained decoding (only some models support it)
 //             'json_object' — "valid JSON" mode; shape enforced by validation
 //             'none'        — prompt instruction + validation only (works everywhere)
+/**
+ * @param {() => any} getConfig
+ */
 function createOpenAICompatibleProvider(getConfig) {
   async function send({ messages, tools, jsonSchema }) {
     const config = getConfig();
@@ -67,7 +70,7 @@ function createOpenAICompatibleProvider(getConfig) {
   }
 
   return {
-    complete: (options) => runChat({ send, ...options }),
+    complete: (/** @type {{ send: any; messages: any; schema: any; structured?: boolean | undefined; tools?: never[] | undefined; agent?: boolean | undefined; }} */ options) => runChat({ send, ...options }),
     send,
   };
 }

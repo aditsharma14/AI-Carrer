@@ -6,8 +6,11 @@ const STOPWORDS = new Set([
   'by', 'or', 'be', 'that', 'this', 'will', 'we', 'you', 'your', 'our',
 ]);
 
+/**
+ * @param {string} text
+ */
 function extractKeywords(text) {
-  const words = text.toLowerCase().split(/[^a-z0-9+.#]+/).filter((w) => w.length > 2 && !STOPWORDS.has(w));
+  const words = text.toLowerCase().split(/[^a-z0-9+.#]+/).filter((/** @type {string | any[]} */ w) => w.length > 2 && !STOPWORDS.has(w));
   return [...new Set(words)];
 }
 
@@ -19,15 +22,22 @@ function extractKeywords(text) {
 // prompt-injection attempt hidden inside resume or job description text
 // (see docs/ARCHITECTURE.md §5.2 and §11.5 — the injected text literally
 // cannot move a number it was never allowed to compute).
+/**
+ * @param {{ summary: string | any[]; skills: any[]; experience: any[]; education: string | any[]; }} structuredData
+ * @param {any} jobDescription
+ */
 function computeDeterministicScore(structuredData, jobDescription) {
   const resumeText = [
     structuredData.summary,
     structuredData.skills.join(' '),
-    structuredData.experience.map((e) => e.description).join(' '),
+    structuredData.experience.map((/** @type {{ description: any; }} */ e) => e.description).join(' '),
   ].join(' ');
   const resumeKeywords = new Set(extractKeywords(resumeText));
 
   let keywordScore;
+  /**
+   * @type {string[]}
+   */
   let missingKeywords = [];
 
   if (jobDescription) {
@@ -45,7 +55,7 @@ function computeDeterministicScore(structuredData, jobDescription) {
     Boolean(structuredData.summary && structuredData.summary.length > 20),
     structuredData.skills.length >= 3,
     structuredData.experience.length >= 1,
-    structuredData.experience.every((e) => e.description && e.description.length > 20),
+    structuredData.experience.every((/** @type {{ description: string | any[]; }} */ e) => e.description && e.description.length > 20),
   ];
   const formattingScore = Math.round((formattingChecks.filter(Boolean).length / formattingChecks.length) * 100);
 

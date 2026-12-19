@@ -13,12 +13,20 @@ const { SKILLS, canonicalSkill } = require('../skills/taxonomy');
 // Matching is whole-word and case-insensitive, under every alias the taxonomy
 // knows ("JS" supports "JavaScript"). A skill outside the taxonomy must appear
 // literally.
-const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+const escape = (/** @type {string} */ s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
+/**
+ * @param {string} text
+ * @param {any} name
+ */
 function mentions(text, name) {
   return new RegExp(`(?<![A-Za-z0-9+#])${escape(name)}(?![A-Za-z0-9+#])`, 'i').test(text);
 }
 
+/**
+ * @param {any} skill
+ * @param {any} text
+ */
 function isSupported(skill, text) {
   const canonical = canonicalSkill(skill);
   const names = SKILLS[canonical] ? [canonical, ...SKILLS[canonical]] : [String(skill).trim()];
@@ -27,8 +35,18 @@ function isSupported(skill, text) {
 
 // Returns the skills the text supports (input order, duplicates removed) and
 // the ones that were dropped, so callers can log or flag them.
+/**
+ * @param {any} skills
+ * @param {any} text
+ */
 function groundSkills(skills, text) {
+  /**
+   * @type {never[]}
+   */
   const kept = [];
+  /**
+   * @type {never[]}
+   */
   const dropped = [];
   const seen = new Set();
   for (const skill of skills || []) {

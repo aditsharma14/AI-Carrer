@@ -12,6 +12,10 @@ const DEFAULT_TOP_K = 5;
 // No persisted vector store: embeddings are computed fresh on every call
 // over a small per-user chunk set. Honest scope decision for this stage —
 // see Batch 7's Production Considerations for when that would need to change.
+/**
+ * @param {string | any[]} chunks
+ * @param {any} query
+ */
 async function retrieveTopChunks(chunks, query, topK = DEFAULT_TOP_K) {
   if (chunks.length === 0) return [];
 

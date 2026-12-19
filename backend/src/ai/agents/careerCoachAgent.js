@@ -20,7 +20,7 @@ const getLatestSkillGap = defineTool({
     z.object({ targetRole: z.string(), gaps: z.array(z.object({ skill: z.string(), priority: z.string().optional() })) }),
     z.object({ message: z.string() }),
   ]),
-  handler: async (_args, ctx) => {
+  handler: async (/** @type {any} */ _args, /** @type {{ orgId: any; userId: any; }} */ ctx) => {
     const report = await coachingRepository.findLatestSkillGapReportForUser(ctx.orgId, ctx.userId);
     return report ? { targetRole: report.targetRole, gaps: report.gaps } : { message: 'No skill gap analysis on file yet' };
   },
@@ -37,7 +37,7 @@ const saveGoal = defineTool({
   input: z.object({ title: z.string().min(1).max(200), why: z.string().max(500).optional() }),
   output: z.object({ saved: z.literal(true), goalId: z.string() }),
   describe: ({ title, why }) => `Save the goal "${title}"${why ? ` (${why})` : ''}`,
-  handler: async ({ title, why }, ctx) => {
+  handler: async ({ title, why }, /** @type {{ orgId: any; userId: any; }} */ ctx) => {
     const goal = await coachingRepository.createGoal(ctx.orgId, ctx.userId, { title, why });
     return { saved: true, goalId: String(goal._id) };
   },
@@ -50,9 +50,9 @@ const agent = {
   tools: [getLatestSkillGap, saveGoal],
   build: ({ message, history, retrievedContext, earlierSummary }) => ({
     promptVersion: 'careerCoach.v2',
-    buildMessages: (toolResult) => careerCoachService.buildMessages({ message, history, retrievedContext, toolResult, earlierSummary }),
+    buildMessages: (/** @type {any} */ toolResult) => careerCoachService.buildMessages({ message, history, retrievedContext, toolResult, earlierSummary }),
     // The same inputs as buildMessages, for the AI service (AI_SERVICE_COACH), which builds the careerCoach.v2 prompt itself.
-    turn: (toolResult) => ({ kind: 'careerCoach', message, history, retrievedContext, toolResult, earlierSummary }),
+    turn: (/** @type {any} */ toolResult) => ({ kind: 'careerCoach', message, history, retrievedContext, toolResult, earlierSummary }),
     fallback: () => 'I could not complete this coaching response within my limits.',
   }),
   // After the owner decides a paused run, what the coach says next belongs in the conversation the run came from.
@@ -74,6 +74,9 @@ async function converseDetailed({ orgId, userId, message, history, sessionId }) 
   const window = fitHistory(history, { maxTokens: env.agents.contextMaxTokens });
 
   const { items: recentResumes } = await resumeRepository.listByOrgUser(orgId, userId, { limit: 1 });
+  /**
+   * @type {{ type: string; text: any; }[]}
+   */
   let resumeChunks = [];
   if (recentResumes[0]) {
     const resume = await resumeRepository.findByIdScoped(orgId, recentResumes[0]._id);
@@ -82,7 +85,7 @@ async function converseDetailed({ orgId, userId, message, history, sessionId }) 
 
   const conversationChunks = chunkConversation(window.history);
   // Ids are per turn (c1, c2, ...): the model may cite [c:c1], and groundReply rejects any id not in this list.
-  const retrievedContext = (await retrieveTopChunks([...resumeChunks, ...conversationChunks], message)).map((c, i) => ({ ...c, id: `c${i + 1}` }));
+  const retrievedContext = (await retrieveTopChunks([...resumeChunks, ...conversationChunks], message)).map((/** @type {any} */ c, /** @type {number} */ i) => ({ ...c, id: `c${i + 1}` }));
 
   const run = await runAgent({
     agent,
@@ -90,9 +93,12 @@ async function converseDetailed({ orgId, userId, message, history, sessionId }) 
     ctx: { orgId, userId },
     options: { allowWrites: true },
   });
-  return { ...run, retrieved: retrievedContext.map((c) => ({ id: c.id, text: c.text })) };
+  return { ...run, retrieved: retrievedContext.map((/** @type {{ id: any; text: any; }} */ c) => ({ id: c.id, text: c.text })) };
 }
 
+/**
+ * @param {{ orgId: any; userId: any; message: any; history: any; sessionId: any; }} args
+ */
 async function converse(args) {
   return (await converseDetailed(args)).reply;
 }

@@ -10,7 +10,7 @@ const { payloadVersionProblem } = require('../payload');
 // build, so there's nothing to plug in yet — the queue/job already exists so
 // that adding one later is a change to this file alone, not to every caller
 // of notify().
-module.exports = async function processNotificationJob(job) {
+module.exports = async function processNotificationJob(/** @type {{ data: Record<string, any>; }} */ job) {
   const problem = payloadVersionProblem(job.data);
   if (problem) return logger.error('notification job refused', { problem });
   const { notificationId } = job.data;

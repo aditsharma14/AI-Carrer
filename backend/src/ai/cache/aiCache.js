@@ -13,6 +13,9 @@ const { singleFlight } = require('../../lib/singleFlight');
 // LLM call. Same code path either way — callers never need to know which happened.
 // Namespaced by provider + model: a result cached while running on the stub
 // (or an older model) must never be served after switching to a real one.
+/**
+ * @param {any} cacheKey
+ */
 function namespaced(cacheKey) {
   return `ai:${env.ai.provider}:${env.ai.model}:${env.ai.embeddingProvider}:${env.ai.embeddingModel}:${cacheKey}`;
 }
@@ -22,10 +25,20 @@ function namespaced(cacheKey) {
 //     just-expired hot key costs one billed call per API instance, not one per request. A failed computation is not remembered.
 //   - negative caching (opt in with { negativeTtlSeconds, isNegative }): an answer that means "nothing there" (isNegative(result))
 //     is kept for the shorter negativeTtlSeconds, so a repeated miss does not recompute every time but a later arrival shows up soon.
+/**
+ * @param {any} rawKey
+ * @param {any} ttlSeconds
+ * @param {any} computeFn
+ */
 function withCache(rawKey, ttlSeconds, computeFn, options = {}) {
   return singleFlight(`aicache:${namespaced(rawKey)}`, () => withCacheOnce(rawKey, ttlSeconds, computeFn, options));
 }
 
+/**
+ * @param {any} rawKey
+ * @param {any} ttlSeconds
+ * @param {() => any} computeFn
+ */
 async function withCacheOnce(rawKey, ttlSeconds, computeFn, { negativeTtlSeconds, isNegative } = {}) {
   const cacheKey = namespaced(rawKey);
 
@@ -59,6 +72,9 @@ async function withCacheOnce(rawKey, ttlSeconds, computeFn, { negativeTtlSeconds
   return result;
 }
 
+/**
+ * @param {any} rawKey
+ */
 async function invalidate(rawKey) {
   try {
     await cacheConnection.del(namespaced(rawKey));

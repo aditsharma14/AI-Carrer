@@ -4,6 +4,10 @@
 // a time, so N instances compute at most N times where N*requests used to be possible (PERF-01).
 const inFlight = new Map();
 
+/**
+ * @param {any} key
+ * @param {() => any} compute
+ */
 function singleFlight(key, compute) {
   const running = inFlight.get(key);
   if (running) return running;

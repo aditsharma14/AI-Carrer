@@ -8,9 +8,14 @@ module.exports = {
   // op below must carry `orgId` by hand, in BOTH the filter and the $set.
   // (The filter used to omit it, so an upsert could match another tenant's
   // document; test/matchingTenancy.test.js now pins this for every op.)
+  /**
+   * @param {any} orgId
+   * @param {any} jobId
+   * @param {any[]} results
+   */
   async upsertMany(orgId, jobId, results) {
     if (results.length === 0) return [];
-    const ops = results.map((r) => ({
+    const ops = results.map((/** @type {{ applicationId: any; }} */ r) => ({
       updateOne: {
         filter: { orgId, jobId, applicationId: r.applicationId },
         update: { $set: { orgId, jobId, ...r } },
@@ -21,17 +26,31 @@ module.exports = {
     return MatchResult.find({ orgId, jobId }).sort({ score: -1 });
   },
 
+  /**
+   * @param {any} orgId
+   * @param {any} jobId
+   * @param {any[]} rankedApplicationIds
+   */
   async setRanks(orgId, jobId, rankedApplicationIds) {
-    const ops = rankedApplicationIds.map((applicationId, index) => ({
+    const ops = rankedApplicationIds.map((/** @type {any} */ applicationId, /** @type {number} */ index) => ({
       updateOne: { filter: { orgId, jobId, applicationId }, update: { $set: { rank: index + 1 } } },
     }));
     if (ops.length) await MatchResult.bulkWrite(ops);
   },
 
+  /**
+   * @param {any} orgId
+   * @param {any} jobId
+   */
   listByJob(orgId, jobId) {
     return MatchResult.find({ orgId, jobId }).sort({ rank: 1, score: -1 }).lean();
   },
 
+  /**
+   * @param {any} orgId
+   * @param {any} jobId
+   * @param {import("mongoose").Types.ObjectId} applicationId
+   */
   findByJobAndApplication(orgId, jobId, applicationId) {
     return MatchResult.findOne({ orgId, jobId, applicationId });
   },

@@ -4,9 +4,9 @@ const { getClient } = require('../../ai/serviceClient');
 const env = require('../../config/env');
 
 // '<ownerId>:<chunkIndex>' -> ownerId (everything before the LAST colon).
-const ownerOf = (chunkId) => chunkId.slice(0, chunkId.lastIndexOf(':'));
+const ownerOf = (/** @type {string | string[]} */ chunkId) => chunkId.slice(0, chunkId.lastIndexOf(':'));
 // Owners ordered by their best chunk: first sight in a best-first list.
-const ownerOrder = (chunkIds) => [...new Set(chunkIds.map(ownerOf))];
+const ownerOrder = (/** @type {any[]} */ chunkIds) => [...new Set(chunkIds.map(ownerOf))];
 
 // The ranking half of recruiter search, in JavaScript: BM25 over the chunk texts, then reciprocal rank fusion of the
 // owners' lexical order with the owners' vector order. `vectorChunkIds` is the vector hits' chunk ids, best first, or null
@@ -22,7 +22,7 @@ function rankHybridLocal({ query, chunks, vectorChunkIds }) {
 // Behind AI_SERVICE_RETRIEVAL: the service does the ranking; any failure falls back to rankHybridLocal. `chunks` are only
 // the chunks of candidates this caller may search: tenant scoping happened before this call.
 async function rankHybrid({ query, chunks, vectorHits }) {
-  const vectorChunkIds = vectorHits ? vectorHits.map((h) => h.id) : null;
+  const vectorChunkIds = vectorHits ? vectorHits.map((/** @type {{ id: any; }} */ h) => h.id) : null;
   const local = () => rankHybridLocal({ query, chunks, vectorChunkIds });
   const { result } = await getClient().run('retrieval.hybrid', {
     enabled: env.aiService.flags.retrieval,

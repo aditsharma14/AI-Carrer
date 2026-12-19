@@ -21,7 +21,14 @@ function isShuttingDown() {
   return shuttingDown;
 }
 
+/**
+ * @param {any} promise
+ * @param {any} label
+ */
 function withTimeout(promise, label) {
+  /**
+   * @type {string | number | NodeJS.Timeout | undefined}
+   */
   let timer;
   const timeout = new Promise((_, reject) => {
     timer = setTimeout(() => reject(new Error(`${label} check timed out`)), CHECK_TIMEOUT_MS);
@@ -63,7 +70,7 @@ async function checkQueue({ queue }) {
 // never not-ready. Probes its liveness endpoint, cached for AI_PROBE_TTL_MS so a load balancer's probes do not become traffic.
 const AI_PROBE_TTL_MS = 5000;
 let aiProbe = { at: 0, error: null, url: null };
-async function checkAiService({ aiService }, { now = Date.now, fetchImpl = (...a) => fetch(...a) } = {}) {
+async function checkAiService({ aiService }, { now = Date.now, fetchImpl = (/** @type {any} */ ...a) => fetch(...a) } = {}) {
   if (aiService.breakerState?.() === 'open') throw new Error('circuit breaker open');
   if (aiProbe.url === aiService.url && now() - aiProbe.at < AI_PROBE_TTL_MS) {
     if (aiProbe.error) throw new Error(aiProbe.error);
@@ -80,6 +87,10 @@ async function checkAiService({ aiService }, { now = Date.now, fetchImpl = (...a
 }
 const resetAiProbe = () => { aiProbe = { at: 0, error: null, url: null }; };
 
+/**
+ * @param {string} name
+ * @param {{ (): Promise<void>; (): Promise<void>; (): Promise<void>; (): Promise<void>; (): any; }} fn
+ */
 async function runCheck(name, fn) {
   const start = Date.now();
   try {

@@ -41,11 +41,15 @@ const { OWNED } = require('./accountData.inventory');
 // Queries on tenant-scoped models here filter by the PERSON's id and say allowCrossTenant, the same
 // documented opt-out as membershipRepository.findActiveByUserId: a person's data spans every
 // organization they belong to, and every one of these filters names that one person.
-const X = (session) => ({ allowCrossTenant: true, session });
+const X = (/** @type {undefined} */ session) => ({ allowCrossTenant: true, session });
 const EXPORT_LIMIT = 2000;
 
-const model = (name) => mongoose.model(name);
+const model = (/** @type {string} */ name) => mongoose.model(name);
 
+/**
+ * @param {any} userId
+ * @param {string} password
+ */
 async function reauthenticate(userId, password) {
   const user = await userRepository.findById(userId);
   // One message whether the user is gone or the password is wrong.
@@ -54,18 +58,25 @@ async function reauthenticate(userId, password) {
   return user;
 }
 
-const idStrings = (docs) => docs.map((d) => String(d._id));
-const oids = (ids) => ids.map((id) => new mongoose.Types.ObjectId(id));
+const idStrings = (/** @type {any[]} */ docs) => docs.map((/** @type {{ _id: any; }} */ d) => String(d._id));
+const oids = (/** @type {any[]} */ ids) => ids.map((/** @type {string} */ id) => new mongoose.Types.ObjectId(id));
 
 // ---- export -----------------------------------------------------------------------------------------------
 
 // The person's own data as one JSON document. Never included: the password hash, token hashes, other
 // people's records (an application's status history names the employer's staff, so it is left out), or
 // the vector embeddings (derived numbers; only their count is given).
+/**
+ * @param {any} userId
+ * @param {any} password
+ */
 async function exportAccount(userId, password) {
   const user = await reauthenticate(userId, password);
+  /**
+   * @type {any[]}
+   */
   const truncated = [];
-  const list = async (name, filter, { select, sort = { createdAt: -1 } } = {}) => {
+  const list = async (/** @type {string} */ name, /** @type {mongoose._QueryFilterLooseId<Record<string, any>>} */ filter, { select, sort = { createdAt: -1 } } = {}) => {
     const rows = await model(name).find(filter, select, X()).sort(sort).limit(EXPORT_LIMIT + 1).lean();
     if (rows.length > EXPORT_LIMIT) {
       truncated.push(name);
@@ -95,7 +106,7 @@ async function exportAccount(userId, password) {
     })),
     applications: applications.map((a) => ({
       id: String(a._id), job: jobById.get(String(a.jobId))?.title || null, status: a.status, appliedAt: a.createdAt,
-      history: (a.statusHistory || []).map((h) => ({ from: h.from, to: h.to, at: h.at })),
+      history: (a.statusHistory || []).map((/** @type {{ from: any; to: any; at: any; }} */ h) => ({ from: h.from, to: h.to, at: h.at })),
     })),
     matchResults: (await list('MatchResult', { candidateUserId: userId })).map((m) => ({ jobId: String(m.jobId), score: m.score, matchedSkills: m.matchedSkills, gapSkills: m.gapSkills, createdAt: m.createdAt })),
     coachingGoals: await list('CoachingGoal', { userId }),
@@ -124,16 +135,20 @@ function orgScopedModelNames() {
   return mongoose.modelNames().filter((name) => name !== 'AuditLog' && name !== 'Organization' && mongoose.model(name).schema.path('orgId'));
 }
 
-const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escapeRegex = (/** @type {string} */ s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Deletes everything of the person's inside one transaction and returns what to clean up afterwards
 // (the work still queued in Redis). Throws 409 LAST_ADMIN, changing nothing, if the person is the only
 // administrator of an organization that has other members.
+/**
+ * @param {(mongoose.Document<unknown, {}, { name: string; email: string; passwordHash: string; emailVerifiedAt?: NativeDate | null | undefined; } & mongoose.DefaultTimestampProps, { id: string; }, { timestamps: true; }> & Omit<{ name: string; email: string; passwordHash: string; emailVerifiedAt?: NativeDate | null | undefined; } & mongoose.DefaultTimestampProps & { _id: mongoose.Types.ObjectId; } & { __v: number; }, "id"> & mongoose.HydratedDocumentOverrides<{ id: string; }>) | null} user
+ * @param {mongoose.mongo.ClientSession} session
+ */
 async function eraseInTransaction(user, session) {
   const userId = user._id;
   const pseudonym = new mongoose.Types.ObjectId();
   const counts = {};
-  const tally = (key, result) => { counts[key] = (counts[key] || 0) + (result?.deletedCount ?? result?.modifiedCount ?? 0); };
+  const tally = (/** @type {string} */ key, /** @type {mongoose.UpdateWriteOpResult | mongoose.mongo.DeleteResult} */ result) => { counts[key] = (counts[key] || 0) + (result?.deletedCount ?? result?.modifiedCount ?? 0); };
 
   // 1. Which organizations: erased with the person (they are the only member), or only left.
   const memberships = await model('Membership').find({ userId }, null, X(session)).lean();
@@ -156,7 +171,7 @@ async function eraseInTransaction(user, session) {
   const resumeIds = idStrings(resumes);
   const versions = resumeIds.length ? await model('ResumeVersion').find({ resumeId: { $in: oids(resumeIds) } }, '_id', X(session)).lean() : [];
   const versionIds = idStrings(versions);
-  const asBoth = (ids) => [...ids, ...oids(ids)];
+  const asBoth = (/** @type {string[]} */ ids) => [...ids, ...oids(ids)];
   const aiJobs = await model('AiJob').find(
     { $or: [{ createdBy: userId }, { 'payload.userId': { $in: asBoth([String(userId)]) } }, { 'payload.createdBy': { $in: asBoth([String(userId)]) } }, { 'payload.resumeId': { $in: asBoth(resumeIds) } }, { 'payload.versionId': { $in: asBoth(versionIds) } }, { 'payload.resumeVersionId': { $in: asBoth(versionIds) } }] },
     '_id', X(session)
@@ -249,6 +264,10 @@ async function purgeQueuedWork({ aiJobIds, notificationIds, erasedOrgIds, userId
   return result;
 }
 
+/**
+ * @param {any} userId
+ * @param {any} password
+ */
 async function deleteAccount(userId, password) {
   const user = await reauthenticate(userId, password);
   const outcome = await transaction.run((session) => eraseInTransaction(user, session));

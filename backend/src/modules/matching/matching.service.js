@@ -17,6 +17,10 @@ const { enqueueAiJob, QUEUE_NAMES } = require('../../queue/queues');
 // (so that "70" means about a 70% chance of a real fit), with the raw score kept alongside. A
 // keyword-only score is not a similarity and is never calibrated. Calibration is monotone, so the
 // order of results is unchanged.
+/**
+ * @param {number} raw
+ * @param {string} kind
+ */
 function shownScore(raw, kind, { calibratable = true } = {}) {
   const result = calibratable ? calibrateScore(raw, { kind }) : { score: raw, calibrated: false };
   return { score: result.score, rawScore: raw, calibrated: result.calibrated };
@@ -24,6 +28,10 @@ function shownScore(raw, kind, { calibratable = true } = {}) {
 
 const CANDIDATE_SUMMARY_CACHE_TTL_SECONDS = 60 * 60 * 24; // 1 day — keyed by resumeVersionId+jobId below
 
+/**
+ * @param {any} orgId
+ * @param {any} userId
+ */
 async function getOwnLatestResume(orgId, userId) {
   const { items } = await resumeRepository.listByOrgUser(orgId, userId, { limit: 1 });
   if (!items[0]) throw ApiError.badRequest('Upload a resume before viewing job matches');
@@ -34,6 +42,11 @@ async function getOwnLatestResume(orgId, userId) {
 // an embedding call — this is exactly the "heavy task" category from
 // docs/ARCHITECTURE.md §9 that must go through a queue rather than block an
 // HTTP request.
+/**
+ * @param {any} orgId
+ * @param {any} jobId
+ * @param {any} userId
+ */
 async function triggerMatching(orgId, jobId, userId) {
   const job = await jobRepository.findByIdScoped(orgId, jobId);
   if (!job) throw ApiError.notFound('Job');
@@ -54,11 +67,19 @@ async function triggerMatching(orgId, jobId, userId) {
 // Synchronous — one job, one resume. Scored from the PERSISTED vectors of the resume and
 // the job (no embedding call); if either has none yet the score is keyword-only and says so
 // (`scoreMethod`), and the missing embedding is queued. See retrieval/seekerMatching.js.
+/**
+ * @param {{ score: any; scoreMethod: string; }} scored
+ */
 function seekerScoreFields(scored) {
   const shown = shownScore(scored.score, 'semantic', { calibratable: scored.scoreMethod === 'semantic' });
   return { matchScore: shown.score, rawScore: shown.rawScore, calibrated: shown.calibrated, scoreMethod: scored.scoreMethod };
 }
 
+/**
+ * @param {any} candidateOrgId
+ * @param {any} candidateUserId
+ * @param {any} jobId
+ */
 async function getSeekerMatch(candidateOrgId, candidateUserId, jobId) {
   const job = await jobRepository.findOpenByIdAnyOrg(jobId);
   if (!job) throw ApiError.notFound('Job');
@@ -79,14 +100,19 @@ async function getSeekerMatch(candidateOrgId, candidateUserId, jobId) {
 // job (PERF-01). `degraded` is true when any job on the page only had a keyword score.
 // Flat shape (not { job, ...match }) because JobCard.jsx renders this list and the
 // recruiter's own job list with the same component.
+/**
+ * @param {any} candidateOrgId
+ * @param {any} candidateUserId
+ * @param {{ limit?: number | undefined; } | undefined} query
+ */
 async function listSeekerMatches(candidateOrgId, candidateUserId, query) {
   const resume = await getOwnLatestResume(candidateOrgId, candidateUserId);
   const { items, nextCursor } = await jobRepository.listOpenAcrossOrgs(query);
 
   const scored = await scoreJobsForResume({ resumeOrgId: candidateOrgId, resumeVersion: resume.currentVersionId, userId: candidateUserId, jobs: items });
-  const byJob = new Map(scored.map((s) => [s.jobId, s]));
+  const byJob = new Map(scored.map((/** @type {{ jobId: any; }} */ s) => [s.jobId, s]));
 
-  const matches = items.map((job) => {
+  const matches = items.map((/** @type {{ _id: any; title: any; location: any; status: any; applicantCount: any; }} */ job) => {
     const result = byJob.get(String(job._id));
     return {
       id: String(job._id),
@@ -98,7 +124,7 @@ async function listSeekerMatches(candidateOrgId, candidateUserId, query) {
     };
   });
 
-  return { items: matches, nextCursor, degraded: matches.some((m) => m.scoreMethod === 'keyword') };
+  return { items: matches, nextCursor, degraded: matches.some((/** @type {{ scoreMethod: string; }} */ m) => m.scoreMethod === 'keyword') };
 }
 
 // Ranked candidates for a job — re-sorts whatever jobMatching.processor.js
@@ -113,6 +139,11 @@ async function listSeekerMatches(candidateOrgId, candidateUserId, query) {
 // show a placeholder instead of failing the whole list (API-06).
 const FORMER_CANDIDATE_NAME = 'Former candidate';
 
+/**
+ * @param {any} orgId
+ * @param {any} jobId
+ * @param {any} actorUserId
+ */
 async function listCandidates(orgId, jobId, actorUserId) {
   const [matchResults, applications] = await Promise.all([
     matchingRepository.listByJob(orgId, jobId),
@@ -143,6 +174,12 @@ async function listCandidates(orgId, jobId, actorUserId) {
   );
 }
 
+/**
+ * @param {any} orgId
+ * @param {any} jobId
+ * @param {import("mongoose").Types.ObjectId} candidateUserId
+ * @param {any} actorUserId
+ */
 async function getCandidateDetail(orgId, jobId, candidateUserId, actorUserId) {
   if (!jobId) throw ApiError.badRequest('jobId is required to view a candidate');
 
@@ -189,6 +226,12 @@ async function getCandidateDetail(orgId, jobId, candidateUserId, actorUserId) {
 // The one genuinely expensive per-candidate call in this module, and it's
 // strictly on-demand (one recruiter click) — cached by resumeVersionId+jobId
 // so re-opening the same candidate never re-bills the provider.
+/**
+ * @param {any} orgId
+ * @param {any} jobId
+ * @param {import("mongoose").Types.ObjectId} candidateUserId
+ * @param {any} actorUserId
+ */
 async function generateCandidateSummary(orgId, jobId, candidateUserId, actorUserId) {
   const application = await applicationRepository.findByJobAndCandidateScoped(orgId, jobId, candidateUserId);
   if (!application) throw ApiError.notFound('Candidate');

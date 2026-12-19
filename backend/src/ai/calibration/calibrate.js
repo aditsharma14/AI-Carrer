@@ -19,10 +19,13 @@ const SCHEMA_VERSION = 1;
 const DEFAULT_FILE = path.join(__dirname, 'match-calibration.json');
 const KINDS = ['semantic', 'pairwise'];
 
-const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
-const nonDecreasing = (list) => list.every((v, i) => i === 0 || v >= list[i - 1]);
+const isNum = (/** @type {unknown} */ v) => typeof v === 'number' && Number.isFinite(v);
+const nonDecreasing = (/** @type {any[]} */ list) => list.every((/** @type {number} */ v, /** @type {number} */ i) => i === 0 || v >= list[i - 1]);
 
 // The same checks as ai_service/lab/calibration.py validate_calibration.
+/**
+ * @param {{ schemaVersion: number; generatedAt: any; dataVersion: any; embedding: { provider: any; model: any; }; models: { [s: string]: any; } | ArrayLike<any>; }} doc
+ */
 function validate(doc) {
   if (!doc || typeof doc !== 'object' || doc.schemaVersion !== SCHEMA_VERSION) return false;
   if (!doc.generatedAt || !doc.dataVersion) return false;
@@ -41,6 +44,9 @@ function validate(doc) {
 
 const cache = new Map(); // file -> validated document, or null
 
+/**
+ * @param {fs.PathOrFileDescriptor} file
+ */
 function load(file) {
   if (cache.has(file)) return cache.get(file);
   let doc = null;
@@ -55,6 +61,11 @@ function load(file) {
   return doc;
 }
 
+/**
+ * @param {string | any[]} xs
+ * @param {string | any[]} ys
+ * @param {number} x
+ */
 function interpolate(xs, ys, x) {
   if (x <= xs[0]) return ys[0];
   if (x >= xs[xs.length - 1]) return ys[ys.length - 1];
@@ -64,6 +75,10 @@ function interpolate(xs, ys, x) {
   return span === 0 ? ys[i] : ys[i - 1] + ((ys[i] - ys[i - 1]) * (x - xs[i - 1])) / span;
 }
 
+/**
+ * @param {{ method: string; params: { a: number; b: number; x: any; y: any; }; }} model
+ * @param {number} raw
+ */
 function probability(model, raw) {
   if (model.method === 'platt') return 1 / (1 + Math.exp(-(model.params.a * raw + model.params.b)));
   return interpolate(model.params.x, model.params.y, raw);
@@ -72,6 +87,9 @@ function probability(model, raw) {
 // -> { score, raw, calibrated }: `score` is what to show (0-100, integer), `calibrated` says whether
 // the mapping was applied. `kind` is which scorer produced the number: 'semantic' (the seeker's
 // chunk-level score) or 'pairwise' (a recruiter's whole-resume score).
+/**
+ * @param {any} raw
+ */
 function calibrateScore(raw, { kind = 'semantic', file = process.env.MATCH_CALIBRATION_FILE || DEFAULT_FILE } = {}) {
   const identity = { score: raw, raw, calibrated: false };
   if (!isNum(raw)) return identity;
@@ -84,7 +102,7 @@ function calibrateScore(raw, { kind = 'semantic', file = process.env.MATCH_CALIB
   return { score: Math.round(p * 100), raw, calibrated: true };
 }
 
-const calibrate = (raw, options) => calibrateScore(raw, options).score;
+const calibrate = (/** @type {any} */ raw, /** @type {{ kind?: string | undefined; file?: string | undefined; } | undefined} */ options) => calibrateScore(raw, options).score;
 
 // For tests: forget cached files.
 const resetCalibrationCache = () => cache.clear();

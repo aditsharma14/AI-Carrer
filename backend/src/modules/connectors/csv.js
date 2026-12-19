@@ -1,10 +1,19 @@
 // A small RFC 4180 CSV reader: quoted fields, doubled quotes, commas and newlines inside quotes, CRLF or LF, an optional BOM.
 // No dependency; the input is a string. Returns { header, rows } where rows are objects keyed by header name, with a 1-based `line`
 // (of the record's first physical line) so a validation report can point at the exact place.
+/**
+ * @param {any} text
+ */
 function parseCsv(text, { maxRows = 100_000 } = {}) {
   const src = String(text).replace(/^\uFEFF/, '');
+  /**
+   * @type {{ cells: any[]; }[]}
+   */
   const records = [];
   let field = '';
+  /**
+   * @type {string[]}
+   */
   let record = [];
   let inQuotes = false;
   let line = 1;
@@ -24,8 +33,8 @@ function parseCsv(text, { maxRows = 100_000 } = {}) {
   if (inQuotes) throw new Error('CSV ends inside a quoted field');
   if (field !== '' || record.length) endRecord();
   if (!records.length) return { header: [], rows: [] };
-  const header = records[0].cells.map((h) => h.trim());
-  const rows = records.slice(1).map(({ line: ln, cells }) => ({ line: ln, values: Object.fromEntries(header.map((h, i) => [h, cells[i] ?? ''])), extraCells: Math.max(0, cells.length - header.length) }));
+  const header = records[0].cells.map((/** @type {string} */ h) => h.trim());
+  const rows = records.slice(1).map(({ line: ln, cells }) => ({ line: ln, values: Object.fromEntries(header.map((/** @type {any} */ h, /** @type {string | number} */ i) => [h, cells[i] ?? ''])), extraCells: Math.max(0, cells.length - header.length) }));
   return { header, rows };
 }
 

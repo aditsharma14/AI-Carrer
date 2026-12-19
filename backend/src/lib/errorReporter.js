@@ -15,6 +15,9 @@ let inFlight = 0;
 const stats = { sent: 0, failed: 0, dropped: 0 };
 
 // https://<public key>@<host>[:port]/<project id>  ->  { endpoint, key }
+/**
+ * @param {string | URL} dsn
+ */
 function parseDsn(dsn) {
   const u = new URL(dsn);
   const projectId = u.pathname.replace(/^\/+|\/+$/g, '').split('/').pop();
@@ -22,6 +25,9 @@ function parseDsn(dsn) {
   return { endpoint: `${u.protocol}//${u.host}/api/${projectId}/store/`, key: u.username };
 }
 
+/**
+ * @param {{ message: any; name: any; stack: any; }} err
+ */
 function buildEvent(err, { requestId, tenant, route } = {}, environment = env.errorReporting.environment) {
   return {
     event_id: crypto.randomUUID().replaceAll('-', ''),
@@ -36,7 +42,10 @@ function buildEvent(err, { requestId, tenant, route } = {}, environment = env.er
   };
 }
 
-function reportError(err, context = {}, { dsn = env.errorReporting.dsn, fetchImpl = (...a) => fetch(...a) } = {}) {
+/**
+ * @param {any} err
+ */
+function reportError(err, context = {}, { dsn = env.errorReporting.dsn, fetchImpl = (/** @type {any} */ ...a) => fetch(...a) } = {}) {
   if (!dsn) return false;
   if (inFlight >= MAX_IN_FLIGHT) { stats.dropped += 1; return false; }
   let target;

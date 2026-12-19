@@ -30,6 +30,10 @@ const defaultStore = require('./vectorStore.instance');
 // history, not searched.
 const BATCH = 200;
 
+/**
+ * @param {import("mongoose").Cursor<{ orgId: import("mongoose").Types.ObjectId; userId: import("mongoose").Types.ObjectId; title: string; source: "upload" | "manual"; status: "processing" | "parsed" | "failed_needs_review"; currentVersionId?: import("mongoose").Types.ObjectId | null | undefined; createdAt: NativeDate; updatedAt: NativeDate; } & { _id: import("mongoose").Types.ObjectId; } & { __v: number; } & Required<{ _id: import("mongoose").Types.ObjectId; }>, import("mongoose").QueryOptions<{ orgId: import("mongoose").Types.ObjectId; userId: import("mongoose").Types.ObjectId; title: string; source: "upload" | "manual"; status: "processing" | "parsed" | "failed_needs_review"; currentVersionId?: import("mongoose").Types.ObjectId | null | undefined; createdAt: NativeDate; updatedAt: NativeDate; } & { _id: import("mongoose").Types.ObjectId; } & { __v: number; } & Required<{ _id: import("mongoose").Types.ObjectId; }>>, ({ orgId: import("mongoose").Types.ObjectId; userId: import("mongoose").Types.ObjectId; title: string; source: "upload" | "manual"; status: "processing" | "parsed" | "failed_needs_review"; currentVersionId?: import("mongoose").Types.ObjectId | null | undefined; createdAt: NativeDate; updatedAt: NativeDate; } & { _id: import("mongoose").Types.ObjectId; } & { __v: number; } & Required<{ _id: import("mongoose").Types.ObjectId; }>) | null> | import("mongoose").Cursor<{ orgId: import("mongoose").Types.ObjectId; title: string; status: "draft" | "open" | "closed"; description: string; createdBy: import("mongoose").Types.ObjectId; location: string; employmentType: "full_time" | "part_time" | "contract" | "internship"; applicantCount: number; requirements?: { skills: string[]; } | null | undefined; createdAt: NativeDate; updatedAt: NativeDate; } & { _id: import("mongoose").Types.ObjectId; } & { __v: number; } & Required<{ _id: import("mongoose").Types.ObjectId; }>, import("mongoose").QueryOptions<{ orgId: import("mongoose").Types.ObjectId; title: string; status: "draft" | "open" | "closed"; description: string; createdBy: import("mongoose").Types.ObjectId; location: string; employmentType: "full_time" | "part_time" | "contract" | "internship"; applicantCount: number; requirements?: { skills: string[]; } | null | undefined; createdAt: NativeDate; updatedAt: NativeDate; } & { _id: import("mongoose").Types.ObjectId; } & { __v: number; } & Required<{ _id: import("mongoose").Types.ObjectId; }>>, ({ orgId: import("mongoose").Types.ObjectId; title: string; status: "draft" | "open" | "closed"; description: string; createdBy: import("mongoose").Types.ObjectId; location: string; employmentType: "full_time" | "part_time" | "contract" | "internship"; applicantCount: number; requirements?: { skills: string[]; } | null | undefined; createdAt: NativeDate; updatedAt: NativeDate; } & { _id: import("mongoose").Types.ObjectId; } & { __v: number; } & Required<{ _id: import("mongoose").Types.ObjectId; }>) | null>} cursor
+ * @param {number} size
+ */
 async function* batches(cursor, size) {
   let batch = [];
   for await (const doc of cursor) {
@@ -46,8 +50,12 @@ async function backfillEmbeddings({ mode = 'enqueue', refresh = false, store = d
   const model = currentEmbeddingModel();
   const summary = { model, mode, refresh, owners: 0, embedded: 0, alreadyCurrent: 0, staleModelCleaned: 0, refreshed: 0, refreshRequested: 0, failed: 0 };
 
+  /**
+   * @param {string} ownerType
+   * @param {any[]} owners
+   */
   async function handle(ownerType, owners) {
-    const ids = owners.map((o) => o.ownerId);
+    const ids = owners.map((/** @type {{ ownerId: any; }} */ o) => o.ownerId);
     const done = new Set(await store.ownersWithVectors({ acrossOrgs: true, ownerType, ownerIds: ids, model }));
     for (const owner of owners) {
       summary.owners += 1;

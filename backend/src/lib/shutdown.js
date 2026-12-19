@@ -10,6 +10,9 @@ const logger = require('../config/logger');
 function registerShutdown({ steps, timeoutMs = 25000, onStart = () => {} }) {
   let started = false;
 
+  /**
+   * @param {string} signal
+   */
   async function shutdown(signal) {
     if (started) return;
     started = true;

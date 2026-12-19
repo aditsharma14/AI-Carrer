@@ -50,7 +50,7 @@ module.exports = runAiJob(
     await matchingRepository.upsertMany(
       orgId,
       jobId,
-      results.map((r) => ({
+      results.map((/** @type {{ applicationId: string; score: any; matchedSkills: any; gapSkills: any; }} */ r) => ({
         applicationId: r.applicationId,
         candidateUserId: candidateByApplication.get(r.applicationId),
         score: r.score,
@@ -62,7 +62,7 @@ module.exports = runAiJob(
     return { jobId, matchedCount: results.length };
   },
   {
-    onDone: async ({ aiJobId, orgId, jobId, createdBy }, result) => {
+    onDone: async ({ aiJobId, orgId, jobId, createdBy }, /** @type {{ matchedCount: any; }} */ result) => {
       // Each follow-up is isolated, so a failure in one does not stop the other.
       try {
         const targetJob = await jobRepository.findByIdScoped(orgId, jobId);

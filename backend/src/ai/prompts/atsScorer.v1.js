@@ -3,7 +3,7 @@ const { dataBlock } = require('./dataBlock');
 // Note what this prompt is NOT asked to do: compute a score. It only ever
 // explains a score that was already computed deterministically (see
 // atsScorer.service.js) — see docs/ARCHITECTURE.md §5.2 and §11.5 for why.
-module.exports = function buildAtsScorerPrompt(deterministicResult, jobDescription) {
+module.exports = function buildAtsScorerPrompt(/** @type {{ score: any; breakdown: any; missingKeywords: any; }} */ deterministicResult, /** @type {any} */ jobDescription) {
   return [
     {
       role: 'system',

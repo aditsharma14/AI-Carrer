@@ -10,41 +10,81 @@ const LIST_PROJECTION = 'title status source createdAt updatedAt';
 module.exports = {
   // The write methods take an optional { session } last so a service can group
   // them in one transaction (lib/transaction.js).
+  /**
+   * @param {any} orgId
+   * @param {any} userId
+   */
   async createResume(orgId, userId, { title, source, status }, { session } = {}) {
     const [resume] = await Resume.create([{ orgId, userId, title, source, status }], { session });
     return resume;
   },
 
+  /**
+   * @param {any} orgId
+   * @param {import("mongoose").Types.ObjectId} resumeId
+   */
   async createVersion(orgId, resumeId, { rawText, structuredData, security, sourceAiJobId }, { session } = {}) {
     const [version] = await ResumeVersion.create([{ orgId, resumeId, rawText, structuredData, security, sourceAiJobId }], { session });
     return version;
   },
 
+  /**
+   * @param {any} orgId
+   * @param {any} resumeId
+   * @param {any} aiJobId
+   */
   findVersionBySourceAiJob(orgId, resumeId, aiJobId) {
     return ResumeVersion.findOne({ orgId, resumeId, sourceAiJobId: aiJobId });
   },
 
+  /**
+   * @param {any} orgId
+   * @param {import("mongoose").Types.ObjectId} resumeId
+   * @param {import("mongoose").Types.ObjectId} versionId
+   * @param {string} status
+   */
   setCurrentVersion(orgId, resumeId, versionId, status, { session } = {}) {
     return Resume.findOneAndUpdate({ _id: resumeId, orgId }, { currentVersionId: versionId, status }, { new: true, session });
   },
 
+  /**
+   * @param {any} orgId
+   * @param {any} resumeId
+   * @param {any} title
+   */
   updateTitle(orgId, resumeId, title, { session } = {}) {
     return Resume.findOneAndUpdate({ _id: resumeId, orgId }, { title }, { new: true, session });
   },
 
+  /**
+   * @param {any} orgId
+   * @param {any} resumeId
+   */
   deleteResume(orgId, resumeId, { session } = {}) {
     return Resume.deleteOne({ _id: resumeId, orgId }, { session });
   },
 
+  /**
+   * @param {any} orgId
+   * @param {any} resumeId
+   */
   async findVersionIdsByResume(orgId, resumeId) {
     const rows = await ResumeVersion.find({ orgId, resumeId }, '_id').lean();
     return rows.map((row) => row._id);
   },
 
+  /**
+   * @param {any} orgId
+   * @param {any} resumeId
+   */
   deleteVersionsByResume(orgId, resumeId, { session } = {}) {
     return ResumeVersion.deleteMany({ orgId, resumeId }, { session });
   },
 
+  /**
+   * @param {any} orgId
+   * @param {any} resumeId
+   */
   markFailed(orgId, resumeId) {
     return Resume.findOneAndUpdate({ _id: resumeId, orgId }, { status: 'failed_needs_review' });
   },
@@ -53,10 +93,18 @@ module.exports = {
   // ResumeVersion is tenant-scoped, so an unmatched populate is refused by the
   // tenant plugin (TEN-02), and the match also means a version belonging to
   // another tenant can never be joined in, even by a corrupted id.
+  /**
+   * @param {import("mongoose").Types.ObjectId} orgId
+   * @param {import("mongoose").Types.ObjectId} resumeId
+   */
   findByIdScoped(orgId, resumeId) {
     return Resume.findOne({ _id: resumeId, orgId }).populate({ path: 'currentVersionId', match: { orgId } });
   },
 
+  /**
+   * @param {any} orgId
+   * @param {any} userId
+   */
   async listByOrgUser(orgId, userId, { cursor, limit = 20 } = {}) {
     const filter = { orgId, userId, ...cursorFilter(cursor) };
     // .lean() — this is a read-only list view, no need to hydrate full
@@ -70,6 +118,9 @@ module.exports = {
   // own organization, and the pairs come from this recruiter's applications (each
   // application stores candidateOrgId), never from user input. Each pair keeps its own orgId
   // in the filter, so a resume id paired with the wrong organization matches nothing.
+  /**
+   * @param {{ resumeId: any; orgId: any; }[]} pairs
+   */
   async findCurrentVersionRefs(pairs) {
     if (pairs.length === 0) return [];
     const rows = await Resume.find({ $or: pairs.map(({ resumeId, orgId }) => ({ _id: resumeId, orgId })) }, 'orgId userId currentVersionId', { allowCrossTenant: true }).lean();
@@ -78,15 +129,27 @@ module.exports = {
 
   // The text and structure of specific versions, across tenants, each paired with the
   // organization that owns it (same restriction as findCurrentVersionRefs).
+  /**
+   * @param {{ versionId: any; orgId: any; }[]} pairs
+   */
   async findVersionsForSearch(pairs) {
     if (pairs.length === 0) return [];
     return ResumeVersion.find({ $or: pairs.map(({ versionId, orgId }) => ({ _id: versionId, orgId })) }, 'orgId resumeId rawText structuredData security', { allowCrossTenant: true }).lean();
   },
 
+  /**
+   * @param {any} orgId
+   * @param {any} versionId
+   */
   findVersionByIdScoped(orgId, versionId) {
     return ResumeVersion.findOne({ _id: versionId, orgId });
   },
 
+  /**
+   * @param {any} orgId
+   * @param {any} versionId
+   * @param {unknown} atsScoreData
+   */
   updateVersionAtsScore(orgId, versionId, atsScoreData) {
     return ResumeVersion.findOneAndUpdate(
       { _id: versionId, orgId },
@@ -97,6 +160,10 @@ module.exports = {
 
   // Powers the "latest ATS score" dashboard widget — across all of this
   // user's resumes, whichever version was scored most recently.
+  /**
+   * @param {any} orgId
+   * @param {any} userId
+   */
   async findLatestAtsScoreForUser(orgId, userId) {
     const resumeIds = await Resume.find({ orgId, userId }).distinct('_id');
     if (resumeIds.length === 0) return null;

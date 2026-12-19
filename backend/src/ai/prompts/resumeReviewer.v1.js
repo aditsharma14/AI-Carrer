@@ -1,6 +1,6 @@
 const { dataBlock } = require('./dataBlock');
 
-module.exports = function buildResumeReviewerPrompt(structuredData) {
+module.exports = function buildResumeReviewerPrompt(/** @type {any} */ structuredData) {
   return [
     {
       role: 'system',

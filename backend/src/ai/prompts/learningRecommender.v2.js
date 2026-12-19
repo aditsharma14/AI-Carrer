@@ -5,7 +5,7 @@ const { dataBlock, DATA_RULE } = require('./dataBlock');
 // user data, not a system message.
 module.exports = function buildLearningRecommenderPrompt({ targetRole, gaps, toolResult }) {
   const parts = [
-    dataBlock('skill_gaps', gaps.map((g) => `${g.skill} (${g.priority})`).join(', ')),
+    dataBlock('skill_gaps', gaps.map((/** @type {{ skill: any; priority: any; }} */ g) => `${g.skill} (${g.priority})`).join(', ')),
     'Recommend one resource per gap, highest priority first. Set url to null if you are not certain of the exact URL.',
   ];
   if (toolResult) {

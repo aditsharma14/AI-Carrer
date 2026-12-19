@@ -4,13 +4,23 @@ const Organization = require('./organization.model');
 // Organization itself isn't tenant-scoped (it IS the tenant), so unlike every
 // other repository in this app, these methods don't take an orgId filter.
 module.exports = {
+  /**
+   * @param {{ name?: string | RegExp | undefined; plan?: RegExp | "free" | "starter" | "growth" | "enterprise" | undefined; settings?: { allowSeekerSelfSignup?: boolean | undefined; } | { allowSeekerSelfSignup?: boolean | undefined; } | { [x: string]: unknown; allowSeekerSelfSignup?: boolean | undefined; } | null | undefined; createdAt?: import("mongoose").DateQueryTypeCasting | undefined; updatedAt?: import("mongoose").DateQueryTypeCasting | undefined; _id?: import("mongoose").ObjectIdQueryTypeCasting | undefined; }} data
+   */
   async create(data, { session } = {}) {
     const [organization] = await Organization.create([data], { session });
     return organization;
   },
+  /**
+   * @param {any} orgId
+   */
   findById(orgId) {
     return Organization.findById(orgId);
   },
+  /**
+   * @param {any} orgId
+   * @param {import("mongoose").UpdateQuery<{ name: string; plan: "free" | "starter" | "growth" | "enterprise"; settings?: { allowSeekerSelfSignup: boolean; } | null | undefined; } & import("mongoose").DefaultTimestampProps> | undefined} updates
+   */
   updateById(orgId, updates) {
     return Organization.findByIdAndUpdate(orgId, updates, { new: true });
   },

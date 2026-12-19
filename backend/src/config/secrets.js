@@ -17,6 +17,10 @@
 const MIN_SECRET_LENGTH = 32;
 const PLACEHOLDER_PATTERN = /change-?me|dev-?only|placeholder|example|your[-_]|todo|replace-?me|insecure|not-?a-?secret/i;
 
+/**
+ * @param {string} name
+ * @param {string | any[]} value
+ */
 function problemsWith(name, value) {
   const problems = [];
   if (typeof value !== 'string' || value.length < MIN_SECRET_LENGTH) {
@@ -38,6 +42,9 @@ function productionSecretProblems({ accessSecret, refreshSecret }) {
 
 // Throws with every problem at once, so an operator fixes them in one deploy.
 // The message never includes the secret values.
+/**
+ * @param {{ accessSecret: any; refreshSecret: any; }} secrets
+ */
 function assertProductionSecrets(secrets) {
   const problems = productionSecretProblems(secrets);
   if (problems.length > 0) {

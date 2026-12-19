@@ -12,6 +12,9 @@
 const { CircuitBreaker } = require('../ai/client/circuitBreaker');
 
 class TimeoutError extends Error {
+  /**
+   * @param {any} ms
+   */
   constructor(ms) {
     super(`timed out after ${ms} ms`);
     this.name = 'TimeoutError';
@@ -26,6 +29,9 @@ class CircuitOpenError extends Error {
   }
 }
 class BulkheadFullError extends Error {
+  /**
+   * @param {any} max
+   */
   constructor(max) {
     super(`bulkhead full: ${max} calls already running`);
     this.name = 'BulkheadFullError';
@@ -33,6 +39,10 @@ class BulkheadFullError extends Error {
   }
 }
 
+/**
+ * @param {{ (signal: any): any; (arg0: AbortSignal): any; }} fn
+ * @param {number | undefined} ms
+ */
 async function withTimeout(fn, ms) {
   const controller = new AbortController();
   let timer;
@@ -49,8 +59,11 @@ async function withTimeout(fn, ms) {
   }
 }
 
-const realSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const realSleep = (/** @type {number | undefined} */ ms) => new Promise((r) => setTimeout(r, ms));
 
+/**
+ * @param {{ (n: any): Promise<any>; (arg0: number): any; }} fn
+ */
 async function retry(fn, { attempts = 3, baseMs = 100, maxMs = 5000, shouldRetry = () => true, sleep = realSleep, random = Math.random } = {}) {
   let last;
   for (let n = 0; n < attempts; n++) {
@@ -65,12 +78,18 @@ async function retry(fn, { attempts = 3, baseMs = 100, maxMs = 5000, shouldRetry
   throw last;
 }
 
+/**
+ * @param {number} max
+ */
 function bulkhead(max) {
   let running = 0;
   return {
     get running() {
       return running;
     },
+    /**
+     * @param {{ (): Promise<any>; (): any; }} fn
+     */
     async run(fn) {
       if (running >= max) throw new BulkheadFullError(max);
       running += 1;
@@ -85,15 +104,18 @@ function bulkhead(max) {
 
 // opts: { timeoutMs, retries (extra attempts, default 0), baseMs, maxMs, shouldRetry, breaker (CircuitBreaker or options), bulkhead (max),
 //         isFailure(err) -> does this error count against the breaker (default: all), sleep, random }
+/**
+ * @param {(arg0: any, arg1: { signal: any; attempt: any; }) => any} fn
+ */
 function resilient(fn, opts = {}) {
   const { timeoutMs = 5000, retries = 0, baseMs, maxMs, shouldRetry, isFailure = () => true, sleep, random } = opts;
   const breaker = opts.breaker instanceof CircuitBreaker ? opts.breaker : opts.breaker === false ? null : new CircuitBreaker(opts.breaker || {});
   const gate = opts.bulkhead ? bulkhead(opts.bulkhead) : null;
 
-  const attempt = async (...args) => {
+  const attempt = async (/** @type {any[]} */ ...args) => {
     if (breaker && !breaker.canRequest()) throw new CircuitOpenError();
     try {
-      const value = await retry((n) => withTimeout((signal) => fn(...args, { signal, attempt: n }), timeoutMs), { attempts: retries + 1, baseMs, maxMs, shouldRetry, sleep, random });
+      const value = await retry((/** @type {any} */ n) => withTimeout((/** @type {any} */ signal) => fn(...args, { signal, attempt: n }), timeoutMs), { attempts: retries + 1, baseMs, maxMs, shouldRetry, sleep, random });
       breaker?.recordSuccess();
       return value;
     } catch (err) {
@@ -102,7 +124,7 @@ function resilient(fn, opts = {}) {
       throw err;
     }
   };
-  const call = gate ? (...args) => gate.run(() => attempt(...args)) : attempt;
+  const call = gate ? (/** @type {any} */ ...args) => gate.run(() => attempt(...args)) : attempt;
   call.breaker = breaker;
   call.bulkhead = gate;
   return call;

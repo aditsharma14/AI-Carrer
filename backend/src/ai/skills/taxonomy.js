@@ -64,7 +64,7 @@ const SKILLS = {
 };
 
 // alias (lowercased, punctuation-insensitive) -> canonical name.
-const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9+#]/g, '');
+const norm = (/** @type {string} */ s) => String(s).toLowerCase().replace(/[^a-z0-9+#]/g, '');
 const ALIAS_TO_CANONICAL = new Map();
 for (const [canonical, aliases] of Object.entries(SKILLS)) {
   ALIAS_TO_CANONICAL.set(norm(canonical), canonical);
@@ -73,6 +73,9 @@ for (const [canonical, aliases] of Object.entries(SKILLS)) {
 
 // Maps any skill string to its canonical name; unknown strings pass through
 // normalised, so a skill we do not know about can still match itself.
+/**
+ * @param {any} name
+ */
 function canonicalSkill(name) {
   const key = norm(name);
   return ALIAS_TO_CANONICAL.get(key) || key;

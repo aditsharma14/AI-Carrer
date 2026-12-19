@@ -21,6 +21,9 @@ const MAX_TTL_S = 600;
 
 class RunTokenError extends Error {
   // code: malformed | bad_signature | expired | wrong_purpose | not_configured
+  /**
+   * @param {string} code
+   */
   constructor(code) {
     super(`run token refused: ${code}`);
     this.code = code;
@@ -33,11 +36,14 @@ function key() {
   return crypto.createHmac('sha256', env.aiService.secret).update('agent-tool-token-key').digest();
 }
 
-const sign = (body) => crypto.createHmac('sha256', key()).update(body).digest('base64url');
+const sign = (/** @type {string | NodeJS.ArrayBufferView<ArrayBufferLike>} */ body) => crypto.createHmac('sha256', key()).update(body).digest('base64url');
 
 const MAX_BINDINGS = 4;
 const MAX_BINDING_LENGTH = 128;
 
+/**
+ * @param {{ [s: string]: any; } | ArrayLike<any> | null | undefined} bindings
+ */
 function cleanBindings(bindings) {
   if (bindings === undefined || bindings === null) return undefined;
   const entries = typeof bindings === 'object' && !Array.isArray(bindings) ? Object.entries(bindings) : null;
@@ -55,6 +61,9 @@ function mintRunToken({ runId, orgId, userId, agent, bindings, ttlSeconds = 300,
   return `${body}.${sign(body)}`;
 }
 
+/**
+ * @param {string} token
+ */
 function verifyRunToken(token, { now = Date.now } = {}) {
   if (typeof token !== 'string' || token.length > 2048) throw new RunTokenError('malformed');
   const parts = token.split('.');
@@ -68,7 +77,7 @@ function verifyRunToken(token, { now = Date.now } = {}) {
   } catch {
     throw new RunTokenError('malformed');
   }
-  const text = (v) => typeof v === 'string' && v.length > 0;
+  const text = (/** @type {string | any[]} */ v) => typeof v === 'string' && v.length > 0;
   if (!claims || claims.v !== 1 || !text(claims.rid) || !text(claims.org) || !text(claims.usr) || !text(claims.agent) || !Number.isFinite(claims.exp)) {
     throw new RunTokenError('malformed');
   }

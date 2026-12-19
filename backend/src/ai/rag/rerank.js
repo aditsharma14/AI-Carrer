@@ -4,9 +4,12 @@
 // doesn't override it outright; a highly relevant old chunk can still win.
 const RECENCY_HALF_LIFE_DAYS = 30;
 
+/**
+ * @param {any[]} scoredChunks
+ */
 function rerankByRecency(scoredChunks) {
   const now = Date.now();
-  return scoredChunks.map((chunk) => {
+  return scoredChunks.map((/** @type {{ createdAt: string | number | Date; score: number; }} */ chunk) => {
     if (!chunk.createdAt) return chunk;
     const ageDays = (now - new Date(chunk.createdAt).getTime()) / (1000 * 60 * 60 * 24);
     const recencyFactor = Math.pow(0.5, ageDays / RECENCY_HALF_LIFE_DAYS);

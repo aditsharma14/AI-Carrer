@@ -42,6 +42,9 @@ const DEFAULT_JOB_OPTIONS = {
   removeOnFail: { age: 86400 }, // the AiJob Mongo document is the durable record.
 };
 
+/**
+ * @param {string} name
+ */
 function makeQueue(name) {
   return new Queue(name, { connection: queueConnection, defaultJobOptions: { ...DEFAULT_JOB_OPTIONS, attempts: attemptsFor(name) } });
 }
@@ -76,7 +79,7 @@ const AI_JOB_ROUTES = {
 // so enqueueing the same AiJob twice (a retry, or the sweeper) runs it once. The
 // prefix matters: BullMQ rejects ids that look like integers, and an ObjectId
 // made only of digits does.
-const bullJobId = (aiJobId) => `ai-${aiJobId}`;
+const bullJobId = (/** @type {import("mongoose").Types.ObjectId} */ aiJobId) => `ai-${aiJobId}`;
 
 const QUEUE_UNAVAILABLE = 'Background processing is temporarily unavailable. Please try again shortly.';
 
@@ -90,6 +93,12 @@ const QUEUE_UNAVAILABLE = 'Background processing is temporarily unavailable. Ple
 //      the job would then simply run once (the AiJob is marked failed, and the
 //      worker's own checks decide what a late job does; see milestone M1.4b).
 //   3. Any other Redis error: 503 too, logged with the cause.
+/**
+ * @param {string | number} queueName
+ * @param {string} jobName
+ * @param {{ v: number; aiJobId?: string; orgId?: any; }} data
+ * @param {import("bullmq").JobsOptions | undefined} opts
+ */
 async function addBounded(queueName, jobName, data, opts) {
   if (queueConnection.status !== 'ready') throw ApiError.serviceUnavailable(QUEUE_UNAVAILABLE);
 
@@ -149,6 +158,12 @@ async function enqueueAiJob({ orgId, type, queueName, jobName, createdBy, payloa
 // poll, just "do this work in the background." Plain BullMQ add, no
 // aiJobRepository involved.
 // `opts` are BullMQ job options (for example removeOnComplete, for a payload that holds a secret).
+/**
+ * @param {any} queueName
+ * @param {any} jobName
+ * @param {Record<string, any>} data
+ * @param {any} opts
+ */
 async function enqueueJob(queueName, jobName, data, opts) {
   await addBounded(queueName, jobName, withVersion(data), opts);
 }

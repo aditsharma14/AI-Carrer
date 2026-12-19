@@ -13,9 +13,13 @@ const workerConnection = createConnection();
 // eventually an external email API call).
 const CONCURRENCY = 20;
 
+/**
+ * @param {Worker<Record<string, any>, any, string> | Worker<unknown, { delivered: boolean; messageId?: undefined; } | { delivered: boolean; messageId: any; }, string>} worker
+ * @param {string} queueName
+ */
 function attachLogging(worker, queueName) {
-  worker.on('completed', (job) => logger.info('worker.completed', { queue: queueName, jobId: job.id }));
-  worker.on('failed', (job, err) => logger.error('worker.failed', { queue: queueName, jobId: job?.id, error: err.message }));
+  worker.on('completed', (/** @type {{ id: any; }} */ job) => logger.info('worker.completed', { queue: queueName, jobId: job.id }));
+  worker.on('failed', (/** @type {{ id: any; }} */ job, /** @type {{ message: any; }} */ err) => logger.error('worker.failed', { queue: queueName, jobId: job?.id, error: err.message }));
 }
 
 function startNotificationWorkers() {

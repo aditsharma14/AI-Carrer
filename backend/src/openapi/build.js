@@ -5,12 +5,18 @@
 const { z } = require('zod');
 const descriptions = require('./descriptions');
 
+/**
+ * @param {import("express-serve-static-core").Router} router
+ */
 function routeTable(router) {
+  /**
+   * @type {{ method: string; path: any; handlers: any; }[]}
+   */
   const found = [];
-  const walk = (stack) => {
+  const walk = (/** @type {any} */ stack) => {
     for (const layer of stack) {
       if (layer.route) {
-        for (const method of Object.keys(layer.route.methods)) found.push({ method: method.toUpperCase(), path: layer.route.path, handlers: layer.route.stack.map((l) => l.handle) });
+        for (const method of Object.keys(layer.route.methods)) found.push({ method: method.toUpperCase(), path: layer.route.path, handlers: layer.route.stack.map((/** @type {{ handle: any; }} */ l) => l.handle) });
       } else if (layer.handle?.stack) walk(layer.handle.stack);
     }
   };
@@ -18,8 +24,8 @@ function routeTable(router) {
   return found;
 }
 
-const toOpenApiPath = (p) => p.replace(/:([A-Za-z]+)/g, '{$1}');
-const jsonSchema = (schema) => {
+const toOpenApiPath = (/** @type {string} */ p) => p.replace(/:([A-Za-z]+)/g, '{$1}');
+const jsonSchema = (/** @type {any} */ schema) => {
   try {
     const { $schema, ...rest } = z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' });
     return rest;
@@ -28,10 +34,14 @@ const jsonSchema = (schema) => {
   }
 };
 
+/**
+ * @param {string} path
+ * @param {{ shape: {}; }} requestSchema
+ */
 function parametersOf(path, requestSchema) {
   const params = [];
   const shape = requestSchema?.shape || {};
-  const named = (part) => jsonSchema(shape[part]);
+  const named = (/** @type {string} */ part) => jsonSchema(shape[part]);
   const pathSchema = shape.params ? named('params') : null;
   for (const [, name] of path.matchAll(/:([A-Za-z]+)/g)) {
     params.push({ name, in: 'path', required: true, schema: pathSchema?.properties?.[name] || { type: 'string' } });
@@ -43,13 +53,16 @@ function parametersOf(path, requestSchema) {
   return params;
 }
 
-const operationIdOf = (method, path) => `${method.toLowerCase()}${path.replace(/[^A-Za-z0-9]+(.)?/g, (_, c) => (c ? c.toUpperCase() : ''))}`;
+const operationIdOf = (/** @type {string} */ method, /** @type {string} */ path) => `${method.toLowerCase()}${path.replace(/[^A-Za-z0-9]+(.)?/g, (/** @type {any} */ _, /** @type {string} */ c) => (c ? c.toUpperCase() : ''))}`;
 
-const requestBodyOf = (requestSchema) => {
+const requestBodyOf = (/** @type {{ shape: { body: any; }; }} */ requestSchema) => {
   const body = requestSchema?.shape?.body ? jsonSchema(requestSchema.shape.body) : null;
   return body ? { requestBody: { required: true, content: { 'application/json': { schema: body } } } } : {};
 };
 
+/**
+ * @param {{ type: any; capability: any; roles: any; reason: any; }} policy
+ */
 function accessOf(policy) {
   if (!policy) return null;
   const access = { type: policy.type };
@@ -59,8 +72,8 @@ function accessOf(policy) {
   return access;
 }
 
-const errorResponse = (description) => ({ description, content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } });
-const responses = (idempotent) => ({
+const errorResponse = (/** @type {string} */ description) => ({ description, content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } });
+const responses = (/** @type {any} */ idempotent) => ({
   '2XX': { description: 'Success. The response body is not described by a schema in the code.', headers: { 'RateLimit-Limit': { $ref: '#/components/headers/RateLimitLimit' }, 'RateLimit-Remaining': { $ref: '#/components/headers/RateLimitRemaining' }, 'RateLimit-Reset': { $ref: '#/components/headers/RateLimitReset' } } },
   '429': { description: 'Rate limited. Wait Retry-After seconds. The body is the Error shape.', headers: { 'Retry-After': { $ref: '#/components/headers/RetryAfter' } }, content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
   ...(idempotent ? { '422': { description: 'IDEMPOTENCY_KEY_REUSED: the key was already used for a different request body.', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } } } : {}),
@@ -69,9 +82,9 @@ const responses = (idempotent) => ({
 });
 
 function operationOf({ method, path, handlers }) {
-  const requestSchema = handlers.find((h) => h.requestSchema)?.requestSchema;
-  const policy = handlers.find((h) => h.policy)?.policy;
-  const idempotent = handlers.some((h) => h.idempotent);
+  const requestSchema = handlers.find((/** @type {{ requestSchema: any; }} */ h) => h.requestSchema)?.requestSchema;
+  const policy = handlers.find((/** @type {{ policy: any; }} */ h) => h.policy)?.policy;
+  const idempotent = handlers.some((/** @type {{ idempotent: any; }} */ h) => h.idempotent);
   return {
     operationId: operationIdOf(method, path),
     summary: descriptions[`${method} ${path}`] || '(undocumented)',
@@ -80,7 +93,7 @@ function operationOf({ method, path, handlers }) {
     ...requestBodyOf(requestSchema),
     security: policy?.type === 'public' ? [] : [{ bearerAuth: [] }],
     'x-access': accessOf(policy),
-    'x-rate-limit-tier': handlers.find((h) => h.rateTier)?.rateTier || 'general (second pass, after the tenant is resolved)',
+    'x-rate-limit-tier': handlers.find((/** @type {{ rateTier: any; }} */ h) => h.rateTier)?.rateTier || 'general (second pass, after the tenant is resolved)',
     responses: responses(idempotent),
   };
 }

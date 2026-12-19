@@ -77,10 +77,16 @@ const SCHEMAS = {
   'mockInterviewAgent.v2': mockInterviewFeedback,
 };
 
+/**
+ * @param {string | number} promptVersion
+ */
 function getSchema(promptVersion) {
   return SCHEMAS[promptVersion] || TEXT;
 }
 
+/**
+ * @param {string | number} promptVersion
+ */
 function isStructured(promptVersion) {
   return Boolean(SCHEMAS[promptVersion]);
 }

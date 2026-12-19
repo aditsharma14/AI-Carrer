@@ -8,6 +8,10 @@ function createSemanticCache({ embed, threshold = 0.95, maxPerScope = 200 }) {
   const scopes = new Map();
   const stats = { lookups: 0, hits: 0 };
   return {
+    /**
+     * @param {string} scope
+     * @param {any} text
+     */
     async get(scope, text) {
       stats.lookups += 1;
       const v = await embed(text);
@@ -19,6 +23,12 @@ function createSemanticCache({ embed, threshold = 0.95, maxPerScope = 200 }) {
       if (best) { stats.hits += 1; return { hit: true, value: best.e.value, similarity: best.s }; }
       return { hit: false, vector: v };
     },
+    /**
+     * @param {string} scope
+     * @param {any} text
+     * @param {any} value
+     * @param {any} vector
+     */
     async set(scope, text, value, vector) {
       const list = scopes.get(scope) || [];
       list.push({ vector: vector || (await embed(text)), value });

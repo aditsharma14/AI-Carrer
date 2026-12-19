@@ -36,6 +36,10 @@ function enabled() {
   return Boolean(env.aiService.flags.agent && env.aiService.secret);
 }
 
+/**
+ * @param {import("express-serve-static-core").Request<{}, any, any, import("qs").ParsedQs, Record<string, any>>} req
+ * @param {import("express-serve-static-core").Response<any, Record<string, any>, number>} res
+ */
 async function handle(req, res) {
   if (!verifyServiceAuth({ secret: env.aiService.secret, method: req.method, path: `${req.baseUrl}${req.path}`, rawBody: req.rawBody, header: req.get('X-Service-Auth') })) {
     throw ApiError.unauthorized('Invalid service credentials');
@@ -68,7 +72,7 @@ async function handle(req, res) {
 
   if (mode === 'validate') {
     const checked = tool.input.safeParse(args ?? {});
-    res.json(checked.success ? { ok: true, args: checked.data } : { ok: false, issues: checked.error.issues.map((i) => ({ path: i.path, message: i.message })) });
+    res.json(checked.success ? { ok: true, args: checked.data } : { ok: false, issues: checked.error.issues.map((/** @type {{ path: any; message: any; }} */ i) => ({ path: i.path, message: i.message })) });
     return;
   }
   // The context (including any bindings) comes from the token and the membership, never from the request.

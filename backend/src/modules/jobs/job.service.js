@@ -13,6 +13,9 @@ const extractSkillsFromDescription = skillsIn;
 
 // Every service function below hands the frontend `id`, never a raw Mongoose
 // document's `_id` — same convention as resume.service.js's shapeResume().
+/**
+ * @param {(import("mongoose").Document<unknown, {}, { status: "draft" | "open" | "closed"; title: string; location: string; employmentType: "full_time" | "part_time" | "contract" | "internship"; description: string; orgId: import("mongoose").Types.ObjectId; createdBy: import("mongoose").Types.ObjectId; applicantCount: number; requirements?: { skills: string[]; } | null | undefined; } & import("mongoose").DefaultTimestampProps, { id: string; }, { timestamps: true; }> & Omit<{ status: "draft" | "open" | "closed"; title: string; location: string; employmentType: "full_time" | "part_time" | "contract" | "internship"; description: string; orgId: import("mongoose").Types.ObjectId; createdBy: import("mongoose").Types.ObjectId; applicantCount: number; requirements?: { skills: string[]; } | null | undefined; } & import("mongoose").DefaultTimestampProps & { _id: import("mongoose").Types.ObjectId; } & { __v: number; }, "id"> & import("mongoose").HydratedDocumentOverrides<{ id: string; }>) | null} job
+ */
 function shapeJob(job) {
   return {
     id: String(job._id),
@@ -27,6 +30,11 @@ function shapeJob(job) {
   };
 }
 
+/**
+ * @param {any} orgId
+ * @param {any} userId
+ * @param {{ description: any; title?: any; location?: any; employmentType?: any; skills?: any; status?: any; }} payload
+ */
 async function createJob(orgId, userId, payload) {
   const skills = extractSkillsFromDescription(payload.description);
   const job = await jobRepository.createJob(orgId, userId, { ...payload, skills });
@@ -34,12 +42,23 @@ async function createJob(orgId, userId, payload) {
   return shapeJob(job);
 }
 
+/**
+ * @param {any} orgId
+ * @param {any} jobId
+ */
 async function getJob(orgId, jobId) {
   const job = await jobRepository.findByIdScoped(orgId, jobId);
   if (!job) throw ApiError.notFound('Job');
   return shapeJob(job);
 }
 
+/**
+ * @param {any} orgId
+ * @param {any} userId
+ * @param {string} role
+ * @param {any} jobId
+ * @param {import("mongoose").UpdateQuery<{ orgId: import("mongoose").Types.ObjectId; createdBy: import("mongoose").Types.ObjectId; title: string; location: string; employmentType: "full_time" | "part_time" | "contract" | "internship"; description: string; status: "draft" | "open" | "closed"; applicantCount: number; requirements?: { skills: string[]; } | null | undefined; } & import("mongoose").DefaultTimestampProps> | undefined} updates
+ */
 async function updateJob(orgId, userId, role, jobId, updates) {
   const existing = await jobRepository.findByIdScoped(orgId, jobId);
   if (!existing) throw ApiError.notFound('Job');
@@ -57,11 +76,18 @@ async function updateJob(orgId, userId, role, jobId, updates) {
   return shapeJob(updated);
 }
 
+/**
+ * @param {any} orgId
+ * @param {{ limit?: number | undefined; } | undefined} query
+ */
 async function listJobs(orgId, query) {
   const page = await jobRepository.listByOrg(orgId, query);
   return { items: page.items.map(shapeJob), nextCursor: page.nextCursor };
 }
 
+/**
+ * @param {any} jobId
+ */
 async function getOpenJob(jobId) {
   const job = await jobRepository.findOpenByIdAnyOrg(jobId);
   if (!job) throw ApiError.notFound('Job');
@@ -72,6 +98,11 @@ async function getOpenJob(jobId) {
 // Applying to a job is inherently a cross-tenant action: the candidate's
 // session is scoped to their own personal org, but the write lands in the
 // job's (recruiter) org. See application.model.js for the full rationale.
+/**
+ * @param {any} candidateUserId
+ * @param {any} candidateOrgId
+ * @param {any} jobId
+ */
 async function applyToJob(candidateUserId, candidateOrgId, jobId) {
   const job = await getOpenJob(jobId);
 

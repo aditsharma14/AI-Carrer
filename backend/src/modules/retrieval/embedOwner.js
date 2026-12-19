@@ -4,7 +4,7 @@ const logger = require('../../config/logger');
 const { currentEmbeddingModel } = require('../../ai/rag/embeddingModel');
 const defaultStore = require('./vectorStore.instance');
 
-const hashOf = (chunk) => crypto.createHash('sha256').update(`${chunk.type}\n${chunk.text}`).digest('hex');
+const hashOf = (/** @type {{ type: any; text: any; }} */ chunk) => crypto.createHash('sha256').update(`${chunk.type}\n${chunk.text}`).digest('hex');
 
 // Embeds the chunks of ONE owner (a resume version or a job) and stores them, once.
 //
@@ -20,24 +20,24 @@ const hashOf = (chunk) => crypto.createHash('sha256').update(`${chunk.type}\n${c
 // every ranking.
 async function embedOwner({ orgId, ownerType, ownerId, chunks }, { store = defaultStore, embedMany = aiClient.embedMany } = {}) {
   const model = currentEmbeddingModel();
-  const wanted = chunks.map((chunk, chunkIndex) => ({ chunkIndex, chunkType: chunk.type, text: chunk.text, contentHash: hashOf(chunk) }));
+  const wanted = chunks.map((/** @type {{ type: any; text: any; }} */ chunk, /** @type {any} */ chunkIndex) => ({ chunkIndex, chunkType: chunk.type, text: chunk.text, contentHash: hashOf(chunk) }));
 
   const stored = await store.listChunks({ orgId, ownerType, ownerIds: [ownerId], model });
-  const have = new Set(stored.map((c) => `${c.chunkIndex}:${c.contentHash}`));
-  const missing = wanted.filter((w) => !have.has(`${w.chunkIndex}:${w.contentHash}`));
+  const have = new Set(stored.map((/** @type {{ chunkIndex: any; contentHash: any; }} */ c) => `${c.chunkIndex}:${c.contentHash}`));
+  const missing = wanted.filter((/** @type {{ chunkIndex: any; contentHash: any; }} */ w) => !have.has(`${w.chunkIndex}:${w.contentHash}`));
 
   let inserted = 0;
   if (missing.length > 0) {
-    const vectors = await embedMany(missing.map((m) => m.text), { inputType: 'document' });
+    const vectors = await embedMany(missing.map((/** @type {{ text: any; }} */ m) => m.text), { inputType: 'document' });
     if (vectors.length !== missing.length) throw new Error(`embedding provider returned ${vectors.length} vectors for ${missing.length} chunks`);
     const dimension = vectors[0].length;
     const result = await store.upsert(
-      missing.map((m, i) => ({ orgId, ownerType, ownerId, ...m, model, dimension, vector: vectors[i] }))
+      missing.map((/** @type {any} */ m, /** @type {string | number} */ i) => ({ orgId, ownerType, ownerId, ...m, model, dimension, vector: vectors[i] }))
     );
     inserted = result.inserted;
   }
 
-  const { deleted } = await store.prune({ orgId, ownerType, ownerId, model, keep: wanted.map((w) => ({ chunkIndex: w.chunkIndex, contentHash: w.contentHash })) });
+  const { deleted } = await store.prune({ orgId, ownerType, ownerId, model, keep: wanted.map((/** @type {{ chunkIndex: any; contentHash: any; }} */ w) => ({ chunkIndex: w.chunkIndex, contentHash: w.contentHash })) });
   logger.info('embedded owner', { ownerType, ownerId: String(ownerId), chunks: wanted.length, embedded: inserted, reused: wanted.length - missing.length, pruned: deleted, model });
   return { chunks: wanted.length, embedded: inserted, reused: wanted.length - missing.length, pruned: deleted, model };
 }

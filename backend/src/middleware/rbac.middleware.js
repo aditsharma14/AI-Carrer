@@ -22,33 +22,47 @@ const PERMISSIONS = {
 //     "is this really their resource" because it has not loaded the resource; the
 //     service does that. So "resume:*:own" and "resume:*" both grant "resume:list", and
 //     a required "job:edit:own" is met by a granted "job:edit" or "job:edit:own".
+/**
+ * @param {string} capability
+ */
 function parts(capability) {
   const segments = capability.split(':');
   if (segments.length > 1 && segments[segments.length - 1] === 'own') segments.pop();
   return segments;
 }
 
+/**
+ * @param {any} granted
+ * @param {any} required
+ */
 function capabilityMatches(granted, required) {
   const g = parts(granted);
   const r = parts(required);
   if (g[g.length - 1] === '*') {
     const prefix = g.slice(0, -1);
-    return r.length >= g.length && prefix.every((segment, i) => segment === r[i]);
+    return r.length >= g.length && prefix.every((/** @type {any} */ segment, /** @type {string | number} */ i) => segment === r[i]);
   }
-  return g.length === r.length && g.every((segment, i) => segment === r[i]);
+  return g.length === r.length && g.every((/** @type {any} */ segment, /** @type {string | number} */ i) => segment === r[i]);
 }
 
 // Does this role hold this capability? The same test requirePermission makes, for code that is
 // not a route (the agent runtime checks each tool against the caller's role).
+/**
+ * @param {string | number} role
+ * @param {any} capability
+ */
 function roleHasCapability(role, capability) {
-  return (PERMISSIONS[role] || []).some((g) => capabilityMatches(g, capability));
+  return (PERMISSIONS[role] || []).some((/** @type {any} */ g) => capabilityMatches(g, capability));
 }
 
+/**
+ * @param {any} capability
+ */
 function requirePermission(capability) {
-  const middleware = function (req, res, next) {
+  const middleware = function (/** @type {{ tenant: { role: any; }; }} */ req, /** @type {any} */ res, /** @type {(arg0: ApiError | undefined) => void} */ next) {
     const role = req.tenant && req.tenant.role;
     const granted = PERMISSIONS[role] || [];
-    const allowed = granted.some((g) => capabilityMatches(g, capability));
+    const allowed = granted.some((/** @type {any} */ g) => capabilityMatches(g, capability));
     if (!allowed) {
       return next(ApiError.forbidden(`Role '${role}' lacks capability '${capability}'`));
     }
@@ -58,8 +72,11 @@ function requirePermission(capability) {
   return middleware;
 }
 
+/**
+ * @param {any[]} roles
+ */
 function requireRole(...roles) {
-  const middleware = function (req, res, next) {
+  const middleware = function (/** @type {{ tenant: { role: any; }; }} */ req, /** @type {any} */ res, /** @type {(arg0: ApiError | undefined) => void} */ next) {
     if (!req.tenant || !roles.includes(req.tenant.role)) {
       return next(ApiError.forbidden(`Requires one of roles: ${roles.join(', ')}`));
     }

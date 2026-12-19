@@ -5,6 +5,9 @@ const { orgInvite } = require('../../lib/emailTemplates');
 // Queues the "you were invited" email. Kept out of identity.service.js so the
 // service stays free of queue plumbing, and so this is testable without Redis:
 // the real queue is required only when no `enqueue` is injected.
+/**
+ * @param {any} data
+ */
 function defaultEnqueue(data) {
   const { enqueueJob, QUEUE_NAMES } = require('../../queue/queues');
   return enqueueJob(QUEUE_NAMES.EMAIL, 'send', data);

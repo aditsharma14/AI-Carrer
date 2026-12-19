@@ -11,6 +11,9 @@
 //
 // A query is a name query when EVERY one of its words is the beginning of some word of the name
 // ("sahil", "sah red", "reddy sahil"); "sahil node" is not, because "node" is not part of the name.
+/**
+ * @param {any} text
+ */
 function words(text) {
   return String(text || '')
     .toLowerCase()
@@ -18,6 +21,10 @@ function words(text) {
     .filter(Boolean);
 }
 
+/**
+ * @param {any} query
+ * @param {any} name
+ */
 function matchesName(query, name) {
   const wanted = words(query);
   if (wanted.length === 0) return false;
@@ -26,10 +33,15 @@ function matchesName(query, name) {
 }
 
 // candidates: [{ candidateId, applicationId, jobId, status, name }] -> those whose name matches, by name then id.
+/**
+ * @param {any} query
+ * @param {any[]} candidates
+ * @param {any} limit
+ */
 function findNameMatches(query, candidates, limit) {
   return candidates
-    .filter((c) => c.name && matchesName(query, c.name))
-    .sort((a, b) => a.name.localeCompare(b.name) || (a.candidateId < b.candidateId ? -1 : 1))
+    .filter((/** @type {{ name: any; }} */ c) => c.name && matchesName(query, c.name))
+    .sort((/** @type {{ name: string; candidateId: number; }} */ a, /** @type {{ name: any; candidateId: number; }} */ b) => a.name.localeCompare(b.name) || (a.candidateId < b.candidateId ? -1 : 1))
     .slice(0, limit);
 }
 

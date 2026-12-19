@@ -17,6 +17,9 @@ const ZIP_MAGIC = Buffer.from([0x50, 0x4b, 0x03, 0x04]); // .docx files are zip 
 // Magic-byte sniffing, not trusting the declared mimetype/extension — see
 // docs/ARCHITECTURE.md §11.4. A renamed file proves nothing about its
 // actual content; the first few bytes do.
+/**
+ * @param {{ subarray: (arg0: number, arg1: number) => { (): any; new (): any; equals: { (arg0: Buffer<ArrayBuffer>): any; new (): any; }; }; }} buffer
+ */
 function detectFileType(buffer) {
   if (buffer.subarray(0, 4).equals(PDF_MAGIC)) return 'pdf';
   if (buffer.subarray(0, 4).equals(ZIP_MAGIC)) return 'docx';
@@ -40,14 +43,21 @@ const TOO_LARGE_MESSAGE = 'This document is too large or complex to process. Ple
 // limit. Checking a size declared in the zip header is not enough: the header is
 // attacker-controlled. Streaming means a bomb is abandoned after at most
 // `maxBytes` of output instead of being inflated whole into memory.
+/**
+ * @param {JSZip.JSZipObject} entry
+ * @param {number} maxBytes
+ */
 function readZipEntryLimited(entry, maxBytes) {
   return new Promise((resolve, reject) => {
+    /**
+     * @type {any[] | readonly Uint8Array<ArrayBufferLike>[]}
+     */
     const chunks = [];
     let total = 0;
     let settled = false;
     const stream = entry.nodeStream();
 
-    stream.on('data', (chunk) => {
+    stream.on('data', (/** @type {string | any[]} */ chunk) => {
       if (settled) return;
       total += chunk.length;
       if (total > maxBytes) {
@@ -64,7 +74,7 @@ function readZipEntryLimited(entry, maxBytes) {
         resolve(Buffer.concat(chunks).toString('utf8'));
       }
     });
-    stream.on('error', (err) => {
+    stream.on('error', (/** @type {any} */ err) => {
       if (!settled) {
         settled = true;
         reject(err);
@@ -74,6 +84,9 @@ function readZipEntryLimited(entry, maxBytes) {
 }
 
 // Real extraction: unzip the .docx, read its document XML, strip tags.
+/**
+ * @param {string | ArrayBuffer | number[] | Uint8Array<ArrayBufferLike> | Blob | NodeJS.ReadableStream | Promise<string | ArrayBuffer | number[] | Uint8Array<ArrayBufferLike> | Blob | NodeJS.ReadableStream>} buffer
+ */
 async function extractTextFromDocx(buffer) {
   const zip = await JSZip.loadAsync(buffer);
   // Loading only reads the archive's directory, so this bound is cheap to apply.
@@ -98,6 +111,9 @@ const MIN_PDF_TEXT_CHARS = 50;
 const MAX_PDF_PAGES = 20;
 const MAX_PDF_TEXT_CHARS = 200_000;
 
+/**
+ * @param {any} buffer
+ */
 async function extractTextFromPdf(buffer, { maxPages = MAX_PDF_PAGES, maxChars = MAX_PDF_TEXT_CHARS } = {}) {
   const parser = new PDFParse({ data: new Uint8Array(buffer) });
   try {
@@ -126,7 +142,14 @@ async function extractTextFromPdf(buffer, { maxPages = MAX_PDF_PAGES, maxChars =
 // Bounds how long the caller waits. It cannot interrupt CPU-bound work already
 // running in a PDF parser, but it frees the job instead of holding it forever;
 // the DOCX path stops itself at the byte limit above.
+/**
+ * @param {Promise<any>} promise
+ * @param {number | undefined} ms
+ */
 function withTimeout(promise, ms) {
+  /**
+   * @type {string | number | NodeJS.Timeout | undefined}
+   */
   let timer;
   const timeout = new Promise((_, reject) => {
     timer = setTimeout(() => reject(ApiError.badRequest(TOO_LARGE_MESSAGE)), ms);
@@ -134,6 +157,9 @@ function withTimeout(promise, ms) {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
+/**
+ * @param {any} buffer
+ */
 async function extractText(buffer, { timeoutMs = PARSE_TIMEOUT_MS, ...pdfLimits } = {}) {
   const fileType = detectFileType(buffer);
   if (fileType === 'docx') return withTimeout(extractTextFromDocx(buffer), timeoutMs);
@@ -153,6 +179,9 @@ async function extractText(buffer, { timeoutMs = PARSE_TIMEOUT_MS, ...pdfLimits 
 //
 // `prompt` selects the prompt for an offline A/B (backend/scripts/prompt-ab.js); the product always
 // uses the default, the current version.
+/**
+ * @param {any} rawText
+ */
 async function structureResumeDetailed(rawText, { prompt } = {}) {
   // AI_SERVICE_PARSE: the whole pipeline (redaction, prompt, provider chain, grounding) runs in the Python service, for the current prompt
   // only (an A/B run with another prompt stays here). What it cannot serve is finished below, skipping the providers it already asked.
@@ -166,6 +195,9 @@ async function structureResumeDetailed(rawText, { prompt } = {}) {
 }
 
 // Returns { served: true, value } or { served: false, prior } (what the service already spent, for the per-request attempt cap).
+/**
+ * @param {any} rawText
+ */
 async function structureViaService(rawText) {
   const real = serviceChain(aiClient.providerChain());
   if (!real.length) return { served: false }; // a chain that starts at the stub never leaves Node
@@ -192,6 +224,11 @@ async function structureViaService(rawText) {
   return { served: true, value: { structuredData: checked.data, security } };
 }
 
+/**
+ * @param {any} rawText
+ * @param {{ version: any; build: (arg0: string) => any; }} prompt
+ * @param {{ tried: never[]; assumed: string | any[]; } | { tried: any[]; assumed: never[]; } | undefined} prior
+ */
 async function structureLocally(rawText, prompt, prior) {
   const guarded = redactInjection(rawText);
 
@@ -221,6 +258,9 @@ async function structureLocally(rawText, prompt, prior) {
   return { structuredData: { ...data, skills: kept }, security };
 }
 
+/**
+ * @param {any} rawText
+ */
 async function structureResume(rawText) {
   return (await structureResumeDetailed(rawText)).structuredData;
 }

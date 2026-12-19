@@ -26,12 +26,15 @@ function isMaskingEnabled(env = process.env) {
 }
 
 // --- character helpers (code points, not UTF-16 units; ASCII-only case folding so both languages agree) ---
-const isUpper = (ch) => ch !== ch.toLowerCase() && ch === ch.toUpperCase();
-const isLetter = (ch) => ch.toLowerCase() !== ch.toUpperCase();
-const isDigit = (ch) => ch >= '0' && ch <= '9';
-const isWordChar = (ch) => isLetter(ch) || isDigit(ch) || ch === '_';
-const foldAscii = (s) => s.replace(/[A-Z]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 32));
+const isUpper = (/** @type {string} */ ch) => ch !== ch.toLowerCase() && ch === ch.toUpperCase();
+const isLetter = (/** @type {string} */ ch) => ch.toLowerCase() !== ch.toUpperCase();
+const isDigit = (/** @type {number} */ ch) => ch >= '0' && ch <= '9';
+const isWordChar = (/** @type {string} */ ch) => isLetter(ch) || isDigit(ch) || ch === '_';
+const foldAscii = (/** @type {string} */ s) => s.replace(/[A-Z]/g, (/** @type {string} */ c) => String.fromCharCode(c.charCodeAt(0) + 32));
 const TRIM = ' \t\r\u00a0\ufeff';
+/**
+ * @param {string | any[]} s
+ */
 function trim(s) {
   let a = 0;
   let b = s.length;
@@ -62,6 +65,9 @@ const NAME_LABEL = /^(?:full name|candidate name|candidate|name)[ \t]*[:-][ \t]*
 const HEADER_DELIMITERS = ['|', '•', '·', ',', '–', '—', ' - ', '(', '\t'];
 
 // Split on runs of spaces and tabs (the Python port uses the regex [ \t]+; a loop here keeps the lint rule against control characters happy).
+/**
+ * @param {any} s
+ */
 function splitBlanks(s) {
   const out = [];
   let current = '';
@@ -77,6 +83,9 @@ function splitBlanks(s) {
   return out;
 }
 
+/**
+ * @param {string} token
+ */
 function isNameWord(token) {
   if (token.length === 0 || token.length > 25) return false;
   const chars = [...token];
@@ -87,6 +96,9 @@ function isNameWord(token) {
   return !NOT_A_NAME.has(bare) && !SKILL_WORDS.has(bare);
 }
 
+/**
+ * @param {string | any[]} tokens
+ */
 function looksLikeName(tokens) {
   const n = tokens.length;
   if (n < 2 || n > 6) return false;
@@ -129,6 +141,9 @@ const CREDENTIALS = new Set('phd mba cpa md cfa pmp mtech btech msc bsc mca bca 
 const PREAMBLE_TITLES = new Set(
   ['resume', 'cv', 'curriculum vitae', 'profile', 'contact', 'contact information', 'contact details', 'personal information', 'personal details', 'summary']
 );
+/**
+ * @param {any} line
+ */
 function isPreamble(line) {
   const t = trim(line);
   const folded = foldAscii(t.endsWith(':') ? t.slice(0, -1) : t).toLowerCase();
@@ -140,12 +155,19 @@ function isPreamble(line) {
   return splitBlanks(t).filter((w) => [...w][0] !== undefined && isLetter([...w][0]) && [...w][0] === [...w][0].toLowerCase()).length >= 3;
 }
 
+/**
+ * @param {string} token
+ */
 function foldedWord(token) {
   return foldAscii(token.endsWith('.') ? token.slice(0, -1) : token);
 }
-const hasLower = (token) => [...token].some((c) => isLetter(c) && c === c.toLowerCase() && c !== c.toUpperCase());
-const laterOk = (tokens) => tokens.every((t) => !PLACE_WORDS.has(foldedWord(t)) && !SECTION_WORDS.has(foldedWord(t)));
+const hasLower = (/** @type {string} */ token) => [...token].some((c) => isLetter(c) && c === c.toLowerCase() && c !== c.toUpperCase());
+const laterOk = (/** @type {any[]} */ tokens) => tokens.every((/** @type {any} */ t) => !PLACE_WORDS.has(foldedWord(t)) && !SECTION_WORDS.has(foldedWord(t)));
 
+/**
+ * @param {string | string[]} s
+ * @param {boolean} withComma
+ */
 function earliestDelimiter(s, withComma) {
   let cut = s.length;
   for (const d of HEADER_DELIMITERS) {
@@ -157,6 +179,10 @@ function earliestDelimiter(s, withComma) {
 }
 
 // "Reddy, Sahil" / "Carter, Emily J.": one surname word, a comma, then a given name (and initials) and nothing else.
+/**
+ * @param {string | any[]} body
+ * @param {string | any[]} segment
+ */
 function surnameFirst(body, segment) {
   if (body[segment.length] !== ',') return null;
   const tokens = splitBlanks(segment);
@@ -175,6 +201,11 @@ function surnameFirst(body, segment) {
 }
 
 // The person's name on one line, or null. `later` is true for any line after the first one looked at.
+/**
+ * @param {string | any[]} line
+ * @param {any} later
+ * @param {any} prepared
+ */
 function nameOnLine(line, later, prepared) {
   // `later` is false for the first line, and for a later line only when every line above it is a title, contact line or sentence.
   let lead = 0;
@@ -201,10 +232,16 @@ function nameOnLine(line, later, prepared) {
 
 // Returns { text, names, end }: the masked text, the person's name(s) ("Sahil Reddy"), and the offset where the masked
 // line ends (later repeats of the name are masked after it). names is [] when nothing was found.
+/**
+ * @param {string} text
+ */
 function maskHeaderName(text) {
   const lines = text.split('\n');
+  /**
+   * @type {any[]}
+   */
   const nonEmpty = [];
-  lines.forEach((l, i) => {
+  lines.forEach((/** @type {any} */ l, /** @type {any} */ i) => {
     if (trim(l) !== '') nonEmpty.push(i);
   });
   const attempts = [];
@@ -225,6 +262,11 @@ function maskHeaderName(text) {
 
 // Later whole-phrase occurrences of the same name (a signature, a reference line). ASCII-folded search, so
 // "SAHIL REDDY" matches "Sahil Reddy"; only the full phrase, so a company called "Reddy Foods" is left alone.
+/**
+ * @param {string | any[]} text
+ * @param {string} name
+ * @param {any} from
+ */
 function maskNameOccurrences(text, name, from) {
   const needle = foldAscii(name);
   const hay = foldAscii(text);
@@ -267,11 +309,19 @@ const MONTHS = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|Ju
 const YEAR_RE = new RegExp(`(?:${MONTHS}\\.?,?[ \\t]+|(?<![0-9.])[0-9]{1,2}[/.\\-])?(?<![0-9])(?:19[5-9][0-9]|20[0-9][0-9])(?![0-9])|(?<![0-9A-Za-z])['’][0-9]{2}(?![0-9])`, 'gi');
 const CLAUSE_BREAK = /\|\||;|\.[ \t]+(?=[A-Z])/g;
 
+/**
+ * @param {any} line
+ */
 function headingOf(line) {
   let t = trim(line);
   while (t.endsWith(':')) t = trim(t.slice(0, -1));
   return foldAscii(t);
 }
+/**
+ * @param {string | any[]} lower
+ * @param {string | any[]} word
+ * @param {boolean} prefix
+ */
 function containsWord(lower, word, prefix) {
   const endsInWordChar = isWordChar(word[word.length - 1]);
   for (let i = lower.indexOf(word); i >= 0; i = lower.indexOf(word, i + 1)) {
@@ -282,18 +332,24 @@ function containsWord(lower, word, prefix) {
   }
   return false;
 }
+/**
+ * @param {any} clause
+ */
 function hasEduWord(clause) {
   const lower = foldAscii(clause);
   return EDU_WORDS.some((w) => containsWord(lower, w, false)) || EDU_PREFIXES.some((w) => containsWord(lower, w, true));
 }
-const maskYears = (s) => s.replace(YEAR_RE, YEAR);
+const maskYears = (/** @type {string} */ s) => s.replace(YEAR_RE, YEAR);
 
 // A line inside an education section, or a clause that names a degree or institution, has its years masked.
+/**
+ * @param {string} text
+ */
 function maskGraduationYears(text) {
   let inEducation = false;
   return text
     .split('\n')
-    .map((line) => {
+    .map((/** @type {string} */ line) => {
       const heading = headingOf(line);
       if (EDU_HEADINGS.has(heading)) {
         inEducation = true;
@@ -319,6 +375,9 @@ function maskGraduationYears(text) {
 
 // --- the entry points --------------------------------------------------------------------------------------
 // Pure and idempotent: masking masked text changes nothing. `enabled` defaults to the environment flag.
+/**
+ * @param {string} text
+ */
 function maskResumeText(text, { enabled = isMaskingEnabled() } = {}) {
   if (!enabled || typeof text !== 'string' || text === '') return text;
   const { text: headed, names, end } = maskHeaderName(text);
@@ -329,9 +388,12 @@ function maskResumeText(text, { enabled = isMaskingEnabled() } = {}) {
 }
 
 // The structured fields that carry a graduation year. Returns a copy; the input is never changed.
+/**
+ * @param {{ education: any[]; }} data
+ */
 function maskStructuredData(data, { enabled = isMaskingEnabled() } = {}) {
   if (!enabled || !data || !Array.isArray(data.education)) return data;
-  const education = data.education.map((e) => {
+  const education = data.education.map((/** @type {any} */ e) => {
     if (!e || typeof e !== 'object') return e;
     const next = { ...e };
     for (const key of ['year', 'degree', 'school']) {
@@ -344,6 +406,10 @@ function maskStructuredData(data, { enabled = isMaskingEnabled() } = {}) {
 }
 
 // A resume version as it is embedded and scored: masked rawText and structuredData, nothing else changed.
+/**
+ * @param {{ rawText: any; toObject: () => any; }} version
+ * @param {{ enabled?: boolean | undefined; } | undefined} options
+ */
 function maskResumeVersion(version, options) {
   if (!version || !(options?.enabled ?? isMaskingEnabled())) return version;
   const rawText = typeof version.rawText === 'string' ? maskResumeText(version.rawText, options) : version.rawText;

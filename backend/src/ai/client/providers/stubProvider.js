@@ -34,8 +34,12 @@ const QUESTION_TEMPLATES = {
   ],
 };
 
+/**
+ * @param {any[]} messages
+ * @param {string} tag
+ */
 function taggedContent(messages, tag) {
-  const prompt = messages.map((message) => message.content).join('\n');
+  const prompt = messages.map((/** @type {{ content: any; }} */ message) => message.content).join('\n');
   const open = `<${tag}>\n`;
   const close = `\n</${tag}>`;
   const start = prompt.indexOf(open);
@@ -44,8 +48,12 @@ function taggedContent(messages, tag) {
   return prompt.slice(start + open.length, end);
 }
 
+/**
+ * @param {any[]} messages
+ * @param {string} tag
+ */
 function maybeTaggedContent(messages, tag) {
-  const prompt = messages.map((message) => message.content).join('\n');
+  const prompt = messages.map((/** @type {{ content: any; }} */ message) => message.content).join('\n');
   const open = `<${tag}>\n`;
   const close = `\n</${tag}>`;
   const start = prompt.indexOf(open);
@@ -55,6 +63,9 @@ function maybeTaggedContent(messages, tag) {
   return prompt.slice(start + open.length, end);
 }
 
+/**
+ * @param {any} messages
+ */
 function resumeStructure(messages) {
   const rawText = taggedContent(messages, 'resume');
   return {
@@ -65,6 +76,9 @@ function resumeStructure(messages) {
   };
 }
 
+/**
+ * @param {any} messages
+ */
 function resumeReview(messages) {
   const structuredData = JSON.parse(taggedContent(messages, 'resume_data'));
   const suggestions = [];
@@ -101,8 +115,11 @@ function resumeReview(messages) {
   return { suggestions };
 }
 
+/**
+ * @param {any[]} messages
+ */
 function atsExplanation(messages) {
-  const prompt = messages.map((message) => message.content).join('\n');
+  const prompt = messages.map((/** @type {{ content: any; }} */ message) => message.content).join('\n');
   const score = /(?:^|\n)Score: (\d+)\/100/.exec(prompt)?.[1];
   const missing = /(?:^|\n)Missing keywords: ([^\r\n]*)/.exec(prompt)?.[1];
   if (score === undefined || missing === undefined) throw new Error('stubProvider: missing ATS score prompt data');
@@ -111,6 +128,9 @@ function atsExplanation(messages) {
     (missing !== 'none' ? `Consider adding: ${missing}.` : 'Good keyword coverage for this role.');
 }
 
+/**
+ * @param {any} messages
+ */
 function jobMatchExplanation(messages) {
   const data = taggedContent(messages, 'candidate_data');
   const score = /^Score: (\d+)%$/m.exec(data)?.[1];
@@ -121,6 +141,9 @@ function jobMatchExplanation(messages) {
   return `Matches ${score}% on this role, with strength in ${matched.slice(0, 2).join(' and ') || 'their listed skills'}.`;
 }
 
+/**
+ * @param {any} messages
+ */
 function candidateRankExplanation(messages) {
   const data = taggedContent(messages, 'candidate_data');
   const scores = [...data.matchAll(/Candidate [AB] — score (\d+)%/g)].map((match) => Number(match[1]));
@@ -130,28 +153,34 @@ function candidateRankExplanation(messages) {
   return `Candidate ${higher} ranked higher with a ${Math.max(...scores)}% match versus ${Math.min(...scores)}%.`;
 }
 
+/**
+ * @param {any[]} messages
+ */
 function interviewQuestions(messages) {
-  const prompt = messages.map((message) => message.content).join('\n');
+  const prompt = messages.map((/** @type {{ content: any; }} */ message) => message.content).join('\n');
   const type = /You write (\w+) interview questions/.exec(prompt)?.[1];
   const targetRole = /^Target role: (.*)$/m.exec(prompt)?.[1];
   if (!type || !targetRole) throw new Error('stubProvider: missing interview question prompt data');
 
   const templates = QUESTION_TEMPLATES[type] || QUESTION_TEMPLATES.behavioral;
   return {
-    questions: templates.map((template) => ({
+    questions: templates.map((/** @type {{ question: string; }} */ template) => ({
       ...template,
       question: template.question.replace(/this role/i, `the ${targetRole} role`),
     })),
   };
 }
 
+/**
+ * @param {any} messages
+ */
 function interviewFeedback(messages, { agent } = {}) {
   const questionsAndAnswers = JSON.parse(taggedContent(messages, 'transcript'));
   const scorePerQuestion = questionsAndAnswers.map(({ question, answer }) => {
     const wordCount = (answer || '').trim().split(/\s+/).filter(Boolean).length;
     return { question, score: Math.min(100, 40 + wordCount * 4) };
   });
-  const average = scorePerQuestion.reduce((sum, item) => sum + item.score, 0) / (scorePerQuestion.length || 1);
+  const average = scorePerQuestion.reduce((/** @type {any} */ sum, /** @type {{ score: any; }} */ item) => sum + item.score, 0) / (scorePerQuestion.length || 1);
 
   const feedback = {
     strengths: average >= 60
@@ -165,6 +194,9 @@ function interviewFeedback(messages, { agent } = {}) {
   return agent ? { reply: feedback, toolCall: null } : feedback;
 }
 
+/**
+ * @param {any} messages
+ */
 function skillGapExplanation(messages) {
   const data = taggedContent(messages, 'candidate_data');
   const targetRole = /^Target role: (.*)$/m.exec(data)?.[1];
@@ -181,6 +213,9 @@ function skillGapExplanation(messages) {
 
 const SAVE_GOAL = /^\s*save (?:my |a )?goal\s*:\s*(\S.{0,199})$/i;
 
+/**
+ * @param {string | any[]} messages
+ */
 function careerCoachReply(messages) {
   const finalUserTurn = messages[messages.length - 1]?.content || '';
   const questionMarker = '\n\nQuestion: ';
@@ -203,6 +238,9 @@ function careerCoachReply(messages) {
   };
 }
 
+/**
+ * @param {any} messages
+ */
 function candidateSummaryReply(messages) {
   const data = taggedContent(messages, 'candidate_data');
   const name = /^Name: (.*)$/m.exec(data)?.[1];
@@ -221,12 +259,15 @@ function candidateSummaryReply(messages) {
   };
 }
 
+/**
+ * @param {any} messages
+ */
 function learningRecommendations(messages, { agent, tools = [] } = {}) {
   const rawGaps = taggedContent(messages, 'skill_gaps');
   const gaps = rawGaps === 'none'
     ? []
-    : rawGaps.split(', ').map((entry) => entry.replace(/\s+\([^)]*\)$/, ''));
-  const items = gaps.map((skill) => ({
+    : rawGaps.split(', ').map((/** @type {string} */ entry) => entry.replace(/\s+\([^)]*\)$/, ''));
+  const items = gaps.map((/** @type {string} */ skill) => ({
     ...(KNOWN_RESOURCES[skill.toLowerCase()] || GENERIC_RESOURCE),
     skill,
   }));
@@ -277,6 +318,9 @@ async function complete({ promptVersion, messages = [], mock, ...options }) {
 // to a real provider is required before trusting any matching score.
 const EMBEDDING_DIM = 64;
 
+/**
+ * @param {string} text
+ */
 async function embed(text) {
   const vector = new Array(EMBEDDING_DIM).fill(0);
   for (let i = 0; i < text.length; i++) {
@@ -286,8 +330,11 @@ async function embed(text) {
   return vector.map((v) => v / magnitude);
 }
 
+/**
+ * @param {any[]} texts
+ */
 async function embedMany(texts) {
-  return Promise.all(texts.map((text) => embed(text)));
+  return Promise.all(texts.map((/** @type {any} */ text) => embed(text)));
 }
 
 module.exports = { complete, embed, embedMany };

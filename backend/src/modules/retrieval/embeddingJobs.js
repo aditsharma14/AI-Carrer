@@ -6,6 +6,11 @@ const vectorStore = require('./vectorStore.instance');
 // Embedding is never on the request path, and never allowed to fail the operation that
 // asked for it: if the queue is unavailable the error is logged, and the backfill
 // (scripts/backfill-embeddings.js) picks the owner up later.
+/**
+ * @param {any} orgId
+ * @param {any} resumeVersionId
+ * @param {any} createdBy
+ */
 async function requestResumeVersionEmbedding(orgId, resumeVersionId, createdBy) {
   try {
     await enqueueAiJob({
@@ -21,6 +26,11 @@ async function requestResumeVersionEmbedding(orgId, resumeVersionId, createdBy) 
   }
 }
 
+/**
+ * @param {any} orgId
+ * @param {any} jobId
+ * @param {any} createdBy
+ */
 async function requestJobEmbedding(orgId, jobId, createdBy) {
   try {
     await enqueueAiJob({
@@ -37,6 +47,11 @@ async function requestJobEmbedding(orgId, jobId, createdBy) {
 }
 
 // Removes the vectors of owners that no longer exist.
+/**
+ * @param {any} orgId
+ * @param {any} ownerType
+ * @param {any} ownerIds
+ */
 async function deleteOwnerVectors(orgId, ownerType, ownerIds) {
   for (const ownerId of ownerIds) {
     try {

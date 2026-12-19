@@ -20,6 +20,10 @@ const { resilient, TimeoutError, CircuitOpenError } = require('../../lib/resilie
 // `messages` instead. Every AI service passes both so it works under either.
 
 class AiOutputError extends Error {
+  /**
+   * @param {any} promptVersion
+   * @param {any} issues
+   */
   constructor(promptVersion, issues) {
     super(`AI output for ${promptVersion} did not match its schema`);
     this.name = 'AiOutputError';
@@ -43,6 +47,10 @@ const resetStats = () => {
 // Validates against the promptVersion's contract (ai/schemas.js) for EVERY
 // provider — including the stub, so a mock that drifts from what a real
 // model is constrained to return fails loudly in tests.
+/**
+ * @param {string | number} promptVersion
+ * @param {any} value
+ */
 function validate(promptVersion, value) {
   const result = getSchema(promptVersion).safeParse(value);
   if (!result.success) throw new AiOutputError(promptVersion, result.error.issues.slice(0, 5));
@@ -58,23 +66,29 @@ function validate(promptVersion, value) {
 // corrupt every similarity score. An embedding failure is an error, on purpose.
 const breakers = new Map();
 const providerCalls = new Map();
+/**
+ * @param {string} name
+ */
 function breakerFor(name) {
   if (!breakers.has(name)) {
     breakers.set(name, new CircuitBreaker({ threshold: env.ai.breakerThreshold, cooldownMs: env.ai.breakerCooldownMs }));
   }
   return breakers.get(name);
 }
+/**
+ * @param {string} name
+ */
 function providerCallFor(name) {
   if (!providerCalls.has(name)) {
-    providerCalls.set(name, resilient((options) => completeWith(name, options), {
+    providerCalls.set(name, resilient((/** @type {{} | undefined} */ options) => completeWith(name, options), {
       timeoutMs: env.ai.timeoutMs,
       retries: 0,
       baseMs: 100,
       maxMs: 1000,
       breaker: breakerFor(name),
       bulkhead: 8,
-      shouldRetry: (err) => OUTAGE_CODES.has(err?.code) || err instanceof TimeoutError,
-      isFailure: (err) => OUTAGE_CODES.has(err?.code) || err instanceof TimeoutError,
+      shouldRetry: (/** @type {{ code: string; }} */ err) => OUTAGE_CODES.has(err?.code) || err instanceof TimeoutError,
+      isFailure: (/** @type {{ code: string; }} */ err) => OUTAGE_CODES.has(err?.code) || err instanceof TimeoutError,
     }));
   }
   return providerCalls.get(name);
@@ -98,6 +112,11 @@ function providerChain() {
 
 // The caller's result from a provider's content: validated against the prompt's Zod schema (the authority, for every provider
 // and for the Python service alike), and for agents wrapped in the { reply, toolCall } envelope.
+/**
+ * @param {any} promptVersion
+ * @param {{ reply: any; toolCall: any; toolCalls: any; }} content
+ * @param {any} agent
+ */
 function shapeOutput(promptVersion, content, agent) {
   if (!agent) return validate(promptVersion, content);
   // Agent envelope: a tool call has no reply to validate yet.
@@ -107,6 +126,9 @@ function shapeOutput(promptVersion, content, agent) {
 }
 
 // One attempt against one named provider, including output validation.
+/**
+ * @param {string} name
+ */
 async function completeWith(name, { promptVersion, messages, mock, tools, agent, usage, signal } = {}) {
   const provider = getProvider(name);
   const start = Date.now();
@@ -188,6 +210,11 @@ async function completeWith(name, { promptVersion, messages, mock, tools, agent,
 
 // Call one provider-backed capability of the service. Resolves to { res } when the service answered (res.ok may still be false), or
 // to { prior } when it could not serve: the providers it may already have asked, for the per-request attempt cap.
+/**
+ * @param {string} capability
+ * @param {{ chain: any; tools?: any; earlierSummary?: any; toolResult?: any; retrievedContext?: any; history?: any; message: string; } | { agent?: boolean | undefined; tools?: { parameters?: any; description?: any; name: any; }[] | undefined; structured?: boolean | undefined; schema?: import("zod/v4/core").ZodStandardJSONSchemaPayload<any> | undefined; promptVersion: any; messages: any; chain: any; }} request
+ * @param {string | any[]} real
+ */
 async function invokeChainCapability(capability, request, real) {
   try {
     // A chain waits on providers one after another, so the budget is the per-provider timeout times the chain, plus a margin.
@@ -204,9 +231,12 @@ async function invokeChainCapability(capability, request, real) {
   }
 }
 
-const attemptedProviders = (res) => res.tried.filter((t) => t.outcome !== 'breaker_open').map((t) => t.provider);
+const attemptedProviders = (/** @type {{ tried: any[]; }} */ res) => res.tried.filter((/** @type {{ outcome: string; }} */ t) => t.outcome !== 'breaker_open').map((/** @type {{ provider: any; }} */ t) => t.provider);
 
 // The service answered ok: book the call like a local one (stats, metrics, usage, fallback accounting).
+/**
+ * @param {{ tokensIn: any; tokensOut: any; attempts: number; provider: any; model: any; }} res
+ */
 function recordServiceSuccess(res, { promptVersion, chain, usage, started }) {
   stats.calls += 1;
   stats.tokensIn += res.tokensIn || 0;
@@ -224,12 +254,19 @@ function recordServiceSuccess(res, { promptVersion, chain, usage, started }) {
 }
 
 // The service could answer but not usefully (every provider failed): count what it spent.
+/**
+ * @param {string} capability
+ * @param {string | any[]} attempted
+ */
 function recordServiceExhausted(capability, attempted) {
   stats.calls += attempted.length;
   stats.errors += attempted.length;
   metrics.observeAiServiceDegraded({ capability, reason: 'providers_exhausted', mode: 'fallback' });
 }
 
+/**
+ * @param {string[]} chain
+ */
 async function completeViaService({ promptVersion, messages, tools, agent, usage, turn }, chain) {
   const real = serviceChain(chain);
   if (!real.length) return { served: false, tried: [], assumed: [] };
@@ -278,10 +315,10 @@ async function complete({ promptVersion, messages, mock, tools = [], agent = fal
   let lastError = null;
   const skip = new Set();
   const attempts = new Map(); // provider -> attempts made for THIS request, by the service or by Node
-  const bump = (name) => attempts.set(name, (attempts.get(name) || 0) + 1);
+  const bump = (/** @type {string} */ name) => attempts.set(name, (attempts.get(name) || 0) + 1);
 
-  const spent = (p) => {
-    (p.tried || []).forEach((name) => {
+  const spent = (/** @type {{ tried: never[]; assumed: any; served: boolean; error?: undefined; output?: undefined; } | { served: boolean; tried: any; assumed: never[]; error: unknown; output?: undefined; } | { served: boolean; output: any; tried?: undefined; assumed?: undefined; error?: undefined; }} */ p) => {
+    (p.tried || []).forEach((/** @type {any} */ name) => {
       skip.add(name);
       bump(name);
     });
@@ -347,6 +384,9 @@ async function complete({ promptVersion, messages, mock, tools = [], agent = fal
 
 // inputType: 'query' | 'document' — a hint for retrieval-tuned embedding
 // models; the stub ignores it.
+/**
+ * @param {any} text
+ */
 async function embed(text, { inputType } = {}) {
   const provider = getEmbeddingProvider(env.ai.embeddingProvider);
   const start = Date.now();
@@ -364,6 +404,9 @@ async function embed(text, { inputType } = {}) {
   return vector;
 }
 
+/**
+ * @param {string | any[]} texts
+ */
 async function embedMany(texts, { inputType } = {}) {
   if (texts.length === 0) return [];
   const provider = getEmbeddingProvider(env.ai.embeddingProvider);

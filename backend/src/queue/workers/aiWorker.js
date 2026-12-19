@@ -23,13 +23,17 @@ const workerConnection = createConnection();
 // control, not just a performance knob (see docs/ARCHITECTURE.md §9.2).
 const AI_CONCURRENCY = require('../../config/env').queue.aiConcurrency; // 5 by default; AI_QUEUE_CONCURRENCY lowers it for a shared container
 
+/**
+ * @param {Worker<any, any, string>} worker
+ * @param {string} queueName
+ */
 function attachLogging(worker, queueName) {
-  worker.on('completed', (job) => logger.info('worker.completed', { queue: queueName, jobId: job.id }));
-  worker.on('failed', (job, err) => logger.error('worker.failed', { queue: queueName, jobId: job?.id, error: err.message }));
+  worker.on('completed', (/** @type {{ id: any; }} */ job) => logger.info('worker.completed', { queue: queueName, jobId: job.id }));
+  worker.on('failed', (/** @type {{ id: any; }} */ job, /** @type {{ message: any; }} */ err) => logger.error('worker.failed', { queue: queueName, jobId: job?.id, error: err.message }));
 }
 
 function startAiWorkers() {
-  const fairProcessor = (processor) => async (job) => {
+  const fairProcessor = (/** @type {{ (job: { data: { orgId: any; aiJobId: any; }; }): any; (job: { data: { orgId: any; aiJobId: any; }; }): any; (job: { data: { orgId: any; aiJobId: any; }; }): any; (job: { data: { orgId: any; aiJobId: any; }; }): any; (job: { data: { orgId: any; aiJobId: any; }; }): any; (job: { data: { orgId: any; aiJobId: any; }; }): any; (job: { data: { orgId: any; aiJobId: any; }; }): any; (arg0: any): any; }} */ processor) => async (/** @type {{ data: { orgId: any; }; }} */ job) => {
     try {
       return await processor(job);
     } finally {

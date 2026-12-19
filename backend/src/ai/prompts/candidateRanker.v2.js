@@ -5,7 +5,7 @@ const { dataBlock, DATA_RULE } = require('./dataBlock');
 // "explain why A ranked above B" call a recruiter can request on demand.
 //
 // v2: skill names come from parsed resumes, so they are wrapped as data.
-module.exports = function buildCandidateRankerPrompt(candidateA, candidateB) {
+module.exports = function buildCandidateRankerPrompt(/** @type {{ score: any; matchedSkills: any[]; }} */ candidateA, /** @type {{ score: any; matchedSkills: any[]; }} */ candidateB) {
   return [
     {
       role: 'system',

@@ -11,13 +11,21 @@ const emailTemplates = require('../../lib/emailTemplates');
 // has been sent (removeOnComplete) and kept for an hour at most if sending failed.
 const JOB_OPTIONS = { removeOnComplete: true, removeOnFail: { age: 3600 } };
 
+/**
+ * @param {any} data
+ */
 function defaultEnqueue(data) {
   const { enqueueJob, QUEUE_NAMES } = require('../../queue/queues');
   return enqueueJob(QUEUE_NAMES.EMAIL, 'send', data, JOB_OPTIONS);
 }
 
-const linkTo = (path, token) => `${env.clientOrigin}${path}#token=${encodeURIComponent(token)}`;
+const linkTo = (/** @type {string} */ path, /** @type {string | number | boolean} */ token) => `${env.clientOrigin}${path}#token=${encodeURIComponent(token)}`;
 
+/**
+ * @param {any} to
+ * @param {{ subject: string; text: string; html: string; }} message
+ * @param {{ (data: any): Promise<void>; (data: any): Promise<void>; (data: any): Promise<void>; (arg0: any): any; }} enqueue
+ */
 async function deliver(to, message, enqueue) {
   try {
     await enqueue({ to, ...message });

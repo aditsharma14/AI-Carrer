@@ -4,9 +4,13 @@
 // No dependency on purpose: the contracts are ours and deliberately simple, and a response from another process
 // is checked on every call. Returns a list of { path, message }; empty means valid. Values are never echoed in the
 // messages, because a value can be resume text.
-const typeOf = (v) => (v === null ? 'null' : Array.isArray(v) ? 'array' : Number.isInteger(v) ? 'integer' : typeof v);
-const isType = (v, t) => (t === 'number' ? typeof v === 'number' : t === 'integer' ? Number.isInteger(v) : typeOf(v) === t);
+const typeOf = (/** @type {unknown} */ v) => (v === null ? 'null' : Array.isArray(v) ? 'array' : Number.isInteger(v) ? 'integer' : typeof v);
+const isType = (/** @type {unknown} */ v, /** @type {string} */ t) => (t === 'number' ? typeof v === 'number' : t === 'integer' ? Number.isInteger(v) : typeOf(v) === t);
 
+/**
+ * @param {{ $ref: string; }} schema
+ * @param {{ $defs: { [x: string]: any; }; }} root
+ */
 function resolve(schema, root) {
   if (!schema.$ref) return schema;
   const m = /^#\/\$defs\/([A-Za-z0-9_]+)$/.exec(schema.$ref);
@@ -15,14 +19,21 @@ function resolve(schema, root) {
   return target;
 }
 
+/**
+ * @param {any} rawSchema
+ * @param {number | any[]} value
+ */
 function validate(rawSchema, value, at = '$', root = rawSchema) {
+  /**
+   * @type {{ path: string; message: any; }[]}
+   */
   const errors = [];
-  const add = (message) => errors.push({ path: at, message });
+  const add = (/** @type {string} */ message) => errors.push({ path: at, message });
   const schema = resolve(rawSchema, root);
 
   if (schema.type) {
     const types = Array.isArray(schema.type) ? schema.type : [schema.type];
-    if (!types.some((t) => isType(value, t))) {
+    if (!types.some((/** @type {any} */ t) => isType(value, t))) {
       add(`expected ${types.join(' or ')}, got ${typeOf(value)}`);
       return errors;
     }

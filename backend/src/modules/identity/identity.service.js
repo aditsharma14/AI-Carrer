@@ -22,6 +22,9 @@ const BCRYPT_COST = 12;
 // deliberately slow to resist brute force. Refresh tokens are already
 // high-entropy signed JWTs -> sha256 is the right tool there; running bcrypt
 // on something that's already unguessable just burns CPU for no benefit.
+/**
+ * @param {string | NodeJS.ArrayBufferView<ArrayBufferLike>} token
+ */
 function hashToken(token) {
   return crypto.createHash('sha256').update(token).digest('hex');
 }
@@ -31,21 +34,32 @@ function hashToken(token) {
 // back in, verified with HS256 only (see auth.middleware.js and refreshTokens below).
 const SIGN_OPTIONS = { algorithm: 'HS256' };
 
+/**
+ * @param {mongoose.Document<unknown, {}, { name: string; email: string; passwordHash: string; emailVerifiedAt?: NativeDate | null | undefined; } & mongoose.DefaultTimestampProps, { id: string; }, { timestamps: true; }> & Omit<{ name: string; email: string; passwordHash: string; emailVerifiedAt?: NativeDate | null | undefined; } & mongoose.DefaultTimestampProps & { _id: mongoose.Types.ObjectId; } & { __v: number; }, "id"> & mongoose.HydratedDocumentOverrides<{ id: string; }>} user
+ * @param {mongoose.Types.ObjectId} sessionId
+ */
 function signAccessToken(user, sessionId) {
   return jwt.sign({ sub: String(user._id), sid: String(sessionId) }, env.jwt.accessSecret, { ...SIGN_OPTIONS, expiresIn: env.jwt.accessTtl });
 }
 
 // jti makes every refresh token unique even when two are signed in the same second;
 // without it a rotation could produce a token identical to the one it replaces.
+/**
+ * @param {mongoose.Document<unknown, {}, { name: string; email: string; passwordHash: string; emailVerifiedAt?: NativeDate | null | undefined; } & mongoose.DefaultTimestampProps, { id: string; }, { timestamps: true; }> & Omit<{ name: string; email: string; passwordHash: string; emailVerifiedAt?: NativeDate | null | undefined; } & mongoose.DefaultTimestampProps & { _id: mongoose.Types.ObjectId; } & { __v: number; }, "id"> & mongoose.HydratedDocumentOverrides<{ id: string; }>} user
+ * @param {mongoose.Types.ObjectId} sessionId
+ */
 function signRefreshToken(user, sessionId) {
   return jwt.sign({ sub: String(user._id), sid: String(sessionId), jti: crypto.randomUUID() }, env.jwt.refreshSecret, { ...SIGN_OPTIONS, expiresIn: env.jwt.refreshTtl });
 }
 
 const refreshExpiry = () => new Date(Date.now() + ms(env.jwt.refreshTtl));
-const labelOf = (deviceLabel) => String(deviceLabel || '').slice(0, 120);
+const labelOf = (/** @type {any} */ deviceLabel) => String(deviceLabel || '').slice(0, 120);
 
 // Signs a person in on one device: a new Session (its own family) plus the first token pair.
 // Several devices can be signed in at once, each with its own session.
+/**
+ * @param {mongoose.Document<unknown, {}, { name: string; email: string; passwordHash: string; emailVerifiedAt?: NativeDate | null | undefined; } & mongoose.DefaultTimestampProps, { id: string; }, { timestamps: true; }> & Omit<{ name: string; email: string; passwordHash: string; emailVerifiedAt?: NativeDate | null | undefined; } & mongoose.DefaultTimestampProps & { _id: mongoose.Types.ObjectId; } & { __v: number; }, "id"> & mongoose.HydratedDocumentOverrides<{ id: string; }>} user
+ */
 async function startSession(user, { deviceLabel } = {}, { session } = {}) {
   const sessionId = new mongoose.Types.ObjectId();
   const refreshToken = signRefreshToken(user, sessionId);
@@ -56,6 +70,9 @@ async function startSession(user, { deviceLabel } = {}, { session } = {}) {
   return { accessToken: signAccessToken(user, sessionId), refreshToken };
 }
 
+/**
+ * @param {(mongoose.Document<unknown, {}, { name: string; email: string; passwordHash: string; emailVerifiedAt?: NativeDate | null | undefined; } & mongoose.DefaultTimestampProps, { id: string; }, { timestamps: true; }> & Omit<{ name: string; email: string; passwordHash: string; emailVerifiedAt?: NativeDate | null | undefined; } & mongoose.DefaultTimestampProps & { _id: mongoose.Types.ObjectId; } & { __v: number; }, "id"> & mongoose.HydratedDocumentOverrides<{ id: string; }>) | null} user
+ */
 function toPublicUser(user) {
   return { id: String(user._id), name: user.name, email: user.email, emailVerified: Boolean(user.emailVerifiedAt) };
 }
@@ -115,6 +132,9 @@ async function login({ email, password }, context = {}) {
 // by a thief or by a stale copy, so the WHOLE family is revoked and whoever holds any of its
 // tokens, the real owner included, must sign in again. Reuse is rare and the cost is one
 // sign-in; the alternative is letting a stolen token keep working.
+/**
+ * @param {any} refreshToken
+ */
 async function refreshTokens(refreshToken) {
   if (!refreshToken) throw ApiError.unauthorized('Missing refresh token');
 
@@ -133,7 +153,7 @@ async function refreshTokens(refreshToken) {
   }
 
   const presented = hashToken(refreshToken);
-  const revokeFamily = async (reason) => {
+  const revokeFamily = async (/** @type {string} */ reason) => {
     await sessionRepository.revokeFamily(stored.familyId);
     logger.warn(`refresh token ${reason}; the whole session family was revoked`, { userId: String(stored.userId), familyId: stored.familyId });
     throw ApiError.unauthorized('Refresh token has been revoked');
@@ -153,16 +173,26 @@ async function refreshTokens(refreshToken) {
 }
 
 // Signs out the device this access token belongs to, and only that one.
+/**
+ * @param {any} userId
+ * @param {any} sessionId
+ */
 async function logout(userId, sessionId) {
   if (sessionId) await sessionRepository.revokeOne(sessionId, userId);
 }
 
 // "Log out everywhere": every device of this user.
+/**
+ * @param {any} userId
+ */
 async function logoutEverywhere(userId) {
   await sessionRepository.revokeAllForUser(userId);
   await auditService.record(null, userId, 'auth.logout_everywhere', { targetType: 'User', targetId: userId });
 }
 
+/**
+ * @param {any} userId
+ */
 async function getMe(userId) {
   const user = await userRepository.findById(userId);
   if (!user) throw ApiError.notFound('User');
@@ -171,6 +201,9 @@ async function getMe(userId) {
 
 // ---- profile ----------------------------------------------------------------
 
+/**
+ * @param {any} userId
+ */
 async function updateProfile(userId, { name, email }) {
   const conflictingUser = await userRepository.findByEmail(email);
   if (conflictingUser && String(conflictingUser._id) !== String(userId)) {
@@ -184,6 +217,9 @@ async function updateProfile(userId, { name, email }) {
   return toPublicUser(user);
 }
 
+/**
+ * @param {any} userId
+ */
 async function changePassword(userId, { currentPassword, newPassword }) {
   const user = await userRepository.findById(userId);
   const matches = await bcrypt.compare(currentPassword, user.passwordHash);
@@ -199,6 +235,9 @@ async function changePassword(userId, { currentPassword, newPassword }) {
 
 // ---- organization -----------------------------------------------------------
 
+/**
+ * @param {any} userId
+ */
 async function listMyMemberships(userId) {
   const memberships = await membershipRepository.findActiveByUserId(userId);
   return memberships.map((m) => ({
@@ -208,12 +247,20 @@ async function listMyMemberships(userId) {
   }));
 }
 
+/**
+ * @param {any} orgId
+ */
 async function getOrgSettings(orgId) {
   const organization = await organizationRepository.findById(orgId);
   if (!organization) throw ApiError.notFound('Organization');
   return organization;
 }
 
+/**
+ * @param {any} orgId
+ * @param {any} actorUserId
+ * @param {any} updates
+ */
 async function updateOrgSettings(orgId, actorUserId, updates) {
   const organization = await organizationRepository.updateById(orgId, updates);
   await auditService.record(orgId, actorUserId, 'org.settings_updated', { targetType: 'Organization', targetId: orgId, metadata: updates });
@@ -222,6 +269,9 @@ async function updateOrgSettings(orgId, actorUserId, updates) {
 
 // ---- team -------------------------------------------------------------------
 
+/**
+ * @param {any} orgId
+ */
 async function listMembers(orgId) {
   const memberships = await membershipRepository.listByOrg(orgId);
   return memberships.map((m) => ({
@@ -234,6 +284,10 @@ async function listMembers(orgId) {
   }));
 }
 
+/**
+ * @param {any} orgId
+ * @param {any} invitedByUserId
+ */
 async function inviteMember(orgId, invitedByUserId, { email, role }) {
   const invitee = await userRepository.findByEmail(email);
   // Scope limit, called out deliberately: an invite only takes effect for someone who
@@ -266,6 +320,11 @@ async function inviteMember(orgId, invitedByUserId, { email, role }) {
   }
 }
 
+/**
+ * @param {any} orgId
+ * @param {any} actorUserId
+ * @param {any} membershipId
+ */
 async function removeMember(orgId, actorUserId, membershipId) {
   await membershipRepository.deleteById(membershipId, orgId);
   await auditService.record(orgId, actorUserId, 'member.removed', { targetType: 'Membership', targetId: membershipId });

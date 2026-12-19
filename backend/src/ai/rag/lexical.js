@@ -12,6 +12,9 @@ const TOKEN = /[a-z0-9][a-z0-9+#]*(?:[./][a-z0-9+#]+)*[+#]*/g;
 // D5: String.match with a global regex returns the matched strings directly; matchAll built a match array (index, input, groups)
 // per token that this function never read. Same tokens in the same order (test/tokenizeEquivalence.test.js), about 1.7x faster
 // (docs/PERF_CASE_STUDY.md).
+/**
+ * @param {any} text
+ */
 function tokenize(text) {
   const matches = String(text || '').toLowerCase().match(TOKEN);
   if (!matches) return [];
@@ -27,6 +30,10 @@ function tokenize(text) {
 
 // Where the query's terms occur in `text`, as [start, end) character offsets into that exact
 // string: the "text spans" an explanation cites.
+/**
+ * @param {any} text
+ * @param {Iterable<any> | null | undefined} queryTerms
+ */
 function termSpans(text, queryTerms, max = 5) {
   const terms = new Set(queryTerms);
   const spans = [];
@@ -46,12 +53,16 @@ const B = 0.75;
 // BM25 over `docs` ([{ id, text }]) for `query`. IDF comes from these docs, so the ranking
 // reflects the pool being searched. Returns [{ id, score }] for docs with a positive score,
 // best first; ties broken by id so the order is reproducible.
+/**
+ * @param {any} query
+ * @param {any[]} docs
+ */
 function bm25Rank(query, docs) {
   const queryTerms = [...new Set(tokenize(query))];
   if (queryTerms.length === 0 || docs.length === 0) return [];
 
-  const tokenized = docs.map((doc) => ({ id: doc.id, tokens: tokenize(doc.text) }));
-  const avgLength = tokenized.reduce((sum, d) => sum + d.tokens.length, 0) / tokenized.length || 1;
+  const tokenized = docs.map((/** @type {{ id: any; text: any; }} */ doc) => ({ id: doc.id, tokens: tokenize(doc.text) }));
+  const avgLength = tokenized.reduce((/** @type {any} */ sum, /** @type {{ tokens: string | any[]; }} */ d) => sum + d.tokens.length, 0) / tokenized.length || 1;
 
   const docFreq = new Map();
   for (const { tokens } of tokenized) {
@@ -78,6 +89,10 @@ function bm25Rank(query, docs) {
 
 // Share of the distinct query terms that appear in `text`, 0..1. The keyword-only score a
 // job gets when it has no stored vectors yet.
+/**
+ * @param {Iterable<any> | null | undefined} queryTerms
+ * @param {any} text
+ */
 function coverage(queryTerms, text) {
   const terms = [...new Set(queryTerms)];
   if (terms.length === 0) return 0;

@@ -32,36 +32,40 @@ function eligible({ agent, def, run, options }) {
   );
 }
 
-const stripKnownUndefined = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
+const stripKnownUndefined = (/** @type {ArrayLike<any> | { [s: string]: any; }} */ obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
 
-const isText = (v) => typeof v === 'string';
-const textList = (v) => Array.isArray(v) && v.every(isText);
+const isText = (/** @type {any} */ v) => typeof v === 'string';
+const textList = (/** @type {any[]} */ v) => Array.isArray(v) && v.every(isText);
 
 // What each agent sends the service: ONLY the fields its prompt reads, whatever else the caller's object carries (a candidate's email,
 // ids, a whole profile). Returns null when the turn does not have the shape the contract asks for; the run then stays on the JavaScript
 // loop, so a turn the service would refuse never costs a call.
 const WIRE = {
-  careerCoach: (t) => (isText(t.message)
+  careerCoach: (/** @type {{ message: any; history: any[]; retrievedContext: any[]; earlierSummary: any; }} */ t) => (isText(t.message)
     ? {
         message: t.message,
-        ...(t.history?.length ? { history: t.history.map((m) => ({ role: String(m.role), text: String(m.text ?? '') })) } : {}),
-        ...(t.retrievedContext?.length ? { retrievedContext: t.retrievedContext.map((c) => ({ text: String(c.text ?? '') })) } : {}),
+        ...(t.history?.length ? { history: t.history.map((/** @type {{ role: any; text: any; }} */ m) => ({ role: String(m.role), text: String(m.text ?? '') })) } : {}),
+        ...(t.retrievedContext?.length ? { retrievedContext: t.retrievedContext.map((/** @type {{ text: any; }} */ c) => ({ text: String(c.text ?? '') })) } : {}),
         ...(typeof t.earlierSummary === 'string' ? { earlierSummary: t.earlierSummary } : {}),
       }
     : null),
-  hiring: (t) => (isText(t.candidateProfile?.name) && Number.isFinite(t.matchResult?.score) && textList(t.matchResult?.matchedSkills) && textList(t.matchResult?.gapSkills)
+  hiring: (/** @type {{ candidateProfile: { name: any; }; matchResult: { score: unknown; matchedSkills: any; gapSkills: any; }; }} */ t) => (isText(t.candidateProfile?.name) && Number.isFinite(t.matchResult?.score) && textList(t.matchResult?.matchedSkills) && textList(t.matchResult?.gapSkills)
     ? { candidateProfile: { name: t.candidateProfile.name }, matchResult: { score: t.matchResult.score, matchedSkills: t.matchResult.matchedSkills, gapSkills: t.matchResult.gapSkills } }
     : null),
-  interview: (t) => (isText(t.targetRole) && Array.isArray(t.transcript) && t.transcript.every((x) => isText(x?.role) && isText(x?.text))
-    ? { targetRole: t.targetRole, transcript: t.transcript.map((x) => ({ role: x.role, text: x.text })) }
+  interview: (/** @type {{ targetRole: any; transcript: any[]; }} */ t) => (isText(t.targetRole) && Array.isArray(t.transcript) && t.transcript.every((/** @type {{ role: any; text: any; }} */ x) => isText(x?.role) && isText(x?.text))
+    ? { targetRole: t.targetRole, transcript: t.transcript.map((/** @type {{ role: any; text: any; }} */ x) => ({ role: x.role, text: x.text })) }
     : null),
-  learning: (t) => (isText(t.targetRole) && Array.isArray(t.gaps) && t.gaps.every((g) => isText(g?.skill) && isText(g?.priority))
-    ? { targetRole: t.targetRole, gaps: t.gaps.map((g) => ({ skill: g.skill, priority: g.priority })) }
+  learning: (/** @type {{ targetRole: any; gaps: any[]; }} */ t) => (isText(t.targetRole) && Array.isArray(t.gaps) && t.gaps.every((/** @type {{ skill: any; priority: any; }} */ g) => isText(g?.skill) && isText(g?.priority))
+    ? { targetRole: t.targetRole, gaps: t.gaps.map((/** @type {{ skill: any; priority: any; }} */ g) => ({ skill: g.skill, priority: g.priority })) }
     : null),
 };
 WIRE.learningPlan = WIRE.learning;
 
 // The agent's own turn, as the contract's input for it. The coach's turn has a "message"; the others carry their own fields.
+/**
+ * @param {{ name: string | number; }} agent
+ * @param {any} turn
+ */
 function wireInput(agent, turn) {
   const build = WIRE[agent.name];
   return build && turn ? build(turn) : null;
@@ -75,7 +79,7 @@ function buildRequest({ agent, def, run, state, budget, options, chain, token })
     agent: agent.name,
     input,
     ...(isStructured(def.promptVersion) ? { outputSchema: outputJsonSchema(def.promptVersion) } : {}),
-    tools: agent.tools.map((t) => ({ ...toolForModel(t), write: Boolean(t.write), permitted: Boolean(permitted(ctx.role, t)) })),
+    tools: agent.tools.map((/** @type {{ write: any; }} */ t) => ({ ...toolForModel(t), write: Boolean(t.write), permitted: Boolean(permitted(ctx.role, t)) })),
     budget: {
       maxSteps: budget.maxSteps,
       maxTotalTokens: budget.maxTotalTokens,
@@ -163,7 +167,7 @@ async function driveViaService({ agent, run, state, budget, options, def, spent,
   if (res.status === 'completed') return finish('completed', res.reason ?? 'answered', reply);
   if (res.status === 'budget_exceeded') return finish('budget_exceeded', res.reason); // Node computes the deterministic fallback reply from the state
   // awaiting_approval: the service never writes. Describe the action, store the pause and stop.
-  const tool = agent.tools.find((t) => t.name === res.pending.tool);
+  const tool = agent.tools.find((/** @type {{ name: any; }} */ t) => t.name === res.pending.tool);
   const pause = { tool: res.pending.tool, args: res.pending.args, description: tool ? tool.describe(res.pending.args) : summarize(res.pending.args, 200), state };
   run.usage.activeMs = spent();
   await safely(() => store.setAwaiting(ctx.orgId, run.id, { pending: pause, usage: run.usage }));

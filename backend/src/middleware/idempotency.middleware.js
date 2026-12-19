@@ -10,7 +10,7 @@ const KEY = /^[A-Za-z0-9_-]{8,128}$/;
 const LOCK_MS = 60_000;
 
 function idempotent({ now = Date.now } = {}) {
-  const middleware = async function idempotency(req, res, next) {
+  const middleware = async function idempotency(/** @type {{ get: (arg0: string) => any; tenant: { id: any; }; user: { id: any; }; method: any; baseUrl: any; path: any; body: any; }} */ req, /** @type {{ set: (arg0: string, arg1: string) => void; status: (arg0: number | null | undefined) => { (): any; new (): any; json: { (arg0: any): any; new (): any; }; }; json: { (body: any): any; bind?: any; }; statusCode: number; }} */ res, /** @type {(arg0: unknown) => any} */ next) {
     try {
       const key = req.get('Idempotency-Key');
       if (!key) return next();
@@ -43,7 +43,7 @@ function idempotent({ now = Date.now } = {}) {
 
       // Store the response BEFORE sending it, so a client that retries the instant it hears back never finds 'in_progress'.
       const send = res.json.bind(res);
-      res.json = (body) => {
+      res.json = (/** @type {any} */ body) => {
         const settle = res.statusCode >= 500 ? repo.release(orgId, userId, key) : repo.complete(orgId, userId, key, { status: res.statusCode, body });
         settle.catch(() => {}).then(() => send(body));
         return res;

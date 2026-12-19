@@ -5,6 +5,9 @@
 
 const { maskResumeVersion } = require('../privacy/maskAttributes');
 
+/**
+ * @param {{ summary: any; skills: any[]; experience: any; education: any; }} structuredData
+ */
 function chunkResume(structuredData) {
   const chunks = [];
 
@@ -30,13 +33,16 @@ function chunkResume(structuredData) {
 // Groups a flat message list into user+assistant turn-pairs — the natural
 // unit of "one exchange" in a coaching conversation, each becoming one
 // retrievable chunk with its own timestamp for recency reranking later.
+/**
+ * @param {string | any[]} messages
+ */
 function chunkConversation(messages) {
   const chunks = [];
   for (let i = 0; i < messages.length; i += 2) {
     const pair = messages.slice(i, i + 2);
     chunks.push({
       type: 'conversation_turn',
-      text: pair.map((m) => `${m.role}: ${m.text}`).join('\n'),
+      text: pair.map((/** @type {{ role: any; text: any; }} */ m) => `${m.role}: ${m.text}`).join('\n'),
       createdAt: pair[0]?.createdAt,
     });
   }
@@ -47,6 +53,9 @@ function chunkConversation(messages) {
 const MAX_CHUNK_CHARS = 800;
 const PARAGRAPH_BREAK = /(?:\r?\n){2,}/;
 
+/**
+ * @param {string} text
+ */
 function chunkText(text, type = 'text', maxChars = MAX_CHUNK_CHARS) {
   const chunks = [];
   let current = '';
@@ -69,6 +78,9 @@ function chunkText(text, type = 'text', maxChars = MAX_CHUNK_CHARS) {
 
 // What is embedded for a stored resume version: its structured chunks (summary, skills, one
 // per job, education) or, when it has none, its raw text in paragraph-sized pieces.
+/**
+ * @param {{ rawText: any; toObject: () => any; }} rawVersion
+ */
 function chunkResumeVersion(rawVersion) {
   // Masked first (name, contact details, graduation year; MASK_PROTECTED_ATTRIBUTES): the chunks are what is embedded, stored and
   // retrieved, so the stored vectors and chunk texts never carry them. The stored version keeps the raw text for display.
@@ -80,6 +92,9 @@ function chunkResumeVersion(rawVersion) {
 
 // What is embedded for a job: the title and description (the part a candidate is matched
 // against) and, when listed, its required skills as their own chunk.
+/**
+ * @param {{ title: any; description: any; requirements: { skills: never[]; }; }} job
+ */
 function chunkJob(job) {
   const chunks = [];
   const body = [job.title, job.description].filter(Boolean).join('\n');

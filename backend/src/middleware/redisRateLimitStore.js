@@ -34,6 +34,9 @@ class RedisRateLimitStore {
     this.localKeys = false;
   }
 
+  /**
+   * @param {{ windowMs: number; }} options
+   */
   init(options) {
     this.windowMs = options.windowMs;
   }
@@ -42,10 +45,16 @@ class RedisRateLimitStore {
     return typeof this.clientOrGetter === 'function' ? this.clientOrGetter() : this.clientOrGetter;
   }
 
+  /**
+   * @param {any} key
+   */
   key(key) {
     return `${this.prefix}${key}`;
   }
 
+  /**
+   * @param {unknown} err
+   */
   warn(err) {
     const now = Date.now();
     if (now - this.lastWarnAt < WARN_EVERY_MS) return;
@@ -53,6 +62,9 @@ class RedisRateLimitStore {
     logger.warn('rate limit store unavailable; letting requests through until Redis is back', { error: err.message });
   }
 
+  /**
+   * @param {any} key
+   */
   async increment(key) {
     try {
       const [totalHits, ttl] = await this.client.eval(INCREMENT, 1, this.key(key), String(this.windowMs));
@@ -64,6 +76,9 @@ class RedisRateLimitStore {
     }
   }
 
+  /**
+   * @param {any} key
+   */
   async decrement(key) {
     try {
       await this.client.decr(this.key(key));
@@ -72,6 +87,9 @@ class RedisRateLimitStore {
     }
   }
 
+  /**
+   * @param {any} key
+   */
   async resetKey(key) {
     try {
       await this.client.del(this.key(key));

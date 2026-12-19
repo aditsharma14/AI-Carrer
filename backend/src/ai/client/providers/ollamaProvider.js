@@ -13,6 +13,11 @@ const NAME = 'Ollama';
 // Turn Ollama's two most common setup errors into an exact fix.
 //   404 — the model was never pulled
 //   501 — a chat-only model was used for embeddings
+/**
+ * @param {any} model
+ * @param {string} kind
+ * @param {{ (): Promise<any>; (): Promise<any>; (): any; }} request
+ */
 async function withSetupHints(model, kind, request) {
   try {
     return await request();
@@ -53,6 +58,9 @@ async function send({ messages, tools, jsonSchema }) {
   };
 }
 
+/**
+ * @param {{ send: any; messages: any; schema: any; structured?: boolean | undefined; tools?: never[] | undefined; agent?: boolean | undefined; }} options
+ */
 async function complete(options) {
   return runChat({ send, ...options });
 }
@@ -60,6 +68,9 @@ async function complete(options) {
 // /api/embed takes a string or an array and returns { embeddings: [[...]] }.
 const MAX_BATCH = 64;
 
+/**
+ * @param {string | any[]} texts
+ */
 async function embedMany(texts) {
   const model = env.ai.embeddingModelFor('ollama');
   const vectors = [];
@@ -76,6 +87,9 @@ async function embedMany(texts) {
   return vectors;
 }
 
+/**
+ * @param {any} text
+ */
 async function embed(text) {
   const [vector] = await embedMany([text]);
   return vector;

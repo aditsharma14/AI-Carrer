@@ -34,7 +34,10 @@ const { driveViaService } = require('./serviceDriver');
 //     latency, redacted tool calls and result summaries).
 const MAX_FALLBACK_CHARS = 400;
 
-const withDeadline = (promise, ms) => {
+const withDeadline = (/** @type {any} */ promise, /** @type {number | undefined} */ ms) => {
+  /**
+   * @type {string | number | NodeJS.Timeout | undefined}
+   */
   let timer;
   const deadline = new Promise((_, reject) => {
     timer = setTimeout(() => reject(Object.assign(new Error('time budget'), { code: 'run_time_budget' })), ms);
@@ -42,13 +45,19 @@ const withDeadline = (promise, ms) => {
   return Promise.race([promise, deadline]).finally(() => clearTimeout(timer));
 };
 
+/**
+ * @param {any[]} results
+ */
 function foldResults(results) {
   if (results.length === 0) return null;
-  const view = (r) => (r.ok ? { tool: r.tool, result: r.data } : { tool: r.tool, error: r.error });
+  const view = (/** @type {{ ok: any; tool: any; data: any; error: any; }} */ r) => (r.ok ? { tool: r.tool, result: r.data } : { tool: r.tool, error: r.error });
   if (results.length === 1) return results[0].ok ? results[0].data : { error: results[0].error };
   return results.map(view);
 }
 
+/**
+ * @param {{ role: any; orgId: any; userId: any; }} ctx
+ */
 async function resolveRole(ctx) {
   if (ctx.role) return ctx.role;
   const membershipRepository = require('../../modules/identity/membership.repository');
@@ -62,6 +71,10 @@ function budgetFor(overrides = {}) {
   return { ...env.agents, ...overrides };
 }
 
+/**
+ * @param {{ id: any; usage: any; }} run
+ * @param {{ status: any; reason: any; reply: any; degraded: boolean; pending?: { tool: any; description: any; args: any; }; }} extra
+ */
 function result(run, extra) {
   return { runId: run.id, usage: { ...run.usage }, ...extra };
 }
@@ -102,7 +115,7 @@ async function resumeRun({ agent, run: stored, decision, ctx, options = {} }) {
   const run = { id: String(stored._id), usage: { ...stored.usage }, stepIndex: stored.steps.length, ctx: fullCtx };
   const state = stored.pending.state;
   const pending = stored.pending;
-  const tool = agent.tools.find((t) => t.name === pending.tool);
+  const tool = agent.tools.find((/** @type {{ name: any; }} */ t) => t.name === pending.tool);
   const opts = { ...options, store, allowWrites: true };
 
   await recordStep(run, opts, { type: 'approval', tool: pending.tool, decision, by: String(ctx.userId), at: new Date() });
@@ -131,7 +144,7 @@ async function drive({ agent, input, run, state, budget, options }) {
   const activeBefore = run.usage.activeMs;
   const spent = () => activeBefore + (Date.now() - startedAt);
 
-  const finish = async (status, reason, reply, extra = {}) => {
+  const finish = async (/** @type {string} */ status, /** @type {string} */ reason, /** @type {null | undefined} */ reply, extra = {}) => {
     run.usage.activeMs = spent();
     const degraded = status === 'budget_exceeded';
     const finalReply = degraded ? fallbackReply(def, state) : reply;
@@ -157,7 +170,7 @@ async function drive({ agent, input, run, state, budget, options }) {
     if (remainingMs <= 0) return finish('budget_exceeded', 'max_time');
 
     const offered = agent.tools.filter(
-      (t) => (options.allowWrites || !t.write) && permitted(ctx.role, t) && (state.toolErrors[t.name] || 0) < budget.maxToolErrors
+      (/** @type {{ write: any; name: string | number; }} */ t) => (options.allowWrites || !t.write) && permitted(ctx.role, t) && (state.toolErrors[t.name] || 0) < budget.maxToolErrors
     );
     const folded = foldResults(state.results);
     const usage = {};
@@ -196,7 +209,7 @@ async function drive({ agent, input, run, state, budget, options }) {
       tokensOut: usage.tokensOut || 0,
       latencyMs: usage.latencyMs ?? Date.now() - callStarted,
       output: calls.length
-        ? { kind: 'tool_calls', toolCalls: calls.map((c) => ({ name: c.name, args: redactSecrets(c.args ?? {}) })) }
+        ? { kind: 'tool_calls', toolCalls: calls.map((/** @type {{ name: any; args: any; }} */ c) => ({ name: c.name, args: redactSecrets(c.args ?? {}) })) }
         : { kind: 'reply', preview: summarize(response.reply, 300) },
     });
 
@@ -218,9 +231,9 @@ async function drive({ agent, input, run, state, budget, options }) {
 
 // One requested tool call -> { entry } to feed back, or { pause } for a write that needs approval.
 async function handleCall({ call, agent, ctx, state, budget, options, run }) {
-  const tool = agent.tools.find((t) => t.name === call.name);
+  const tool = agent.tools.find((/** @type {{ name: any; }} */ t) => t.name === call.name);
   const key = `${call.name}:${JSON.stringify(call.args ?? {})}`;
-  const refuse = async (code, message, extra = {}) => {
+  const refuse = async (/** @type {string} */ code, /** @type {string} */ message, extra = {}) => {
     await recordStep(run, options, { type: 'tool', tool: call.name, args: summarize(call.args), outcome: 'error', errorCode: code, ...extra });
     metrics.observeAgentTool({ agent: agent.name, tool: tool ? tool.name : 'unknown', outcome: code });
     if (tool && !['unknown_tool', 'tool_not_available', 'not_permitted'].includes(code)) state.toolErrors[tool.name] = (state.toolErrors[tool.name] || 0) + 1;
@@ -236,7 +249,7 @@ async function handleCall({ call, agent, ctx, state, budget, options, run }) {
   if (tool.write) {
     if (state.untrusted) return refuse('write_blocked', 'A write is not allowed in a run that read content flagged as an attempt to steer the assistant.');
     const parsed = tool.input.safeParse(call.args ?? {});
-    if (!parsed.success) return refuse('invalid_arguments', `The arguments did not match the tool's input: ${parsed.error.issues.slice(0, 5).map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`).join('; ')}`);
+    if (!parsed.success) return refuse('invalid_arguments', `The arguments did not match the tool's input: ${parsed.error.issues.slice(0, 5).map((/** @type {{ path: any[]; message: any; }} */ i) => `${i.path.join('.') || '(root)'}: ${i.message}`).join('; ')}`);
     state.calls.push(key);
     // The run stops here. Nothing has been written; the action is described to the user, who decides.
     await recordStep(run, options, { type: 'tool', tool: tool.name, write: true, outcome: 'awaiting_approval', args: summarize(parsed.data) });
@@ -256,6 +269,10 @@ async function handleCall({ call, agent, ctx, state, budget, options, run }) {
   return { entry: { tool: tool.name, ok: true, data: outcome.data } };
 }
 
+/**
+ * @param {{ fallback: (arg0: any) => any; }} def
+ * @param {{ results: any[]; }} state
+ */
 function fallbackReply(def, state) {
   if (def.fallback) {
     try {
@@ -264,19 +281,27 @@ function fallbackReply(def, state) {
       logger.warn('agent fallback failed', { error: err.message });
     }
   }
-  const found = state.results.filter((r) => r.ok).map((r) => `${r.tool}: ${summarize(r.data, MAX_FALLBACK_CHARS)}`);
+  const found = state.results.filter((/** @type {{ ok: any; }} */ r) => r.ok).map((/** @type {{ tool: any; data: any; }} */ r) => `${r.tool}: ${summarize(r.data, MAX_FALLBACK_CHARS)}`);
   return `I could not finish this within my limits.${found.length ? ` What I found: ${found.join('; ')}` : ''}`;
 }
 
+/**
+ * @param {{ id: any; usage: any; stepIndex: any; ctx: any; }} run
+ * @param {{ store: any; allowWrites?: boolean; }} options
+ * @param {{ [s: string]: any; } | ArrayLike<any> | null | undefined} step
+ */
 async function recordStep(run, options, step) {
   const stored = { index: run.stepIndex++, at: new Date(), ...stripUndefined(redactSecrets(step)) };
   delete stored.validatedArgs;
   if (run.id) await safely(() => options.store.appendStep(run.ctx.orgId, run.id, stored, run.usage));
 }
 
-const stripUndefined = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
+const stripUndefined = (/** @type {ArrayLike<any> | { [s: string]: any; }} */ obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
 
 // A trace that cannot be written must not take the user's request down with it.
+/**
+ * @param {{ (): any; (): any; (): any; (): any; (): any; }} fn
+ */
 async function safely(fn) {
   try {
     return await fn();

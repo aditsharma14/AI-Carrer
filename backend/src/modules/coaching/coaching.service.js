@@ -13,14 +13,22 @@ const skillGapAnalyzerService = require('../../ai/services/skillGapAnalyzer.serv
 // answered directly is stored: a paused run (awaiting approval) is never cached, and a cached reply is only reused for a
 // first-turn-in-session-style question when the history is empty, because a reply depends on the conversation so far.
 // Threshold 0.98: with the stub embedder only (near-)identical text hits; with a real model, paraphrases do.
-const coachCache = createSemanticCache({ embed: (t) => aiClient.embed(t, { inputType: 'query' }), threshold: 0.98 });
-const cacheScope = (orgId, userId) => `${orgId}:${userId}`;
+const coachCache = createSemanticCache({ embed: (/** @type {any} */ t) => aiClient.embed(t, { inputType: 'query' }), threshold: 0.98 });
+const cacheScope = (/** @type {any} */ orgId, /** @type {any} */ userId) => `${orgId}:${userId}`;
 
+/**
+ * @param {any} orgId
+ * @param {any} userId
+ */
 async function createSession(orgId, userId) {
   const session = await coachingRepository.createSession(orgId, userId);
   return { id: String(session._id), createdAt: session.createdAt, messages: [] };
 }
 
+/**
+ * @param {any} orgId
+ * @param {any} userId
+ */
 async function listSessions(orgId, userId) {
   const sessions = await coachingRepository.listSessionsByUser(orgId, userId);
   return sessions.map((s) => ({ id: String(s._id), createdAt: s.createdAt, messageCount: s.messages.length }));
@@ -30,6 +38,12 @@ async function listSessions(orgId, userId) {
 // not to need the async-job round trip. A real provider streaming tokens
 // over SSE (the full architecture's design, §13) would replace the single
 // awaited call below without changing anything else in this function.
+/**
+ * @param {any} orgId
+ * @param {any} userId
+ * @param {any} sessionId
+ * @param {any} message
+ */
 async function sendMessage(orgId, userId, sessionId, message) {
   const session = await coachingRepository.findSessionScoped(orgId, sessionId);
   if (!session || String(session.userId) !== String(userId)) throw ApiError.notFound('Coaching session');
@@ -68,6 +82,11 @@ async function sendMessage(orgId, userId, sessionId, message) {
   };
 }
 
+/**
+ * @param {any} orgId
+ * @param {any} userId
+ * @param {any} targetRole
+ */
 async function requestSkillGap(orgId, userId, targetRole) {
   const { items } = await resumeRepository.listByOrgUser(orgId, userId, { limit: 1 });
   if (!items[0]) throw ApiError.badRequest('Upload a resume before running a skill gap analysis');
@@ -80,6 +99,10 @@ async function requestSkillGap(orgId, userId, targetRole) {
   return result;
 }
 
+/**
+ * @param {any} orgId
+ * @param {any} userId
+ */
 async function getLatestSkillGap(orgId, userId) {
   const report = await coachingRepository.findLatestSkillGapReportForUser(orgId, userId);
   if (!report) return null;
@@ -89,6 +112,13 @@ async function getLatestSkillGap(orgId, userId) {
 // Server-sent events (task 4). The reply is produced by the same turn as sendMessage (providers here do not stream tokens), then
 // delivered in word-sized events. WHAT CANCEL STOPS: delivery of the remaining events, and the turn itself when the client is
 // already gone before it starts (no model call is made). A model call already in flight cannot be recalled.
+/**
+ * @param {any} orgId
+ * @param {any} userId
+ * @param {any} sessionId
+ * @param {any} message
+ * @param {{ aborted: any; }} signal
+ */
 async function* streamMessage(orgId, userId, sessionId, message, signal) {
   if (signal.aborted) return;
   const result = await sendMessage(orgId, userId, sessionId, message);

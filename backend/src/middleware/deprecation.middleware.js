@@ -5,7 +5,7 @@ const metrics = require('../lib/metrics');
 function deprecated({ sunset, successor, route }) {
   const sunsetDate = new Date(sunset);
   if (Number.isNaN(sunsetDate.getTime())) throw new Error('deprecated(): sunset must be a date');
-  return function deprecation(req, res, next) {
+  return function deprecation(/** @type {{ path: any; }} */ req, /** @type {{ set: (arg0: string, arg1: string) => void; }} */ res, /** @type {() => void} */ next) {
     res.set('Deprecation', 'true');
     res.set('Sunset', sunsetDate.toUTCString());
     if (successor) res.set('Link', `<${successor}>; rel="successor-version"`);

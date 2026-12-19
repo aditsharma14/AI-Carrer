@@ -4,6 +4,9 @@ const ApiError = require('../../lib/ApiError');
 const interviewGeneratorService = require('../../ai/services/interviewGenerator.service');
 const interviewAgent = require('../../ai/agents/interviewAgent');
 
+/**
+ * @param {(import("mongoose").Document<unknown, {}, { targetRole: string; interviewSetId: import("mongoose").Types.ObjectId; status: "in_progress" | "completed"; orgId: import("mongoose").Types.ObjectId; transcript: import("mongoose").Types.DocumentArray<{ text: string; role: "user" | "assistant"; }, import("mongoose").Types.Subdocument<import("mongodb").ObjectId, unknown, { text: string; role: "user" | "assistant"; }, {}, {}> & { text: string; role: "user" | "assistant"; }>; totalQuestions: number; currentQuestionIndex: number; userId: import("mongoose").Types.ObjectId; feedback?: any; } & import("mongoose").DefaultTimestampProps, { id: string; }, { timestamps: true; }> & Omit<{ targetRole: string; interviewSetId: import("mongoose").Types.ObjectId; status: "in_progress" | "completed"; orgId: import("mongoose").Types.ObjectId; transcript: import("mongoose").Types.DocumentArray<{ text: string; role: "user" | "assistant"; }, import("mongoose").Types.Subdocument<import("mongodb").ObjectId, unknown, { text: string; role: "user" | "assistant"; }, {}, {}> & { text: string; role: "user" | "assistant"; }>; totalQuestions: number; currentQuestionIndex: number; userId: import("mongoose").Types.ObjectId; feedback?: any; } & import("mongoose").DefaultTimestampProps & { _id: import("mongoose").Types.ObjectId; } & { __v: number; }, "id"> & import("mongoose").HydratedDocumentOverrides<{ id: string; }>) | null} session
+ */
 function shapeSession(session) {
   return {
     id: String(session._id),
@@ -24,6 +27,10 @@ function shapeSession(session) {
 // destructures `interviewSetId` from the result, with no polling — see
 // queue/processors/interviewGeneration.processor.js's header comment for
 // where the queued version of this lives instead.
+/**
+ * @param {any} orgId
+ * @param {any} userId
+ */
 async function generateQuestions(orgId, userId, { targetRole, jobId, type }) {
   let resolvedTargetRole = targetRole;
   let jobDescription;
@@ -51,6 +58,11 @@ async function generateQuestions(orgId, userId, { targetRole, jobId, type }) {
   return { interviewSetId: String(set._id), questions: set.questions };
 }
 
+/**
+ * @param {any} orgId
+ * @param {any} userId
+ * @param {import("mongoose").Types.ObjectId} interviewSetId
+ */
 async function startMockSession(orgId, userId, interviewSetId) {
   const set = await interviewRepository.findSetByIdScoped(orgId, interviewSetId);
   if (!set) throw ApiError.notFound('Interview set');
@@ -68,16 +80,31 @@ async function startMockSession(orgId, userId, interviewSetId) {
 
 // The one ownership check for a mock interview session. One that exists but belongs to
 // someone else is reported as not found, so its existence is not revealed.
+/**
+ * @param {any} orgId
+ * @param {any} userId
+ * @param {any} sessionId
+ */
 async function getOwnedSession(orgId, userId, sessionId) {
   const session = await interviewRepository.findSessionByIdScoped(orgId, sessionId);
   if (!session || String(session.userId) !== String(userId)) throw ApiError.notFound('Mock interview session');
   return session;
 }
 
+/**
+ * @param {any} orgId
+ * @param {any} userId
+ * @param {any} sessionId
+ */
 async function getSession(orgId, userId, sessionId) {
   return shapeSession(await getOwnedSession(orgId, userId, sessionId));
 }
 
+/**
+ * @param {any} orgId
+ * @param {any} userId
+ * @param {{ limit?: number | undefined; } | undefined} query
+ */
 async function listSessions(orgId, userId, query) {
   const page = await interviewRepository.listSessionsByUser(orgId, userId, query);
   return { items: page.items.map(shapeSession), nextCursor: page.nextCursor };
@@ -87,6 +114,12 @@ async function listSessions(orgId, userId, query) {
 // mockInterviewSession.model.js's header comment for why this isn't a live
 // "agent picks the next question" loop. The agent's real work only happens
 // once, on the final answer, grading the whole transcript.
+/**
+ * @param {any} orgId
+ * @param {any} userId
+ * @param {any} sessionId
+ * @param {any} answer
+ */
 async function respondToSession(orgId, userId, sessionId, answer) {
   const session = await getOwnedSession(orgId, userId, sessionId);
   if (session.status === 'completed') throw ApiError.badRequest('This interview session has already finished');

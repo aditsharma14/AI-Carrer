@@ -7,36 +7,66 @@ const User = require('./user.model');
 module.exports = {
   // Repositories that take part in a transaction accept an optional { session }
   // last, and pass it to the query (lib/transaction.js). Without one they behave as before.
+  /**
+   * @param {{ email?: string | RegExp | undefined; name?: string | RegExp | undefined; passwordHash?: string | RegExp | undefined; emailVerifiedAt?: import("mongoose").DateQueryTypeCasting | null | undefined; createdAt?: import("mongoose").DateQueryTypeCasting | undefined; updatedAt?: import("mongoose").DateQueryTypeCasting | undefined; _id?: import("mongoose").ObjectIdQueryTypeCasting | undefined; }} data
+   */
   async create(data, { session } = {}) {
     const [user] = await User.create([data], { session });
     return user;
   },
+  /**
+   * @param {import("mongoose").Types.ObjectId} userId
+   */
   findById(userId) {
     return User.findById(userId);
   },
   // Display names only, for a set of ids (candidate name search lists names; nothing else is read).
+  /**
+   * @param {any[]} userIds
+   */
   findNamesByIds(userIds) {
     return User.find({ _id: { $in: userIds } }, { name: 1 }).lean();
   },
+  /**
+   * @param {string} email
+   */
   findByEmail(email) {
     return User.findOne({ email: email.toLowerCase() });
   },
+  /**
+   * @param {string} email
+   */
   existsByEmail(email) {
     return User.exists({ email: email.toLowerCase() });
   },
+  /**
+   * @param {any} userId
+   * @param {import("mongoose").UpdateQuery<{ email: string; name: string; passwordHash: string; emailVerifiedAt?: NativeDate | null | undefined; } & import("mongoose").DefaultTimestampProps> | undefined} updates
+   */
   updateById(userId, updates, { session } = {}) {
     return User.findByIdAndUpdate(userId, updates, { new: true, session });
   },
   // A reset link arrives at the account's own mailbox, so spending it also shows the mailbox is the owner's:
   // the address counts as verified from now on if it was not already. One pipeline update, so both land together.
   // $literal: a bcrypt hash starts with '$', which an aggregation expression would read as a field path.
+  /**
+   * @param {import("mongoose").Types.ObjectId} userId
+   * @param {string} passwordHash
+   */
   setPasswordAndConfirmMailbox(userId, passwordHash, { session } = {}) {
     return User.findByIdAndUpdate(userId, [{ $set: { passwordHash: { $literal: passwordHash }, emailVerifiedAt: { $ifNull: ['$emailVerifiedAt', '$$NOW'] } } }], { new: true, session, updatePipeline: true });
   },
   // Only when the address is still the one that was verified: a link for an old address verifies nothing.
+  /**
+   * @param {import("mongoose").Types.ObjectId} userId
+   * @param {string} email
+   */
   markEmailVerified(userId, email) {
     return User.findOneAndUpdate({ _id: userId, email: email.toLowerCase(), emailVerifiedAt: null }, { $set: { emailVerifiedAt: new Date() } }, { new: true });
   },
+  /**
+   * @param {import("mongoose").Types.ObjectId} userId
+   */
   deleteById(userId, { session } = {}) {
     return User.deleteOne({ _id: userId }, { session });
   },

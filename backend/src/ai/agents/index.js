@@ -7,4 +7,4 @@ const { agent: learning, planAgent: learningPlan } = require('./learningAgent');
 
 const AGENTS = { [careerCoach.name]: careerCoach, [hiring.name]: hiring, [interview.name]: interview, [learning.name]: learning, [learningPlan.name]: learningPlan };
 
-module.exports = { AGENTS, getAgent: (name) => AGENTS[name] || null };
+module.exports = { AGENTS, getAgent: (/** @type {string | number} */ name) => AGENTS[name] || null };
