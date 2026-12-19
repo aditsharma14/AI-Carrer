@@ -14,3 +14,7 @@
 equivalents. Their numbers are not comparable with the real tools; swap them in when the peer conflict is gone.
 
 The error taxonomy part of R-20 is `backend/src/lib/errorCodes.json` with `backend/test/errorTaxonomy.test.js` and `frontend/src/shared/api/errorMessages.test.js`.
+
+## File-size gate
+
+No file under `backend/src` or `ai_service/src` may exceed 300 lines (`ops/health/file-size.js`, run by `backend/test/fileSize.test.js` in the backend CI job). On 2026-12-20 eleven files were over the limit (largest 518 lines; list in `docs/evidence/baseline/files-over-300-lines.txt`, taken before the type annotations added lines) and were split by responsibility without behaviour change: metrics, maskAttributes, aiClient, stubProvider, identity.service and the agent runtime in the backend; render, masking, traces, the agent loop and the service models in `ai_service`.
