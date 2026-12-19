@@ -1,0 +1,91 @@
+import { LegalLayout, LegalSection } from './components/LegalLayout';
+
+// Operators set VITE_CONTACT_EMAIL when they deploy. With none set, the page does not invent an address.
+const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || '';
+
+export function PrivacyPage() {
+  return (
+    <LegalLayout title="Privacy" updated="20 December 2026">
+      <p>
+        CareerCoach AI scores resumes, finds skill gaps and ranks candidates. This page says what it
+        stores, who sees it and how to take it back. It describes what the software does; the
+        operator of a deployment is responsible for that deployment.
+      </p>
+
+      <LegalSection title="What we collect">
+        <p>
+          Your name, email address and a salted hash of your password; the resumes, job postings,
+          applications, coaching conversations and mock-interview answers you create; the device
+          label of each place you are signed in; the notes you send through the feedback box; and an
+          audit trail of actions taken in your organization.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="What happens to a resume">
+        <p>
+          An uploaded file is deleted as soon as it has been parsed, and at the latest after 24
+          hours. The text and the structured data stay in your account until you delete them. Before
+          a resume is scored or ranked, details that can reveal protected characteristics, such as
+          your name and graduation years, are masked. Text that reads like instructions to an AI is
+          removed before a model sees it.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="AI providers">
+        <p>
+          Scoring and coaching send the masked text to the AI provider the deployment is configured
+          to use (a free-tier hosted model service, or a model running on the operator's own
+          machine). Nothing is used to train a model by us. The provider's own terms apply to what
+          it receives.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="How long we keep it">
+        <p>
+          Until you delete it. Deleting your account removes your resumes, their versions and
+          vectors, your applications, your sessions and everything else listed under Account
+          settings, and removes any organization you were the only member of. The audit trail stays,
+          with your identity replaced by a random pseudonym and its free text removed.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Your rights">
+        <p>
+          In Settings, Account, you can export everything we hold about you as a file, and delete
+          your account. Both ask for your password again. If you cannot sign in, contact the
+          operator (below).
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Cookies and analytics">
+        <p>
+          One cookie: a secure, HTTP-only cookie that keeps you signed in. No advertising, no
+          tracking pixels, no third-party cookies. Analytics are off unless the operator turns them
+          on, and when on they respect your browser's Do Not Track setting.
+        </p>
+        <p>
+          The public demo uses made-up accounts and sample data, is reset every night, and anything
+          typed into it, including feedback, may be read by the operator and is erased at the next
+          reset.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Contact">
+        {CONTACT_EMAIL ? (
+          <p>
+            Write to{' '}
+            <a className="text-indigo-600 underline" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
+            </a>
+            .
+          </p>
+        ) : (
+          <p>
+            This deployment has not published a contact address yet. Until it does, open an issue in
+            the project repository.
+          </p>
+        )}
+      </LegalSection>
+    </LegalLayout>
+  );
+}

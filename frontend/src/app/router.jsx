@@ -23,6 +23,12 @@ const PricingPage = lazy(() =>
 const AboutPage = lazy(() =>
   import('../features/public/AboutPage').then((m) => ({ default: m.AboutPage }))
 );
+const PrivacyPage = lazy(() =>
+  import('../features/public/PrivacyPage').then((m) => ({ default: m.PrivacyPage }))
+);
+const TermsPage = lazy(() =>
+  import('../features/public/TermsPage').then((m) => ({ default: m.TermsPage }))
+);
 const LoginPage = lazy(() =>
   import('../features/auth/LoginPage').then((m) => ({ default: m.LoginPage }))
 );
@@ -154,6 +160,8 @@ export function AppRouter() {
           <Route path="/features" element={<FeaturesPage />} />
           <Route path="/pricing" element={<PricingPage />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />

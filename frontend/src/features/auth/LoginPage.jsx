@@ -7,6 +7,7 @@ import { loginSchema } from '../../shared/lib/schemas/auth.schema';
 import { Input } from '../../shared/components/Input';
 import { Button } from '../../shared/components/Button';
 import { useLogin } from './hooks';
+import { DemoLoginButtons } from './DemoLoginButtons';
 
 // Layout: a single centered card on the plain canvas background — no nav, no
 // marketing chrome. Auth pages convert better when there's nothing else to
@@ -73,6 +74,8 @@ export function LoginPage() {
             </Button>
           </form>
         </div>
+
+        <DemoLoginButtons onSignedIn={() => navigate('/app/dashboard', { replace: true })} />
 
         <p className="text-center text-sm text-slate-500 mt-6">
           Don't have an account?{' '}

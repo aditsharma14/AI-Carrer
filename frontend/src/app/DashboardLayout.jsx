@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { motion, useAnimationControls } from 'framer-motion';
 import { Sidebar } from '../shared/components/Sidebar';
 import { Navbar } from '../shared/components/Navbar';
+import { FeedbackWidget } from '../features/feedback/FeedbackWidget';
 
 // The shell: Sidebar + Navbar + a scrollable content area. Pages compose
 // themselves inside <Outlet/> as widgets/sections — the shell never knows
@@ -31,6 +32,7 @@ export function DashboardLayout() {
           </motion.div>
         </main>
       </div>
+      <FeedbackWidget />
     </div>
   );
 }

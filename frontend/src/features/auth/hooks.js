@@ -14,3 +14,8 @@ export function useSignup() {
   const { signup } = useAuth();
   return useMutation({ mutationFn: signup });
 }
+
+export function useDemoLogin() {
+  const { demoLogin } = useAuth();
+  return useMutation({ mutationFn: demoLogin });
+}

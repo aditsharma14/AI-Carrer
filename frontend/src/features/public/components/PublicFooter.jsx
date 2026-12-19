@@ -11,7 +11,11 @@ const COLUMNS = [
   },
   {
     title: 'Company',
-    links: [{ to: '/about', label: 'About' }],
+    links: [
+      { to: '/about', label: 'About' },
+      { to: '/privacy', label: 'Privacy' },
+      { to: '/terms', label: 'Terms' },
+    ],
   },
   {
     title: 'Account',

@@ -15,9 +15,9 @@
 ## Phase 2: deploy-ready and live demo (parts marked 'needs Docker' wait for the owner's go-ahead)
 - [ ] prod compose overlay + Caddy + arm64 CI build
 - [ ] backup + restore drill run locally
-- [ ] DEMO_MODE (seed, guards, nightly reset, login buttons)
-- [ ] privacy/terms, analytics (off), feedback widget, export/delete, waitlist flag
-- [ ] OWNER-TASKS for Phase 2
+- [x] DEMO_MODE (seed, guard, nightly reset via account erasure, login buttons; docs/DEMO.md; unit + HTTP tests pass here, integration test runs in CI because it needs MongoDB = Docker)
+- [x] privacy/terms pages, analytics off + Do Not Track, feedback widget + API (stored, exported, erased), export/delete already existed and covers resume files, closed-sign-ups notice (a real waitlist needs an owner decision, see OWNER-TASKS)
+- [~] OWNER-TASKS for Phase 2 (demo configuration written; VM/domain/uptime steps wait for the Docker items)
 
 ## Phase 3: AI quality
 - [x] injection detection improved (second pass: families, 5 languages, obfuscation variants; Python port generated from JS patterns; set 2 frozen first: 1/30 -> 29/30, set 1 3/20 -> 9/20, benign 0 FP; same-author caveat in TECHNICAL_DEBT OBS-A10; blind third set owed to audit)

@@ -33,6 +33,14 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
+  const demoLogin = useCallback(async (account) => {
+    const data = await authApi.demoLogin(account);
+    setAccessToken(data.accessToken);
+    setUser(data.user);
+    setStatus('authenticated');
+    return data.user;
+  }, []);
+
   const signup = useCallback(async (payload) => {
     const data = await authApi.signup(payload);
     setAccessToken(data.accessToken);
@@ -50,7 +58,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, status, login, signup, logout, hasToken: !!getAccessToken() }}
+      value={{ user, status, login, demoLogin, signup, logout, hasToken: !!getAccessToken() }}
     >
       {children}
     </AuthContext.Provider>
