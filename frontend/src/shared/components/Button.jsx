@@ -18,6 +18,9 @@ const SIZES = {
 
 // `as` lets callers render a Link (e.g. <Button as={Link} to="/signup">) while
 // every other Button in the app shares one set of variant/size/loading rules.
+/**
+ * @param {{ as?: ForwardRefExoticComponent<LinkProps & RefAttributes<HTMLAnchorElement>>; variant?: string; size?: string; loading?: boolean; disabled?: boolean; className?: string; children: import('react').ReactNode; [x: string]: any }} props
+ */
 export function Button({
   as: Component = 'button',
   variant = 'primary',

@@ -14,6 +14,9 @@ const VARIANTS = {
   gradient: 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white',
 };
 
+/**
+ * @param {{ variant?: string; className?: string; children: import('react').ReactNode }} props
+ */
 export function Badge({ variant = 'neutral', className, children }) {
   return (
     <span

@@ -1,0 +1,30 @@
+{
+  "//": "5a: type-check all of frontend/src (JavaScript and JSX) with `tsc --checkJs` in strict mode. No TypeScript source files exist or are added: this file only lists what is checked. Run: npm run typecheck.",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "target": "ES2022",
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "types": [
+      "vite/client",
+      "vitest/globals",
+      "node"
+    ]
+  },
+  "include": [
+    "src/**/*.js",
+    "src/**/*.jsx"
+  ]
+}

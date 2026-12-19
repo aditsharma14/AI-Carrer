@@ -3,6 +3,9 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Modal } from './Modal';
 
+/**
+ * @param {{ onClose?: Mock<Procedure> }} props
+ */
 function Harness({ onClose = vi.fn() } = {}) {
   return (
     <Modal open title="Confirm" onClose={onClose}>

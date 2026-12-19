@@ -7,7 +7,9 @@ import { DataTable } from './DataTable';
 import { TypewriterText } from './TypewriterText';
 import { AnalyticsCard } from './AnalyticsCard';
 
-const inRouter = (ui) => render(<MemoryRouter>{ui}</MemoryRouter>);
+const inRouter = (
+  /** @type {string | number | bigint | boolean | import("react").JSX.Element | Iterable<import("react").ReactNode> | Promise<string | number | bigint | boolean | import("react").ReactPortal | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<import("react").ReactNode> | null | undefined> | null | undefined} */ ui
+) => render(<MemoryRouter>{ui}</MemoryRouter>);
 
 describe('CandidateCard', () => {
   const base = {
@@ -106,8 +108,8 @@ describe('JobCard', () => {
 
 describe('DataTable', () => {
   const columns = [
-    { key: 'n', header: 'Name', render: (r) => r.name },
-    { key: 'a', header: 'Age', render: (r) => r.age },
+    { key: 'n', header: 'Name', render: (/** @type {{ name: any; }} */ r) => r.name },
+    { key: 'a', header: 'Age', render: (/** @type {{ age: any; }} */ r) => r.age },
   ];
 
   it('renders a header and one row per item, keyed by _id then id, or by a custom rowKey', () => {
@@ -171,7 +173,9 @@ describe('TypewriterText', () => {
 
 describe('AnalyticsCard', () => {
   it('shows label and value, an optional icon, and an up or down trend', () => {
-    const Icon = (props) => <svg data-testid="icon" {...props} />;
+    const Icon = (
+      /** @type {import("react").JSX.IntrinsicAttributes & import("react").SVGProps<SVGSVGElement>} */ props
+    ) => <svg data-testid="icon" {...props} />;
     const { unmount } = render(
       <AnalyticsCard
         label="Views"

@@ -4,6 +4,9 @@ import { Button } from './Button';
 // Distinct from EmptyState on purpose — "there's nothing here" (neutral) and
 // "something failed" (needs a retry, gets a warning color) read very
 // differently to a user and should never share one component.
+/**
+ * @param {{ title?: string; description?: any; onRetry: (options?: RefetchOptions) => Promise<QueryObserverResult<any, Error>> | () => void }} props
+ */
 export function ErrorState({ title = 'Something went wrong', description, onRetry }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">

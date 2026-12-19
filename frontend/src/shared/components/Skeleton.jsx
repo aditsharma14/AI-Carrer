@@ -1,6 +1,9 @@
 import { cn } from '../lib/cn';
 import { Card } from './Card';
 
+/**
+ * @param {{ className: string }} props
+ */
 export function Skeleton({ className }) {
   return <div className={cn('animate-pulse rounded-lg bg-slate-200/70', className)} />;
 }

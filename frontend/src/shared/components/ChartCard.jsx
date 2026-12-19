@@ -4,6 +4,9 @@ import { Card, CardHeader } from './Card';
 // Wraps any recharts chart in the standard card shell (title + description)
 // so analytics pages never hand-roll chart card markup. Composes the real
 // Card instead of a second hardcoded copy of its shell (see AnalyticsCard.jsx).
+/**
+ * @param {{ title: any; description: any; height?: number; children: import('react').ReactNode }} props
+ */
 export function ChartCard({ title, description, height = 260, children }) {
   return (
     <Card>

@@ -6,6 +6,9 @@ import { useEffect, useState } from 'react';
 // there's nothing to actually stream. When that endpoint exists, swapping
 // this for real streaming only means feeding characters in as they arrive
 // instead of all at once — the reveal UI itself doesn't need to change.
+/**
+ * @param {{ text: any; active?: boolean; speed?: number }} props
+ */
 export function TypewriterText({ text, active = true, speed = 12 }) {
   // Starts at 0 via initial state rather than an effect-driven reset — each
   // message gets its own fresh TypewriterText instance (parent keys by

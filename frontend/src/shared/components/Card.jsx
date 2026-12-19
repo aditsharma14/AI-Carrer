@@ -13,6 +13,9 @@ const VARIANTS = {
   glass: 'border-white/60 bg-white/70 backdrop-blur-md shadow-lg shadow-slate-900/5',
 };
 
+/**
+ * @param {{ as?: ForwardRefExoticComponent<LinkProps & RefAttributes<HTMLAnchorElement>>; variant?: string; className?: string; children: import('react').ReactNode; [x: string]: any }} props
+ */
 export function Card({
   as: Component = 'div',
   variant = 'default',
@@ -30,6 +33,9 @@ export function Card({
   );
 }
 
+/**
+ * @param {{ title: any; description?: any; action?: JSX.Element; className?: string }} props
+ */
 export function CardHeader({ title, description, action, className }) {
   return (
     <div className={cn('flex items-start justify-between mb-4', className)}>

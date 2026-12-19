@@ -3,6 +3,9 @@ import { cn } from '../lib/cn';
 // One heading pattern reused at the top of every landing-page section —
 // eyebrow pill, headline, optional centered subtext — so sections read as
 // one connected page instead of independently designed blocks.
+/**
+ * @param {{ eyebrow: any; title: any; description?: any; align?: string; className?: string }} props
+ */
 export function SectionTitle({ eyebrow, title, description, align = 'center', className }) {
   return (
     <div

@@ -5,6 +5,9 @@ import { cn } from '../lib/cn';
 import { useOrg } from '../../features/organizations/OrgContext';
 import { NAV_BY_ROLE } from '../../features/dashboard/navConfig';
 
+/**
+ * @param {{ items: any; onNavigate?: (...args: any[]) => any }} props
+ */
 function SidebarNav({ items, onNavigate }) {
   return (
     <nav className="flex-1 space-y-0.5">
@@ -30,6 +33,9 @@ function SidebarNav({ items, onNavigate }) {
 
 // Desktop: static column. Mobile: an off-canvas drawer driven by DashboardLayout's
 // mobileNavOpen state, since Navbar (which has the hamburger) and Sidebar are siblings.
+/**
+ * @param {{ mobileOpen?: boolean; onClose: () => void }} props
+ */
 export function Sidebar({ mobileOpen = false, onClose }) {
   const { role } = useOrg();
   const items = NAV_BY_ROLE[role] || [];

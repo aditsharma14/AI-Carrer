@@ -3,6 +3,9 @@ import { useInView } from 'framer-motion';
 
 // Counts up from 0 to `value` once the card scrolls into view. Plain rAF
 // loop driven by framer-motion's useInView — no separate animation library.
+/**
+ * @param {{ value?: any; suffix?: string; label?: any }} props
+ */
 export function StatCard({ value, suffix = '', label }) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.5 });
@@ -13,7 +16,13 @@ export function StatCard({ value, suffix = '', label }) {
     const duration = 900;
     const start = performance.now();
 
+    /**
+     * @type {number}
+     */
     let frame;
+    /**
+     * @param {number} now
+     */
     function tick(now) {
       const progress = Math.min((now - start) / duration, 1);
       setCount(Math.round(progress * value));

@@ -7,6 +7,9 @@ import { cn } from '../lib/cn';
 // page styling its own number differently. Composes the real Card instead of
 // hardcoding its own copy of the shell (previously duplicated across this
 // file, ChartCard, and Skeleton's CardSkeleton).
+/**
+ * @param {{ label: any; value: string | number; icon?: ForwardRefExoticComponent<Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>>; trend?: { direction: string; value: string; } }} props
+ */
 export function AnalyticsCard({ label, value, icon: Icon, trend }) {
   const isPositive = trend?.direction === 'up';
 

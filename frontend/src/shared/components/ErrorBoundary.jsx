@@ -11,6 +11,9 @@ import { Button } from './Button';
 // that would give per-route errorElement boundaries for free, and adding
 // that is a routing-architecture change outside this pass's scope.
 export class ErrorBoundary extends Component {
+  /**
+   * @param {any} props
+   */
   constructor(props) {
     super(props);
     this.state = { hasError: false };
@@ -20,6 +23,10 @@ export class ErrorBoundary extends Component {
     return { hasError: true };
   }
 
+  /**
+   * @param {any} error
+   * @param {any} info
+   */
   componentDidCatch(error, info) {
     console.error('Unhandled render error:', error, info);
   }

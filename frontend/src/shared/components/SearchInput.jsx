@@ -1,6 +1,9 @@
 import { Search } from 'lucide-react';
 import { cn } from '../lib/cn';
 
+/**
+ * @param {{ value: string; onChange: (...args: any[]) => any; placeholder?: string; className: string }} props
+ */
 export function SearchInput({ value, onChange, placeholder = 'Search...', className }) {
   return (
     <div className={cn('relative', className)}>

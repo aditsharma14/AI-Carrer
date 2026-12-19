@@ -6,6 +6,9 @@ const TONES = {
   violet: 'bg-violet-100 text-violet-700',
 };
 
+/**
+ * @param {{ icon: ForwardRefExoticComponent<Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>>; title: string; description: string; tone?: string; className?: string }} props
+ */
 export function FeatureCard({ icon: Icon, title, description, tone = 'indigo', className }) {
   return (
     <Card variant="elevated" className={className}>

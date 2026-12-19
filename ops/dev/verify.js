@@ -14,6 +14,7 @@ const STAGES = [
   { name: 'backend types (strict checkJs ratchet)', dir: 'backend', args: ['run', 'typecheck'], why: 'a file has more type errors than backend/typecheck-baseline.json allows (or fewer: lower the baseline)' },
   { name: 'backend tests', dir: 'backend', args: ['test'], why: 'a backend unit test failed', slow: true },
   { name: 'frontend lint', dir: 'frontend', args: ['run', 'lint'], why: 'ESLint found a problem in the frontend' },
+  { name: 'frontend types (strict checkJs ratchet)', dir: 'frontend', args: ['run', 'typecheck'], why: 'a frontend file has more type errors than frontend/typecheck-baseline.json allows (or fewer: run with --write)' },
   { name: 'frontend tests', dir: 'frontend', args: ['run', 'test'], why: 'a frontend test failed', slow: true },
   { name: 'frontend build and bundle budget', dir: 'frontend', args: ['run', 'build'], then: ['run', 'check:bundle'], why: 'the build failed or a bundle is over budget (frontend/scripts/check-bundle.mjs)', slow: true },
 ];

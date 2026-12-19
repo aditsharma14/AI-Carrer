@@ -16,6 +16,9 @@ const STATUS_VARIANT = { open: 'success', draft: 'neutral', closed: 'danger' };
 // Wrapped in memo() since this renders inside long, frequently-scrolled list
 // grids where the parent's search/pagination state changes shouldn't force
 // every unrelated card to re-render.
+/**
+ * @param {{ job?: any; to?: any; onMouseEnter?: (...args: any[]) => any }} props
+ */
 export const JobCard = memo(function JobCard({ job, to, onMouseEnter }) {
   return (
     <Card as={Link} variant="interactive" to={to} onMouseEnter={onMouseEnter}>

@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom';
 import { Card } from './Card';
 import { Badge } from './Badge';
 
+/**
+ * @param {number} score
+ */
 function scoreVariant(score) {
   if (score >= 80) return 'success';
   if (score >= 60) return 'warning';
@@ -14,6 +17,9 @@ function scoreVariant(score) {
 // memo()'d for the same reason as JobCard: renders in a scrollable grid where
 // unrelated parent state (sort filter, selection count) shouldn't re-render
 // every card, only the one(s) whose props actually changed.
+/**
+ * @param {{ candidate?: any; selected?: any; onToggleSelect?: (...args: any[]) => any; jobId?: any; statusControl?: any }} props
+ */
 export const CandidateCard = memo(function CandidateCard({
   candidate,
   selected,
@@ -59,7 +65,7 @@ export const CandidateCard = memo(function CandidateCard({
 
       {candidate.topSkills?.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {candidate.topSkills.slice(0, 4).map((skill) => (
+          {candidate.topSkills.slice(0, 4).map((/** @type {unknown} */ skill) => (
             <Badge key={skill} variant="neutral">
               {skill}
             </Badge>

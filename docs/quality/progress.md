@@ -30,7 +30,8 @@
 - [x] mutation floors 90+ on security-relevant files (run 50532484281: rateLimit 100, tenantScope 100, memoryStore 100, fusion 96.3; floors raised)
 
 ## Phase 5: frontend (5a-5k)
-- [ ] 5a (changed by owner: JS/JSX only) Zod schemas + OpenAPI contract tests in the frontend, JSDoc types; no .ts/.tsx
+- [~] 5a (owner: JS/JSX only, no .ts/.tsx) `// @ts-check`-style strict tsc over all of frontend/src, folder by folder to 0 errors (CI step `npm run typecheck`, ratchet `frontend/typecheck-baseline.json`); PLUS openapi.json -> JSDoc typedefs; PLUS Zod parity + OpenAPI contract tests.
+  - Ratchet wired (frontend script, ops/dev/verify.js, ci.yml). Baseline 930 errors in 175 files; after shared/components prop typing 663 errors (47 files clean). Remaining: features/* folders, tests, typedef generation, contract tests.
 - [ ] 5b tokens + light/dark + kit
 - [ ] 5c workshop
 - [ ] 5d UX states, palette, shortcuts, reduced motion

@@ -1,5 +1,8 @@
 import { cn } from '../lib/cn';
 
+/**
+ * @param {number} score
+ */
 function scoreColor(score) {
   if (score >= 80) return { ring: '#059669', text: 'text-emerald-700', bg: 'bg-emerald-50' };
   if (score >= 60) return { ring: '#d97706', text: 'text-amber-700', bg: 'bg-amber-50' };
@@ -8,6 +11,9 @@ function scoreColor(score) {
 
 // A conic-gradient ring instead of a chart library — one number on a dial
 // doesn't justify pulling recharts in; this is plain CSS.
+/**
+ * @param {{ score: number; label?: string; breakdown?: { label: string; value: number; }[] }} props
+ */
 export function ResumeScoreCard({ score, label = 'ATS Score', breakdown }) {
   const { ring, text, bg } = scoreColor(score);
 
@@ -37,20 +43,24 @@ export function ResumeScoreCard({ score, label = 'ATS Score', breakdown }) {
 
       {breakdown && (
         <div className="mt-4 space-y-2.5">
-          {breakdown.map((item) => (
-            <div key={item.label}>
-              <div className="flex justify-between text-xs text-slate-600 mb-1">
-                <span>{item.label}</span>
-                <span className="font-medium">{item.value}%</span>
+          {breakdown.map(
+            (
+              /** @type {{ label: boolean | import("react").Key | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<import("react").ReactNode> | Promise<string | number | bigint | boolean | import("react").ReactPortal | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<import("react").ReactNode> | null | undefined> | null | undefined; value: string | number | bigint | boolean | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<import("react").ReactNode> | import("react").ReactPortal | Promise<string | number | bigint | boolean | import("react").ReactPortal | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<import("react").ReactNode> | null | undefined> | null | undefined; }} */ item
+            ) => (
+              <div key={item.label}>
+                <div className="flex justify-between text-xs text-slate-600 mb-1">
+                  <span>{item.label}</span>
+                  <span className="font-medium">{item.value}%</span>
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-slate-100">
+                  <div
+                    className="h-1.5 rounded-full bg-indigo-500"
+                    style={{ width: `${item.value}%` }}
+                  />
+                </div>
               </div>
-              <div className="h-1.5 w-full rounded-full bg-slate-100">
-                <div
-                  className="h-1.5 rounded-full bg-indigo-500"
-                  style={{ width: `${item.value}%` }}
-                />
-              </div>
-            </div>
-          ))}
+            )
+          )}
         </div>
       )}
     </div>

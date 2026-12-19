@@ -12,6 +12,9 @@ const dropdownMotion = {
   transition: { duration: 0.15 },
 };
 
+/**
+ * @param {{ onMenuClick: () => void }} props
+ */
 export function Navbar({ onMenuClick }) {
   const { user, logout } = useAuth();
   const { orgName, memberships, activeOrgId, switchOrg } = useOrg();
@@ -48,21 +51,25 @@ export function Navbar({ onMenuClick }) {
                 {...dropdownMotion}
                 className="absolute left-0 top-full z-20 mt-1 w-56 rounded-xl border border-slate-200 bg-white p-1 shadow-md"
               >
-                {memberships.map((m) => (
-                  <button
-                    key={m.orgId}
-                    onClick={() => {
-                      switchOrg(m.orgId);
-                      setOrgMenuOpen(false);
-                    }}
-                    className={cn(
-                      'flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50',
-                      m.orgId === activeOrgId && 'font-medium text-indigo-700'
-                    )}
-                  >
-                    {m.orgName}
-                  </button>
-                ))}
+                {memberships.map(
+                  (
+                    /** @type {{ orgId: import("react").Key | null | undefined; orgName: string | number | bigint | boolean | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<import("react").ReactNode> | import("react").ReactPortal | Promise<string | number | bigint | boolean | import("react").ReactPortal | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<import("react").ReactNode> | null | undefined> | null | undefined; }} */ m
+                  ) => (
+                    <button
+                      key={m.orgId}
+                      onClick={() => {
+                        switchOrg(m.orgId);
+                        setOrgMenuOpen(false);
+                      }}
+                      className={cn(
+                        'flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50',
+                        m.orgId === activeOrgId && 'font-medium text-indigo-700'
+                      )}
+                    >
+                      {m.orgName}
+                    </button>
+                  )
+                )}
               </motion.div>
             )}
           </AnimatePresence>

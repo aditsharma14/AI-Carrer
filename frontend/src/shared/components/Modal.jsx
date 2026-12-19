@@ -13,6 +13,9 @@ const FOCUSABLE_SELECTOR =
 // is still handled by hand below, since that part is a real accessibility
 // requirement, not an "exotic" one — a modal a keyboard user can Tab out of
 // (into content hidden behind the backdrop) fails WCAG 2.4.3 in practice.
+/**
+ * @param {{ open: boolean; onClose: () => void | Mock<Procedure>; title: any; children: import('react').ReactNode; className?: string }} props
+ */
 export function Modal({ open, onClose, title, children, className }) {
   const panelRef = useRef(null);
   const triggerRef = useRef(null);
@@ -29,6 +32,9 @@ export function Modal({ open, onClose, title, children, className }) {
     const focusable = panel?.querySelectorAll(FOCUSABLE_SELECTOR);
     focusable?.[0]?.focus();
 
+    /**
+     * @param {{ key: string; shiftKey: any; preventDefault: () => void; }} e
+     */
     function handleKey(e) {
       if (e.key === 'Escape') {
         onClose();

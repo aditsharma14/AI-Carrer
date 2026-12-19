@@ -5,6 +5,9 @@ import { cn } from '../lib/cn';
 // ATS feedback, skill gap reasoning, candidate summaries, interview feedback.
 // Users should recognize AI-generated content at a glance without reading it,
 // which is why this never shares styling with a regular Card.
+/**
+ * @param {{ title: string; children: import('react').ReactNode; className?: string }} props
+ */
 export function AIInsightCard({ title, children, className }) {
   return (
     <div className={cn('rounded-xl border border-violet-200 bg-violet-50/50 p-5', className)}>
