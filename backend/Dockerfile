@@ -9,7 +9,7 @@
 # distroless image scans clean. Debug it with `docker run --entrypoint /busybox/sh gcr.io/distroless/...:debug`, not in production.
 
 # ---- deps: production dependencies only, cached until the lockfile changes ----
-FROM node:22-trixie-slim AS deps
+FROM node:25-trixie-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
