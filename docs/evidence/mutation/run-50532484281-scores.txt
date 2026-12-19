@@ -1,0 +1,16 @@
+Mutation run 50532484281 (manual, workflow mutation.yml, unit group), score = (killed+timeout)/(killed+timeout+survived+nocoverage)
+src/ai/agentCallback/runToken.js  98.63  {"Killed":144,"Survived":2}
+   survivor: line 80 BlockStatement "{}"
+   survivor: line 87 ConditionalExpression "true"
+src/ai/rag/fusion.js  96.30  {"Killed":26,"Survived":1}
+   survivor: line 22 EqualityOperator "a.id <= b.id"
+src/ai/runtime/memoryStore.js  100.00  {"Killed":38}
+src/middleware/auth.middleware.js  97.83  {"Killed":45,"Survived":1}
+   survivor: line 16 StringLiteral "\"Stryker was here!\""
+src/middleware/rateLimit.middleware.js  100.00  {"Killed":42}
+src/middleware/rbac.middleware.js  96.40  {"Killed":107,"Survived":4}
+   survivor: line 30 ConditionalExpression "true"
+   survivor: line 30 EqualityOperator "segments.length >= 1"
+   survivor: line 55 ArrayDeclaration "[\"Stryker was here\"]"
+   survivor: line 64 ArrayDeclaration "[\"Stryker was here\"]"
+src/plugins/tenantScope.plugin.js  100.00  {"Killed":79}

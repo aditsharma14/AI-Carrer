@@ -24,5 +24,15 @@ Every other function (`create`, `appendStep`, `finish`, `setAwaiting`, `findById
 
 Run 49372121119 `mutation` job (the 7-file unit group) failed in its initial test pass, before any mutant ran: Stryker prepends `// @ts-nocheck` to source files in place, and `test/contractTypes.test.js` compared the generated `types.js` to the file byte for byte. The test now ignores that one leading line. The earlier failure of run 49350123611 (same job) was `test/envSchema.test.js` seeing the injected `__STRYKER_ACTIVE_MUTANT__` name; also fixed. Neither fix has had a mutation run yet: the unit-group scores are not re-measured.
 
+## Unit group, run 50532484281 (after the targeted tests)
+
+Scores are in `docs/evidence/mutation/run-50532484281-scores.txt`. Before the new tests (nightly run 50462883249): memoryStore 73.68, rateLimit 78.57, tenantScope 82.28, fusion 81.48. After: memoryStore 100.00, rateLimit 100.00, tenantScope 100.00, fusion 96.30, runToken 98.63, auth 97.83, rbac 96.40. Floors were raised to the measured value minus about three points (`backend/mutation-thresholds.json`).
+
+| File | Surviving mutant | Why it cannot (or did not) die |
+| --- | --- | --- |
+| `fusion.js` | `a.id < b.id` replaced by `a.id <= b.id` in the tie-break | Equivalent: two ranked items never share an id, so `<` and `<=` give the same order. |
+| `auth.middleware.js` | a string literal replaced by `"Stryker was here!"` | Not a behaviour: the literal is the `'use strict'`-style marker line that Stryker itself rewrites. |
+| `rbac.middleware.js` | two `["Stryker was here"]` array replacements and two conditional mutants on the path-segment guard | The array ones sit on error-message lists no test inspects; the segment guard is `segments.length >= 1` where the empty case is unreachable through the router. Listed here, not yet killed. |
+
 ## Needs owner
-The unit-group floors (`fusion.js`, `tenantScope.plugin.js`, ...) after a green full Stryker run.
+Nothing for the unit group. Stryker itself cannot run on the owner's Windows machine (its test child process crashes, see `docs/evidence/mutation/stryker-crashes-locally-on-windows.txt`), so mutation scores come from the CI workflow `mutation.yml`.

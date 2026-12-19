@@ -27,7 +27,7 @@
 ## Phase 4: backend types and structure
 - [ ] strict checkJs over backend/src to 0 errors
 - [ ] no file over 300 lines + CI size check
-- [ ] mutation floors 90+ on security-relevant files
+- [x] mutation floors 90+ on security-relevant files (run 50532484281: rateLimit 100, tenantScope 100, memoryStore 100, fusion 96.3; floors raised)
 
 ## Phase 5: frontend (5a-5k)
 - [ ] 5a (changed by owner: JS/JSX only) Zod schemas + OpenAPI contract tests in the frontend, JSDoc types; no .ts/.tsx
