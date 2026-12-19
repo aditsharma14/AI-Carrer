@@ -14,7 +14,7 @@ const FOCUSABLE_SELECTOR =
 // requirement, not an "exotic" one — a modal a keyboard user can Tab out of
 // (into content hidden behind the backdrop) fails WCAG 2.4.3 in practice.
 /**
- * @param {{ open: boolean; onClose: () => void | Mock<Procedure>; title: any; children: import('react').ReactNode; className?: string }} props
+ * @param {{ open: boolean; onClose: () => void; title: any; children: import('react').ReactNode; className?: string }} props
  */
 export function Modal({ open, onClose, title, children, className }) {
   const panelRef = useRef(null);

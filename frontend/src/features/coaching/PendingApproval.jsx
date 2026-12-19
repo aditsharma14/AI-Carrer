@@ -2,6 +2,9 @@ import { Check, X } from 'lucide-react';
 import { Button } from '../../shared/components/Button';
 
 // What the coach is asking permission to do. Nothing has happened yet: Approve makes the server do it (once), Reject drops it.
+/**
+ * @param {{ description: any; onDecide: (decision: any) => null; isDeciding?: boolean }} props
+ */
 export function PendingApproval({ description, onDecide, isDeciding = false }) {
   return (
     <section

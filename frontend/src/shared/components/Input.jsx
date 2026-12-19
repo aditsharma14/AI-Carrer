@@ -5,6 +5,7 @@ import { cn } from '../lib/cn';
 // a ref directly to the DOM input to read its value uncontrolled.
 /**
  * @param {{ label?: any; error?: any; helperText?: any; id?: any; className?: string; [x: string]: any }} props
+ * @param {{ label?: any; error?: any; helperText?: any; id?: any; className?: string; [x: string]: any }} props
  */
 export const Input = forwardRef(function Input(
   { label, error, helperText, id, className, ...props },

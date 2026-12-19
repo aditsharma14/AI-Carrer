@@ -24,6 +24,9 @@ const TABS = [
 // navigate away and lose context to do it.
 // Delete is a two-step control (Delete, then Confirm or Cancel). The server refuses with
 // 409 while a job application still uses the resume, and says so; that message is shown.
+/**
+ * @param {{ resumeId: string | undefined }} props
+ */
 export function DeleteResumeControl({ resumeId }) {
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
@@ -115,6 +118,9 @@ export function ResumeDetailPage() {
   );
 }
 
+/**
+ * @param {{ resume: any }} props
+ */
 function OverviewTab({ resume }) {
   const data = resume.structuredData || {};
   return (
@@ -162,6 +168,9 @@ function OverviewTab({ resume }) {
   );
 }
 
+/**
+ * @param {{ resumeId: string | undefined }} props
+ */
 function AnalyzerTab({ resumeId }) {
   const review = useRequestReview(resumeId);
   const suggestions = review.result?.suggestions || [];
@@ -188,6 +197,9 @@ function AnalyzerTab({ resumeId }) {
   );
 }
 
+/**
+ * @param {{ resumeId: string | undefined }} props
+ */
 function AtsTab({ resumeId }) {
   const ats = useRequestAtsScore(resumeId);
 

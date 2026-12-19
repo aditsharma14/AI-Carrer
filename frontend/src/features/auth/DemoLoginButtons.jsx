@@ -6,6 +6,9 @@ import { useDemoLogin } from './hooks';
 
 // One-click sign-in for the public demo. The server answers 404 on /demo/accounts unless it runs with DEMO_MODE=true, so on a normal
 // deployment this renders nothing at all. No password is typed or stored: the server opens a session for the named seeded account.
+/**
+ * @param {{ onSignedIn: () => void | Promise<void> }} props
+ */
 export function DemoLoginButtons({ onSignedIn }) {
   const accounts = useQuery({
     queryKey: ['demo', 'accounts'],
@@ -20,6 +23,7 @@ export function DemoLoginButtons({ onSignedIn }) {
   const list = accounts.data?.accounts;
   if (!list || list.length === 0) return null;
 
+  /** @param {string} key */
   async function signInAs(key) {
     setFailure('');
     setPending(key);
@@ -27,7 +31,9 @@ export function DemoLoginButtons({ onSignedIn }) {
       await demoLogin.mutateAsync(key);
       onSignedIn();
     } catch (err) {
-      setFailure(err.message || 'Could not open the demo. Try again in a moment.');
+      setFailure(
+        (err instanceof Error && err.message) || 'Could not open the demo. Try again in a moment.'
+      );
     } finally {
       setPending('');
     }
@@ -48,7 +54,7 @@ export function DemoLoginButtons({ onSignedIn }) {
         Sample data only. Everything is reset every night; some actions are switched off.
       </p>
       <div className="mt-3 space-y-2">
-        {list.map((account) => (
+        {list.map((/** @type {{key: string; [x: string]: any}} */ account) => (
           <button
             key={account.key}
             type="button"

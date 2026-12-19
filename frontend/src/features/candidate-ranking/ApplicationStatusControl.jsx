@@ -7,6 +7,9 @@ import { useUpdateApplicationStatus } from './hooks';
 // Shows where a candidate is in the pipeline and, unless that stage is final, offers only
 // the moves the server will accept. A move is chosen, then confirmed with a button, so a
 // stray click cannot change a hiring decision.
+/**
+ * @param {{ jobId: string; applicationId: any; status: any }} props
+ */
 export function ApplicationStatusControl({ jobId, applicationId, status }) {
   const [target, setTarget] = useState('');
   const update = useUpdateApplicationStatus(jobId);

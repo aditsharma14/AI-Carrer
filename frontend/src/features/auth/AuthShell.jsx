@@ -3,6 +3,9 @@ import { Sparkles } from 'lucide-react';
 
 // The centred card the sign-in pages share (the same layout as LoginPage): no navigation, nothing else to look at.
 // `headingRef` lets a page move keyboard focus to its heading when the content changes.
+/**
+ * @param {{ title: string; subtitle?: any; children: import('react').ReactNode; footer?: JSX.Element; headingRef?: any }} props
+ */
 export function AuthShell({ title, subtitle, children, footer, headingRef }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-canvas px-4">

@@ -7,6 +7,9 @@ const AuthContext = createContext(null);
 // Rarely-changing, cross-cutting global (current user) — exactly the case
 // React Context is for. Everything else (resumes, jobs, candidates) is server
 // state and goes through React Query instead.
+/**
+ * @param {{ children: import('react').ReactNode }} props
+ */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [status, setStatus] = useState('loading'); // loading | authenticated | anonymous

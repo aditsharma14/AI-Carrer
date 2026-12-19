@@ -3,6 +3,9 @@ import { useOrg } from '../../features/organizations/OrgContext';
 
 // roles: array of allowed role strings for this branch of the route tree,
 // e.g. <RequireRole roles={['recruiter', 'hiring_manager', 'org_admin']} />
+/**
+ * @param {{ roles: string[] }} props
+ */
 export function RequireRole({ roles }) {
   const { role } = useOrg();
 

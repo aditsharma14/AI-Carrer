@@ -12,6 +12,9 @@ import { useApplyToJob } from './hooks';
 //                      server answered 400 "Upload a resume before applying"), with a link
 //                      to add one
 // Which resume is sent is decided by the server (the seeker's newest).
+/**
+ * @param {{ jobId: string | undefined }} props
+ */
 export function ApplyButton({ jobId }) {
   const apply = useApplyToJob(jobId);
   const { items: resumes, isLoading } = useResumes();

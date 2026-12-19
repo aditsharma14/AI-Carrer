@@ -27,6 +27,9 @@ export function OrgSettingsPage() {
   return <OrgSettingsForm data={data} />;
 }
 
+/**
+ * @param {{ data: any }} props
+ */
 function OrgSettingsForm({ data }) {
   const updateSettings = useUpdateOrgSettings();
   const [name, setName] = useState(data.name);

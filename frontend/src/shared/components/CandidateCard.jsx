@@ -19,6 +19,7 @@ function scoreVariant(score) {
 // every card, only the one(s) whose props actually changed.
 /**
  * @param {{ candidate?: any; selected?: any; onToggleSelect?: (...args: any[]) => any; jobId?: any; statusControl?: any }} props
+ * @param {{ candidate?: any; selected?: any; onToggleSelect?: (...args: any[]) => any; jobId?: any; statusControl?: any }} props
  */
 export const CandidateCard = memo(function CandidateCard({
   candidate,

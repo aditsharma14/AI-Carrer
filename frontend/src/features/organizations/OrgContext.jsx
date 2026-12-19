@@ -11,6 +11,9 @@ const STORAGE_KEY = 'activeOrgId';
 // Resolves which org the rest of the app operates on, once, here — every
 // downstream component reads it from context instead of independently
 // figuring out tenant scope (see docs/ARCHITECTURE.md §2.4).
+/**
+ * @param {{ children: import('react').ReactNode }} props
+ */
 export function OrgProvider({ children }) {
   const { status } = useAuth();
   // The user's explicit choice (via switchOrg) or whatever was last persisted —

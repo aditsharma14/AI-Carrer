@@ -18,6 +18,7 @@ const STATUS_VARIANT = { open: 'success', draft: 'neutral', closed: 'danger' };
 // every unrelated card to re-render.
 /**
  * @param {{ job?: any; to?: any; onMouseEnter?: (...args: any[]) => any }} props
+ * @param {{ job?: any; to?: any; onMouseEnter?: (...args: any[]) => any }} props
  */
 export const JobCard = memo(function JobCard({ job, to, onMouseEnter }) {
   return (

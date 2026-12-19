@@ -2,6 +2,9 @@ import { PublicHeader } from './PublicHeader';
 import { PublicFooter } from './PublicFooter';
 
 // Shared frame for the legal pages: the public header and footer around a readable column.
+/**
+ * @param {{ title: any; updated: any; children: import('react').ReactNode }} props
+ */
 export function LegalLayout({ title, updated, children }) {
   return (
     <div className="bg-canvas">
@@ -16,6 +19,9 @@ export function LegalLayout({ title, updated, children }) {
   );
 }
 
+/**
+ * @param {{ title: any; children: import('react').ReactNode }} props
+ */
 export function LegalSection({ title, children }) {
   return (
     <section>

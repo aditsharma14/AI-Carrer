@@ -6,7 +6,7 @@ import { ErrorState } from './ErrorState';
 // One table implementation for every dense list in the app (candidates, jobs,
 // resumes, team members) — pages only ever define columns + data, never markup.
 /**
- * @param {{ columns: Function; data: any; rowKey?: (r: { _id: any; id: any; }) => any; isLoading?: boolean; error?: boolean | Error; onRetry?: (options?: RefetchOptions) => Promise<QueryObserverResult<any, Error>> | Mock<Procedure>; empty?: JSX.Element }} props
+ * @param {{ columns: Function; data: any; rowKey?: (r: { _id: any; id: any; }) => any; isLoading?: boolean; error?: boolean | Error; onRetry?: (options?: RefetchOptions) => Promise<QueryObserverResult<any, Error>>; empty?: JSX.Element }} props
  */
 export function DataTable({
   columns,
