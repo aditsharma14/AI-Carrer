@@ -11,7 +11,9 @@ const { render, OUT } = require('../../ops/alerts/generate');
 const slug = (heading) => heading.trim().toLowerCase().replace(/[^a-z0-9 _-]/g, '').replace(/ /g, '-');
 const runbookAnchors = fs.readFileSync(path.join(root, 'docs/RUNBOOK.md'), 'utf8')
   .split('\n').filter((line) => /^#{2,3} /.test(line)).map((line) => slug(line.replace(/^#+ /, '')));
-const exported = new Set([...fs.readFileSync(path.join(root, 'backend/src/lib/metrics.js'), 'utf8').matchAll(/name: '([a-z_0-9]+)'/g)].map((m) => m[1]));
+// metrics.js is split by area (metricsTenants.js, metricsAi.js, ...): read every metrics*.js file in lib/.
+const metricsSources = fs.readdirSync(path.join(root, 'backend/src/lib')).filter((f) => /^metrics.*\.js$/.test(f)).map((f) => fs.readFileSync(path.join(root, 'backend/src/lib', f), 'utf8'));
+const exported = new Set(metricsSources.flatMap((src) => [...src.matchAll(/name: '([a-z_0-9]+)'/g)].map((m) => m[1])));
 const slos = fs.readFileSync(path.join(root, 'docs/SLOS.md'), 'utf8');
 
 describe('alert rules as code', () => {

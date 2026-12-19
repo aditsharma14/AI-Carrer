@@ -57,11 +57,16 @@ function formatLine(level, requestId, message, meta) {
 }
 
 /**
+ * @typedef {(message: any, meta?: any) => void} LogFn
+ * @typedef {{ error: LogFn, warn: LogFn, info: LogFn, debug: LogFn, child: (requestId?: string) => Logger }} Logger
+ */
+
+/**
  * @param {string} [requestId]
- * @returns {import('./loggerTypes').Logger}
+ * @returns {Logger}
  */
 function makeLogger(requestId) {
-  const logger = /** @type {import('./loggerTypes').Logger} */ (/** @type {unknown} */ ({}));
+  const logger = /** @type {Logger} */ (/** @type {unknown} */ ({}));
 
   for (const level of LEVELS) {
     logger[/** @type {'error' | 'warn' | 'info' | 'debug'} */ (level)] = (/** @type {any} */ message, /** @type {any} */ meta) => {
