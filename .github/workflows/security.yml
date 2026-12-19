@@ -32,10 +32,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: '3.12' }
+        with: { python-version: '3.13' }
       - run: pip install pip-audit
-      - run: |
-          for f in $(git ls-files 'ai_service/*requirements*.txt'); do echo "== $f"; pip-audit -r "$f"; done
+      - name: pip-audit every requirements file (from ai_service, because requirements-lab.txt installs the project by relative path)
+        working-directory: ai_service
+        run: |
+          for f in requirements*.txt; do echo "== $f"; pip-audit -r "$f"; done
   npm-audit:
     runs-on: ubuntu-latest
     steps:
