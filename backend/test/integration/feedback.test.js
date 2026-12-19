@@ -66,7 +66,7 @@ describe('POST /feedback and GET /feedback', () => {
     const exported = await as('s', 'POST', '/users/me/export', { body: { password: PASSWORD } });
     expect(exported.status).toBe(200);
     expect(JSON.stringify(exported.body.feedback)).toContain('SEEKER-NOTE');
-    const del = await as('s', 'DELETE', '/users/me', { body: { password: PASSWORD } });
+    const del = await as('s', 'DELETE', '/users/me', { body: { password: PASSWORD, confirm: 'DELETE' } });
     expect(del.status).toBe(200);
     expect(await harness.mongoose.connection.collection('feedbacks').countDocuments({ message: /SEEKER-NOTE/ })).toBe(0);
     expect(await harness.mongoose.connection.collection('feedbacks').countDocuments({ message: /ORG-A-NOTE/ })).toBe(1);
