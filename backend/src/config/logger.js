@@ -12,7 +12,7 @@ const LEVELS = ['error', 'warn', 'info', 'debug'];
  * @param {string} level
  */
 function enabled(level) {
-  const configured = LEVELS.indexOf(process.env.LOG_LEVEL);
+  const configured = LEVELS.indexOf(process.env.LOG_LEVEL || '');
   return LEVELS.indexOf(level) <= (configured === -1 ? LEVELS.length - 1 : configured);
 }
 
@@ -21,15 +21,18 @@ function enabled(level) {
 // Error objects and other class instances pass through unchanged so existing behaviour is kept.
 const SENSITIVE_KEY = /^(email|e-mail|phone|mobile|name|fullname|firstname|lastname|password|passwd|secret|token|accesstoken|refreshtoken|authorization|cookie|set-cookie|apikey|api_key|resumetext|rawtext)$/i;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
-const isPlain = (/** @type {null} */ value) => value !== null && typeof value === 'object' && (Object.getPrototypeOf(value) === Object.prototype || Array.isArray(value));
+const isPlain = (/** @type {unknown} */ value) => value !== null && typeof value === 'object' && (Object.getPrototypeOf(value) === Object.prototype || Array.isArray(value));
 
 /**
- * @param {{ [s: string]: any; } | ArrayLike<any>} value
+ * @param {any} value
+ * @param {number} [depth]
+ * @returns {any}
  */
 function redact(value, depth = 0) {
   if (typeof value === 'string') return value.replace(EMAIL, '[email]');
   if (!isPlain(value) || depth > 4) return value;
-  if (Array.isArray(value)) return value.map((/** @type {{ [s: string]: any; } | ArrayLike<any>} */ item) => redact(item, depth + 1));
+  if (Array.isArray(value)) return value.map((/** @type {any} */ item) => redact(item, depth + 1));
+  /** @type {Record<string, any>} */
   const out = {};
   for (const [key, item] of Object.entries(value)) out[key] = SENSITIVE_KEY.test(key) ? '[redacted]' : redact(item, depth + 1);
   return out;
@@ -54,13 +57,14 @@ function formatLine(level, requestId, message, meta) {
 }
 
 /**
- * @param {undefined} [requestId]
+ * @param {string} [requestId]
+ * @returns {import('./loggerTypes').Logger}
  */
 function makeLogger(requestId) {
-  const logger = {};
+  const logger = /** @type {import('./loggerTypes').Logger} */ (/** @type {unknown} */ ({}));
 
   for (const level of LEVELS) {
-    logger[level] = (/** @type {any} */ message, /** @type {any} */ meta) => {
+    logger[/** @type {'error' | 'warn' | 'info' | 'debug'} */ (level)] = (/** @type {any} */ message, /** @type {any} */ meta) => {
       if (!enabled(level)) return;
       const line = formatLine(level, requestId, message, meta);
       // errors go to stderr so they're easy to separate from normal traffic
@@ -71,11 +75,9 @@ function makeLogger(requestId) {
   }
 
   // requestId.middleware.js calls this to get a logger scoped to one request.
-  logger.child = (/** @type {any} */ childRequestId) => makeLogger(childRequestId);
+  logger.child = (/** @type {string | undefined} */ childRequestId) => makeLogger(childRequestId);
   return logger;
 }
 
 // Default export: an unscoped logger for use during boot, before any request exists.
-module.exports = makeLogger();
-module.exports.makeLogger = makeLogger;
-module.exports.redact = redact;
+module.exports = Object.assign(makeLogger(), { makeLogger, redact });
