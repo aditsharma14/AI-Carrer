@@ -41,7 +41,9 @@ describe('API request and response shape gate (G3)', () => {
     for (const [route, shape] of Object.entries(snapshot.routes)) {
       expect(actual[route], `${route} is missing or undocumented`).toEqual(shape);
     }
-  });
+    // Requiring the whole router loads every module, which takes ~1.3 s alone and over 5 s while the suite runs in parallel: the default
+    // 5 s limit timed out once under load (not a behaviour failure), so this test gets an explicit one.
+  }, 30000);
 
   it('the standard API error response shape remains stable', () => {
     const responseShape = ['code', 'details', 'message', 'requestId'].sort();

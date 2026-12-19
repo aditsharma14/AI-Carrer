@@ -20,7 +20,7 @@
 - [ ] OWNER-TASKS for Phase 2
 
 ## Phase 3: AI quality
-- [ ] injection detection improved, second fresh held-out set, OBS-A8/A9/A10
+- [x] injection detection improved (second pass: families, 5 languages, obfuscation variants; Python port generated from JS patterns; set 2 frozen first: 1/30 -> 29/30, set 1 3/20 -> 9/20, benign 0 FP; same-author caveat in TECHNICAL_DEBT OBS-A10; blind third set owed to audit)
 - [ ] evals stub / ollama / groq, CI stub gate, weekly real-model workflow
 - [ ] latency + cost measured, caching measured
 

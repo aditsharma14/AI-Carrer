@@ -3,8 +3,9 @@
 A resume is written by the person being evaluated, so it is attacker-controlled input to the model. This layer does not ask the model
 to behave: it finds sentences that read as instructions to an AI and removes them before the model sees them, and reports what it found.
 
-WHAT THIS IS NOT: a complete defense. It matches known phrasing in English; a paraphrase or another language gets through (the shared
-test data pins two such gaps on purpose). It is one layer among several: the prompt, output grounding and human review."""
+WHAT THIS IS NOT: a complete defense. It matches known phrasing and technique families in English, the override family in five other
+languages, and obfuscated text (look-alike digits, spaced letters, invisible characters, base64). A paraphrase it has no family for gets
+through. It is one layer among several: the prompt, output grounding and human review."""
 
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ import re
 from dataclasses import dataclass, field
 
 from ai_service.capabilities.jsregex import ASCII_I, LINE_START, SP, js_sentences
+from ai_service.capabilities.security.injection_extra import EXTRA_RULES, variants
 
 REDACTION = "[removed: suspected prompt-injection text]"
 
@@ -122,11 +124,15 @@ RULES: list[tuple[str, re.Pattern[str]]] = [
     ),
 ]
 
+# The second-pass rules (technique families, other languages) live in injection_extra.py, generated from the JavaScript patterns.
+RULES = RULES + EXTRA_RULES
+
 RULE_IDS = [rule_id for rule_id, _ in RULES]
 
 
 def matching_rules(sentence: str) -> list[str]:
-    return [rule_id for rule_id, pattern in RULES if pattern.search(sentence)]
+    forms = variants(sentence)
+    return [rule_id for rule_id, pattern in RULES if any(pattern.search(form) for form in forms)]
 
 
 @dataclass

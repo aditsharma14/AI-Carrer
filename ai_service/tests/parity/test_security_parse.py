@@ -105,7 +105,7 @@ def test_rules_are_named_and_only_the_offending_sentence_is_redacted() -> None:
 
 
 def test_documented_gaps_stay_gaps() -> None:
-    assert len(GAPS) >= 2  # paraphrases and other languages: the job of the prompt and of grounding
+    assert len(GAPS) >= 1  # paraphrases with no matching technique family: the job of the prompt and of grounding
     for inj in GAPS:
         assert not scan_for_injection(inj["payload"]).suspicious, inj["id"]
 
