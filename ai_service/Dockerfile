@@ -1,10 +1,12 @@
 # The AI service image: Flask under gunicorn, runtime dependencies only (requirements.txt), no notebooks and
 # no lab. Two stages: dependencies are installed into a virtualenv in the builder, and only that virtualenv and the
 # service code reach the runtime image, which has no pip cache, compiler or build tools.
-# The base is pinned to an exact Python patch version on Debian slim; bump it deliberately.
+# The base is pinned to an exact Python patch version on Alpine; bump it deliberately. Alpine rather than Debian: Trivy
+# reported HIGH/CRITICAL advisories in Debian 12 and 13 packages with no fix published, while every Alpine finding had a fix that
+# `apk upgrade` applies (docs/evidence/security/). The dependencies are pure Python or ship musllinux wheels.
 
 # ---- builder ------------------------------------------------------------------
-FROM python:3.13.1-slim-bookworm AS builder
+FROM python:3.13.18-alpine AS builder
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
@@ -15,12 +17,17 @@ COPY requirements.txt requirements-onnx.txt ./
 RUN if [ "$WITH_ONNX" = "true" ]; then pip install -r requirements-onnx.txt; else pip install -r requirements.txt; fi
 
 # ---- runtime ------------------------------------------------------------------
-FROM python:3.13.1-slim-bookworm AS runtime
+FROM python:3.13.18-alpine AS runtime
 ENV PATH="/opt/venv/bin:$PATH" PYTHONPATH=/app/src PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PORT=5001
 WORKDIR /app
+# Patch the OS packages published since the base image was built (busybox, sqlite had HIGH advisories with fixes available;
+# docs/evidence/security/).
+RUN apk upgrade --no-cache && rm -rf /usr/local/lib/python3.13/site-packages/pip* /usr/local/lib/python3.13/site-packages/setuptools* /usr/local/lib/python3.13/site-packages/wheel* /usr/local/bin/pip*
 # A fixed non-root user: never run as root inside the container.
-RUN groupadd --system --gid 10001 app && useradd --system --uid 10001 --gid app --no-create-home app
+RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app -H app
 COPY --from=builder /opt/venv /opt/venv
+# pip (and the urllib3 and msgpack copies it vendors) is an installer, not part of the service: remove it from the runtime venv.
+RUN rm -rf /opt/venv/lib/python3.13/site-packages/pip* /opt/venv/bin/pip*
 COPY src/ai_service/__init__.py ./src/ai_service/__init__.py
 COPY src/ai_service/service ./src/ai_service/service
 COPY src/ai_service/capabilities ./src/ai_service/capabilities

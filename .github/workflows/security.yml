@@ -1,9 +1,19 @@
-# R-18: deeper scans that run on a schedule and on demand. They do not gate pushes (their first results are not yet known);
-# the gates that do run on every push are `ops/security/secret-scan.js` (in the unit suite), `ops/security/audit-ratchet.js` and CodeQL.
+# Deeper scans: gitleaks over the whole history, pip-audit over every requirements file, npm audit (high and critical fail) over every
+# package, and Trivy over every image this repository builds (HIGH and CRITICAL fail, no ignore file). They run weekly, on demand, and on
+# a push to main that touches a dependency file or a Dockerfile. The always-on gates remain `ops/security/secret-scan.js`,
+# `ops/security/audit-ratchet.js` and CodeQL. Local runs and what they fixed: docs/evidence/security/.
 name: Security scans
 on:
   schedule: [{ cron: '17 3 * * 1' }]
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '**/Dockerfile*'
+      - '**/package-lock.json'
+      - 'ai_service/requirements*.txt'
+      - '.github/workflows/security.yml'
+      - '.gitleaksignore'
 permissions:
   contents: read
 jobs:
@@ -26,3 +36,44 @@ jobs:
       - run: pip install pip-audit
       - run: |
           for f in $(git ls-files 'ai_service/*requirements*.txt'); do echo "== $f"; pip-audit -r "$f"; done
+  npm-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: npm audit, whole tree, high and critical fail (moderate is reported by ops/security/audit-ratchet.js)
+        run: |
+          status=0
+          for d in . backend frontend e2e; do
+            echo "== $d"
+            (cd "$d" && npm audit --audit-level=high) || status=1
+          done
+          exit $status
+  trivy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the images
+        run: |
+          docker build -t scan-api backend
+          docker build -t scan-web frontend
+          docker build -t scan-ai ai_service
+          docker build -t scan-single -f Dockerfile.single .
+      - name: Trivy, HIGH and CRITICAL, every image built here (fails the job; no ignore file)
+        run: |
+          status=0
+          for img in scan-api scan-web scan-ai scan-single; do
+            echo "== $img"
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivycache:/root/.cache aquasec/trivy:latest \
+              image --quiet --severity HIGH,CRITICAL --scanners vuln --exit-code 1 "$img" || status=1
+          done
+          exit $status
+      - name: Trivy, third-party images from docker-compose.yml (reported, not gating: the findings are upstream's to fix)
+        run: |
+          for img in mongo:7 redis:7-alpine; do
+            echo "== $img"
+            docker pull -q "$img" >/dev/null
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivycache:/root/.cache aquasec/trivy:latest \
+              image --quiet --severity HIGH,CRITICAL --scanners vuln "$img" || true
+          done

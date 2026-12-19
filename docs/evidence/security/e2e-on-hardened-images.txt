@@ -1,0 +1,8 @@
+
+Running 2 tests using 1 worker
+
+  ok 1 [chromium] › tests\recruiter.spec.js:8:1 › a recruiter creates a job and ranks the candidates who applied (12.0s)
+  ok 2 [chromium] › tests\seeker.spec.js:7:1 › a job seeker signs up, uploads a resume, sees matches and approves a coach goal (5.9s)
+
+  2 passed (19.6s)
+exit=0

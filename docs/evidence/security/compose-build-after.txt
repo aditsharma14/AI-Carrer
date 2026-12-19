@@ -1,0 +1,266 @@
+ Image ai-carrer-api Building 
+ Image ai-carrer-worker Building 
+ Image ai-carrer-ai-service Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.45kB done
+#1 DONE 0.0s
+
+#2 [worker internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.04kB 0.0s done
+#2 DONE 0.0s
+
+#3 [ai-service internal] load build definition from Dockerfile
+#3 transferring dockerfile: 3.85kB 0.0s done
+#3 DONE 0.1s
+
+#4 [api internal] load metadata for gcr.io/distroless/nodejs22-debian13:nonroot
+#4 DONE 0.8s
+
+#5 [api internal] load metadata for docker.io/library/node:22-trixie-slim
+#5 DONE 1.2s
+
+#6 [ai-service internal] load metadata for docker.io/library/python:3.13.18-alpine
+#6 DONE 1.2s
+
+#7 [api internal] load .dockerignore
+#7 transferring context: 142B done
+#7 DONE 0.0s
+
+#8 [ai-service internal] load .dockerignore
+#8 transferring context: 205B done
+#8 DONE 0.0s
+
+#9 [ai-service internal] load build context
+#9 transferring context: 4.50kB 0.0s done
+#9 DONE 0.0s
+
+#10 [worker internal] load build context
+#10 transferring context: 17.52kB 0.0s done
+#10 DONE 0.1s
+
+#11 [api runtime 1/5] FROM gcr.io/distroless/nodejs22-debian13:nonroot@sha256:985b7a195968208e02e7af9713e0941b395b71a0cc861f218991076a73a28533
+#11 resolve gcr.io/distroless/nodejs22-debian13:nonroot@sha256:985b7a195968208e02e7af9713e0941b395b71a0cc861f218991076a73a28533 0.1s done
+#11 ...
+
+#12 [worker deps 1/4] FROM docker.io/library/node:22-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298
+#12 resolve docker.io/library/node:22-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298 0.1s done
+#12 DONE 0.1s
+
+#13 [worker deps 2/4] WORKDIR /app
+#13 CACHED
+
+#14 [worker deps 3/4] COPY package.json package-lock.json ./
+#14 CACHED
+
+#11 [worker runtime 1/5] FROM gcr.io/distroless/nodejs22-debian13:nonroot@sha256:985b7a195968208e02e7af9713e0941b395b71a0cc861f218991076a73a28533
+#11 resolve gcr.io/distroless/nodejs22-debian13:nonroot@sha256:985b7a195968208e02e7af9713e0941b395b71a0cc861f218991076a73a28533 0.1s done
+#11 ...
+
+#13 [api deps 2/4] WORKDIR /app
+#13 CACHED
+
+#14 [api deps 3/4] COPY package.json package-lock.json ./
+#14 CACHED
+
+#15 [worker deps 4/4] RUN npm ci --omit=dev && npm cache clean --force
+#15 CACHED
+
+#16 [ai-service builder 1/4] FROM docker.io/library/python:3.13.18-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e
+#16 resolve docker.io/library/python:3.13.18-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e 0.1s done
+#16 DONE 0.3s
+
+#17 [ai-service runtime 2/9] WORKDIR /app
+#17 DONE 0.1s
+
+#18 [ai-service builder 2/4] RUN python -m venv /opt/venv
+#18 ...
+
+#11 [worker runtime 1/5] FROM gcr.io/distroless/nodejs22-debian13:nonroot@sha256:985b7a195968208e02e7af9713e0941b395b71a0cc861f218991076a73a28533
+#11 DONE 1.6s
+
+#19 [api runtime 2/5] WORKDIR /app
+#19 DONE 0.0s
+
+#20 [worker runtime 3/5] COPY --from=deps /app/node_modules ./node_modules
+#20 DONE 1.7s
+
+#21 [api runtime 4/5] COPY package.json ./
+#21 DONE 0.1s
+
+#22 [api runtime 5/5] COPY src ./src
+#22 DONE 0.1s
+
+#23 [worker] exporting to image
+#23 exporting layers
+#23 ...
+
+#24 [ai-service runtime 3/9] RUN apk upgrade --no-cache && rm -rf /usr/local/lib/python3.13/site-packages/pip* /usr/local/lib/python3.13/site-packages/setuptools* /usr/local/lib/python3.13/site-packages/wheel* /usr/local/bin/pip*
+#24 2.382 Preupgrading:
+#24 2.382 (1/2) Upgrading libapk (3.0.12-r0 -> 3.0.13-r0)
+#24 2.466 (2/2) Upgrading apk-tools (3.0.12-r0 -> 3.0.13-r0)
+#24 2.558 Executing busybox-1.38.0-r9.trigger
+#24 2.609 Continuing with the main upgrade transaction:
+#24 4.041 (1/4) Upgrading sqlite-libs (3.54.1-r0 -> 3.54.1-r1)
+#24 4.246 (2/4) Upgrading busybox (1.38.0-r9 -> 1.38.0-r13)
+#24 4.417   Executing busybox-1.38.0-r13.post-upgrade
+#24 4.463 (3/4) Upgrading ssl_client (1.38.0-r9 -> 1.38.0-r13)
+#24 4.522 (4/4) Upgrading busybox-binsh (1.38.0-r9 -> 1.38.0-r13)
+#24 4.559 Executing busybox-1.38.0-r13.trigger
+#24 4.568 OK: 11.4 MiB in 29 packages
+#24 DONE 4.8s
+
+#25 [ai-service runtime 4/9] RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app -H app
+#25 DONE 0.5s
+
+#26 [api] exporting to image
+#26 ...
+
+#18 [ai-service builder 2/4] RUN python -m venv /opt/venv
+#18 DONE 7.1s
+
+#27 [ai-service builder 3/4] COPY requirements.txt requirements-onnx.txt ./
+#27 DONE 0.1s
+
+#28 [ai-service builder 4/4] RUN if [ "false" = "true" ]; then pip install -r requirements-onnx.txt; else pip install -r requirements.txt; fi
+#28 1.091 Collecting flask==3.1.3 (from -r requirements.txt (line 5))
+#28 1.324   Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)
+#28 1.728 Collecting pydantic==2.10.4 (from -r requirements.txt (line 6))
+#28 1.776   Downloading pydantic-2.10.4-py3-none-any.whl.metadata (29 kB)
+#28 1.947 Collecting gunicorn==27.0.1 (from -r requirements.txt (line 7))
+#28 2.017   Downloading gunicorn-27.0.1-py3-none-any.whl.metadata (5.6 kB)
+#28 2.088 Collecting httpx==0.28.1 (from -r requirements.txt (line 8))
+#28 2.177   Downloading httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
+#28 2.252 Collecting jsonschema==4.26.0 (from -r requirements.txt (line 9))
+#28 2.315   Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+#28 2.366 Collecting blinker>=1.9.0 (from flask==3.1.3->-r requirements.txt (line 5))
+#28 2.407   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)
+#28 2.462 Collecting click>=8.1.3 (from flask==3.1.3->-r requirements.txt (line 5))
+#28 2.512   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#28 2.562 Collecting itsdangerous>=2.2.0 (from flask==3.1.3->-r requirements.txt (line 5))
+#28 2.619   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)
+#28 2.674 Collecting jinja2>=3.1.2 (from flask==3.1.3->-r requirements.txt (line 5))
+#28 2.733   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+#28 2.879 Collecting markupsafe>=2.1.1 (from flask==3.1.3->-r requirements.txt (line 5))
+#28 3.586   Downloading markupsafe-3.0.4-cp313-cp313-musllinux_1_2_x86_64.whl.metadata (2.7 kB)
+#28 3.684 Collecting werkzeug>=3.1.0 (from flask==3.1.3->-r requirements.txt (line 5))
+#28 3.757   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)
+#28 3.840 Collecting annotated-types>=0.6.0 (from pydantic==2.10.4->-r requirements.txt (line 6))
+#28 3.908   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#28 ...
+
+#23 [worker] exporting to image
+#23 exporting layers 6.1s done
+#23 exporting manifest sha256:916786afb12759d8de92ba409f264e35916acbead58bf2ff44e910626b11151f 0.0s done
+#23 exporting config sha256:5584004bf5b25af1422ef2cff452652773fe0297d63c872b15815123b1a98818 0.0s done
+#23 exporting attestation manifest sha256:791612f61288ba75dc7babe37a882e498fe9e2745f8ab37cb38bbbbb456570c1 0.0s done
+#23 exporting manifest list sha256:0dcea0b9eda407754bde0f002fd7d4990c28971b5cc7635e09d403670a14b446 0.0s done
+#23 naming to docker.io/library/ai-carrer-worker:latest done
+#23 unpacking to docker.io/library/ai-carrer-worker:latest 2.4s done
+#23 DONE 8.9s
+
+#26 [api] exporting to image
+#26 exporting layers 6.1s done
+#26 exporting manifest sha256:1a34804a34b81b3638e873bbb4addd6f0195109b5220fccb46da929fd7db42da 0.0s done
+#26 exporting config sha256:524a5a7085408ad557061f75aa6d00e82f15f2fd1506e147e1e161fa4d0dae56 0.0s done
+#26 exporting attestation manifest sha256:fc60c8c030529a8ab4cfe820a12e01ceeb295a8f86bdf415e5ce156d8ad38c10 0.0s done
+#26 exporting manifest list sha256:276eca7e7a000fc8f0e0620b53095bb810c88ed2e0373bd6daed4f8439de0feb 0.0s done
+#26 naming to docker.io/library/ai-carrer-api:latest done
+#26 unpacking to docker.io/library/ai-carrer-api:latest 2.4s done
+#26 DONE 8.9s
+
+#28 [ai-service builder 4/4] RUN if [ "false" = "true" ]; then pip install -r requirements-onnx.txt; else pip install -r requirements.txt; fi
+#28 ...
+
+#29 [worker] resolving provenance for metadata file
+#29 DONE 0.0s
+
+#30 [api] resolving provenance for metadata file
+#30 DONE 0.0s
+
+#28 [ai-service builder 4/4] RUN if [ "false" = "true" ]; then pip install -r requirements-onnx.txt; else pip install -r requirements.txt; fi
+#28 5.639 Collecting pydantic-core==2.27.2 (from pydantic==2.10.4->-r requirements.txt (line 6))
+#28 6.470   Downloading pydantic_core-2.27.2-cp313-cp313-musllinux_1_1_x86_64.whl.metadata (6.6 kB)
+#28 6.534 Collecting typing-extensions>=4.12.2 (from pydantic==2.10.4->-r requirements.txt (line 6))
+#28 6.576   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#28 6.640 Collecting anyio (from httpx==0.28.1->-r requirements.txt (line 8))
+#28 6.682   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#28 6.748 Collecting certifi (from httpx==0.28.1->-r requirements.txt (line 8))
+#28 6.797   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#28 6.864 Collecting httpcore==1.* (from httpx==0.28.1->-r requirements.txt (line 8))
+#28 6.905   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#28 6.973 Collecting idna (from httpx==0.28.1->-r requirements.txt (line 8))
+#28 7.018   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#28 7.183 Collecting attrs>=22.2.0 (from jsonschema==4.26.0->-r requirements.txt (line 9))
+#28 7.226   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+#28 7.381 Collecting jsonschema-specifications>=2023.03.6 (from jsonschema==4.26.0->-r requirements.txt (line 9))
+#28 7.467   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+#28 7.537 Collecting referencing>=0.28.4 (from jsonschema==4.26.0->-r requirements.txt (line 9))
+#28 7.577   Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+#28 7.972 Collecting rpds-py>=0.25.0 (from jsonschema==4.26.0->-r requirements.txt (line 9))
+#28 8.314   Downloading rpds_py-2026.9.1-cp313-cp313-musllinux_1_2_x86_64.whl.metadata (4.1 kB)
+#28 8.388 Collecting h11>=0.16 (from httpcore==1.*->httpx==0.28.1->-r requirements.txt (line 8))
+#28 8.446   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#28 8.550 Downloading flask-3.1.3-py3-none-any.whl (103 kB)
+#28 8.652 Downloading pydantic-2.10.4-py3-none-any.whl (431 kB)
+#28 8.830 Downloading gunicorn-27.0.1-py3-none-any.whl (263 kB)
+#28 8.952 Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+#28 9.049 Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+#28 11.91 Downloading pydantic_core-2.27.2-cp313-cp313-musllinux_1_1_x86_64.whl (2.2 MB)
+#28 16.43    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.2/2.2 MB 423.1 kB/s  0:00:04
+#28 16.92 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#28 16.99 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#28 17.04 Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+#28 17.10 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
+#28 17.16 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#28 17.25 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#28 17.30 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+#28 17.35 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+#28 17.42 Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+#28 17.76 Downloading markupsafe-3.0.4-cp313-cp313-musllinux_1_2_x86_64.whl (23 kB)
+#28 17.81 Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+#28 18.12 Downloading rpds_py-2026.9.1-cp313-cp313-musllinux_1_2_x86_64.whl (578 kB)
+#28 18.27    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 578.2/578.2 kB 2.7 MB/s  0:00:00
+#28 18.34 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#28 18.44 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)
+#28 18.66 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#28 18.73 Downloading idna-3.22-py3-none-any.whl (70 kB)
+#28 18.78 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#28 19.01 Installing collected packages: typing-extensions, rpds-py, markupsafe, itsdangerous, idna, h11, gunicorn, click, certifi, blinker, attrs, annotated-types, werkzeug, referencing, pydantic-core, jinja2, httpcore, anyio, pydantic, jsonschema-specifications, httpx, flask, jsonschema
+#28 21.77 
+#28 21.78 Successfully installed annotated-types-0.8.0 anyio-4.16.0 attrs-26.1.0 blinker-1.9.0 certifi-2026.11.20 click-8.5.1 flask-3.1.3 gunicorn-27.0.1 h11-0.16.0 httpcore-1.0.9 httpx-0.28.1 idna-3.22 itsdangerous-2.2.0 jinja2-3.1.6 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 markupsafe-3.0.4 pydantic-2.10.4 pydantic-core-2.27.2 referencing-0.37.0 rpds-py-2026.9.1 typing-extensions-4.16.0 werkzeug-3.1.9
+#28 DONE 22.2s
+
+#31 [ai-service runtime 5/9] COPY --from=builder /opt/venv /opt/venv
+#31 DONE 0.6s
+
+#32 [ai-service runtime 6/9] RUN rm -rf /opt/venv/lib/python3.13/site-packages/pip* /opt/venv/bin/pip*
+#32 DONE 0.5s
+
+#33 [ai-service runtime 7/9] COPY src/ai_service/__init__.py ./src/ai_service/__init__.py
+#33 DONE 0.1s
+
+#34 [ai-service runtime 8/9] COPY src/ai_service/service ./src/ai_service/service
+#34 DONE 0.1s
+
+#35 [ai-service runtime 9/9] COPY src/ai_service/capabilities ./src/ai_service/capabilities
+#35 DONE 0.1s
+
+#36 [ai-service] exporting to image
+#36 exporting layers
+#36 exporting layers 2.0s done
+#36 exporting manifest sha256:9a8d1d190960c54c8efe53089418fb1283a5c22d7c9c20ac1a3400ad3afc3adf 0.0s done
+#36 exporting config sha256:3484382a0e5c8c76a6f3be84bcb99b36cd916e4bb4acddab4ca98e41636ff9e3 0.0s done
+#36 exporting attestation manifest sha256:e53a5813d340250901269f5996dca4badf19d8f8ee6025c383d5d8ef632727e4 0.0s done
+#36 exporting manifest list sha256:d25e822949b969f60ba0d7e77ff19b36aa3187356f49d6853643ca55a9307287 0.0s done
+#36 naming to docker.io/library/ai-carrer-ai-service:latest
+#36 naming to docker.io/library/ai-carrer-ai-service:latest done
+#36 unpacking to docker.io/library/ai-carrer-ai-service:latest
+#36 unpacking to docker.io/library/ai-carrer-ai-service:latest 1.2s done
+#36 DONE 3.4s
+
+#37 [ai-service] resolving provenance for metadata file
+#37 DONE 0.0s
+ Image ai-carrer-ai-service Built 
+ Image ai-carrer-api Built 
+ Image ai-carrer-worker Built 
+exit=0

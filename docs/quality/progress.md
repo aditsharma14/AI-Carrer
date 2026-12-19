@@ -7,9 +7,9 @@
 
 ## Phase 1: security and hygiene
 - [x] gitleaks full history run, output saved (security: gitleaks run over full history; 17 synthetic fixtures fingerprinted, 0 leaks after)
-- [ ] pip-audit: requirements.txt done (no known vulnerabilities); other requirements files still to run
+- [x] pip-audit over all three requirements files, no known vulnerabilities (security: ...)
 - [x] npm audit (backend, frontend, e2e, root) run, output saved; high/critical fixed in root and frontend by upgrade; backend has 10 moderate (mongodb/mongoose, bullmq/semver, qs, minimatch) that need a breaking major, recorded not ignored
-- [ ] Trivy on every image run, HIGH/CRITICAL fixed by upgrade
+- [x] Trivy on every image; api, worker, single, web, ai-service now 0 HIGH / 0 CRITICAL (security: images rebuilt on distroless Node and Alpine Python, OS packages upgraded; mongo and redis third-party findings recorded as SEC-A2)
 - [ ] Security workflow green on main (real run, run id recorded)
 
 ## Phase 2: deploy-ready and live demo
