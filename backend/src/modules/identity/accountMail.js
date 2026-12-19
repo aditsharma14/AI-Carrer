@@ -36,12 +36,21 @@ async function deliver(to, message, enqueue) {
   }
 }
 
+/**
+ * @param {{ to: any, name: any, token: any }} param0
+ */
 const sendVerificationEmail = ({ to, name, token }, { enqueue = defaultEnqueue } = {}) =>
   deliver(to, emailTemplates.verifyEmail({ name, link: linkTo('/verify-email', token), hours: Math.round(env.accountTokens.verifyTtlMs / 3600000) }), enqueue);
 
+/**
+ * @param {{ to: any, name: any, token: any }} param0
+ */
 const sendPasswordResetEmail = ({ to, name, token }, { enqueue = defaultEnqueue } = {}) =>
   deliver(to, emailTemplates.passwordReset({ name, link: linkTo('/reset-password', token), minutes: Math.round(env.accountTokens.resetTtlMs / 60000) }), enqueue);
 
+/**
+ * @param {{ to: any, name: any }} param0
+ */
 const sendPasswordChangedEmail = ({ to, name }, { enqueue = defaultEnqueue } = {}) => deliver(to, emailTemplates.passwordChanged({ name }), enqueue);
 
 module.exports = { sendVerificationEmail, sendPasswordResetEmail, sendPasswordChangedEmail, linkTo };

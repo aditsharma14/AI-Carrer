@@ -35,7 +35,13 @@ const saveLearningPlan = defineTool({
   write: true,
   input: z.object({ items: z.array(ITEM).min(1).max(20) }),
   output: z.object({ saved: z.literal(true), planId: z.string(), count: z.number() }),
+  /**
+   * @param {{ items: any }} param0
+   */
   describe: ({ items }) => `Save a learning plan with ${items.length} resource${items.length === 1 ? '' : 's'}: ${items.map((/** @type {{ title: any; }} */ i) => i.title).join('; ')}`,
+  /**
+   * @param {{ items: any }} param0
+   */
   handler: async ({ items }, /** @type {{ orgId: any; userId: any; bindings: { skillGapReportId: any; }; }} */ ctx) => {
     const rec = await learningRepository.create(ctx.orgId, ctx.userId, {
       skillGapReportId: ctx.bindings.skillGapReportId,
@@ -49,10 +55,16 @@ const agent = {
   name: 'learning',
   pythonAgent: true, // ai_service runs this agent's step loop and builds its prompt (AI_SERVICE_AGENT); the JavaScript loop stays the fallback
   tools: [getPreviousRecommendations],
+  /**
+   * @param {{ targetRole: any, gaps: any }} param0
+   */
   build: ({ targetRole, gaps }) => ({
     promptVersion: 'learningRecommender.v2',
     buildMessages: (/** @type {any} */ toolResult) => learningRecommenderService.buildMessages({ targetRole, gaps, toolResult }),
     turn: () => ({ kind: 'learning', targetRole, gaps }),
+    /**
+     * @param {{ skill: any }} param0
+     */
     fallback: () => ({ items: gaps.map(({ skill }) => ({ skill, title: 'Recommended courses', provider: 'Coursera', url: 'https://www.coursera.org' })) }),
   }),
 };
@@ -65,21 +77,36 @@ const planAgent = {
   pythonAgent: true, // the same prompt and loop in the service; the write is still Node's: the service returns the pause, Node stores it and runs the approved write
   resumable: true,
   tools: [getPreviousRecommendations, saveLearningPlan],
+  /**
+   * @param {{ skillGapReportId: any }} param0
+   */
   bindingsFrom: ({ skillGapReportId }) => ({ skillGapReportId }),
+  /**
+   * @param {{ targetRole: any, gaps: any }} param0
+   */
   build: ({ targetRole, gaps }) => ({
     promptVersion: 'learningRecommender.v2',
     buildMessages: (/** @type {any} */ toolResult) => learningRecommenderService.buildMessages({ targetRole, gaps, toolResult }),
     turn: () => ({ kind: 'learning', targetRole, gaps }),
+    /**
+     * @param {{ skill: any }} param0
+     */
     fallback: () => ({ items: gaps.map(({ skill }) => ({ skill, title: 'Recommended courses', provider: 'Coursera', url: 'https://www.coursera.org' })) }),
   }),
 };
 
+/**
+ * @param {{ orgId: any, userId: any, targetRole: any, gaps: any }} param0
+ */
 async function recommend({ orgId, userId, targetRole, gaps }) {
   const run = await runAgent({ agent, input: { targetRole, gaps }, ctx: { orgId, userId } });
   return run.reply;
 }
 
 // Starts a plan run. Returns as soon as the run ends or pauses for approval.
+/**
+ * @param {{ orgId: any, userId: any, targetRole: any, gaps: any, skillGapReportId: any }} param0
+ */
 function proposePlan({ orgId, userId, targetRole, gaps, skillGapReportId }, options = {}) {
   return runAgent({
     agent: planAgent,

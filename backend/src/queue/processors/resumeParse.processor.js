@@ -23,6 +23,9 @@ const { QUEUE_NAMES } = require('../queues');
 // Safe to run again after a partial success. The version is keyed by the AiJob id
 // (a unique index on resumeId + sourceAiJobId), so a retry finds the version the
 // failed attempt already saved instead of parsing again and saving a second one.
+/**
+ * @param {{ aiJobId: any, orgId: any, fileId: any, fileBuffer: any, mimetype: any }} param0
+ */
 async function loadFile({ aiJobId, orgId, fileId, fileBuffer, mimetype }) {
   if (fileId) {
     const file = await uploadedFileRepository.findByIdScoped(orgId, fileId);
@@ -53,6 +56,9 @@ async function deleteFile(orgId, fileId) {
 
 module.exports = runAiJob(
   QUEUE_NAMES.RESUME_PARSE,
+  /**
+   * @param {{ aiJobId: any, orgId: any, resumeId: any, fileId: any, fileBuffer: any, mimetype: any }} param0
+   */
   async ({ aiJobId, orgId, resumeId, fileId, fileBuffer, mimetype }) => {
     let version = await resumeRepository.findVersionBySourceAiJob(orgId, resumeId, aiJobId);
 
@@ -75,6 +81,9 @@ module.exports = runAiJob(
   {
     // A failed notification must never undo or re-run a parse that already succeeded
     // (runAiJob swallows and logs errors from here). The dedupe key makes a repeat harmless.
+    /**
+     * @param {{ aiJobId: any, orgId: any, userId: any, resumeId: any }} param0
+     */
     onDone: async ({ aiJobId, orgId, userId, resumeId }, /** @type {{ versionId: any; }} */ result) => {
       // The new version gets its embeddings in the background (RAG-01); never able to fail the parse.
       if (result?.versionId) await embeddingJobs.requestResumeVersionEmbedding(orgId, result.versionId, userId);
@@ -86,6 +95,9 @@ module.exports = runAiJob(
       });
     },
     // Out of attempts: the resume shows as failed instead of "processing" forever.
+    /**
+     * @param {{ orgId: any, resumeId: any, fileId: any }} param0
+     */
     onFinalFailure: async ({ orgId, resumeId, fileId }) => {
       await resumeRepository.markFailed(orgId, resumeId);
       await deleteFile(orgId, fileId);

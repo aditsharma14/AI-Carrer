@@ -173,9 +173,13 @@ function interviewQuestions(messages) {
 
 /**
  * @param {any} messages
+ * @param {{ agent: any }} param1
  */
 function interviewFeedback(messages, { agent } = {}) {
   const questionsAndAnswers = JSON.parse(taggedContent(messages, 'transcript'));
+  /**
+   * @param {{ question: any, answer: any }} param0
+   */
   const scorePerQuestion = questionsAndAnswers.map(({ question, answer }) => {
     const wordCount = (answer || '').trim().split(/\s+/).filter(Boolean).length;
     return { question, score: Math.min(100, 40 + wordCount * 4) };
@@ -261,6 +265,7 @@ function candidateSummaryReply(messages) {
 
 /**
  * @param {any} messages
+ * @param {{ agent: any, tools?: any }} param1
  */
 function learningRecommendations(messages, { agent, tools = [] } = {}) {
   const rawGaps = taggedContent(messages, 'skill_gaps');
@@ -281,19 +286,55 @@ function learningRecommendations(messages, { agent, tools = [] } = {}) {
 }
 
 const fixtures = {
+  /**
+   * @param {{ messages: any }} param0
+   */
   'atsScorer.v1': ({ messages }) => atsExplanation(messages),
+  /**
+   * @param {{ messages: any }} param0
+   */
   'candidateRanker.v2': ({ messages }) => candidateRankExplanation(messages),
+  /**
+   * @param {{ messages: any }} param0
+   */
   'candidateSummary.v2': ({ messages }) => candidateSummaryReply(messages),
+  /**
+   * @param {{ messages: any }} param0
+   */
   'careerCoach.v2': ({ messages }) => careerCoachReply(messages),
+  /**
+   * @param {{ messages: any }} param0
+   */
   'interviewGenerator.v1': ({ messages }) => interviewQuestions(messages),
+  /**
+   * @param {{ messages: any }} param0
+   */
   'jobMatcher.v2': ({ messages }) => jobMatchExplanation(messages),
+  /**
+   * @param {{ messages: any, options: any }} param0
+   */
   'learningRecommender.v2': ({ messages, ...options }) => learningRecommendations(messages, options),
+  /**
+   * @param {{ messages: any, options: any }} param0
+   */
   'mockInterviewAgent.v2': ({ messages, ...options }) => interviewFeedback(messages, options),
+  /**
+   * @param {{ messages: any }} param0
+   */
   'resumeParser.v2': ({ messages }) => resumeStructure(messages),
+  /**
+   * @param {{ messages: any }} param0
+   */
   'resumeReviewer.v1': ({ messages }) => resumeReview(messages),
+  /**
+   * @param {{ messages: any }} param0
+   */
   'skillGapAnalyzer.v2': ({ messages }) => skillGapExplanation(messages),
 };
 
+/**
+ * @param {{ promptVersion: any, messages?: any, mock?: any, options: any }} param0
+ */
 async function complete({ promptVersion, messages = [], mock, ...options }) {
   const start = Date.now();
   const fixture = fixtures[promptVersion];

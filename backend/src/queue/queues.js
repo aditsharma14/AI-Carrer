@@ -124,6 +124,9 @@ async function addBounded(queueName, jobName, data, opts) {
 //      worker knows which AiJob record to update when it finishes
 // Without this helper, five module services would each hand-roll this same
 // two-step dance slightly differently.
+/**
+ * @param {{ orgId: any, type: any, queueName: any, jobName: any, createdBy: any, payload: any }} param0
+ */
 async function enqueueAiJob({ orgId, type, queueName, jobName, createdBy, payload }) {
   const reserved = await claimQueueOrg({
     orgId: String(orgId),

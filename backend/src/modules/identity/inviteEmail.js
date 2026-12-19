@@ -16,6 +16,9 @@ function defaultEnqueue(data) {
 // Never throws: the membership has already been created, and a mail problem
 // must not turn a successful invite into an error (or leave the inviter
 // retrying an invite that already exists).
+/**
+ * @param {{ to: any, inviterName: any, orgName: any, role: any }} param0
+ */
 async function sendInviteEmail({ to, inviterName, orgName, role }, { enqueue = defaultEnqueue } = {}) {
   try {
     const message = orgInvite({ inviterName, orgName, role, loginUrl: `${env.clientOrigin}/login` });

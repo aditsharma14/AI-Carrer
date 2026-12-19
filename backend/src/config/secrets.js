@@ -32,6 +32,9 @@ function problemsWith(name, value) {
   return problems;
 }
 
+/**
+ * @param {{ accessSecret: any, refreshSecret: any }} param0
+ */
 function productionSecretProblems({ accessSecret, refreshSecret }) {
   const problems = [...problemsWith('JWT_ACCESS_SECRET', accessSecret), ...problemsWith('JWT_REFRESH_SECRET', refreshSecret)];
   if (accessSecret && accessSecret === refreshSecret) {

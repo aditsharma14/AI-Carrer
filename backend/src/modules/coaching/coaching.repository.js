@@ -43,6 +43,7 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {any} userId
+   * @param {{ title: any, why: any }} param2
    */
   createGoal(orgId, userId, { title, why }) {
     return CoachingGoal.create({ orgId, userId, title, why: why ?? null });

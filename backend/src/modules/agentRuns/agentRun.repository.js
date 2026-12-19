@@ -34,6 +34,7 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {any} id
+   * @param {{ pending: any, usage: any }} param2
    */
   setAwaiting(orgId, id, { pending, usage }) {
     return AgentRun.updateOne({ _id: id, orgId }, { $set: { status: 'awaiting_approval', reason: 'approval_needed', pending, usage } });

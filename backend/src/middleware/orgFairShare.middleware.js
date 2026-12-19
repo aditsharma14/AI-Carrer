@@ -12,6 +12,9 @@ const ApiError = require('../lib/ApiError');
 const num = (/** @type {string | undefined} */ v, /** @type {number} */ d) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : d);
 const inFlight = new Map();
 
+/**
+ * @param {{ perMinute?: any, maxInFlight?: any, store: any }} param0
+ */
 function orgFairShare({ perMinute = num(process.env.ORG_AI_PER_MIN, 60), maxInFlight = num(process.env.ORG_AI_MAX_INFLIGHT, 8), store } = {}) {
   const windowQuota = rateLimit({
     windowMs: 60_000,

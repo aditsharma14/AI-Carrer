@@ -26,6 +26,9 @@ const agent = {
   pythonAgent: true, // ai_service runs this agent's step loop and builds its prompt (AI_SERVICE_AGENT); the JavaScript loop stays the fallback
   serviceBindings: true, // getFullResume needs the candidate's organisation and resume: they travel in the signed run token, never in the request body
   tools: [getFullResume],
+  /**
+   * @param {{ candidateProfile: any, matchResult: any }} param0
+   */
   build: ({ candidateProfile, matchResult }) => ({
     promptVersion: 'candidateSummary.v2',
     buildMessages: (/** @type {any} */ toolResult) => candidateSummaryService.buildMessages({ candidateProfile, matchResult, toolResult }),
@@ -36,6 +39,9 @@ const agent = {
 
 // orgId and userId are the RECRUITER's (the caller). candidateOrgId and resumeId are where the
 // candidate's resume is, taken by the service from the application.
+/**
+ * @param {{ orgId: any, userId: any, candidateProfile: any, matchResult: any, candidateOrgId: any, resumeId: any }} param0
+ */
 async function summarizeCandidate({ orgId, userId, candidateProfile, matchResult, candidateOrgId, resumeId }) {
   const run = await runAgent({
     agent,

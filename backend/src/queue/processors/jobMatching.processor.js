@@ -21,6 +21,9 @@ const logger = require('../../config/logger');
 // recruiter" or "kick off ranking" must never retry the whole run (and its LLM calls).
 module.exports = runAiJob(
   QUEUE_NAMES.JOB_MATCHING,
+  /**
+   * @param {{ orgId: any, jobId: any }} param0
+   */
   async ({ orgId, jobId }) => {
     const targetJob = await jobRepository.findByIdScoped(orgId, jobId);
     if (!targetJob) throw new Error('Job not found');
@@ -62,6 +65,9 @@ module.exports = runAiJob(
     return { jobId, matchedCount: results.length };
   },
   {
+    /**
+     * @param {{ aiJobId: any, orgId: any, jobId: any, createdBy: any }} param0
+     */
     onDone: async ({ aiJobId, orgId, jobId, createdBy }, /** @type {{ matchedCount: any; }} */ result) => {
       // Each follow-up is isolated, so a failure in one does not stop the other.
       try {

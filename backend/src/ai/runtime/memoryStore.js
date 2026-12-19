@@ -37,6 +37,7 @@ function createMemoryStore() {
     /**
      * @param {any} orgId
      * @param {any} id
+     * @param {{ pending: any, usage: any }} param2
      */
     async setAwaiting(orgId, id, { pending, usage }) {
       Object.assign(runs.get(id), { status: 'awaiting_approval', reason: 'approval_needed', pending, usage });

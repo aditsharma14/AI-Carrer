@@ -72,6 +72,9 @@ function smtpCall(transport) {
 }
 
 // `transport` is injectable so tests can capture the message instead of sending.
+/**
+ * @param {{ to: any, subject: any, text: any, html: any }} param0
+ */
 async function sendEmail({ to, subject, text, html }, { transport = getTransport() } = {}) {
   if (!transport) {
     logger.info('email (log mode, not sent)', { to: maskEmail(to), subject });

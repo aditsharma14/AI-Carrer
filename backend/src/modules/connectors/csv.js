@@ -34,6 +34,9 @@ function parseCsv(text, { maxRows = 100_000 } = {}) {
   if (field !== '' || record.length) endRecord();
   if (!records.length) return { header: [], rows: [] };
   const header = records[0].cells.map((/** @type {string} */ h) => h.trim());
+  /**
+   * @param {{ line: any, cells: any }} param0
+   */
   const rows = records.slice(1).map(({ line: ln, cells }) => ({ line: ln, values: Object.fromEntries(header.map((/** @type {any} */ h, /** @type {string | number} */ i) => [h, cells[i] ?? ''])), extraCells: Math.max(0, cells.length - header.length) }));
   return { header, rows };
 }

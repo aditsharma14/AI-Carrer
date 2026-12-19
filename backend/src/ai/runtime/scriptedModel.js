@@ -22,6 +22,9 @@ function scriptedModel(steps) {
    */
   const calls = [];
   let index = 0;
+  /**
+   * @param {{ promptVersion: any, messages: any, tools?: any, usage: any }} param0
+   */
   async function complete({ promptVersion, messages, tools = [], usage }) {
     calls.push({ promptVersion, messages, tools });
     if (index >= steps.length) throw new Error(`scriptedModel: the script has ${steps.length} step(s) and a ${index + 1}th model call was made`);

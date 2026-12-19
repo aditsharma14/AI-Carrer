@@ -45,6 +45,9 @@ async function requestPasswordReset(email, { mail = accountMail } = {}) {
   });
 }
 
+/**
+ * @param {{ token: any, password: any }} param0
+ */
 async function resetPassword({ token, password }, { mail = accountMail } = {}) {
   const spent = await accountTokenService.consume(token, 'reset_password');
   if (!spent) throw invalidLink();
@@ -94,6 +97,9 @@ async function sendVerificationFor(user, { mail = accountMail } = {}) {
   }
 }
 
+/**
+ * @param {{ token: any }} param0
+ */
 async function verifyEmail({ token }) {
   const spent = await accountTokenService.consume(token, 'verify_email');
   if (!spent || !spent.email) throw invalidLink();

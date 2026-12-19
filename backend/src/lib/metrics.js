@@ -144,6 +144,9 @@ new client.Gauge({
   },
 });
 
+/**
+ * @param {{ provider: any, outcome: any, latencyMs: any, tokensIn?: any, tokensOut?: any }} param0
+ */
 function observeAiCall({ provider, outcome, latencyMs, tokensIn = 0, tokensOut = 0 }) {
   aiCalls.inc({ provider, outcome });
   if (latencyMs !== undefined) aiDuration.observe({ provider }, latencyMs / 1000);
@@ -207,13 +210,25 @@ const deprecatedCalls = new client.Counter({
   labelNames: ['route'],
   ...reg,
 });
+/**
+ * @param {{ route: any }} param0
+ */
 const observeDeprecatedCall = ({ route }) => deprecatedCalls.inc({ route });
+/**
+ * @param {{ feature: any, hit: any }} param0
+ */
 const observeSemanticCache = ({ feature, hit }) => semanticCache.inc({ feature, result: hit ? 'hit' : 'miss' });
 
+/**
+ * @param {{ provider: any, inputType?: any, outcome: any, texts?: any }} param0
+ */
 function observeEmbedding({ provider, inputType = 'unspecified', outcome, texts = 1 }) {
   embeddingCalls.inc({ provider, input_type: inputType, outcome });
   if (outcome === 'success') embeddingTexts.inc({ provider, input_type: inputType }, texts);
 }
+/**
+ * @param {{ store: any, seconds: any, truncated: any }} param0
+ */
 function observeVectorSearch({ store, seconds, truncated }) {
   vectorSearchDuration.observe({ store }, seconds);
   if (truncated) vectorSearchTruncated.inc({ store });
@@ -251,10 +266,16 @@ new client.Gauge({
     if (state) this.set(BREAKER_STATE[state] ?? 0);
   },
 });
+/**
+ * @param {{ capability: any, outcome: any, latencyMs: any }} param0
+ */
 function observeAiService({ capability, outcome, latencyMs }) {
   aiServiceCalls.inc({ capability, outcome });
   if (latencyMs !== undefined) aiServiceDuration.observe({ capability }, latencyMs / 1000);
 }
+/**
+ * @param {{ capability: any, reason: any, mode: any }} param0
+ */
 const observeAiServiceDegraded = ({ capability, reason, mode }) => aiServiceDegraded.inc({ capability, reason, mode });
 
 // ---------------------------------------------------------------- agents
@@ -293,12 +314,18 @@ const agentApprovalWaits = new client.Counter({
   ...reg,
 });
 
+/**
+ * @param {{ agent: any, status: any, reason: any, steps: any }} param0
+ */
 function observeAgentRun({ agent, status, reason, steps }) {
   agentRuns.inc({ agent, status, reason: reason || 'none' });
   if (status === 'awaiting_approval') agentApprovalWaits.inc({ agent });
   else agentSteps.observe({ agent }, steps);
   if (status === 'budget_exceeded') agentBudgetExhausted.inc({ agent, budget: reason });
 }
+/**
+ * @param {{ agent: any, tool: any, outcome: any }} param0
+ */
 const observeAgentTool = ({ agent, tool, outcome }) => agentToolCalls.inc({ agent, tool, outcome });
 
 // -------------------------------------------------------------- queues

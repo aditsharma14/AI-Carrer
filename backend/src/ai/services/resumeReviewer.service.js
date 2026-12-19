@@ -1,6 +1,9 @@
 const aiClient = require('../client/aiClient');
 const buildResumeReviewerPrompt = require('../prompts/resumeReviewer.v1');
 
+/**
+ * @param {{ structuredData: any }} param0
+ */
 async function reviewResume({ structuredData }) {
   // Structured outputs need an object at the root, hence { suggestions }.
   const { suggestions } = await aiClient.complete({

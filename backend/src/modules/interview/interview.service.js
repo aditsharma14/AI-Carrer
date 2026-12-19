@@ -30,6 +30,7 @@ function shapeSession(session) {
 /**
  * @param {any} orgId
  * @param {any} userId
+ * @param {{ targetRole: any, jobId: any, type: any }} param2
  */
 async function generateQuestions(orgId, userId, { targetRole, jobId, type }) {
   let resolvedTargetRole = targetRole;

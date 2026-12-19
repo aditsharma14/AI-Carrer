@@ -40,6 +40,7 @@ const EVIDENCE_PER_CANDIDATE = 3;
 /**
  * @param {any} orgId
  * @param {any} actorUserId
+ * @param {{ q: any, jobId: any, limit?: any }} param2
  */
 async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
   if (jobId) {
@@ -208,6 +209,9 @@ function canonicalTerms(terms) {
 // The chunks an explanation relies on: this candidate's best vector chunks and best lexical
 // chunks, each with the character spans where a query term occurs. The id resolves to a stored
 // chunk: `<resumeVersionId>:<chunkIndex>` is the (ownerId, chunkIndex) of its Embedding row.
+/**
+ * @param {{ versionId: any, chunks: any, queryTerms: string[], lexical?: any, vector?: any }} param0
+ */
 function buildEvidence({ versionId, chunks, queryTerms, lexical = [], vector = [] }) {
   /**
    * @type {{ chunkId: string; chunkIndex: any; chunkType: any; text: any; spans: { start: number; end: number; }[]; via: any[]; }[]}

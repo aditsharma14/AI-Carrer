@@ -76,6 +76,9 @@ async function exportAccount(userId, password) {
    * @type {any[]}
    */
   const truncated = [];
+  /**
+   * @param {{ select: any, sort?: any }} param2
+   */
   const list = async (/** @type {string} */ name, /** @type {mongoose._QueryFilterLooseId<Record<string, any>>} */ filter, { select, sort = { createdAt: -1 } } = {}) => {
     const rows = await model(name).find(filter, select, X()).sort(sort).limit(EXPORT_LIMIT + 1).lean();
     if (rows.length > EXPORT_LIMIT) {
@@ -231,6 +234,9 @@ async function eraseInTransaction(user, session) {
 // A job a worker is running at this moment cannot be removed; it is counted, and its writes find no
 // AiJob row and are skipped (queue/runAiJob.js). Bounded: at most PER_QUEUE_LIMIT jobs are scanned per queue.
 const PER_QUEUE_LIMIT = 5000;
+/**
+ * @param {{ aiJobIds: any, notificationIds: any, erasedOrgIds: any, userId: any, email: string }} param0
+ */
 async function purgeQueuedWork({ aiJobIds, notificationIds, erasedOrgIds, userId, email }) {
   const { queues } = require('../../queue/queues');
   const ai = new Set(aiJobIds);

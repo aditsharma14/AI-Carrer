@@ -3,6 +3,9 @@ const { dataBlock, DATA_RULE } = require('./dataBlock');
 // v2: output shape is enforced by ai/schemas.js (structured outputs), so the
 // inline JSON example is gone; previous recommendations come back as tagged
 // user data, not a system message.
+/**
+ * @param {{ targetRole: any, gaps: any, toolResult: any }} param0
+ */
 module.exports = function buildLearningRecommenderPrompt({ targetRole, gaps, toolResult }) {
   const parts = [
     dataBlock('skill_gaps', gaps.map((/** @type {{ skill: any; priority: any; }} */ g) => `${g.skill} (${g.priority})`).join(', ')),

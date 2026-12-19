@@ -36,7 +36,13 @@ const saveGoal = defineTool({
   write: true,
   input: z.object({ title: z.string().min(1).max(200), why: z.string().max(500).optional() }),
   output: z.object({ saved: z.literal(true), goalId: z.string() }),
+  /**
+   * @param {{ title: any, why: any }} param0
+   */
   describe: ({ title, why }) => `Save the goal "${title}"${why ? ` (${why})` : ''}`,
+  /**
+   * @param {{ title: any, why: any }} param0
+   */
   handler: async ({ title, why }, /** @type {{ orgId: any; userId: any; }} */ ctx) => {
     const goal = await coachingRepository.createGoal(ctx.orgId, ctx.userId, { title, why });
     return { saved: true, goalId: String(goal._id) };
@@ -48,6 +54,9 @@ const agent = {
   pythonAgent: true, // ai_service has this agent's step loop and prompt (AI_SERVICE_AGENT); the JavaScript loop stays the fallback
   resumable: true, // its input is kept in the AgentRun (secrets masked) so a run that paused for approval can be rebuilt when the user decides
   tools: [getLatestSkillGap, saveGoal],
+  /**
+   * @param {{ message: any, history: any, retrievedContext: any, earlierSummary: any }} param0
+   */
   build: ({ message, history, retrievedContext, earlierSummary }) => ({
     promptVersion: 'careerCoach.v2',
     buildMessages: (/** @type {any} */ toolResult) => careerCoachService.buildMessages({ message, history, retrievedContext, toolResult, earlierSummary }),
@@ -56,6 +65,9 @@ const agent = {
     fallback: () => 'I could not complete this coaching response within my limits.',
   }),
   // After the owner decides a paused run, what the coach says next belongs in the conversation the run came from.
+  /**
+   * @param {{ orgId: any, userId: any, input: any, decision: any, outcome: any }} param0
+   */
   recordDecisionReply: async ({ orgId, userId, input, decision, outcome }) => {
     if (!input?.sessionId) return;
     const session = await coachingRepository.findSessionScoped(orgId, input.sessionId);
@@ -69,6 +81,9 @@ const agent = {
 // (RAG) and runs the budgeted tool loop. ai/services/careerCoach.service.js stays a single-call
 // building block.
 // Returns the whole run result: a reply, or a pause with what the user is asked to approve.
+/**
+ * @param {{ orgId: any, userId: any, message: any, history: any, sessionId: any }} param0
+ */
 async function converseDetailed({ orgId, userId, message, history, sessionId }) {
   // The conversation is cut to a token budget before anything is built from it (AI-01).
   const window = fitHistory(history, { maxTokens: env.agents.contextMaxTokens });

@@ -18,6 +18,9 @@ const CANDIDATE_SUMMARY_CACHE_TTL_SECONDS = 60 * 60 * 24;
 // Invoked by queue/workers/aiWorker.js for a 'candidate-ranking' job, always
 // chained from jobMatching.processor.js (see its header comment) — never
 // triggered directly by a user action.
+/**
+ * @param {{ orgId: any, jobId: any, createdBy: any }} param0
+ */
 module.exports = runAiJob(QUEUE_NAMES.CANDIDATE_RANKING, async ({ orgId, jobId, createdBy }) => {
   const matchResults = await matchingRepository.listByJob(orgId, jobId);
   const ranked = candidateRankerService.rankByScore(matchResults);

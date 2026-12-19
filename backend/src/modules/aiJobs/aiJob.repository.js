@@ -1,6 +1,9 @@
 const AiJob = require('./aiJob.model');
 
 module.exports = {
+  /**
+   * @param {{ orgId: any, type: any, createdBy: any, payload: { v: number; } }} param0
+   */
   create({ orgId, type, createdBy, payload }) {
     return AiJob.create({ orgId, type, createdBy, payload });
   },
@@ -38,6 +41,7 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {any} jobId
+   * @param {{ leaseMs: number }} param2
    */
   claim(orgId, jobId, { leaseMs }) {
     const expired = new Date(Date.now() - leaseMs);

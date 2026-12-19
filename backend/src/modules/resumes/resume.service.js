@@ -122,6 +122,7 @@ async function requestUpload(orgId, userId, file) {
 /**
  * @param {any} orgId
  * @param {any} userId
+ * @param {{ cursor: any }} param2
  */
 async function listResumes(orgId, userId, { cursor }) {
   const page = await resumeRepository.listByOrgUser(orgId, userId, { cursor });

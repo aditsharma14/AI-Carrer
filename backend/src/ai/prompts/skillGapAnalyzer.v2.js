@@ -1,6 +1,9 @@
 const { dataBlock, DATA_RULE } = require('./dataBlock');
 
 // v2: strengths are the user's own resume skills, so they are wrapped as data.
+/**
+ * @param {{ targetRole: any, gaps: any, strengths: any }} param0
+ */
 module.exports = function buildSkillGapPrompt({ targetRole, gaps, strengths }) {
   return [
     {

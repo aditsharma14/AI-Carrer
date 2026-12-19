@@ -4,6 +4,7 @@ const AccountToken = require('./accountToken.model');
 module.exports = {
   /**
    * @param {{ userId?: import("mongoose").ObjectIdQueryTypeCasting | undefined; purpose?: RegExp | "verify_email" | "reset_password" | undefined; tokenHash?: string | RegExp | undefined; expiresAt?: import("mongoose").DateQueryTypeCasting | undefined; email?: string | RegExp | null | undefined; usedAt?: import("mongoose").DateQueryTypeCasting | null | undefined; createdAt?: import("mongoose").DateQueryTypeCasting | undefined; updatedAt?: import("mongoose").DateQueryTypeCasting | undefined; _id?: import("mongoose").ObjectIdQueryTypeCasting | undefined; }} data
+   * @param {{ session: any }} param1
    */
   create(data, { session } = {}) {
     return AccountToken.create([data], { session }).then(([row]) => row);
@@ -11,6 +12,10 @@ module.exports = {
 
   // Spends the token if it is still valid: one atomic compare-and-set, so of two simultaneous uses
   // exactly one gets the row and the other gets null (as does an unknown, used or expired token).
+  /**
+   * @param {{ userId: string, purpose: any, tokenHash: string }} param0
+   * @param {{ session: any }} param1
+   */
   consume({ userId, purpose, tokenHash }, { session } = {}) {
     return AccountToken.findOneAndUpdate(
       { userId, purpose, tokenHash, usedAt: null, expiresAt: { $gt: new Date() } },
@@ -33,6 +38,7 @@ module.exports = {
   /**
    * @param {any} userId
    * @param {any} purpose
+   * @param {{ session: any }} param2
    */
   invalidateUnused(userId, purpose, { session } = {}) {
     return AccountToken.updateMany({ userId, purpose, usedAt: null }, { $set: { usedAt: new Date() } }, { session });
@@ -40,6 +46,7 @@ module.exports = {
 
   /**
    * @param {any} userId
+   * @param {{ session: any }} param1
    */
   deleteAllForUser(userId, { session } = {}) {
     return AccountToken.deleteMany({ userId }, { session });

@@ -38,6 +38,7 @@ function withCache(rawKey, ttlSeconds, computeFn, options = {}) {
  * @param {any} rawKey
  * @param {any} ttlSeconds
  * @param {() => any} computeFn
+ * @param {{ negativeTtlSeconds: any, isNegative: any }} param3
  */
 async function withCacheOnce(rawKey, ttlSeconds, computeFn, { negativeTtlSeconds, isNegative } = {}) {
   const cacheKey = namespaced(rawKey);

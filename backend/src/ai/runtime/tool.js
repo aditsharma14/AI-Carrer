@@ -108,6 +108,7 @@ function sanitizeOutput(value) {
  * @param {{ name: any; input: { safeParse: (arg0: any) => any; }; handler: (arg0: any, arg1: any) => any; timeoutMs: any; output: { safeParse: (arg0: any) => any; }; }} tool
  * @param {{}} rawArgs
  * @param {any} ctx
+ * @param {{ timeoutMs: any, retries: any }} param3
  */
 async function executeTool(tool, rawArgs, ctx, { timeoutMs, retries }) {
   const started = Date.now();

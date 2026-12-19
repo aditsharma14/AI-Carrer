@@ -147,6 +147,9 @@ const sameJson = (/** @type {{ name: any; args: any; }[] | { tool: any; outcome:
 //   agent  the agent definition the run used (for its tools' names, permissions and schemas)
 //   run    the stored AgentRun (plain object or Mongoose document)
 //   ctx    { orgId, userId, role }: the role the run had; it decides which tools are permitted
+/**
+ * @param {{ agent: any, run: any, ctx: any }} param0
+ */
 async function replayRun({ agent, run, ctx }) {
   const stored = plain(run);
   const steps = replayableSteps(stored);

@@ -181,6 +181,7 @@ async function extractText(buffer, { timeoutMs = PARSE_TIMEOUT_MS, ...pdfLimits 
 // uses the default, the current version.
 /**
  * @param {any} rawText
+ * @param {{ prompt: any }} param1
  */
 async function structureResumeDetailed(rawText, { prompt } = {}) {
   // AI_SERVICE_PARSE: the whole pipeline (redaction, prompt, provider chain, grounding) runs in the Python service, for the current prompt
@@ -265,6 +266,9 @@ async function structureResume(rawText) {
   return (await structureResumeDetailed(rawText)).structuredData;
 }
 
+/**
+ * @param {{ fileBuffer: any }} param0
+ */
 async function parseResume({ fileBuffer }) {
   const rawText = await extractText(fileBuffer);
   const { structuredData, security } = await structureResumeDetailed(rawText);

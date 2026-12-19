@@ -2,6 +2,9 @@
 // (`transport(url, { headers, signal }) -> { status, json() }`): production wiring must pass the SSRF-guarded client, and tests pass
 // a fake, so this file makes no network call of its own. Pagination: follows `next` links up to maxPages, and refuses a next link
 // to another origin.
+/**
+ * @param {{ transport: any, url: any, headers?: any, itemsPath?: any, nextPath?: any, maxPages?: any, maxItems?: any, timeoutMs?: any }} param0
+ */
 async function readRest({ transport, url, headers = {}, itemsPath = 'items', nextPath = 'next', maxPages = 20, maxItems = 10_000, timeoutMs = 10_000 }) {
   const origin = new URL(url).origin;
   const pick = (/** @type {any} */ obj, /** @type {string} */ p) => p.split('.').reduce((/** @type {{ [x: string]: any; } | null} */ o, /** @type {string | number} */ k) => (o == null ? undefined : o[k]), obj);

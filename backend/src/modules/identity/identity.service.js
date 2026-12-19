@@ -59,6 +59,8 @@ const labelOf = (/** @type {any} */ deviceLabel) => String(deviceLabel || '').sl
 // Several devices can be signed in at once, each with its own session.
 /**
  * @param {mongoose.Document<unknown, {}, { name: string; email: string; passwordHash: string; emailVerifiedAt?: NativeDate | null | undefined; } & mongoose.DefaultTimestampProps, { id: string; }, { timestamps: true; }> & Omit<{ name: string; email: string; passwordHash: string; emailVerifiedAt?: NativeDate | null | undefined; } & mongoose.DefaultTimestampProps & { _id: mongoose.Types.ObjectId; } & { __v: number; }, "id"> & mongoose.HydratedDocumentOverrides<{ id: string; }>} user
+ * @param {{ deviceLabel: any }} param1
+ * @param {{ session: ClientSession }} param2
  */
 async function startSession(user, { deviceLabel } = {}, { session } = {}) {
   const sessionId = new mongoose.Types.ObjectId();
@@ -84,6 +86,9 @@ const DUMMY_PASSWORD_HASH = '$2b$12$QZ.7TBHuUURMULTGtVuCD.FVYPqbHhOFvsbbQMrBaUVV
 
 // ---- auth -------------------------------------------------------------------
 
+/**
+ * @param {{ name: any, email: any, password: any, organizationName: any, role: any }} param0
+ */
 async function signup({ name, email, password, organizationName, role }, context = {}) {
   // Hash first, whether or not the email is taken, so a taken email costs the same time
   // as a new one. The refusal below is as generic as it can be, but a 409 versus a 201
@@ -116,6 +121,9 @@ async function signup({ name, email, password, organizationName, role }, context
   return result.response;
 }
 
+/**
+ * @param {{ email: any, password: any }} param0
+ */
 async function login({ email, password }, context = {}) {
   const user = await userRepository.findByEmail(email);
   // One bcrypt comparison either way, and one message either way.
@@ -203,6 +211,7 @@ async function getMe(userId) {
 
 /**
  * @param {any} userId
+ * @param {{ name: any, email: any }} param1
  */
 async function updateProfile(userId, { name, email }) {
   const conflictingUser = await userRepository.findByEmail(email);
@@ -219,6 +228,7 @@ async function updateProfile(userId, { name, email }) {
 
 /**
  * @param {any} userId
+ * @param {{ currentPassword: any, newPassword: any }} param1
  */
 async function changePassword(userId, { currentPassword, newPassword }) {
   const user = await userRepository.findById(userId);
@@ -287,6 +297,7 @@ async function listMembers(orgId) {
 /**
  * @param {any} orgId
  * @param {any} invitedByUserId
+ * @param {{ email: any, role: any }} param2
  */
 async function inviteMember(orgId, invitedByUserId, { email, role }) {
   const invitee = await userRepository.findByEmail(email);

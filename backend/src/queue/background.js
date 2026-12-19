@@ -4,6 +4,9 @@ const logger = require('../config/logger');
 //   - `node src/worker.js` (a dedicated worker process, the default), and
 //   - inside the API process when RUN_WORKER_IN_API=true (a host with no free background worker).
 // `starters` are injectable so a test can prove start and stop without Redis.
+/**
+ * @param {{ starters: any }} param0
+ */
 function startBackgroundWorkers({ starters } = {}) {
   const s = starters || {
     ai: () => require('./workers/aiWorker').startAiWorkers(),

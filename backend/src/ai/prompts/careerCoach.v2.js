@@ -6,6 +6,9 @@ const { dataBlock, DATA_RULE } = require('./dataBlock');
 //
 // retrievedContext comes from ai/rag/retriever.js — already-ranked chunks
 // from THIS user's own resume and conversation history.
+/**
+ * @param {{ message: any, history?: any, retrievedContext?: any, toolResult: any, earlierSummary: any }} param0
+ */
 module.exports = function buildCareerCoachPrompt({ message, history = [], retrievedContext = [], toolResult, earlierSummary }) {
   const contextBlock = retrievedContext.length
     ? dataBlock('context', retrievedContext.map((c) => (c.id ? `[c:${c.id}] ${c.text}` : c.text)).join('\n---\n'))

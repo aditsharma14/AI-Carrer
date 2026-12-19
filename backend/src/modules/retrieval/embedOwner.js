@@ -18,6 +18,9 @@ const hashOf = (/** @type {{ type: any; text: any; }} */ chunk) => crypto.create
 // replaced by the backfill (see backfill.js). No fallback to another embedding provider:
 // if the provider fails the job fails and is retried, because mixing models would corrupt
 // every ranking.
+/**
+ * @param {{ orgId: any, ownerType: any, ownerId: any, chunks: any }} param0
+ */
 async function embedOwner({ orgId, ownerType, ownerId, chunks }, { store = defaultStore, embedMany = aiClient.embedMany } = {}) {
   const model = currentEmbeddingModel();
   const wanted = chunks.map((/** @type {{ type: any; text: any; }} */ chunk, /** @type {any} */ chunkIndex) => ({ chunkIndex, chunkType: chunk.type, text: chunk.text, contentHash: hashOf(chunk) }));

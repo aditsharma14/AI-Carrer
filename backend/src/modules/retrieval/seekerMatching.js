@@ -23,6 +23,9 @@ const REQUEST_THROTTLE_SECONDS = 5 * 60;
 // a model change not yet backfilled) the job gets a keyword-only score and
 // `scoreMethod: 'keyword'`, and an embed job is queued so the next look is semantic. The
 // request never waits for an embedding.
+/**
+ * @param {{ resumeOrgId: any, resumeVersion: any, userId: any, jobs: any }} param0
+ */
 async function scoreJobsForResume({ resumeOrgId, resumeVersion, userId, jobs }) {
   const versionId = String(resumeVersion._id);
   let resumeChunks;
@@ -91,6 +94,9 @@ const toWire = (/** @type {{ resumeSkills?: any; resumeText?: string; resumeVect
 
 // The scoring of one page of jobs against one resume, in JavaScript. Pure: vectors and texts in, scores out. The Python service
 // implements the same function (ai_service/service/blueprints/match.py) and parity tests compare the two.
+/**
+ * @param {{ resumeSkills: any, resumeText: any, resumeVectors: any, jobs: any }} param0
+ */
 function scoreJobsLocal({ resumeSkills, resumeText, resumeVectors, jobs }) {
   return jobs.map((/** @type {{ skills: any[]; vectors: string | any[]; id: any; }} */ job) => {
     const { matchedSkills, gapSkills } = diffSkills(resumeSkills, job.skills);

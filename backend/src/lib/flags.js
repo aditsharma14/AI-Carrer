@@ -24,6 +24,7 @@ function parse(raw) {
 
 /**
  * @param {string | number} name
+ * @param {{ orgId: any, defaultValue?: any, raw?: any }} param1
  */
 function isEnabled(name, { orgId, defaultValue = true, raw = process.env.FEATURE_FLAGS } = {}) {
   const flag = parse(raw)[name];

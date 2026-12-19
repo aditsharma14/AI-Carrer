@@ -84,6 +84,9 @@ function result(run, extra) {
 //   input    whatever agent.build needs; kept in the AgentRun only for an agent with `resumable`
 //   ctx      { orgId, userId, role?, bindings? } built by trusted code; role is looked up if absent
 //   options  { budget, complete, store, allowWrites }  (complete and store are injectable for tests)
+/**
+ * @param {{ agent: any, input: any, ctx: any, options?: any }} param0
+ */
 async function runAgent({ agent, input, ctx, options = {} }) {
   const store = options.store || require('../../modules/agentRuns/agentRun.repository');
   const budget = budgetFor(options.budget);
@@ -107,6 +110,9 @@ async function runAgent({ agent, input, ctx, options = {} }) {
 
 // Continues a run that was awaiting approval. `run` is the stored AgentRun as it was while paused
 // (store.claimAwaiting returned it and already flipped it to 'running').
+/**
+ * @param {{ agent: any, run: any, decision: any, ctx: any, options?: any }} param0
+ */
 async function resumeRun({ agent, run: stored, decision, ctx, options = {} }) {
   const store = options.store || require('../../modules/agentRuns/agentRun.repository');
   const budget = { ...stored.budget, ...(options.budget || {}) };
@@ -135,6 +141,9 @@ async function resumeRun({ agent, run: stored, decision, ctx, options = {} }) {
   return drive({ agent, input: stored.input, run, state, budget, options: opts });
 }
 
+/**
+ * @param {{ agent: any, input: any, run: { id: any; usage: { steps: number; toolCalls: number; tokensIn: number; tokensOut: number; activeMs: number; }; stepIndex: number; ctx: any; } | { id: string; usage: any; stepIndex: any; ctx: any; }, state: { results: never[]; calls: never[]; toolErrors: {}; untrusted: boolean; }, budget: { maxSteps: number; maxTotalTokens: number; maxWallMs: number; maxToolCallsPerStep: number; toolTimeoutMs: number; toolRetries: number; maxToolErrors: number; contextMaxTokens: number; }, options: { store: any; } | { store: any; allowWrites: boolean; } }} param0
+ */
 async function drive({ agent, input, run, state, budget, options }) {
   const { store } = options;
   const complete = options.complete || aiClient.complete;
@@ -230,6 +239,9 @@ async function drive({ agent, input, run, state, budget, options }) {
 }
 
 // One requested tool call -> { entry } to feed back, or { pause } for a write that needs approval.
+/**
+ * @param {{ call: any, agent: any, ctx: any, state: any, budget: any, options: any, run: any }} param0
+ */
 async function handleCall({ call, agent, ctx, state, budget, options, run }) {
   const tool = agent.tools.find((/** @type {{ name: any; }} */ t) => t.name === call.name);
   const key = `${call.name}:${JSON.stringify(call.args ?? {})}`;

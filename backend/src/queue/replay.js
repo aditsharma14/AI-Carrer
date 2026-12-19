@@ -5,7 +5,13 @@
 //   - with `apply`, each row goes failed -> queued by compare-and-set (a row someone already replayed is skipped), the stale BullMQ
 //     failed job with the same id is removed (otherwise BullMQ would ignore the add), and the job is added again with its stored payload.
 //   - a row that cannot be added again is put back to failed, so replay never leaves a queued row with no job behind it.
+/**
+ * @param {{ repository: any, queues: any, routes: any, addBounded: any, bullJobId: any, markFailed: any, logger?: any }} param0
+ */
 function createReplay({ repository, queues, routes, addBounded, bullJobId, markFailed, logger = console }) {
+  /**
+   * @param {{ orgId: any, type: any, limit?: any, apply?: any }} param0
+   */
   return async function replayFailed({ orgId, type, limit = 20, apply = false }) {
     if (!orgId) throw new Error('replay needs an orgId');
     const cap = Math.min(Math.max(Number(limit) || 20, 1), 200);

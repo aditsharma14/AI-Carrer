@@ -113,6 +113,9 @@ function extractJson(text) {
  * @param {any[]} tools
  */
 function toFunctionTools(tools) {
+  /**
+   * @param {{ name: any, description: any, parameters: any }} param0
+   */
   return tools.map(({ name, description, parameters }) => ({
     type: 'function',
     function: { name, description, parameters: parameters || { type: 'object', properties: {}, required: [] } },
@@ -123,6 +126,9 @@ function toFunctionTools(tools) {
 //   { text, toolCall: { name, args } | null, finishReason: 'stop' | 'length' | ..., tokensIn, tokensOut }
 // jsonSchema is set only when JSON output is wanted AND no tools are offered
 // (most providers can't combine constrained output with tool calling).
+/**
+ * @param {{ send: any, messages: any, schema: any, structured?: any, tools?: any, agent?: any }} param0
+ */
 async function runChat({ send, messages, schema, structured = false, tools = [], agent = false }) {
   let chatMessages = normalizeMessages(messages);
   const jsonSchema = structured ? toStrictJsonSchema(schema) : null;
@@ -192,6 +198,7 @@ async function runChat({ send, messages, schema, structured = false, tools = [],
 // fetch with a timeout and a readable error for non-2xx responses.
 /**
  * @param {string | URL | Request} url
+ * @param {{ headers?: any, body: any, timeoutMs: any, providerName: any }} param1
  */
 async function postJson(url, { headers = {}, body, timeoutMs, providerName }) {
   let response;

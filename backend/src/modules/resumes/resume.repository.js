@@ -13,6 +13,8 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {any} userId
+   * @param {{ title: any, source: string, status: string }} param2
+   * @param {{ session: ClientSession }} param3
    */
   async createResume(orgId, userId, { title, source, status }, { session } = {}) {
     const [resume] = await Resume.create([{ orgId, userId, title, source, status }], { session });
@@ -22,6 +24,8 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {import("mongoose").Types.ObjectId} resumeId
+   * @param {{ rawText: null, structuredData: { summary: any; skills: any; experience: any; education: any; } | { [x: string]: any; }, security: any, sourceAiJobId: any }} param2
+   * @param {{ session: ClientSession }} param3
    */
   async createVersion(orgId, resumeId, { rawText, structuredData, security, sourceAiJobId }, { session } = {}) {
     const [version] = await ResumeVersion.create([{ orgId, resumeId, rawText, structuredData, security, sourceAiJobId }], { session });
@@ -42,6 +46,7 @@ module.exports = {
    * @param {import("mongoose").Types.ObjectId} resumeId
    * @param {import("mongoose").Types.ObjectId} versionId
    * @param {string} status
+   * @param {{ session: ClientSession }} param4
    */
   setCurrentVersion(orgId, resumeId, versionId, status, { session } = {}) {
     return Resume.findOneAndUpdate({ _id: resumeId, orgId }, { currentVersionId: versionId, status }, { new: true, session });
@@ -51,6 +56,7 @@ module.exports = {
    * @param {any} orgId
    * @param {any} resumeId
    * @param {any} title
+   * @param {{ session: ClientSession }} param3
    */
   updateTitle(orgId, resumeId, title, { session } = {}) {
     return Resume.findOneAndUpdate({ _id: resumeId, orgId }, { title }, { new: true, session });
@@ -59,6 +65,7 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {any} resumeId
+   * @param {{ session: ClientSession }} param2
    */
   deleteResume(orgId, resumeId, { session } = {}) {
     return Resume.deleteOne({ _id: resumeId, orgId }, { session });
@@ -76,6 +83,7 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {any} resumeId
+   * @param {{ session: ClientSession }} param2
    */
   deleteVersionsByResume(orgId, resumeId, { session } = {}) {
     return ResumeVersion.deleteMany({ orgId, resumeId }, { session });
@@ -104,6 +112,7 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {any} userId
+   * @param {{ cursor: any, limit?: number }} param2
    */
   async listByOrgUser(orgId, userId, { cursor, limit = 20 } = {}) {
     const filter = { orgId, userId, ...cursorFilter(cursor) };
@@ -123,6 +132,9 @@ module.exports = {
    */
   async findCurrentVersionRefs(pairs) {
     if (pairs.length === 0) return [];
+    /**
+     * @param {{ resumeId: any, orgId: any }} param0
+     */
     const rows = await Resume.find({ $or: pairs.map(({ resumeId, orgId }) => ({ _id: resumeId, orgId })) }, 'orgId userId currentVersionId', { allowCrossTenant: true }).lean();
     return rows.filter((row) => row.currentVersionId);
   },
@@ -134,6 +146,9 @@ module.exports = {
    */
   async findVersionsForSearch(pairs) {
     if (pairs.length === 0) return [];
+    /**
+     * @param {{ versionId: any, orgId: any }} param0
+     */
     return ResumeVersion.find({ $or: pairs.map(({ versionId, orgId }) => ({ _id: versionId, orgId })) }, 'orgId resumeId rawText structuredData security', { allowCrossTenant: true }).lean();
   },
 

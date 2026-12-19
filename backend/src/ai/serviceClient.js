@@ -71,12 +71,18 @@ function sign(secret, method, requestPath, body, timestamp = Math.floor(Date.now
   return `v1.${timestamp}.${mac}`;
 }
 
+/**
+ * @param {{ config?: any, fetchImpl?: any, breaker: any, now?: any, log?: any }} param0
+ */
 function createServiceClient({ config = env.aiService, fetchImpl = (/** @type {any} */ ...a) => fetch(...a), breaker, now = () => Date.now(), log = makeLogger() } = {}) {
   const theBreaker = breaker || new CircuitBreaker({ threshold: config.breakerThreshold, cooldownMs: config.breakerCooldownMs, now });
   const enabled = () => Boolean(config.url && config.secret);
   const sendCalls = new Map();
   const sendFor = (/** @type {any} */ timeoutMs) => {
     if (!sendCalls.has(timeoutMs)) {
+      /**
+       * @param {{ signal: any }} param2
+       */
       sendCalls.set(timeoutMs, resilient(async (/** @type {any} */ url, /** @type {any} */ init, { signal } = {}) => {
         let res;
         try {
@@ -106,6 +112,7 @@ function createServiceClient({ config = env.aiService, fetchImpl = (/** @type {a
   /**
    * @param {string | number} capability
    * @param {any} payload
+   * @param {{ requestId?: any, check: any, timeoutMs: any }} param2
    */
   async function invoke(capability, payload, { requestId = currentRequestId(), check, timeoutMs: timeoutOverride } = {}) {
     const spec = CAPABILITIES[capability];
@@ -192,6 +199,7 @@ function createServiceClient({ config = env.aiService, fetchImpl = (/** @type {a
   // `payload` may be a function, so the (possibly large) wire form is only built when the flag is on.
   /**
    * @param {any} capability
+   * @param {{ enabled: any, payload: any, requestId: any, fallback: any, check: any }} param1
    */
   async function run(capability, { enabled: flag, payload, requestId, fallback, check }) {
     if (!flag) return { source: 'local', result: await fallback() };

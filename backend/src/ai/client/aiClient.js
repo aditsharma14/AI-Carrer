@@ -128,6 +128,7 @@ function shapeOutput(promptVersion, content, agent) {
 // One attempt against one named provider, including output validation.
 /**
  * @param {string} name
+ * @param {{ promptVersion: any, messages: any, mock?: any, tools: any, agent: any, usage: any, signal: any }} param1
  */
 async function completeWith(name, { promptVersion, messages, mock, tools, agent, usage, signal } = {}) {
   const provider = getProvider(name);
@@ -236,6 +237,7 @@ const attemptedProviders = (/** @type {{ tried: any[]; }} */ res) => res.tried.f
 // The service answered ok: book the call like a local one (stats, metrics, usage, fallback accounting).
 /**
  * @param {{ tokensIn: any; tokensOut: any; attempts: number; provider: any; model: any; }} res
+ * @param {{ promptVersion: any, chain: string[], usage: any, started: number }} param1
  */
 function recordServiceSuccess(res, { promptVersion, chain, usage, started }) {
   stats.calls += 1;
@@ -310,6 +312,9 @@ async function completeViaService({ promptVersion, messages, tools, agent, usage
 // tokens and latency of the call that succeeded.
 // turn: the structured input of an agent turn (the career coach), so the service can build the prompt itself.
 // prior: what an earlier service call already spent ({ tried, assumed } provider names); skipService: do not route through the service.
+/**
+ * @param {{ promptVersion: any, messages: any, mock?: any, tools?: any, agent?: any, usage: any, turn: any, prior: any, skipService?: any }} param0
+ */
 async function complete({ promptVersion, messages, mock, tools = [], agent = false, usage, turn, prior, skipService = false }) {
   const chain = providerChain();
   let lastError = null;
@@ -386,6 +391,7 @@ async function complete({ promptVersion, messages, mock, tools = [], agent = fal
 // models; the stub ignores it.
 /**
  * @param {any} text
+ * @param {{ inputType: any }} param1
  */
 async function embed(text, { inputType } = {}) {
   const provider = getEmbeddingProvider(env.ai.embeddingProvider);
@@ -406,6 +412,7 @@ async function embed(text, { inputType } = {}) {
 
 /**
  * @param {string | any[]} texts
+ * @param {{ inputType: any }} param1
  */
 async function embedMany(texts, { inputType } = {}) {
   if (texts.length === 0) return [];

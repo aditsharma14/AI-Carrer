@@ -1,5 +1,8 @@
 const { dataBlock } = require('./dataBlock');
 
+/**
+ * @param {{ targetRole: any, jobDescription: any, type: any }} param0
+ */
 module.exports = function buildInterviewGeneratorPrompt({ targetRole, jobDescription, type }) {
   return [
     {

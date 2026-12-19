@@ -2,6 +2,9 @@ const { dataBlock, DATA_RULE } = require('./dataBlock');
 
 // v2: the getFullResume tool result goes in as tagged user data instead of a
 // system message (it is the candidate's own resume — untrusted text).
+/**
+ * @param {{ candidateProfile: any, matchResult: any, toolResult: any }} param0
+ */
 module.exports = function buildCandidateSummaryPrompt({ candidateProfile, matchResult, toolResult }) {
   const parts = [
     dataBlock(

@@ -24,6 +24,9 @@ const agent = {
   name: 'interview',
   pythonAgent: true, // ai_service runs this agent's step loop and builds its prompt (AI_SERVICE_AGENT); the JavaScript loop stays the fallback
   tools: [getResumeSummary],
+  /**
+   * @param {{ targetRole: any, transcript: any }} param0
+   */
   build: ({ targetRole, transcript }) => ({
     promptVersion: 'mockInterviewAgent.v2',
     buildMessages: (/** @type {any} */ toolResult) => mockInterviewAgentService.buildMessages({ targetRole, transcript, toolResult }),
@@ -38,6 +41,9 @@ const agent = {
 
 // Evaluates a FINISHED transcript. It never picks the next question (that is a fixed walk through
 // the InterviewSet, owned by interview.service.js).
+/**
+ * @param {{ orgId: any, userId: any, targetRole: any, transcript: any }} param0
+ */
 async function evaluateSession({ orgId, userId, targetRole, transcript }) {
   const run = await runAgent({ agent, input: { targetRole, transcript }, ctx: { orgId, userId } });
   return run.reply;

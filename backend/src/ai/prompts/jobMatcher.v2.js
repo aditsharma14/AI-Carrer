@@ -6,6 +6,9 @@ const { dataBlock, DATA_RULE } = require('./dataBlock');
 // match" blurb, and only ever called for a small shortlist.
 //
 // v2: skill lists (resume-derived) are now inside the data block too.
+/**
+ * @param {{ jobTitle: any, matchedSkills: any, gapSkills: any, score: any }} param0
+ */
 module.exports = function buildJobMatcherPrompt({ jobTitle, matchedSkills, gapSkills, score }) {
   return [
     {

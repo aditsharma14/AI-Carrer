@@ -22,6 +22,9 @@ const ROLE_LABELS = {
 };
 const roleLabel = (/** @type {string | number} */ role) => ROLE_LABELS[role] || `a ${String(role).replace(/_/g, ' ')}`;
 
+/**
+ * @param {{ inviterName: any, orgName: any, role: any, loginUrl: any }} param0
+ */
 function orgInvite({ inviterName, orgName, role, loginUrl }) {
   const who = oneLine(inviterName || 'A colleague');
   const org = oneLine(orgName || 'an organization');
@@ -42,6 +45,9 @@ function orgInvite({ inviterName, orgName, role, loginUrl }) {
 
 // Account emails (AUTH-01). The link carries the token in the URL fragment (after #), which a browser
 // never sends to a server or in a Referer header, so the token does not land in an access log.
+/**
+ * @param {{ name: any, link: any, hours: any }} param0
+ */
 function verifyEmail({ name, link, hours }) {
   const who = oneLine(name || 'there');
   return {
@@ -55,6 +61,9 @@ function verifyEmail({ name, link, hours }) {
   };
 }
 
+/**
+ * @param {{ name: any, link: any, minutes: any }} param0
+ */
 function passwordReset({ name, link, minutes }) {
   const who = oneLine(name || 'there');
   return {
@@ -68,6 +77,9 @@ function passwordReset({ name, link, minutes }) {
   };
 }
 
+/**
+ * @param {{ name: any }} param0
+ */
 function passwordChanged({ name }) {
   const who = oneLine(name || 'there');
   return {

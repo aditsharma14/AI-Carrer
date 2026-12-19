@@ -7,6 +7,9 @@ const logger = require('../config/logger');
 // one fails, and the whole sequence is capped by `timeoutMs`; past that the
 // process exits non-zero rather than hanging until the orchestrator SIGKILLs
 // it mid-write.
+/**
+ * @param {{ steps: any, timeoutMs?: any, onStart?: any }} param0
+ */
 function registerShutdown({ steps, timeoutMs = 25000, onStart = () => {} }) {
   let started = false;
 

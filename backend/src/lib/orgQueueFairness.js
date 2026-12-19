@@ -11,6 +11,9 @@ function positive(value, fallback) {
   return Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : fallback;
 }
 
+/**
+ * @param {{ orgId: any, perMinute: any, maxInFlight: any }} param0
+ */
 async function claim({ orgId, perMinute, maxInFlight }) {
   if (!orgId) return { allowed: true, count: 0, priority: undefined };
   const now = Date.now();
@@ -33,6 +36,9 @@ async function claim({ orgId, perMinute, maxInFlight }) {
   return { allowed: true, count: active, priority: active > 1 ? Math.min(100, 100 - active) : undefined };
 }
 
+/**
+ * @param {{ orgId: any }} param0
+ */
 async function release({ orgId }) {
   if (!orgId) return;
   const left = Math.max(0, (memoryJobs.get(orgId) || 1) - 1);

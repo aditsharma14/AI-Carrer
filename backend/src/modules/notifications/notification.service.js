@@ -11,6 +11,7 @@ const { enqueueJob, QUEUE_NAMES } = require('../../queue/queues');
 /**
  * @param {any} orgId
  * @param {any} userId
+ * @param {{ type: any, message: any, link?: any, dedupeKey: any }} param2
  */
 async function notify(orgId, userId, { type, message, link = null, dedupeKey }) {
   let notification;

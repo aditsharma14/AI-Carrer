@@ -7,6 +7,9 @@ const { QUEUE_NAMES } = require('../queues');
 // Scoring is a pure overwrite of the version's latest ATS score, so running it again
 // after a partial success is harmless. The lifecycle (claim, retry, failure) is in
 // runAiJob.
+/**
+ * @param {{ orgId: any, resumeId: any, versionId: any, targetJobId: any }} param0
+ */
 module.exports = runAiJob(QUEUE_NAMES.ATS_SCORE, async ({ orgId, resumeId, versionId, targetJobId }) => {
   const version = await resumeRepository.findVersionByIdScoped(orgId, versionId);
   if (!version) throw new Error('Resume version not found');

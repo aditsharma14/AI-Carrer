@@ -6,6 +6,9 @@ const { dataBlock, DATA_RULE } = require('./dataBlock');
 //
 // v2: output shape enforced by ai/schemas.js; candidate background from the
 // tool comes back as tagged user data, not a system message.
+/**
+ * @param {{ targetRole: any, transcript: any, toolResult: any }} param0
+ */
 module.exports = function buildMockInterviewAgentPrompt({ targetRole, transcript, toolResult }) {
   const qaPairs = [];
   for (let i = 0; i < transcript.length; i += 2) {

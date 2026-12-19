@@ -13,6 +13,9 @@ const { AiProviderError } = require('./errors');
  * @param {() => any} getConfig
  */
 function createOpenAICompatibleProvider(getConfig) {
+  /**
+   * @param {{ messages: any, tools: any, jsonSchema: any }} param0
+   */
   async function send({ messages, tools, jsonSchema }) {
     const config = getConfig();
     if (!config.apiKey) {

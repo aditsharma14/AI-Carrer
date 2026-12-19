@@ -81,6 +81,9 @@ const responses = (/** @type {any} */ idempotent) => ({
   '5XX': errorResponse('Server error (the message is always generic).'),
 });
 
+/**
+ * @param {{ method: any, path: any, handlers: any }} param0
+ */
 function operationOf({ method, path, handlers }) {
   const requestSchema = handlers.find((/** @type {{ requestSchema: any; }} */ h) => h.requestSchema)?.requestSchema;
   const policy = handlers.find((/** @type {{ policy: any; }} */ h) => h.policy)?.policy;

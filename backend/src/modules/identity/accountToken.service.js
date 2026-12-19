@@ -14,6 +14,10 @@ const SECRET_LENGTH = 43; // base64url of 32 bytes, no padding
 const hash = (/** @type {string | NodeJS.ArrayBufferView<ArrayBufferLike>} */ secret) => crypto.createHash('sha256').update(secret).digest('hex');
 const ttlFor = (/** @type {string} */ purpose) => (purpose === 'reset_password' ? env.accountTokens.resetTtlMs : env.accountTokens.verifyTtlMs);
 
+/**
+ * @param {{ userId: any, purpose: any, email?: any }} param0
+ * @param {{ session: any }} param1
+ */
 async function issue({ userId, purpose, email = null }, { session } = {}) {
   const secret = crypto.randomBytes(SECRET_BYTES).toString('base64url');
   await accountTokenRepository.invalidateUnused(userId, purpose, { session });
@@ -41,6 +45,7 @@ function parse(token) {
 /**
  * @param {any} token
  * @param {any} purpose
+ * @param {{ session: any }} param2
  */
 async function consume(token, purpose, { session } = {}) {
   const parsed = parse(token);

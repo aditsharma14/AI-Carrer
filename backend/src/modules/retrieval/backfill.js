@@ -46,6 +46,9 @@ async function* batches(cursor, size) {
   if (batch.length) yield batch;
 }
 
+/**
+ * @param {{ mode?: any, refresh?: any, store?: any, embedMany: any, log?: any }} param0
+ */
 async function backfillEmbeddings({ mode = 'enqueue', refresh = false, store = defaultStore, embedMany, log = () => {} } = {}) {
   const model = currentEmbeddingModel();
   const summary = { model, mode, refresh, owners: 0, embedded: 0, alreadyCurrent: 0, staleModelCleaned: 0, refreshed: 0, refreshRequested: 0, failed: 0 };

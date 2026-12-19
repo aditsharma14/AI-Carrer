@@ -6,6 +6,9 @@ const crypto = require('node:crypto');
 
 const SKEW_SECONDS = 60;
 
+/**
+ * @param {{ secret: any, method: any, path: any, rawBody: any, header: any, nowSeconds?: any }} param0
+ */
 function verifyServiceAuth({ secret, method, path, rawBody, header, nowSeconds = Math.floor(Date.now() / 1000) }) {
   if (!secret || typeof header !== 'string') return false;
   const m = /^v1\.(\d{1,12})\.([0-9a-f]{64})$/.exec(header);

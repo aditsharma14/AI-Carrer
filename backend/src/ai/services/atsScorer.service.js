@@ -80,6 +80,9 @@ function computeDeterministicScore(structuredData, jobDescription) {
   };
 }
 
+/**
+ * @param {{ structuredData: any, jobDescription: any }} param0
+ */
 async function scoreResume({ structuredData, jobDescription }) {
   const deterministic = computeDeterministicScore(structuredData, jobDescription);
 

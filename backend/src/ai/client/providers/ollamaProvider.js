@@ -33,6 +33,9 @@ async function withSetupHints(model, kind, request) {
   }
 }
 
+/**
+ * @param {{ messages: any, tools: any, jsonSchema: any }} param0
+ */
 async function send({ messages, tools, jsonSchema }) {
   const body = {
     model: env.ai.modelFor('ollama'),

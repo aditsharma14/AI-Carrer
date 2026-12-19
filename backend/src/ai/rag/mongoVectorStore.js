@@ -13,6 +13,9 @@ const metrics = require('../../lib/metrics');
 const DEFAULT_K = 10;
 const MAX_OWNER_IDS = 2000;
 
+/**
+ * @param {{ orgId: any, acrossOrgs: any, ownerType: any, ownerIds: any, model: any }} param0
+ */
 function scopeFilter({ orgId, acrossOrgs, ownerType, ownerIds, model }) {
   if (!ownerType) throw new Error('VectorStore: ownerType is required');
   const filter = { ownerType, model: model || currentEmbeddingModel() };
@@ -57,6 +60,9 @@ function createMongoVectorStore({ maxCandidates = env.retrieval?.maxCandidates ?
       return { inserted, existing: records.length - inserted };
     },
 
+    /**
+     * @param {{ orgId: any, acrossOrgs: any, ownerType: any, queryVector: any, k?: any, model: any, filter?: any }} param0
+     */
     async search({ orgId, acrossOrgs, ownerType, queryVector, k = DEFAULT_K, model, filter: extra = {} }) {
       const { filter, options } = scopeFilter({ orgId, acrossOrgs, ownerType, ownerIds: extra.ownerIds, model });
       filter.dimension = queryVector.length; // a different dimension is a different model
@@ -84,6 +90,9 @@ function createMongoVectorStore({ maxCandidates = env.retrieval?.maxCandidates ?
       return { hits, scanned, truncated };
     },
 
+    /**
+     * @param {{ orgId: any, acrossOrgs: any, ownerType: any, ownerIds: any, model: any }} param0
+     */
     async listChunks({ orgId, acrossOrgs, ownerType, ownerIds, model }) {
       const { filter, options } = scopeFilter({ orgId, acrossOrgs, ownerType, ownerIds, model });
       const rows = await Embedding.find(filter, null, options).sort({ ownerId: 1, chunkIndex: 1 }).limit(maxCandidates).lean();
@@ -98,12 +107,18 @@ function createMongoVectorStore({ maxCandidates = env.retrieval?.maxCandidates ?
       }));
     },
 
+    /**
+     * @param {{ orgId: any, acrossOrgs: any, ownerType: any, ownerIds: any, model: any }} param0
+     */
     async ownersWithVectors({ orgId, acrossOrgs, ownerType, ownerIds, model }) {
       const { filter, options } = scopeFilter({ orgId, acrossOrgs, ownerType, ownerIds, model });
       const found = await Embedding.distinct('ownerId', filter, options);
       return found.map(String);
     },
 
+    /**
+     * @param {{ orgId: any, ownerType: any, ownerId: any, model: any, keep: any }} param0
+     */
     async prune({ orgId, ownerType, ownerId, model, keep }) {
       const filter = { orgId, ownerType, ownerId, model: model || currentEmbeddingModel() };
       if (keep.length > 0) filter.$nor = keep.map((/** @type {{ chunkIndex: any; contentHash: any; }} */ k) => ({ chunkIndex: k.chunkIndex, contentHash: k.contentHash }));
@@ -111,6 +126,9 @@ function createMongoVectorStore({ maxCandidates = env.retrieval?.maxCandidates ?
       return { deleted: res.deletedCount };
     },
 
+    /**
+     * @param {{ orgId: any, ownerType: any, ownerId: any, exceptModel: any }} param0
+     */
     async deleteByOwner({ orgId, ownerType, ownerId, exceptModel }) {
       const filter = { orgId, ownerType, ownerId };
       if (exceptModel) filter.model = { $ne: exceptModel };

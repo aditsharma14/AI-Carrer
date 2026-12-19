@@ -51,6 +51,9 @@ function computeGapsAndStrengths(resumeSkills, requiredSkills) {
   return { gaps, strengths: resumeSkills };
 }
 
+/**
+ * @param {{ resumeSkills: any, targetRole: any }} param0
+ */
 async function analyzeSkillGap({ resumeSkills, targetRole }) {
   const requiredSkills = getRequiredSkillsForRole(targetRole);
   const { gaps, strengths } = computeGapsAndStrengths(resumeSkills, requiredSkills);

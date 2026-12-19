@@ -50,17 +50,26 @@ function defaultDeps() {
   };
 }
 
+/**
+ * @param {{ mongoose: any }} param0
+ */
 async function checkMongo({ mongoose }) {
   // readyState 1 = connected. ping confirms the server actually answers.
   if (mongoose.connection.readyState !== 1) throw new Error('not connected');
   await mongoose.connection.db.admin().ping();
 }
 
+/**
+ * @param {{ redis: any }} param0
+ */
 async function checkRedis({ redis }) {
   const reply = await redis.ping();
   if (reply !== 'PONG') throw new Error(`unexpected reply ${reply}`);
 }
 
+/**
+ * @param {{ queue: any }} param0
+ */
 async function checkQueue({ queue }) {
   const reply = await queue.ping();
   if (reply !== 'PONG') throw new Error(`unexpected reply ${reply}`);
@@ -70,6 +79,9 @@ async function checkQueue({ queue }) {
 // never not-ready. Probes its liveness endpoint, cached for AI_PROBE_TTL_MS so a load balancer's probes do not become traffic.
 const AI_PROBE_TTL_MS = 5000;
 let aiProbe = { at: 0, error: null, url: null };
+/**
+ * @param {{ aiService: any }} param0
+ */
 async function checkAiService({ aiService }, { now = Date.now, fetchImpl = (/** @type {any} */ ...a) => fetch(...a) } = {}) {
   if (aiService.breakerState?.() === 'open') throw new Error('circuit breaker open');
   if (aiProbe.url === aiService.url && now() - aiProbe.at < AI_PROBE_TTL_MS) {

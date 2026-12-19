@@ -4,6 +4,9 @@
 //  3. background: when the queue workers share this process, stop taking jobs and let the running one finish, before the
 //     connections they use are closed.
 //  4. the data connections.
+/**
+ * @param {{ drainMs: any, server: any, background: any, disconnectDb: any, cacheConnection: any, queueConnection: any }} param0
+ */
 function apiShutdownSteps({ drainMs, server, background, disconnectDb, cacheConnection, queueConnection }) {
   const steps = [
     { name: 'drain', run: () => new Promise((resolve) => setTimeout(resolve, drainMs)) },

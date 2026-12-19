@@ -18,6 +18,9 @@ const { QUEUE_NAMES } = require('../queues');
 // generating question sets for many open roles in one pass). It is fully
 // functional, just not currently triggered anywhere — the seam is here for
 // when that feature exists.
+/**
+ * @param {{ aiJobId: any, orgId: any, createdBy: any, targetRole: any, jobId: any, type: any }} param0
+ */
 module.exports = runAiJob(QUEUE_NAMES.INTERVIEW_GENERATION, async ({ aiJobId, orgId, createdBy, targetRole, jobId, type }) => {
   // A retry after the set was saved (but before the job was recorded as done) must not
   // generate and save a second one: the AiJob id is the idempotency key.

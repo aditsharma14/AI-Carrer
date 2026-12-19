@@ -42,6 +42,9 @@ function diffSkills(resumeSkills, jobSkills) {
 // ORDER of candidates. Split out so the evaluation suite (backend/eval) can
 // measure ranking quality without paying for the explanation step. Returns
 // scores in input order; `similarity` is the unrounded cosine value.
+/**
+ * @param {{ jobDescription: any, jobSkills: any, applications: any }} param0
+ */
 async function scoreApplications({ jobDescription, jobSkills, applications }) {
   // One batched embedding call for the whole applicant pool, not N calls.
   const [jobVector, resumeVectors] = await Promise.all([
@@ -66,6 +69,9 @@ async function scoreApplications({ jobDescription, jobSkills, applications }) {
   });
 }
 
+/**
+ * @param {{ jobTitle: any, jobDescription: any, jobSkills: any, applications: any }} param0
+ */
 async function matchApplicationsToJob({ jobTitle, jobDescription, jobSkills, applications }) {
   const scored = await scoreApplications({ jobDescription, jobSkills, applications });
 

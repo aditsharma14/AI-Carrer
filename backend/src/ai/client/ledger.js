@@ -9,6 +9,9 @@ const MAX_ROWS = 1000;
  */
 let rows = [];
 
+/**
+ * @param {{ provider: any, model: any, outcome: any, tokensIn?: any, tokensOut?: any, latencyMs?: any, promptVersion: any }} param0
+ */
 function record({ provider, model, outcome, tokensIn = 0, tokensOut = 0, latencyMs = 0, promptVersion }) {
   rows.push({ at: Date.now(), provider, model, outcome, tokensIn, tokensOut, latencyMs, promptVersion, costUsd: estimateCostUsd(provider, tokensIn, tokensOut) });
   if (rows.length > MAX_ROWS) rows = rows.slice(-MAX_ROWS);

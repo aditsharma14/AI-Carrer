@@ -20,6 +20,9 @@ const { mintRunToken } = require('../agentCallback/runToken');
 
 const TOKEN_HEADROOM_S = 60; // the token must outlive the longest run the budget allows
 
+/**
+ * @param {{ agent: any, def: any, run: any, options: any }} param0
+ */
 function eligible({ agent, def, run, options }) {
   return Boolean(
     env.aiService.flags.agent &&
@@ -71,6 +74,9 @@ function wireInput(agent, turn) {
   return build && turn ? build(turn) : null;
 }
 
+/**
+ * @param {{ agent: any, def: any, run: any, state: any, budget: any, options: any, chain: any[], token: string }} param0
+ */
 function buildRequest({ agent, def, run, state, budget, options, chain, token }) {
   const ctx = run.ctx;
   const input = wireInput(agent, def.turn(null));
@@ -109,6 +115,9 @@ function buildRequest({ agent, def, run, state, budget, options, chain, token })
   };
 }
 
+/**
+ * @param {{ agent: any, run: any, state: any, budget: any, options: any, def: any, spent: any, helpers: any }} param0
+ */
 async function driveViaService({ agent, run, state, budget, options, def, spent, helpers }) {
   if (!eligible({ agent, def, run, options })) return null;
   const { finish, recordStep, safely, store, metrics, logger } = helpers;

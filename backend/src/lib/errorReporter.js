@@ -27,6 +27,7 @@ function parseDsn(dsn) {
 
 /**
  * @param {{ message: any; name: any; stack: any; }} err
+ * @param {{ requestId: any, tenant: any, route: any }} param1
  */
 function buildEvent(err, { requestId, tenant, route } = {}, environment = env.errorReporting.environment) {
   return {

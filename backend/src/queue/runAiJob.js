@@ -36,6 +36,7 @@ const { runWithTenant } = require('../lib/requestContext');
 /**
  * @param {any} queueName
  * @param {(arg0: any, arg1: { aiJobId: any; orgId: any; job: any; }) => any} handler
+ * @param {{ onDone: any, onFinalFailure: any }} param2
  */
 function runAiJob(queueName, handler, { onDone, onFinalFailure } = {}) {
   // The tenant travels in the job payload; running the whole job inside its context attributes logs and AI cost to that tenant (R7 gap).

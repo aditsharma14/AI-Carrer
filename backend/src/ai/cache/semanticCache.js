@@ -4,6 +4,9 @@
 // meaningless, so threshold 1 (identical vectors only) is the safe default.
 const { cosine } = require('../rag/vectorCodec');
 
+/**
+ * @param {{ embed: any, threshold?: any, maxPerScope?: any }} param0
+ */
 function createSemanticCache({ embed, threshold = 0.95, maxPerScope = 200 }) {
   const scopes = new Map();
   const stats = { lookups: 0, hits: 0 };

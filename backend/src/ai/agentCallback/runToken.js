@@ -53,6 +53,9 @@ function cleanBindings(bindings) {
   return entries.length ? Object.fromEntries(entries) : undefined;
 }
 
+/**
+ * @param {{ runId: any, orgId: any, userId: any, agent: any, bindings: any, ttlSeconds?: any, now?: any }} param0
+ */
 function mintRunToken({ runId, orgId, userId, agent, bindings, ttlSeconds = 300, now = Date.now }) {
   const ttl = Math.min(MAX_TTL_S, Math.max(MIN_TTL_S, Math.ceil(ttlSeconds)));
   const bnd = cleanBindings(bindings);
