@@ -10,9 +10,9 @@
 - [x] pip-audit over all three requirements files, no known vulnerabilities (security: ...)
 - [x] npm audit (backend, frontend, e2e, root) run, output saved; high/critical fixed in root and frontend by upgrade; backend has 10 moderate (mongodb/mongoose, bullmq/semver, qs, minimatch) that need a breaking major, recorded not ignored
 - [x] Trivy on every image; api, worker, single, web, ai-service now 0 HIGH / 0 CRITICAL (security: images rebuilt on distroless Node and Alpine Python, OS packages upgraded; mongo and redis third-party findings recorded as SEC-A2)
-- [ ] Security workflow green on main (real run, run id recorded)
+- [x] Security workflow green on main: run 50528284568 (gitleaks, npm-audit, trivy, pip-audit all success); CodeQL 50528284645 success; CI 50526723302 success on the image change (ci: pip-audit job runs from ai_service on Python 3.13)
 
-## Phase 2: deploy-ready and live demo
+## Phase 2: deploy-ready and live demo (parts marked 'needs Docker' wait for the owner's go-ahead)
 - [ ] prod compose overlay + Caddy + arm64 CI build
 - [ ] backup + restore drill run locally
 - [ ] DEMO_MODE (seed, guards, nightly reset, login buttons)
