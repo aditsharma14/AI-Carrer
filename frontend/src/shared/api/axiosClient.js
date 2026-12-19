@@ -30,7 +30,11 @@ async function refreshAccessToken() {
   // refresh request per failed request.
   if (!refreshPromise) {
     refreshPromise = axios
-      .post(`${BASE_URL}/auth/refresh`, {}, { withCredentials: true, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      .post(
+        `${BASE_URL}/auth/refresh`,
+        {},
+        { withCredentials: true, headers: { 'X-Requested-With': 'XMLHttpRequest' } }
+      )
       .then((res) => {
         setAccessToken(res.data.accessToken);
         return res.data.accessToken;
@@ -45,13 +49,18 @@ async function refreshAccessToken() {
 // A 401 from these calls is not "the access token expired": there is no session yet (refresh), the password is wrong (login), or the
 // link is bad. Refreshing and redirecting on it made every anonymous visitor reload /login in a loop, one refresh per turn, until the
 // auth rate limit answered 429. The resend call is not listed: it needs a session, so its 401 does mean an expired token.
-const NO_SESSION_REFRESH = /^\/auth\/(refresh|login|signup|forgot-password|reset-password|verify-email)$/;
+const NO_SESSION_REFRESH =
+  /^\/auth\/(refresh|login|signup|forgot-password|reset-password|verify-email)$/;
 
 axiosClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     const original = error.config;
-    if (error.response?.status === 401 && !original._retried && !NO_SESSION_REFRESH.test(original.url || '')) {
+    if (
+      error.response?.status === 401 &&
+      !original._retried &&
+      !NO_SESSION_REFRESH.test(original.url || '')
+    ) {
       original._retried = true;
       try {
         const token = await refreshAccessToken();

@@ -11,44 +11,136 @@ import { PageLoader } from '../shared/components/PageLoader';
 // ever downloads seeker pages, a recruiter only recruiter pages, and nobody
 // downloads all ~30 pages just to see the login screen. Layouts/guards stay
 // eager (tiny, needed immediately); only route content is lazy.
-const LandingPage = lazy(() => import('../features/public/LandingPage').then((m) => ({ default: m.LandingPage })));
-const FeaturesPage = lazy(() => import('../features/public/FeaturesPage').then((m) => ({ default: m.FeaturesPage })));
-const PricingPage = lazy(() => import('../features/public/PricingPage').then((m) => ({ default: m.PricingPage })));
-const AboutPage = lazy(() => import('../features/public/AboutPage').then((m) => ({ default: m.AboutPage })));
-const LoginPage = lazy(() => import('../features/auth/LoginPage').then((m) => ({ default: m.LoginPage })));
-const SignupPage = lazy(() => import('../features/auth/SignupPage').then((m) => ({ default: m.SignupPage })));
-const ForgotPasswordPage = lazy(() => import('../features/auth/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })));
-const ResetPasswordPage = lazy(() => import('../features/auth/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })));
-const VerifyEmailPage = lazy(() => import('../features/auth/VerifyEmailPage').then((m) => ({ default: m.VerifyEmailPage })));
-const AccountSettingsPage = lazy(() => import('../features/account/AccountSettingsPage').then((m) => ({ default: m.AccountSettingsPage })));
+const LandingPage = lazy(() =>
+  import('../features/public/LandingPage').then((m) => ({ default: m.LandingPage }))
+);
+const FeaturesPage = lazy(() =>
+  import('../features/public/FeaturesPage').then((m) => ({ default: m.FeaturesPage }))
+);
+const PricingPage = lazy(() =>
+  import('../features/public/PricingPage').then((m) => ({ default: m.PricingPage }))
+);
+const AboutPage = lazy(() =>
+  import('../features/public/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const LoginPage = lazy(() =>
+  import('../features/auth/LoginPage').then((m) => ({ default: m.LoginPage }))
+);
+const SignupPage = lazy(() =>
+  import('../features/auth/SignupPage').then((m) => ({ default: m.SignupPage }))
+);
+const ForgotPasswordPage = lazy(() =>
+  import('../features/auth/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage }))
+);
+const ResetPasswordPage = lazy(() =>
+  import('../features/auth/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage }))
+);
+const VerifyEmailPage = lazy(() =>
+  import('../features/auth/VerifyEmailPage').then((m) => ({ default: m.VerifyEmailPage }))
+);
+const AccountSettingsPage = lazy(() =>
+  import('../features/account/AccountSettingsPage').then((m) => ({
+    default: m.AccountSettingsPage,
+  }))
+);
 
-const Dashboard = lazy(() => import('../features/dashboard/Dashboard').then((m) => ({ default: m.Dashboard })));
+const Dashboard = lazy(() =>
+  import('../features/dashboard/Dashboard').then((m) => ({ default: m.Dashboard }))
+);
 
-const ResumeListPage = lazy(() => import('../features/resumes/ResumeListPage').then((m) => ({ default: m.ResumeListPage })));
-const ResumeBuilderPage = lazy(() => import('../features/resumes/ResumeBuilderPage').then((m) => ({ default: m.ResumeBuilderPage })));
-const CoachingChatPage = lazy(() => import('../features/coaching/CoachingChatPage').then((m) => ({ default: m.CoachingChatPage })));
-const ResumeDetailPage = lazy(() => import('../features/resumes/ResumeDetailPage').then((m) => ({ default: m.ResumeDetailPage })));
-const JobListPage = lazy(() => import('../features/job-matching/JobListPage').then((m) => ({ default: m.JobListPage })));
-const JobDetailPage = lazy(() => import('../features/job-matching/JobDetailPage').then((m) => ({ default: m.JobDetailPage })));
-const SkillGapPage = lazy(() => import('../features/skill-gap/SkillGapPage').then((m) => ({ default: m.SkillGapPage })));
-const CareerRoadmapPage = lazy(() => import('../features/career-roadmap/CareerRoadmapPage').then((m) => ({ default: m.CareerRoadmapPage })));
-const LearningRecommendationsPage = lazy(() => import('../features/learning/LearningRecommendationsPage').then((m) => ({ default: m.LearningRecommendationsPage })));
-const MockInterviewPage = lazy(() => import('../features/interview/MockInterviewPage').then((m) => ({ default: m.MockInterviewPage })));
-const MockInterviewSessionPage = lazy(() => import('../features/interview/MockInterviewSessionPage').then((m) => ({ default: m.MockInterviewSessionPage })));
-const InterviewFeedbackPage = lazy(() => import('../features/interview/InterviewFeedbackPage').then((m) => ({ default: m.InterviewFeedbackPage })));
-const ProfileSettingsPage = lazy(() => import('../features/profile/ProfileSettingsPage').then((m) => ({ default: m.ProfileSettingsPage })));
+const ResumeListPage = lazy(() =>
+  import('../features/resumes/ResumeListPage').then((m) => ({ default: m.ResumeListPage }))
+);
+const ResumeBuilderPage = lazy(() =>
+  import('../features/resumes/ResumeBuilderPage').then((m) => ({ default: m.ResumeBuilderPage }))
+);
+const CoachingChatPage = lazy(() =>
+  import('../features/coaching/CoachingChatPage').then((m) => ({ default: m.CoachingChatPage }))
+);
+const ResumeDetailPage = lazy(() =>
+  import('../features/resumes/ResumeDetailPage').then((m) => ({ default: m.ResumeDetailPage }))
+);
+const JobListPage = lazy(() =>
+  import('../features/job-matching/JobListPage').then((m) => ({ default: m.JobListPage }))
+);
+const JobDetailPage = lazy(() =>
+  import('../features/job-matching/JobDetailPage').then((m) => ({ default: m.JobDetailPage }))
+);
+const SkillGapPage = lazy(() =>
+  import('../features/skill-gap/SkillGapPage').then((m) => ({ default: m.SkillGapPage }))
+);
+const CareerRoadmapPage = lazy(() =>
+  import('../features/career-roadmap/CareerRoadmapPage').then((m) => ({
+    default: m.CareerRoadmapPage,
+  }))
+);
+const LearningRecommendationsPage = lazy(() =>
+  import('../features/learning/LearningRecommendationsPage').then((m) => ({
+    default: m.LearningRecommendationsPage,
+  }))
+);
+const MockInterviewPage = lazy(() =>
+  import('../features/interview/MockInterviewPage').then((m) => ({ default: m.MockInterviewPage }))
+);
+const MockInterviewSessionPage = lazy(() =>
+  import('../features/interview/MockInterviewSessionPage').then((m) => ({
+    default: m.MockInterviewSessionPage,
+  }))
+);
+const InterviewFeedbackPage = lazy(() =>
+  import('../features/interview/InterviewFeedbackPage').then((m) => ({
+    default: m.InterviewFeedbackPage,
+  }))
+);
+const ProfileSettingsPage = lazy(() =>
+  import('../features/profile/ProfileSettingsPage').then((m) => ({
+    default: m.ProfileSettingsPage,
+  }))
+);
 
-const JobsListPage = lazy(() => import('../features/jobs/JobsListPage').then((m) => ({ default: m.JobsListPage })));
-const JobFormPage = lazy(() => import('../features/jobs/JobFormPage').then((m) => ({ default: m.JobFormPage })));
-const JobPostingDetailPage = lazy(() => import('../features/jobs/JobPostingDetailPage').then((m) => ({ default: m.JobPostingDetailPage })));
-const CandidateRankingPage = lazy(() => import('../features/candidate-ranking/CandidateRankingPage').then((m) => ({ default: m.CandidateRankingPage })));
-const CandidateComparisonPage = lazy(() => import('../features/candidate-ranking/CandidateComparisonPage').then((m) => ({ default: m.CandidateComparisonPage })));
-const CandidateDetailsPage = lazy(() => import('../features/candidate-ranking/CandidateDetailsPage').then((m) => ({ default: m.CandidateDetailsPage })));
-const AiScreeningPage = lazy(() => import('../features/screening/AiScreeningPage').then((m) => ({ default: m.AiScreeningPage })));
-const InterviewGeneratorPage = lazy(() => import('../features/interview/InterviewGeneratorPage').then((m) => ({ default: m.InterviewGeneratorPage })));
-const HiringAnalyticsPage = lazy(() => import('../features/analytics/HiringAnalyticsPage').then((m) => ({ default: m.HiringAnalyticsPage })));
-const TeamManagementPage = lazy(() => import('../features/team/TeamManagementPage').then((m) => ({ default: m.TeamManagementPage })));
-const OrgSettingsPage = lazy(() => import('../features/organizations/OrgSettingsPage').then((m) => ({ default: m.OrgSettingsPage })));
+const JobsListPage = lazy(() =>
+  import('../features/jobs/JobsListPage').then((m) => ({ default: m.JobsListPage }))
+);
+const JobFormPage = lazy(() =>
+  import('../features/jobs/JobFormPage').then((m) => ({ default: m.JobFormPage }))
+);
+const JobPostingDetailPage = lazy(() =>
+  import('../features/jobs/JobPostingDetailPage').then((m) => ({ default: m.JobPostingDetailPage }))
+);
+const CandidateRankingPage = lazy(() =>
+  import('../features/candidate-ranking/CandidateRankingPage').then((m) => ({
+    default: m.CandidateRankingPage,
+  }))
+);
+const CandidateComparisonPage = lazy(() =>
+  import('../features/candidate-ranking/CandidateComparisonPage').then((m) => ({
+    default: m.CandidateComparisonPage,
+  }))
+);
+const CandidateDetailsPage = lazy(() =>
+  import('../features/candidate-ranking/CandidateDetailsPage').then((m) => ({
+    default: m.CandidateDetailsPage,
+  }))
+);
+const AiScreeningPage = lazy(() =>
+  import('../features/screening/AiScreeningPage').then((m) => ({ default: m.AiScreeningPage }))
+);
+const InterviewGeneratorPage = lazy(() =>
+  import('../features/interview/InterviewGeneratorPage').then((m) => ({
+    default: m.InterviewGeneratorPage,
+  }))
+);
+const HiringAnalyticsPage = lazy(() =>
+  import('../features/analytics/HiringAnalyticsPage').then((m) => ({
+    default: m.HiringAnalyticsPage,
+  }))
+);
+const TeamManagementPage = lazy(() =>
+  import('../features/team/TeamManagementPage').then((m) => ({ default: m.TeamManagementPage }))
+);
+const OrgSettingsPage = lazy(() =>
+  import('../features/organizations/OrgSettingsPage').then((m) => ({ default: m.OrgSettingsPage }))
+);
 
 const RECRUITER_ROLES = ['recruiter', 'hiring_manager', 'org_admin', 'interviewer'];
 

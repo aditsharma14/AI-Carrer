@@ -3,6 +3,7 @@
 // it is not left lying around in screenshots, shared URLs or browser history.
 export function takeTokenFromHash() {
   const token = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('token') || '';
-  if (token) window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  if (token)
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
   return token;
 }

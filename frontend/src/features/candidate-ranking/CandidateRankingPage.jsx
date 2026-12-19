@@ -27,7 +27,15 @@ export function CandidateRankingPage() {
   const [selected, setSelected] = useState([]);
 
   const { items: jobs, isError: jobsError, refetch: refetchJobs } = useJobs({ status: 'open' });
-  const { items: candidates, isLoading, isError, refetch, hasMore, loadMore, isLoadingMore } = useRankedCandidates(jobId, sort);
+  const {
+    items: candidates,
+    isLoading,
+    isError,
+    refetch,
+    hasMore,
+    loadMore,
+    isLoadingMore,
+  } = useRankedCandidates(jobId, sort);
 
   function toggleSelect(id) {
     setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -43,10 +51,16 @@ export function CandidateRankingPage() {
       >
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Candidates</h1>
-          <p className="text-sm text-slate-500 mt-1">Ranked by AI match score for the selected job.</p>
+          <p className="text-sm text-slate-500 mt-1">
+            Ranked by AI match score for the selected job.
+          </p>
         </div>
         {selected.length >= 2 && (
-          <Button onClick={() => navigate(`/app/candidates/compare?jobId=${jobId}&ids=${selected.join(',')}`)}>
+          <Button
+            onClick={() =>
+              navigate(`/app/candidates/compare?jobId=${jobId}&ids=${selected.join(',')}`)
+            }
+          >
             <Scale size={15} /> Compare ({selected.length})
           </Button>
         )}
@@ -72,12 +86,18 @@ export function CandidateRankingPage() {
 
       {jobId && isLoading && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {Array.from({ length: 6 }).map((_, i) => <CardSkeleton key={i} />)}
+          {Array.from({ length: 6 }).map((_, i) => (
+            <CardSkeleton key={i} />
+          ))}
         </div>
       )}
 
       {jobId && !isLoading && !isError && candidates.length === 0 && (
-        <EmptyState icon={Users} title="No candidates yet" description="Run candidate matching from the job posting page." />
+        <EmptyState
+          icon={Users}
+          title="No candidates yet"
+          description="Run candidate matching from the job posting page."
+        />
       )}
 
       {candidates.length > 0 && (
@@ -94,7 +114,13 @@ export function CandidateRankingPage() {
                 selected={selected.includes(candidate.id)}
                 onToggleSelect={toggleSelect}
                 jobId={jobId}
-                statusControl={<ApplicationStatusControl jobId={jobId} applicationId={candidate.applicationId} status={candidate.status} />}
+                statusControl={
+                  <ApplicationStatusControl
+                    jobId={jobId}
+                    applicationId={candidate.applicationId}
+                    status={candidate.status}
+                  />
+                }
               />
             </motion.div>
           ))}

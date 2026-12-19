@@ -33,8 +33,13 @@ describe('ResetPasswordPage', () => {
   it('with no token explains the link cannot be used and offers a new one', () => {
     window.history.replaceState(null, '', '/reset-password');
     renderPage();
-    expect(screen.getByRole('alert')).toHaveTextContent(/invalid, has already been used, or has expired/i);
-    expect(screen.getByRole('link', { name: 'Request a new link' })).toHaveAttribute('href', '/forgot-password');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      /invalid, has already been used, or has expired/i
+    );
+    expect(screen.getByRole('link', { name: 'Request a new link' })).toHaveAttribute(
+      'href',
+      '/forgot-password'
+    );
   });
 
   it('checks the two passwords match before it asks the server', async () => {
@@ -62,7 +67,10 @@ describe('ResetPasswordPage', () => {
     await userEvent.type(screen.getByLabelText('Confirm new password'), 'a-brand-new-password-1');
     await userEvent.click(screen.getByRole('button', { name: 'Change password' }));
     const heading = await screen.findByRole('heading', { name: 'Password changed' });
-    expect(authApi.resetPassword).toHaveBeenCalledWith({ token: TOKEN, password: 'a-brand-new-password-1' });
+    expect(authApi.resetPassword).toHaveBeenCalledWith({
+      token: TOKEN,
+      password: 'a-brand-new-password-1',
+    });
     await waitFor(() => expect(heading).toHaveFocus());
     expect(screen.getByRole('link', { name: 'Go to log in' })).toHaveAttribute('href', '/login');
   });
@@ -73,7 +81,9 @@ describe('ResetPasswordPage', () => {
     await userEvent.type(screen.getByLabelText('New password'), 'a-brand-new-password-1');
     await userEvent.type(screen.getByLabelText('Confirm new password'), 'a-brand-new-password-1');
     await userEvent.click(screen.getByRole('button', { name: 'Change password' }));
-    expect(await screen.findByRole('heading', { name: 'This link cannot be used' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'This link cannot be used' })
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Request a new link' })).toBeInTheDocument();
   });
 

@@ -64,21 +64,35 @@ export function ResumeBuilderPage() {
   }
 
   if (isEdit && existing.isLoading) return <Skeleton className="h-64 w-full max-w-2xl mx-auto" />;
-  if (isEdit && (existing.isError || !existing.data)) return <ErrorState onRetry={existing.refetch} />;
+  if (isEdit && (existing.isError || !existing.data))
+    return <ErrorState onRetry={existing.refetch} />;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="max-w-2xl mx-auto space-y-6">
       <motion.div variants={fadeUp} initial="hidden" animate="show">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{isEdit ? 'Edit resume' : 'Build a resume'}</h1>
-        <p className="text-sm text-slate-500 mt-1">{isEdit ? 'Saving keeps your earlier versions.' : 'Fill in your details — you can edit this anytime.'}</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          {isEdit ? 'Edit resume' : 'Build a resume'}
+        </h1>
+        <p className="text-sm text-slate-500 mt-1">
+          {isEdit
+            ? 'Saving keeps your earlier versions.'
+            : 'Fill in your details — you can edit this anytime.'}
+        </p>
       </motion.div>
 
       <Card>
         <CardHeader title="Basics" />
         <div className="space-y-4">
-          <Input label="Resume name" placeholder="e.g. Senior Backend Engineer" error={errors.title?.message} {...register('title')} />
+          <Input
+            label="Resume name"
+            placeholder="e.g. Senior Backend Engineer"
+            error={errors.title?.message}
+            {...register('title')}
+          />
           <div>
-            <label htmlFor="summary" className="text-sm font-medium text-slate-700">Summary</label>
+            <label htmlFor="summary" className="text-sm font-medium text-slate-700">
+              Summary
+            </label>
             <textarea
               id="summary"
               rows={3}
@@ -87,7 +101,11 @@ export function ResumeBuilderPage() {
               {...register('summary')}
             />
           </div>
-          <Input label="Skills (comma separated)" placeholder="React, Node.js, SQL" {...register('skills')} />
+          <Input
+            label="Skills (comma separated)"
+            placeholder="React, Node.js, SQL"
+            {...register('skills')}
+          />
         </div>
       </Card>
 
@@ -95,29 +113,68 @@ export function ResumeBuilderPage() {
         <CardHeader
           title="Experience"
           action={
-            <Button type="button" variant="secondary" size="sm" onClick={() => experience.append({ title: '', company: '', startDate: '', endDate: '', description: '' })}>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() =>
+                experience.append({
+                  title: '',
+                  company: '',
+                  startDate: '',
+                  endDate: '',
+                  description: '',
+                })
+              }
+            >
               <Plus size={14} /> Add
             </Button>
           }
         />
         <div className="space-y-4">
           {experience.fields.map((field, index) => (
-            <div key={field.id} className="rounded-lg border border-slate-200 p-4 space-y-3 transition-colors hover:border-slate-300">
+            <div
+              key={field.id}
+              className="rounded-lg border border-slate-200 p-4 space-y-3 transition-colors hover:border-slate-300"
+            >
               <div className="flex justify-end">
-                <button type="button" onClick={() => experience.remove(index)} className="rounded-md p-1 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600">
+                <button
+                  type="button"
+                  onClick={() => experience.remove(index)}
+                  className="rounded-md p-1 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+                >
                   <Trash2 size={15} />
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <Input label="Title" error={errors.experience?.[index]?.title?.message} {...register(`experience.${index}.title`)} />
-                <Input label="Company" error={errors.experience?.[index]?.company?.message} {...register(`experience.${index}.company`)} />
-                <Input label="Start date" placeholder="Jan 2022" error={errors.experience?.[index]?.startDate?.message} {...register(`experience.${index}.startDate`)} />
-                <Input label="End date" placeholder="Present" {...register(`experience.${index}.endDate`)} />
+                <Input
+                  label="Title"
+                  error={errors.experience?.[index]?.title?.message}
+                  {...register(`experience.${index}.title`)}
+                />
+                <Input
+                  label="Company"
+                  error={errors.experience?.[index]?.company?.message}
+                  {...register(`experience.${index}.company`)}
+                />
+                <Input
+                  label="Start date"
+                  placeholder="Jan 2022"
+                  error={errors.experience?.[index]?.startDate?.message}
+                  {...register(`experience.${index}.startDate`)}
+                />
+                <Input
+                  label="End date"
+                  placeholder="Present"
+                  {...register(`experience.${index}.endDate`)}
+                />
               </div>
               <Input label="Description" {...register(`experience.${index}.description`)} />
             </div>
           ))}
-          {experience.fields.length === 0 && <p className="text-sm text-slate-400">No experience added yet.</p>}
+          {experience.fields.length === 0 && (
+            <p className="text-sm text-slate-400">No experience added yet.</p>
+          )}
         </div>
       </Card>
 
@@ -125,27 +182,49 @@ export function ResumeBuilderPage() {
         <CardHeader
           title="Education"
           action={
-            <Button type="button" variant="secondary" size="sm" onClick={() => education.append({ school: '', degree: '', year: '' })}>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => education.append({ school: '', degree: '', year: '' })}
+            >
               <Plus size={14} /> Add
             </Button>
           }
         />
         <div className="space-y-4">
           {education.fields.map((field, index) => (
-            <div key={field.id} className="rounded-lg border border-slate-200 p-4 space-y-3 transition-colors hover:border-slate-300">
+            <div
+              key={field.id}
+              className="rounded-lg border border-slate-200 p-4 space-y-3 transition-colors hover:border-slate-300"
+            >
               <div className="flex justify-end">
-                <button type="button" onClick={() => education.remove(index)} className="rounded-md p-1 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600">
+                <button
+                  type="button"
+                  onClick={() => education.remove(index)}
+                  className="rounded-md p-1 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+                >
                   <Trash2 size={15} />
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <Input label="School" error={errors.education?.[index]?.school?.message} {...register(`education.${index}.school`)} />
-                <Input label="Degree" error={errors.education?.[index]?.degree?.message} {...register(`education.${index}.degree`)} />
+                <Input
+                  label="School"
+                  error={errors.education?.[index]?.school?.message}
+                  {...register(`education.${index}.school`)}
+                />
+                <Input
+                  label="Degree"
+                  error={errors.education?.[index]?.degree?.message}
+                  {...register(`education.${index}.degree`)}
+                />
                 <Input label="Year" {...register(`education.${index}.year`)} />
               </div>
             </div>
           ))}
-          {education.fields.length === 0 && <p className="text-sm text-slate-400">No education added yet.</p>}
+          {education.fields.length === 0 && (
+            <p className="text-sm text-slate-400">No education added yet.</p>
+          )}
         </div>
       </Card>
 

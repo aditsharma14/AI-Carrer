@@ -28,12 +28,19 @@ export function MockInterviewPage() {
   const [type, setType] = useState('behavioral');
   const generate = useGenerateInterview();
   const startSession = useStartMockSession();
-  const { items: sessions, isLoading: loadingSessions, isError: sessionsError, refetch: refetchSessions } = useMockSessions();
+  const {
+    items: sessions,
+    isLoading: loadingSessions,
+    isError: sessionsError,
+    refetch: refetchSessions,
+  } = useMockSessions();
 
   async function handleStart() {
     try {
       const interviewSet = await generate.triggerAsync({ targetRole, type });
-      const session = await startSession.mutateAsync({ interviewSetId: interviewSet.interviewSetId });
+      const session = await startSession.mutateAsync({
+        interviewSetId: interviewSet.interviewSetId,
+      });
       navigate(`/app/interview/mock/${session.id}`);
     } catch (err) {
       toast.error(err.message || 'Could not start the interview');
@@ -57,8 +64,17 @@ export function MockInterviewPage() {
             onChange={(e) => setTargetRole(e.target.value)}
             className="flex-1"
           />
-          <FilterSelect ariaLabel="Interview type" value={type} onChange={setType} options={TYPE_OPTIONS} />
-          <Button onClick={handleStart} disabled={!targetRole} loading={generate.isLoading || startSession.isPending}>
+          <FilterSelect
+            ariaLabel="Interview type"
+            value={type}
+            onChange={setType}
+            options={TYPE_OPTIONS}
+          />
+          <Button
+            onClick={handleStart}
+            disabled={!targetRole}
+            loading={generate.isLoading || startSession.isPending}
+          >
             Start <ChevronRight size={15} />
           </Button>
         </div>
@@ -69,26 +85,47 @@ export function MockInterviewPage() {
 
         {loadingSessions && <CardSkeleton />}
 
-        {sessionsError && <ErrorState title="Couldn't load your sessions" onRetry={refetchSessions} />}
+        {sessionsError && (
+          <ErrorState title="Couldn't load your sessions" onRetry={refetchSessions} />
+        )}
 
         {!loadingSessions && !sessionsError && sessions.length === 0 && (
-          <EmptyState icon={Mic} title="No sessions yet" description="Your completed and in-progress sessions will show up here." />
+          <EmptyState
+            icon={Mic}
+            title="No sessions yet"
+            description="Your completed and in-progress sessions will show up here."
+          />
         )}
 
         {sessions.length > 0 && (
-          <motion.div variants={staggerContainer} initial="hidden" animate="show" className="space-y-2">
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            animate="show"
+            className="space-y-2"
+          >
             {sessions.map((s) => (
               <motion.button
                 key={s.id}
                 variants={fadeUp}
-                onClick={() => navigate(s.status === 'completed' ? `/app/interview/feedback/${s.id}` : `/app/interview/mock/${s.id}`)}
+                onClick={() =>
+                  navigate(
+                    s.status === 'completed'
+                      ? `/app/interview/feedback/${s.id}`
+                      : `/app/interview/mock/${s.id}`
+                  )
+                }
                 className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-left transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
               >
                 <div>
                   <p className="text-sm font-medium text-slate-900">{s.targetRole}</p>
-                  <p className="text-xs text-slate-500 mt-0.5">{new Date(s.createdAt).toLocaleDateString()}</p>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {new Date(s.createdAt).toLocaleDateString()}
+                  </p>
                 </div>
-                <Badge variant={STATUS_VARIANT[s.status] || 'neutral'}>{s.status.replace('_', ' ')}</Badge>
+                <Badge variant={STATUS_VARIANT[s.status] || 'neutral'}>
+                  {s.status.replace('_', ' ')}
+                </Badge>
               </motion.button>
             ))}
           </motion.div>

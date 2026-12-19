@@ -71,7 +71,11 @@ export function Sidebar({ mobileOpen = false, onClose }) {
                   </div>
                   <span className="text-sm font-semibold text-slate-900">CareerCoach AI</span>
                 </div>
-                <button onClick={onClose} aria-label="Close menu" className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100">
+                <button
+                  onClick={onClose}
+                  aria-label="Close menu"
+                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                >
                   <X size={18} />
                 </button>
               </div>

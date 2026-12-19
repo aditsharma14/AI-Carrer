@@ -5,8 +5,12 @@ import { RootLayout } from '../app/RootLayout';
 import { useOnlineStatus } from '../shared/hooks/useOnlineStatus';
 
 // R-17: the offline state. The banner is mounted once, in RootLayout, so every screen (public and signed-in) gets it.
-const setOnline = (value) => Object.defineProperty(window.navigator, 'onLine', { configurable: true, value });
-afterEach(() => { cleanup(); setOnline(true); });
+const setOnline = (value) =>
+  Object.defineProperty(window.navigator, 'onLine', { configurable: true, value });
+afterEach(() => {
+  cleanup();
+  setOnline(true);
+});
 
 function renderApp() {
   return render(
@@ -38,19 +42,30 @@ describe('offline state', () => {
   it('follows the browser going offline and coming back, without a reload', () => {
     setOnline(true);
     renderApp();
-    act(() => { setOnline(false); window.dispatchEvent(new Event('offline')); });
+    act(() => {
+      setOnline(false);
+      window.dispatchEvent(new Event('offline'));
+    });
     expect(screen.getByRole('status')).toHaveTextContent(/changes won't save/i);
-    act(() => { setOnline(true); window.dispatchEvent(new Event('online')); });
+    act(() => {
+      setOnline(true);
+      window.dispatchEvent(new Event('online'));
+    });
     expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('useOnlineStatus removes its listeners on unmount', () => {
     let value;
-    const Probe = () => { value = useOnlineStatus(); return null; };
+    const Probe = () => {
+      value = useOnlineStatus();
+      return null;
+    };
     setOnline(true);
     const { unmount } = render(<Probe />);
     unmount();
-    act(() => { window.dispatchEvent(new Event('offline')); });
+    act(() => {
+      window.dispatchEvent(new Event('offline'));
+    });
     expect(value).toBe(true);
   });
 });

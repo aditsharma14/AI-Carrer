@@ -21,8 +21,20 @@ function Chat() {
       <h1>Chat</h1>
       <label htmlFor="msg">Message</label>
       <input id="msg" value={text} onChange={(e) => setText(e.target.value)} />
-      <button type="button" onClick={() => { setSent((s) => [...s, text]); setText(''); }}>Send</button>
-      <ul aria-label="sent">{sent.map((s, i) => <li key={i}>{s}</li>)}</ul>
+      <button
+        type="button"
+        onClick={() => {
+          setSent((s) => [...s, text]);
+          setText('');
+        }}
+      >
+        Send
+      </button>
+      <ul aria-label="sent">
+        {sent.map((s, i) => (
+          <li key={i}>{s}</li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -65,6 +77,8 @@ describe('DashboardLayout page change (TD-49)', () => {
     renderApp();
     await userEvent.click(screen.getByRole('link', { name: 'Go to chat' }));
     expect(await screen.findByRole('heading', { name: 'Chat' })).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByRole('link', { name: 'Go to chat' })).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByRole('link', { name: 'Go to chat' })).not.toBeInTheDocument()
+    );
   });
 });

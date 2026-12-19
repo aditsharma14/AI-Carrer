@@ -32,8 +32,16 @@ export const Input = forwardRef(function Input(
         )}
         {...props}
       />
-      {error && <p id={errorId} className="text-xs text-rose-600">{error}</p>}
-      {!error && helperText && <p id={helperId} className="text-xs text-slate-500">{helperText}</p>}
+      {error && (
+        <p id={errorId} className="text-xs text-rose-600">
+          {error}
+        </p>
+      )}
+      {!error && helperText && (
+        <p id={helperId} className="text-xs text-slate-500">
+          {helperText}
+        </p>
+      )}
     </div>
   );
 });

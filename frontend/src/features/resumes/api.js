@@ -11,11 +11,14 @@ export const resumesApi = {
   upload: (file) => {
     const form = new FormData();
     form.append('resume', file);
-    return axiosClient.post('/resumes/upload', form, { headers: { 'Content-Type': 'multipart/form-data' } }).then((r) => r.data);
+    return axiosClient
+      .post('/resumes/upload', form, { headers: { 'Content-Type': 'multipart/form-data' } })
+      .then((r) => r.data);
   },
   // Manual create is POST /resumes (there is no /resumes/manual route).
   createManual: (payload) => axiosClient.post('/resumes', payload).then((r) => r.data),
-  update: (resumeId, payload) => axiosClient.patch(`/resumes/${resumeId}`, payload).then((r) => r.data),
+  update: (resumeId, payload) =>
+    axiosClient.patch(`/resumes/${resumeId}`, payload).then((r) => r.data),
   remove: (resumeId) => axiosClient.delete(`/resumes/${resumeId}`).then((r) => r.data),
   requestAtsScore: (resumeId, jobId) =>
     axiosClient.post(`/resumes/${resumeId}/ats-score`, { jobId }).then((r) => r.data),

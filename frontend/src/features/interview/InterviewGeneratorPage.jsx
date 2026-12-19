@@ -35,14 +35,21 @@ export function InterviewGeneratorPage() {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <motion.div variants={fadeUp} initial="hidden" animate="show">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Interview Generator</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          Interview Generator
+        </h1>
         <p className="text-sm text-slate-500 mt-1">
-          {jobId ? 'Generating questions grounded in this job posting.' : 'Generate interview questions for any role.'}
+          {jobId
+            ? 'Generating questions grounded in this job posting.'
+            : 'Generate interview questions for any role.'}
         </p>
       </motion.div>
 
       <Card>
-        <CardHeader title="Generate questions" description="Choose a question type and let AI draft them." />
+        <CardHeader
+          title="Generate questions"
+          description="Choose a question type and let AI draft them."
+        />
         <div className="flex flex-col sm:flex-row gap-3">
           {!jobId && (
             <Input
@@ -52,8 +59,17 @@ export function InterviewGeneratorPage() {
               className="flex-1"
             />
           )}
-          <FilterSelect ariaLabel="Interview type" value={type} onChange={setType} options={TYPE_OPTIONS} />
-          <Button onClick={handleGenerate} disabled={!jobId && !targetRole} loading={generate.isLoading}>
+          <FilterSelect
+            ariaLabel="Interview type"
+            value={type}
+            onChange={setType}
+            options={TYPE_OPTIONS}
+          />
+          <Button
+            onClick={handleGenerate}
+            disabled={!jobId && !targetRole}
+            loading={generate.isLoading}
+          >
             <Sparkles size={15} /> Generate
           </Button>
         </div>
@@ -64,7 +80,12 @@ export function InterviewGeneratorPage() {
       )}
 
       {generate.result?.questions?.length > 0 && (
-        <motion.div variants={staggerContainer} initial="hidden" animate="show" className="space-y-3">
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          animate="show"
+          className="space-y-3"
+        >
           {generate.result.questions.map((q, i) => (
             <motion.div key={i} variants={fadeUp}>
               <AIInsightCard title={`Question ${i + 1}`}>

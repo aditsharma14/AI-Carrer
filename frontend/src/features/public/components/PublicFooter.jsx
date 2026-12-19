@@ -11,9 +11,7 @@ const COLUMNS = [
   },
   {
     title: 'Company',
-    links: [
-      { to: '/about', label: 'About' },
-    ],
+    links: [{ to: '/about', label: 'About' }],
   },
   {
     title: 'Account',
@@ -37,8 +35,8 @@ export function PublicFooter() {
               <span className="text-sm font-semibold text-slate-900">CareerCoach AI</span>
             </Link>
             <p className="mt-3 max-w-xs text-sm text-slate-500">
-              One AI for your career, one copilot for hiring. Resume scoring, skill gaps, and interviews for job
-              seekers — candidate ranking and screening for recruiters.
+              One AI for your career, one copilot for hiring. Resume scoring, skill gaps, and
+              interviews for job seekers — candidate ranking and screening for recruiters.
             </p>
           </div>
 
@@ -59,7 +57,9 @@ export function PublicFooter() {
         </div>
 
         <div className="mt-12 border-t border-slate-100 pt-6">
-          <p className="text-sm text-slate-500">© {new Date().getFullYear()} CareerCoach AI. All rights reserved.</p>
+          <p className="text-sm text-slate-500">
+            © {new Date().getFullYear()} CareerCoach AI. All rights reserved.
+          </p>
         </div>
       </div>
     </footer>

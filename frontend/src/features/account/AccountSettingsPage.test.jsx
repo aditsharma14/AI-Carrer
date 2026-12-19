@@ -11,10 +11,15 @@ const logout = vi.fn();
 let currentUser = { id: '1', name: 'Ann', email: 'ann@example.com', emailVerified: false };
 vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ user: currentUser, logout }) }));
 vi.mock('../auth/api', () => ({ authApi: { resendVerification: vi.fn() } }));
-vi.mock('../profile/api', () => ({ profileApi: { exportAccount: vi.fn(), deleteAccount: vi.fn() } }));
+vi.mock('../profile/api', () => ({
+  profileApi: { exportAccount: vi.fn(), deleteAccount: vi.fn() },
+}));
 vi.mock('./downloadJson', () => ({ downloadJson: vi.fn() }));
 const navigate = vi.fn();
-vi.mock('react-router-dom', async (importOriginal) => ({ ...(await importOriginal()), useNavigate: () => navigate }));
+vi.mock('react-router-dom', async (importOriginal) => ({
+  ...(await importOriginal()),
+  useNavigate: () => navigate,
+}));
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }));
 
 const renderPage = () =>
@@ -23,12 +28,21 @@ const renderPage = () =>
       <AccountSettingsPage />
     </MemoryRouter>
   );
-const apiError = (status, code, extra = {}) => Object.assign(new Error(extra.message || 'x'), { status, code, ...extra });
+const apiError = (status, code, extra = {}) =>
+  Object.assign(new Error(extra.message || 'x'), { status, code, ...extra });
 
 describe('AccountSettingsPage', () => {
   beforeEach(() => {
     currentUser = { id: '1', name: 'Ann', email: 'ann@example.com', emailVerified: false };
-    for (const fn of [authApi.resendVerification, profileApi.exportAccount, profileApi.deleteAccount, downloadJson, logout, navigate]) fn.mockReset();
+    for (const fn of [
+      authApi.resendVerification,
+      profileApi.exportAccount,
+      profileApi.deleteAccount,
+      downloadJson,
+      logout,
+      navigate,
+    ])
+      fn.mockReset();
   });
 
   describe('email verification', () => {
@@ -37,7 +51,9 @@ describe('AccountSettingsPage', () => {
       renderPage();
       expect(screen.getByText('(not confirmed yet)')).toBeInTheDocument();
       await userEvent.click(screen.getByRole('button', { name: 'Send verification email' }));
-      await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/verification email sent/i));
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent(/verification email sent/i)
+      );
     });
 
     it('explains the hourly limit', async () => {
@@ -51,7 +67,9 @@ describe('AccountSettingsPage', () => {
       currentUser = { ...currentUser, emailVerified: true };
       renderPage();
       expect(screen.getByText('(confirmed)')).toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: 'Send verification email' })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: 'Send verification email' })
+      ).not.toBeInTheDocument();
     });
   });
 
@@ -68,7 +86,12 @@ describe('AccountSettingsPage', () => {
       renderPage();
       await userEvent.type(screen.getByLabelText('Confirm your password'), 'my-password');
       await userEvent.click(screen.getByRole('button', { name: 'Download my data' }));
-      await waitFor(() => expect(downloadJson).toHaveBeenCalledWith({ format: 'ai-career-account-export/1' }, 'account-export.json'));
+      await waitFor(() =>
+        expect(downloadJson).toHaveBeenCalledWith(
+          { format: 'ai-career-account-export/1' },
+          'account-export.json'
+        )
+      );
       expect(profileApi.exportAccount).toHaveBeenCalledWith('my-password');
     });
 
@@ -78,7 +101,10 @@ describe('AccountSettingsPage', () => {
       await userEvent.type(screen.getByLabelText('Confirm your password'), 'wrong');
       await userEvent.click(screen.getByRole('button', { name: 'Download my data' }));
       expect(await screen.findByText('That password is not correct.')).toBeInTheDocument();
-      expect(screen.getByLabelText('Confirm your password')).toHaveAttribute('aria-invalid', 'true');
+      expect(screen.getByLabelText('Confirm your password')).toHaveAttribute(
+        'aria-invalid',
+        'true'
+      );
       expect(downloadJson).not.toHaveBeenCalled();
     });
   });
@@ -109,7 +135,9 @@ describe('AccountSettingsPage', () => {
       await userEvent.type(within(dialog).getByLabelText('Your password'), 'my-password');
       await userEvent.type(within(dialog).getByLabelText('Type DELETE to confirm'), 'delete');
       await userEvent.click(within(dialog).getByRole('button', { name: 'Delete everything' }));
-      expect(await within(dialog).findByText('Type DELETE to confirm', { selector: 'p' })).toBeInTheDocument();
+      expect(
+        await within(dialog).findByText('Type DELETE to confirm', { selector: 'p' })
+      ).toBeInTheDocument();
       expect(profileApi.deleteAccount).not.toHaveBeenCalled();
     });
 
@@ -121,7 +149,10 @@ describe('AccountSettingsPage', () => {
       await userEvent.type(within(dialog).getByLabelText('Type DELETE to confirm'), 'DELETE');
       await userEvent.click(within(dialog).getByRole('button', { name: 'Delete everything' }));
       await waitFor(() => expect(navigate).toHaveBeenCalledWith('/', { replace: true }));
-      expect(profileApi.deleteAccount).toHaveBeenCalledWith({ password: 'my-password', confirm: 'DELETE' });
+      expect(profileApi.deleteAccount).toHaveBeenCalledWith({
+        password: 'my-password',
+        confirm: 'DELETE',
+      });
       expect(logout).toHaveBeenCalled();
     });
 
@@ -153,7 +184,15 @@ describe('AccountSettingsPage', () => {
 
     it('when the person is the last administrator, names the organizations and deletes nothing', async () => {
       profileApi.deleteAccount.mockRejectedValue(
-        apiError(409, 'LAST_ADMIN', { message: 'You are the only administrator of an organization that has other members.', details: { organizations: [{ orgId: 'o1', name: 'Acme Hiring', otherMembers: 3 }, { orgId: 'o2', name: null, otherMembers: 1 }] } })
+        apiError(409, 'LAST_ADMIN', {
+          message: 'You are the only administrator of an organization that has other members.',
+          details: {
+            organizations: [
+              { orgId: 'o1', name: 'Acme Hiring', otherMembers: 3 },
+              { orgId: 'o2', name: null, otherMembers: 1 },
+            ],
+          },
+        })
       );
       const dialog = await openDialog();
       await userEvent.type(within(dialog).getByLabelText('Your password'), 'my-password');

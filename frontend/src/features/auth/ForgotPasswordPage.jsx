@@ -27,7 +27,11 @@ export function ForgotPasswordPage() {
       setSent(true);
     } catch (err) {
       // 400 means the address is not shaped like one; anything else is a server or network problem.
-      setProblem(err.status === 400 ? 'Enter a valid email address.' : 'We could not send that just now. Please try again in a moment.');
+      setProblem(
+        err.status === 400
+          ? 'Enter a valid email address.'
+          : 'We could not send that just now. Please try again in a moment.'
+      );
     }
   }
 
@@ -43,11 +47,19 @@ export function ForgotPasswordPage() {
     >
       {sent ? (
         <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
-          If an account exists for that email, a reset link is on its way. The link works once and expires in 30 minutes.
+          If an account exists for that email, a reset link is on its way. The link works once and
+          expires in 30 minutes.
         </p>
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-          <Input label="Email" type="email" autoComplete="email" placeholder="you@company.com" error={errors.email?.message} {...register('email')} />
+          <Input
+            label="Email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@company.com"
+            error={errors.email?.message}
+            {...register('email')}
+          />
           {problem && (
             <p role="alert" className="text-sm text-rose-600">
               {problem}

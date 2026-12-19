@@ -29,7 +29,13 @@ export function CandidateComparisonPage() {
   const candidates = results.map((r) => r.data).filter(Boolean);
 
   if (ids.length === 0) {
-    return <EmptyState icon={Users} title="No candidates selected" description="Select two or more candidates from the Candidates page to compare them." />;
+    return (
+      <EmptyState
+        icon={Users}
+        title="No candidates selected"
+        description="Select two or more candidates from the Candidates page to compare them."
+      />
+    );
   }
 
   if (isLoading) return <Skeleton className="h-80 w-full" />;
@@ -39,7 +45,9 @@ export function CandidateComparisonPage() {
   return (
     <div className="space-y-6">
       <motion.div variants={fadeUp} initial="hidden" animate="show">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Candidate Comparison</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          Candidate Comparison
+        </h1>
         <Link
           to={jobId ? `/app/candidates?jobId=${jobId}` : '/app/candidates'}
           className="mt-1 inline-flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-700"
@@ -55,7 +63,10 @@ export function CandidateComparisonPage() {
               <th className="px-4 py-2.5">Candidate</th>
               {candidates.map((c) => (
                 <th key={c.id} className="px-4 py-2.5">
-                  <Link to={`/app/candidates/${c.id}${jobId ? `?jobId=${jobId}` : ''}`} className="font-medium text-slate-700 hover:text-indigo-600">
+                  <Link
+                    to={`/app/candidates/${c.id}${jobId ? `?jobId=${jobId}` : ''}`}
+                    className="font-medium text-slate-700 hover:text-indigo-600"
+                  >
                     {c.name}
                   </Link>
                 </th>
@@ -76,7 +87,11 @@ export function CandidateComparisonPage() {
                 <td className="px-4 py-3 text-slate-600">{skill}</td>
                 {candidates.map((c) => (
                   <td key={c.id} className="px-4 py-3">
-                    {c.topSkills?.includes(skill) ? <Badge variant="success">Yes</Badge> : <span className="text-slate-300">—</span>}
+                    {c.topSkills?.includes(skill) ? (
+                      <Badge variant="success">Yes</Badge>
+                    ) : (
+                      <span className="text-slate-300">—</span>
+                    )}
                   </td>
                 ))}
               </tr>

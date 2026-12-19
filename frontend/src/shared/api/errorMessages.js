@@ -12,11 +12,13 @@ export const MESSAGES = {
   PAYLOAD_TOO_LARGE: 'That is too large to send.',
   IDEMPOTENCY_KEY_REUSED: 'That request was already used for something different. Try again.',
   RATE_LIMITED: 'Too many requests. Wait a moment and try again.',
-  ORG_QUOTA_EXCEEDED: 'Your organization has used its AI budget for this minute. Try again shortly.',
+  ORG_QUOTA_EXCEEDED:
+    'Your organization has used its AI budget for this minute. Try again shortly.',
   ORG_BUSY: 'Your organization has several AI requests running. Try again in a moment.',
   INTERNAL: 'Something went wrong on our side. Try again.',
   SERVICE_UNAVAILABLE: 'The service is busy right now. Try again shortly.',
-  AI_SERVICE_UNAVAILABLE: 'This feature needs the AI service, which is unavailable. Try again shortly.',
+  AI_SERVICE_UNAVAILABLE:
+    'This feature needs the AI service, which is unavailable. Try again shortly.',
   NETWORK_ERROR: 'Could not reach the server. Check your connection.',
   UNKNOWN: 'Something went wrong. Try again.',
 };

@@ -36,10 +36,13 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
   });
 
-  it.each(['primary', 'secondary', 'ghost', 'destructive'])('renders the %s variant without crashing', (variant) => {
-    render(<Button variant={variant}>Go</Button>);
-    expect(screen.getByRole('button', { name: 'Go' })).toBeInTheDocument();
-  });
+  it.each(['primary', 'secondary', 'ghost', 'destructive'])(
+    'renders the %s variant without crashing',
+    (variant) => {
+      render(<Button variant={variant}>Go</Button>);
+      expect(screen.getByRole('button', { name: 'Go' })).toBeInTheDocument();
+    }
+  );
 
   it('renders as a different element via the `as` prop (polymorphism)', () => {
     render(

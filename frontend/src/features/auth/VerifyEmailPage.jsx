@@ -28,13 +28,22 @@ export function VerifyEmailPage() {
   const copy = {
     working: { title: 'Confirming your email…', body: 'One moment.' },
     verified: { title: 'Email confirmed', body: 'Thank you. Your email address is confirmed.' },
-    invalid: { title: 'This link cannot be used', body: 'The link is invalid, has already been used, or has expired. Sign in and request a new one from Account & data.' },
-    error: { title: 'We could not confirm your email', body: 'Something went wrong on our side. Please open the link again in a moment.' },
+    invalid: {
+      title: 'This link cannot be used',
+      body: 'The link is invalid, has already been used, or has expired. Sign in and request a new one from Account & data.',
+    },
+    error: {
+      title: 'We could not confirm your email',
+      body: 'Something went wrong on our side. Please open the link again in a moment.',
+    },
   }[status];
 
   return (
     <AuthShell title={copy.title} headingRef={headingRef}>
-      <p role={status === 'invalid' || status === 'error' ? 'alert' : 'status'} className="mb-4 text-sm text-slate-600">
+      <p
+        role={status === 'invalid' || status === 'error' ? 'alert' : 'status'}
+        className="mb-4 text-sm text-slate-600"
+      >
         {copy.body}
       </p>
       {status !== 'working' && (

@@ -7,8 +7,12 @@ export const interviewApi = {
 
   listMockSessions: ({ cursor } = {}) =>
     axiosClient.get('/interviews/mock-sessions', { params: { cursor } }).then((r) => r.data),
-  startMockSession: (payload) => axiosClient.post('/interviews/mock-sessions', payload).then((r) => r.data),
-  getMockSession: (sessionId) => axiosClient.get(`/interviews/mock-sessions/${sessionId}`).then((r) => r.data),
+  startMockSession: (payload) =>
+    axiosClient.post('/interviews/mock-sessions', payload).then((r) => r.data),
+  getMockSession: (sessionId) =>
+    axiosClient.get(`/interviews/mock-sessions/${sessionId}`).then((r) => r.data),
   respond: (sessionId, answer) =>
-    axiosClient.post(`/interviews/mock-sessions/${sessionId}/respond`, { answer }).then((r) => r.data),
+    axiosClient
+      .post(`/interviews/mock-sessions/${sessionId}/respond`, { answer })
+      .then((r) => r.data),
 };

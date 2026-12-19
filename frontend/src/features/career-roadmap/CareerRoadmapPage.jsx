@@ -27,7 +27,10 @@ export function CareerRoadmapPage() {
 
   const isLoading = skillGap.isLoading || learning.isLoading;
   const isError = skillGap.isError || learning.isError;
-  const retry = () => { skillGap.refetch(); learning.refetch(); };
+  const retry = () => {
+    skillGap.refetch();
+    learning.refetch();
+  };
   const gaps = [...(skillGap.data?.gaps || [])].sort((a, b) =>
     a.priority === 'high' ? -1 : b.priority === 'high' ? 1 : 0
   );
@@ -64,7 +67,10 @@ export function CareerRoadmapPage() {
           animate="show"
           className="relative space-y-6"
         >
-          <div className="absolute left-4 top-2 bottom-2 w-px bg-gradient-to-b from-indigo-200 via-slate-200 to-slate-200" aria-hidden="true" />
+          <div
+            className="absolute left-4 top-2 bottom-2 w-px bg-gradient-to-b from-indigo-200 via-slate-200 to-slate-200"
+            aria-hidden="true"
+          />
 
           {gaps.map((gap, i) => {
             const style = PRIORITY_STYLES[gap.priority] || PRIORITY_STYLES.low;

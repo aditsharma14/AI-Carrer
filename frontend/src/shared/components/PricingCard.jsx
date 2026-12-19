@@ -9,9 +9,16 @@ export function PricingCard({ plan }) {
   return (
     <Card
       variant={plan.highlighted ? 'elevated' : 'default'}
-      className={cn('flex flex-col', plan.highlighted && 'border-indigo-600 ring-2 ring-indigo-100')}
+      className={cn(
+        'flex flex-col',
+        plan.highlighted && 'border-indigo-600 ring-2 ring-indigo-100'
+      )}
     >
-      {plan.highlighted && <Badge variant="gradient" className="mb-3 self-start">Most popular</Badge>}
+      {plan.highlighted && (
+        <Badge variant="gradient" className="mb-3 self-start">
+          Most popular
+        </Badge>
+      )}
 
       <h3 className="text-sm font-semibold text-slate-900">{plan.name}</h3>
       <p className="mt-2 text-2xl font-semibold text-slate-900">

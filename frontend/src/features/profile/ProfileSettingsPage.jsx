@@ -38,10 +38,21 @@ export function ProfileSettingsPage() {
           onSubmit={profileForm.handleSubmit((values) => updateProfile.mutate(values))}
           className="space-y-4"
         >
-          <Input label="Name" error={profileForm.formState.errors.name?.message} {...profileForm.register('name')} />
-          <Input label="Email" type="email" error={profileForm.formState.errors.email?.message} {...profileForm.register('email')} />
+          <Input
+            label="Name"
+            error={profileForm.formState.errors.name?.message}
+            {...profileForm.register('name')}
+          />
+          <Input
+            label="Email"
+            type="email"
+            error={profileForm.formState.errors.email?.message}
+            {...profileForm.register('email')}
+          />
           <div className="flex justify-end">
-            <Button type="submit" loading={updateProfile.isPending}>Save changes</Button>
+            <Button type="submit" loading={updateProfile.isPending}>
+              Save changes
+            </Button>
           </div>
         </form>
       </Card>
@@ -51,7 +62,12 @@ export function ProfileSettingsPage() {
         <form
           onSubmit={passwordForm.handleSubmit((values) => {
             // Every session ended on the server, so leave this one too.
-            changePassword.mutate(values, { onSuccess: () => { passwordForm.reset(); logout(); } });
+            changePassword.mutate(values, {
+              onSuccess: () => {
+                passwordForm.reset();
+                logout();
+              },
+            });
           })}
           className="space-y-4"
         >
@@ -74,14 +90,19 @@ export function ProfileSettingsPage() {
             {...passwordForm.register('confirmPassword')}
           />
           <div className="flex justify-end">
-            <Button type="submit" loading={changePassword.isPending}>Update password</Button>
+            <Button type="submit" loading={changePassword.isPending}>
+              Update password
+            </Button>
           </div>
         </form>
       </Card>
 
       <Card>
         <CardHeader title="Sessions" />
-        <p className="mb-4 text-sm text-slate-500">Signed in on a device you no longer use, or think someone else has your session? End every session, including this one.</p>
+        <p className="mb-4 text-sm text-slate-500">
+          Signed in on a device you no longer use, or think someone else has your session? End every
+          session, including this one.
+        </p>
         <div className="flex justify-end">
           <Button
             type="button"

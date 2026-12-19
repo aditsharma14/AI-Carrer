@@ -21,7 +21,9 @@ export function SkillGapWidget() {
       <CardHeader title="Skill Gaps" />
       {isLoading && <Skeleton className="h-20 w-full" />}
       {isError && <ErrorState title="Couldn't load your skill gaps" onRetry={refetch} />}
-      {!isLoading && !isError && gaps.length === 0 && <EmptyState icon={Target} title="No analysis yet" />}
+      {!isLoading && !isError && gaps.length === 0 && (
+        <EmptyState icon={Target} title="No analysis yet" />
+      )}
       {gaps.length > 0 && (
         <div className="space-y-2">
           {gaps.slice(0, 3).map((gap) => (
@@ -32,7 +34,10 @@ export function SkillGapWidget() {
           ))}
         </div>
       )}
-      <Link to="/app/skill-gap" className="mt-3 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-700">
+      <Link
+        to="/app/skill-gap"
+        className="mt-3 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-700"
+      >
         View full analysis →
       </Link>
     </Card>

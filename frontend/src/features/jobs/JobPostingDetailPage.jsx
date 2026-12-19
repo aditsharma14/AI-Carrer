@@ -21,7 +21,12 @@ export function JobPostingDetailPage() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <motion.div variants={fadeUp} initial="hidden" animate="show" className="flex items-start justify-between">
+      <motion.div
+        variants={fadeUp}
+        initial="hidden"
+        animate="show"
+        className="flex items-start justify-between"
+      >
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{job.title}</h1>
           <p className="text-sm text-slate-500 mt-1 flex items-center gap-1">
@@ -57,7 +62,10 @@ export function JobPostingDetailPage() {
         <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
           <CheckCircle2 size={15} />
           Matching complete —{' '}
-          <Link to={`/app/candidates?jobId=${jobId}`} className="font-medium underline underline-offset-2">
+          <Link
+            to={`/app/candidates?jobId=${jobId}`}
+            className="font-medium underline underline-offset-2"
+          >
             view results
           </Link>
           .

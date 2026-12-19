@@ -15,7 +15,11 @@ export function AuthShell({ title, subtitle, children, footer, headingRef }) {
         </Link>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
-          <h1 ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-slate-900 outline-none">
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-lg font-semibold text-slate-900 outline-none"
+          >
             {title}
           </h1>
           {subtitle && <p className="mb-6 mt-1 text-sm text-slate-500">{subtitle}</p>}

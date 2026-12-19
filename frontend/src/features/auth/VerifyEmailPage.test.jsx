@@ -36,7 +36,9 @@ describe('VerifyEmailPage', () => {
   it('says the link is unusable when the server refuses it', async () => {
     authApi.verifyEmail.mockRejectedValue(apiError(400, 'INVALID_TOKEN'));
     renderPage();
-    expect(await screen.findByRole('heading', { name: 'This link cannot be used' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'This link cannot be used' })
+    ).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent(/expired/i);
   });
 
@@ -50,6 +52,8 @@ describe('VerifyEmailPage', () => {
   it('tells a server failure apart from a bad link', async () => {
     authApi.verifyEmail.mockRejectedValue(apiError(503));
     renderPage();
-    expect(await screen.findByRole('heading', { name: 'We could not confirm your email' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'We could not confirm your email' })
+    ).toBeInTheDocument();
   });
 });

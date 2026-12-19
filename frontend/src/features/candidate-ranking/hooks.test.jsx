@@ -10,9 +10,13 @@ import { candidatesApi } from './api';
 import { useUpdateApplicationStatus } from './hooks';
 
 function setup() {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
   const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
-  const wrapper = ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+  const wrapper = ({ children }) => (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  );
   const hook = renderHook(() => useUpdateApplicationStatus('job-1'), { wrapper });
   return { ...hook, invalidate };
 }
@@ -34,12 +38,20 @@ describe('useUpdateApplicationStatus', () => {
   });
 
   it('on a refused move (409) shows the server message and still refreshes, so the screen shows the real status', async () => {
-    candidatesApi.updateStatus.mockRejectedValue(Object.assign(new Error("An application that is 'applied' cannot move to 'hired'."), { status: 409 }));
+    candidatesApi.updateStatus.mockRejectedValue(
+      Object.assign(new Error("An application that is 'applied' cannot move to 'hired'."), {
+        status: 409,
+      })
+    );
     const { result, invalidate } = setup();
 
     act(() => result.current.mutate({ applicationId: 'app-1', status: 'hired' }));
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("An application that is 'applied' cannot move to 'hired'."));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        "An application that is 'applied' cannot move to 'hired'."
+      )
+    );
     expect(toast.success).not.toHaveBeenCalled();
     expect(invalidate).toHaveBeenCalled();
   });

@@ -42,7 +42,10 @@ export function AiScreeningPage() {
       key: 'name',
       header: 'Candidate',
       render: (c) => (
-        <Link to={`/app/candidates/${c.id}?jobId=${jobId}`} className="font-medium text-slate-900 hover:text-indigo-600">
+        <Link
+          to={`/app/candidates/${c.id}?jobId=${jobId}`}
+          className="font-medium text-slate-900 hover:text-indigo-600"
+        >
           {c.name}
         </Link>
       ),
@@ -61,9 +64,16 @@ export function AiScreeningPage() {
       header: 'AI summary',
       render: (c) =>
         summarized[c.id] ? (
-          <span className="text-slate-600 line-clamp-2 max-w-xs inline-block">{summarized[c.id]}</span>
+          <span className="text-slate-600 line-clamp-2 max-w-xs inline-block">
+            {summarized[c.id]}
+          </span>
         ) : (
-          <Button size="sm" variant="ghost" onClick={() => generateSummary(c.id)} loading={summary.isPending}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => generateSummary(c.id)}
+            loading={summary.isPending}
+          >
             <Sparkles size={13} /> Generate
           </Button>
         ),
@@ -74,7 +84,9 @@ export function AiScreeningPage() {
     <div className="space-y-6">
       <motion.div variants={fadeUp} initial="hidden" animate="show">
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">AI Screening</h1>
-        <p className="text-sm text-slate-500 mt-1">Triage applicants by AI match score before a human review pass.</p>
+        <p className="text-sm text-slate-500 mt-1">
+          Triage applicants by AI match score before a human review pass.
+        </p>
       </motion.div>
 
       <FilterSelect

@@ -27,7 +27,13 @@ export function JobFormPage() {
     formState: { errors },
   } = useForm({
     resolver: zodResolver(jobPostingSchema),
-    defaultValues: { title: '', location: '', employmentType: 'full_time', description: '', status: 'draft' },
+    defaultValues: {
+      title: '',
+      location: '',
+      employmentType: 'full_time',
+      description: '',
+      status: 'draft',
+    },
   });
 
   async function onSubmit(values) {
@@ -51,18 +57,28 @@ export function JobFormPage() {
           <Input label="Location" placeholder="Remote" {...register('location')} />
 
           <div>
-            <label htmlFor="employmentType" className="text-sm font-medium text-slate-700">Employment type</label>
+            <label htmlFor="employmentType" className="text-sm font-medium text-slate-700">
+              Employment type
+            </label>
             <Controller
               control={control}
               name="employmentType"
               render={({ field }) => (
-                <FilterSelect id="employmentType" className="mt-1.5 w-full" value={field.value} onChange={field.onChange} options={TYPE_OPTIONS} />
+                <FilterSelect
+                  id="employmentType"
+                  className="mt-1.5 w-full"
+                  value={field.value}
+                  onChange={field.onChange}
+                  options={TYPE_OPTIONS}
+                />
               )}
             />
           </div>
 
           <div>
-            <label htmlFor="description" className="text-sm font-medium text-slate-700">Description</label>
+            <label htmlFor="description" className="text-sm font-medium text-slate-700">
+              Description
+            </label>
             <textarea
               id="description"
               rows={8}
@@ -72,7 +88,11 @@ export function JobFormPage() {
               placeholder="Responsibilities, requirements, nice-to-haves..."
               {...register('description')}
             />
-            {errors.description && <p id="description-error" className="text-xs text-rose-600 mt-1">{errors.description.message}</p>}
+            {errors.description && (
+              <p id="description-error" className="text-xs text-rose-600 mt-1">
+                {errors.description.message}
+              </p>
+            )}
           </div>
         </div>
       </Card>

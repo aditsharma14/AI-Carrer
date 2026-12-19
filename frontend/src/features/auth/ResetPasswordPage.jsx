@@ -28,7 +28,12 @@ export function ResetPasswordPage() {
       setStatus('done');
     } catch (err) {
       if (err.code === 'INVALID_TOKEN') setStatus('invalid');
-      else setProblem(err.status === 400 ? 'That password is not allowed. Use 8 to 72 bytes.' : 'We could not change the password just now. Please try again.');
+      else
+        setProblem(
+          err.status === 400
+            ? 'That password is not allowed. Use 8 to 72 bytes.'
+            : 'We could not change the password just now. Please try again.'
+        );
     }
   }
 
@@ -39,9 +44,18 @@ export function ResetPasswordPage() {
 
   if (!token || status === 'invalid') {
     return (
-      <AuthShell title="This link cannot be used" headingRef={headingRef} footer={<Link to="/login" className="font-medium text-indigo-600 hover:text-indigo-700">Back to log in</Link>}>
+      <AuthShell
+        title="This link cannot be used"
+        headingRef={headingRef}
+        footer={
+          <Link to="/login" className="font-medium text-indigo-600 hover:text-indigo-700">
+            Back to log in
+          </Link>
+        }
+      >
         <p role="alert" className="mb-4 text-sm text-slate-600">
-          The link is invalid, has already been used, or has expired. Reset links work once and last 30 minutes.
+          The link is invalid, has already been used, or has expired. Reset links work once and last
+          30 minutes.
         </p>
         <Button as={Link} to="/forgot-password" className="w-full">
           Request a new link
@@ -54,7 +68,8 @@ export function ResetPasswordPage() {
     return (
       <AuthShell title="Password changed" headingRef={headingRef}>
         <p role="status" className="mb-4 text-sm text-slate-600">
-          Your password has been changed and every device has been signed out. Log in with the new password.
+          Your password has been changed and every device has been signed out. Log in with the new
+          password.
         </p>
         <Button as={Link} to="/login" className="w-full">
           Go to log in
@@ -64,10 +79,26 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <AuthShell title="Choose a new password" subtitle="Using this link signs you out everywhere." headingRef={headingRef}>
+    <AuthShell
+      title="Choose a new password"
+      subtitle="Using this link signs you out everywhere."
+      headingRef={headingRef}
+    >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-        <Input label="New password" type="password" autoComplete="new-password" error={errors.password?.message} {...register('password')} />
-        <Input label="Confirm new password" type="password" autoComplete="new-password" error={errors.confirmPassword?.message} {...register('confirmPassword')} />
+        <Input
+          label="New password"
+          type="password"
+          autoComplete="new-password"
+          error={errors.password?.message}
+          {...register('password')}
+        />
+        <Input
+          label="Confirm new password"
+          type="password"
+          autoComplete="new-password"
+          error={errors.confirmPassword?.message}
+          {...register('confirmPassword')}
+        />
         {problem && (
           <p role="alert" className="text-sm text-rose-600">
             {problem}

@@ -27,15 +27,23 @@ export function PublicHeader() {
 
         <nav className="hidden items-center gap-6 md:flex">
           {LINKS.map((link) => (
-            <Link key={link.to} to={link.to} className="text-sm font-medium text-slate-600 hover:text-slate-900">
+            <Link
+              key={link.to}
+              to={link.to}
+              className="text-sm font-medium text-slate-600 hover:text-slate-900"
+            >
               {link.label}
             </Link>
           ))}
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
-          <Button as={Link} to="/login" variant="ghost" size="sm">Log in</Button>
-          <Button as={Link} to="/signup" size="sm">Sign up</Button>
+          <Button as={Link} to="/login" variant="ghost" size="sm">
+            Log in
+          </Button>
+          <Button as={Link} to="/signup" size="sm">
+            Sign up
+          </Button>
         </div>
 
         <button
@@ -68,10 +76,23 @@ export function PublicHeader() {
                 </Link>
               ))}
               <div className="mt-3 flex gap-2 border-t border-slate-100 pt-3">
-                <Button as={Link} to="/login" variant="secondary" size="sm" className="flex-1 justify-center" onClick={() => setMobileOpen(false)}>
+                <Button
+                  as={Link}
+                  to="/login"
+                  variant="secondary"
+                  size="sm"
+                  className="flex-1 justify-center"
+                  onClick={() => setMobileOpen(false)}
+                >
                   Log in
                 </Button>
-                <Button as={Link} to="/signup" size="sm" className="flex-1 justify-center" onClick={() => setMobileOpen(false)}>
+                <Button
+                  as={Link}
+                  to="/signup"
+                  size="sm"
+                  className="flex-1 justify-center"
+                  onClick={() => setMobileOpen(false)}
+                >
                   Sign up
                 </Button>
               </div>

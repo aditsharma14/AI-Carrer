@@ -42,7 +42,13 @@ export function ApplicationStatusControl({ jobId, applicationId, status }) {
               </option>
             ))}
           </select>
-          <Button size="sm" variant="secondary" disabled={!target} loading={update.isPending} onClick={move}>
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={!target}
+            loading={update.isPending}
+            onClick={move}
+          >
             Move
           </Button>
         </>

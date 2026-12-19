@@ -12,13 +12,22 @@ export function resumeToFormValues(resume) {
       endDate: e.endDate || '',
       description: e.description || '',
     })),
-    education: (data.education || []).map((e) => ({ school: e.school || '', degree: e.degree || '', year: e.year || '' })),
+    education: (data.education || []).map((e) => ({
+      school: e.school || '',
+      degree: e.degree || '',
+      year: e.year || '',
+    })),
   };
 }
 
 export function formValuesToPayload(values) {
   return {
     ...values,
-    skills: values.skills ? values.skills.split(',').map((s) => s.trim()).filter(Boolean) : [],
+    skills: values.skills
+      ? values.skills
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : [],
   };
 }

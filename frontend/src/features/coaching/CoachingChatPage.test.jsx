@@ -44,7 +44,13 @@ describe('CoachingChatPage', () => {
   });
 
   it('renders the conversation in order, and a typing note while waiting', () => {
-    setup({ messages: [{ role: 'user', text: 'Hello coach' }, { role: 'assistant', text: 'Hello! What role are you aiming for?' }], isSending: true });
+    setup({
+      messages: [
+        { role: 'user', text: 'Hello coach' },
+        { role: 'assistant', text: 'Hello! What role are you aiming for?' },
+      ],
+      isSending: true,
+    });
     const log = screen.getByRole('log');
     expect(log).toHaveTextContent('Hello coach');
     expect(log).toHaveTextContent('What role are you aiming for?');
@@ -61,7 +67,9 @@ describe('CoachingChatPage', () => {
 
 describe('the coach is reachable (PROD-01)', () => {
   it('the seeker navigation links to /app/coach and the router defines that route', () => {
-    expect(NAV_BY_ROLE.seeker.some((item) => item.to === '/app/coach' && item.label === 'Career Coach')).toBe(true);
+    expect(
+      NAV_BY_ROLE.seeker.some((item) => item.to === '/app/coach' && item.label === 'Career Coach')
+    ).toBe(true);
     expect(routerSource).toContain('path="coach"');
     expect(routerSource).toContain('<CoachingChatPage />');
   });

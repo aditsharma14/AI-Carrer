@@ -3,7 +3,11 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
-vi.mock('./hooks', () => ({ useCreateManualResume: vi.fn(), useUpdateResume: vi.fn(), useResume: vi.fn() }));
+vi.mock('./hooks', () => ({
+  useCreateManualResume: vi.fn(),
+  useUpdateResume: vi.fn(),
+  useResume: vi.fn(),
+}));
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }));
 
 import { useCreateManualResume, useUpdateResume, useResume } from './hooks';
@@ -16,7 +20,9 @@ const existing = {
   structuredData: {
     summary: 'Builds APIs',
     skills: ['go', 'node.js'],
-    experience: [{ _id: 'x', title: 'Dev', company: 'Acme', startDate: '2020', endDate: '', description: '' }],
+    experience: [
+      { _id: 'x', title: 'Dev', company: 'Acme', startDate: '2020', endDate: '', description: '' },
+    ],
     education: [{ school: 'MIT', degree: 'BSc', year: '2019' }],
   },
 };

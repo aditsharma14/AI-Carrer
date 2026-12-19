@@ -3,7 +3,12 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
-vi.mock('./hooks', () => ({ useDeleteResume: vi.fn(), useResume: vi.fn(), useRequestReview: vi.fn(), useRequestAtsScore: vi.fn() }));
+vi.mock('./hooks', () => ({
+  useDeleteResume: vi.fn(),
+  useResume: vi.fn(),
+  useRequestReview: vi.fn(),
+  useRequestAtsScore: vi.fn(),
+}));
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }));
 
 import toast from 'react-hot-toast';
@@ -54,12 +59,18 @@ describe('DeleteResumeControl', () => {
   });
 
   it('when the server refuses (409, an application uses it) it shows that message and stays on the page', async () => {
-    mutateAsync.mockRejectedValue(new Error('This resume is attached to a job application and cannot be deleted'));
+    mutateAsync.mockRejectedValue(
+      new Error('This resume is attached to a job application and cannot be deleted')
+    );
     renderControl();
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
     await userEvent.click(screen.getByRole('button', { name: 'Confirm delete' }));
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('This resume is attached to a job application and cannot be deleted'));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        'This resume is attached to a job application and cannot be deleted'
+      )
+    );
     expect(screen.queryByText('resume list page')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument(); // back to the first step
   });

@@ -69,7 +69,12 @@ export function ResumeDetailPage() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <motion.div variants={fadeUp} initial="hidden" animate="show" className="flex flex-wrap items-start justify-between gap-3">
+      <motion.div
+        variants={fadeUp}
+        initial="hidden"
+        animate="show"
+        className="flex flex-wrap items-start justify-between gap-3"
+      >
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{resume.title}</h1>
           <p className="text-sm text-slate-500 mt-1">
@@ -91,7 +96,9 @@ export function ResumeDetailPage() {
             onClick={() => setTab(t.key)}
             className={cn(
               'px-3 py-2 text-sm font-medium border-b-2 -mb-px transition-colors',
-              tab === t.key ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-500 hover:text-slate-700'
+              tab === t.key
+                ? 'border-indigo-600 text-indigo-700'
+                : 'border-transparent text-slate-500 hover:text-slate-700'
             )}
           >
             {t.label}
@@ -116,23 +123,36 @@ function OverviewTab({ resume }) {
 
       {data.skills?.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
-          {data.skills.map((s) => <Badge key={s}>{s}</Badge>)}
+          {data.skills.map((s) => (
+            <Badge key={s}>{s}</Badge>
+          ))}
         </div>
       )}
 
       {data.experience?.length > 0 && (
         <div>
           <h2 className="text-sm font-semibold text-slate-900 mb-3">Experience</h2>
-          <motion.div variants={staggerContainer} initial="hidden" animate="show" className="space-y-3">
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            animate="show"
+            className="space-y-3"
+          >
             {data.experience.map((exp, i) => (
               <motion.div
                 key={i}
                 variants={fadeUp}
                 className="rounded-lg border border-slate-200 p-4 transition-colors hover:border-slate-300 hover:bg-slate-50/60"
               >
-                <p className="text-sm font-medium text-slate-900">{exp.title} · {exp.company}</p>
-                <p className="text-xs text-slate-500 mt-0.5">{exp.startDate} — {exp.endDate || 'Present'}</p>
-                {exp.description && <p className="text-sm text-slate-600 mt-1.5">{exp.description}</p>}
+                <p className="text-sm font-medium text-slate-900">
+                  {exp.title} · {exp.company}
+                </p>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {exp.startDate} — {exp.endDate || 'Present'}
+                </p>
+                {exp.description && (
+                  <p className="text-sm text-slate-600 mt-1.5">{exp.description}</p>
+                )}
               </motion.div>
             ))}
           </motion.div>
@@ -185,7 +205,11 @@ function AtsTab({ resumeId }) {
           {ats.result.missingKeywords?.length > 0 && (
             <AIInsightCard title="Missing keywords">
               <div className="flex flex-wrap gap-1.5">
-                {ats.result.missingKeywords.map((kw) => <Badge key={kw} variant="warning">{kw}</Badge>)}
+                {ats.result.missingKeywords.map((kw) => (
+                  <Badge key={kw} variant="warning">
+                    {kw}
+                  </Badge>
+                ))}
               </div>
             </AIInsightCard>
           )}

@@ -18,7 +18,11 @@ export function useJobs({ search, status } = {}) {
 }
 
 export function useJob(jobId) {
-  return useQuery({ queryKey: ['job', jobId], queryFn: () => jobsApi.get(jobId), enabled: !!jobId });
+  return useQuery({
+    queryKey: ['job', jobId],
+    queryFn: () => jobsApi.get(jobId),
+    enabled: !!jobId,
+  });
 }
 
 export function useCreateJob() {

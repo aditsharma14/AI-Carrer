@@ -20,7 +20,12 @@ export function JobDetailPage() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <motion.div variants={fadeUp} initial="hidden" animate="show" className="flex items-start justify-between">
+      <motion.div
+        variants={fadeUp}
+        initial="hidden"
+        animate="show"
+        className="flex items-start justify-between"
+      >
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{job.title}</h1>
           <p className="text-sm text-slate-500 mt-1 flex items-center gap-1">
@@ -32,20 +37,22 @@ export function JobDetailPage() {
 
       <ApplyButton jobId={jobId} />
 
-      <motion.div
-        variants={staggerContainer}
-        initial="hidden"
-        animate="show"
-        className="space-y-5"
-      >
-        <motion.div variants={fadeUp} className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-700 whitespace-pre-line">
+      <motion.div variants={staggerContainer} initial="hidden" animate="show" className="space-y-5">
+        <motion.div
+          variants={fadeUp}
+          className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-700 whitespace-pre-line"
+        >
           {job.description}
         </motion.div>
 
         <motion.div variants={fadeUp}>
           <AIInsightCard title="Why you match">
             <div className="flex flex-wrap gap-1.5">
-              {matchedSkills.map((s) => <Badge key={s} variant="success">{s}</Badge>)}
+              {matchedSkills.map((s) => (
+                <Badge key={s} variant="success">
+                  {s}
+                </Badge>
+              ))}
             </div>
           </AIInsightCard>
         </motion.div>
@@ -54,7 +61,11 @@ export function JobDetailPage() {
           <motion.div variants={fadeUp}>
             <AIInsightCard title="Skills this role expects that you haven't shown yet">
               <div className="flex flex-wrap gap-1.5">
-                {gapSkills.map((s) => <Badge key={s} variant="warning">{s}</Badge>)}
+                {gapSkills.map((s) => (
+                  <Badge key={s} variant="warning">
+                    {s}
+                  </Badge>
+                ))}
               </div>
             </AIInsightCard>
           </motion.div>

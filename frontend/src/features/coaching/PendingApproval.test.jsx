@@ -14,7 +14,9 @@ describe('PendingApproval', () => {
 
   it('shows what is being asked and reports the decision the user makes', async () => {
     render(<PendingApproval description='Save the goal "Learn Docker"' onDecide={onDecide} />);
-    expect(screen.getByRole('group', { name: 'Approval needed' })).toHaveTextContent('Save the goal "Learn Docker"');
+    expect(screen.getByRole('group', { name: 'Approval needed' })).toHaveTextContent(
+      'Save the goal "Learn Docker"'
+    );
     await userEvent.click(screen.getByRole('button', { name: /approve/i }));
     expect(onDecide).toHaveBeenLastCalledWith('approve');
     await userEvent.click(screen.getByRole('button', { name: /reject/i }));
@@ -31,11 +33,22 @@ describe('PendingApproval', () => {
 
 describe('the chat page with a pending approval', () => {
   const decide = vi.fn();
-  const base = { messages: [{ role: 'assistant', text: 'I can do this for you, if you approve: Save the goal "G"' }], sendMessage: vi.fn(), isSending: false, decide, isDeciding: false };
+  const base = {
+    messages: [
+      { role: 'assistant', text: 'I can do this for you, if you approve: Save the goal "G"' },
+    ],
+    sendMessage: vi.fn(),
+    isSending: false,
+    decide,
+    isDeciding: false,
+  };
   beforeEach(() => vi.clearAllMocks());
 
   it('shows approve and reject only while a run is pending, and passes the decision on', async () => {
-    useCoachingChat.mockReturnValue({ ...base, pending: { runId: 'r1', description: 'Save the goal "G"' } });
+    useCoachingChat.mockReturnValue({
+      ...base,
+      pending: { runId: 'r1', description: 'Save the goal "G"' },
+    });
     const { rerender } = render(<CoachingChatPage />);
     await userEvent.click(screen.getByRole('button', { name: /approve/i }));
     expect(decide).toHaveBeenCalledWith('approve');

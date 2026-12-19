@@ -16,7 +16,15 @@ import { jobMatchingApi } from './api';
 export function JobListPage() {
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search);
-  const { items: jobs, isLoading, isError, refetch, hasMore, loadMore, isLoadingMore } = useJobMatches(debouncedSearch);
+  const {
+    items: jobs,
+    isLoading,
+    isError,
+    refetch,
+    hasMore,
+    loadMore,
+    isLoadingMore,
+  } = useJobMatches(debouncedSearch);
   const queryClient = useQueryClient();
 
   // Prefetch the detail view on hover — by the time a user finishes clicking
@@ -38,21 +46,34 @@ export function JobListPage() {
     <div className="max-w-4xl mx-auto space-y-6">
       <motion.div variants={fadeUp} initial="hidden" animate="show">
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Job Matching</h1>
-        <p className="text-sm text-slate-500 mt-1">Open roles, ranked by how well they match your resume.</p>
+        <p className="text-sm text-slate-500 mt-1">
+          Open roles, ranked by how well they match your resume.
+        </p>
       </motion.div>
 
-      <SearchInput value={search} onChange={setSearch} placeholder="Search by title or company..." className="max-w-sm" />
+      <SearchInput
+        value={search}
+        onChange={setSearch}
+        placeholder="Search by title or company..."
+        className="max-w-sm"
+      />
 
       {isError && <ErrorState onRetry={refetch} />}
 
       {isLoading && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {Array.from({ length: 4 }).map((_, i) => <CardSkeleton key={i} />)}
+          {Array.from({ length: 4 }).map((_, i) => (
+            <CardSkeleton key={i} />
+          ))}
         </div>
       )}
 
       {!isLoading && !isError && jobs.length === 0 && (
-        <EmptyState icon={Briefcase} title="No matches yet" description="Upload a resume to start matching against open roles." />
+        <EmptyState
+          icon={Briefcase}
+          title="No matches yet"
+          description="Upload a resume to start matching against open roles."
+        />
       )}
 
       {jobs.length > 0 && (
@@ -64,7 +85,11 @@ export function JobListPage() {
         >
           {jobs.map((job) => (
             <motion.div key={job.id} variants={fadeUp}>
-              <JobCard job={job} to={`/app/job-matching/${job.id}`} onMouseEnter={() => handlePrefetchJob(job.id)} />
+              <JobCard
+                job={job}
+                to={`/app/job-matching/${job.id}`}
+                onMouseEnter={() => handlePrefetchJob(job.id)}
+              />
             </motion.div>
           ))}
         </motion.div>

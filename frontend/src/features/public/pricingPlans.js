@@ -24,7 +24,12 @@ export const PRICING_PLANS = [
     price: '$199',
     period: '/mo',
     description: 'For teams hiring regularly across roles.',
-    features: ['Unlimited open jobs', 'AI screening & ranking', 'Hiring analytics', 'Team management'],
+    features: [
+      'Unlimited open jobs',
+      'AI screening & ranking',
+      'Hiring analytics',
+      'Team management',
+    ],
     highlighted: true,
   },
   {

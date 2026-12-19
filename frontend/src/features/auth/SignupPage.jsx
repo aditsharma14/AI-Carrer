@@ -78,8 +78,19 @@ export function SignupPage() {
           />
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <Input label="Full name" placeholder="Jane Doe" error={errors.name?.message} {...register('name')} />
-            <Input label="Email" type="email" placeholder="you@company.com" error={errors.email?.message} {...register('email')} />
+            <Input
+              label="Full name"
+              placeholder="Jane Doe"
+              error={errors.name?.message}
+              {...register('name')}
+            />
+            <Input
+              label="Email"
+              type="email"
+              placeholder="you@company.com"
+              error={errors.email?.message}
+              {...register('email')}
+            />
             <Input
               label={role === 'org_admin' ? 'Company name' : 'A name for your workspace'}
               placeholder={role === 'org_admin' ? 'Acme Inc.' : 'My Career Workspace'}

@@ -19,7 +19,10 @@ export const signupSchema = z.object({
 const newPassword = z
   .string()
   .min(8, 'At least 8 characters')
-  .refine((value) => new TextEncoder().encode(value).length <= 72, 'At most 72 bytes (some characters count as more than one)');
+  .refine(
+    (value) => new TextEncoder().encode(value).length <= 72,
+    'At most 72 bytes (some characters count as more than one)'
+  );
 
 export const forgotPasswordSchema = z.object({
   email: z.string().email('Enter a valid email'),
@@ -27,4 +30,7 @@ export const forgotPasswordSchema = z.object({
 
 export const resetPasswordSchema = z
   .object({ password: newPassword, confirmPassword: z.string().min(1, 'Required') })
-  .refine((data) => data.password === data.confirmPassword, { message: "Passwords don't match", path: ['confirmPassword'] });
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ['confirmPassword'],
+  });

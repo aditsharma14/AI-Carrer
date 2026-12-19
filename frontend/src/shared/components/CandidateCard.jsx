@@ -14,7 +14,13 @@ function scoreVariant(score) {
 // memo()'d for the same reason as JobCard: renders in a scrollable grid where
 // unrelated parent state (sort filter, selection count) shouldn't re-render
 // every card, only the one(s) whose props actually changed.
-export const CandidateCard = memo(function CandidateCard({ candidate, selected, onToggleSelect, jobId, statusControl }) {
+export const CandidateCard = memo(function CandidateCard({
+  candidate,
+  selected,
+  onToggleSelect,
+  jobId,
+  statusControl,
+}) {
   return (
     <Card variant="interactive" className="relative">
       {onToggleSelect && (
@@ -30,7 +36,14 @@ export const CandidateCard = memo(function CandidateCard({ candidate, selected, 
           {candidate.name[0]?.toUpperCase()}
         </div>
         <div>
-          <Link to={jobId ? `/app/candidates/${candidate.id}?jobId=${jobId}` : `/app/candidates/${candidate.id}`} className="text-sm font-semibold text-slate-900 hover:text-indigo-600">
+          <Link
+            to={
+              jobId
+                ? `/app/candidates/${candidate.id}?jobId=${jobId}`
+                : `/app/candidates/${candidate.id}`
+            }
+            className="text-sm font-semibold text-slate-900 hover:text-indigo-600"
+          >
             {candidate.name}
           </Link>
           <p className="text-xs text-slate-500">{candidate.headline}</p>
@@ -47,7 +60,9 @@ export const CandidateCard = memo(function CandidateCard({ candidate, selected, 
       {candidate.topSkills?.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {candidate.topSkills.slice(0, 4).map((skill) => (
-            <Badge key={skill} variant="neutral">{skill}</Badge>
+            <Badge key={skill} variant="neutral">
+              {skill}
+            </Badge>
           ))}
         </div>
       )}

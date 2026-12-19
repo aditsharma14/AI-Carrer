@@ -16,7 +16,12 @@ export function OrgSettingsPage() {
   // values and syncing from `data` via an effect) — by the time OrgSettingsForm
   // renders, `data` is guaranteed to exist, so useState's initial value is
   // already correct and never needs a second render to catch up.
-  if (isError) return <div className="max-w-xl mx-auto"><ErrorState title="Couldn't load the organization settings" onRetry={refetch} /></div>;
+  if (isError)
+    return (
+      <div className="max-w-xl mx-auto">
+        <ErrorState title="Couldn't load the organization settings" onRetry={refetch} />
+      </div>
+    );
   if (isLoading || !data) return <Skeleton className="h-64 w-full max-w-xl mx-auto" />;
 
   return <OrgSettingsForm data={data} />;
@@ -25,13 +30,19 @@ export function OrgSettingsPage() {
 function OrgSettingsForm({ data }) {
   const updateSettings = useUpdateOrgSettings();
   const [name, setName] = useState(data.name);
-  const [allowSeekerSelfSignup, setAllowSeekerSelfSignup] = useState(data.settings?.allowSeekerSelfSignup ?? true);
+  const [allowSeekerSelfSignup, setAllowSeekerSelfSignup] = useState(
+    data.settings?.allowSeekerSelfSignup ?? true
+  );
 
   return (
     <div className="max-w-xl mx-auto space-y-6">
       <motion.div variants={fadeUp} initial="hidden" animate="show">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Organization Settings</h1>
-        <p className="text-sm text-slate-500 mt-1">Manage your organization's profile and access policy.</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          Organization Settings
+        </h1>
+        <p className="text-sm text-slate-500 mt-1">
+          Manage your organization's profile and access policy.
+        </p>
       </motion.div>
 
       <Card>
@@ -46,7 +57,9 @@ function OrgSettingsForm({ data }) {
           >
             <div>
               <p className="text-sm font-medium text-slate-700">Allow seeker self-signup</p>
-              <p className="text-xs text-slate-500 mt-0.5">Job seekers can join this org without an invite.</p>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Job seekers can join this org without an invite.
+              </p>
             </div>
             <input
               id="allowSeekerSelfSignup"

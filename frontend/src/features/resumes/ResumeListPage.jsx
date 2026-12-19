@@ -17,7 +17,15 @@ const STATUS_VARIANT = { parsed: 'success', processing: 'warning', failed_needs_
 // existing resumes. No table here — resumes are few-per-user and visually
 // scannable, unlike candidates/jobs which can run into the hundreds.
 export function ResumeListPage() {
-  const { items: resumes, isLoading, isError, refetch, hasMore, loadMore, isLoadingMore } = useResumes();
+  const {
+    items: resumes,
+    isLoading,
+    isError,
+    refetch,
+    hasMore,
+    loadMore,
+    isLoadingMore,
+  } = useResumes();
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
@@ -42,7 +50,9 @@ export function ResumeListPage() {
 
       {isLoading && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {Array.from({ length: 4 }).map((_, i) => <CardSkeleton key={i} />)}
+          {Array.from({ length: 4 }).map((_, i) => (
+            <CardSkeleton key={i} />
+          ))}
         </div>
       )}
 
@@ -69,10 +79,15 @@ export function ResumeListPage() {
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-2.5">
-                    <FileText size={18} className="text-slate-400 group-hover:text-indigo-500 transition-colors" />
+                    <FileText
+                      size={18}
+                      className="text-slate-400 group-hover:text-indigo-500 transition-colors"
+                    />
                     <span className="text-sm font-medium text-slate-900">{resume.title}</span>
                   </div>
-                  <Badge variant={STATUS_VARIANT[resume.status] || 'neutral'}>{resume.status}</Badge>
+                  <Badge variant={STATUS_VARIANT[resume.status] || 'neutral'}>
+                    {resume.status}
+                  </Badge>
                 </div>
                 <p className="text-xs text-slate-500 mt-2">
                   Updated {new Date(resume.updatedAt).toLocaleDateString()}

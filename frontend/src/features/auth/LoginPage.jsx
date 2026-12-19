@@ -61,7 +61,10 @@ export function LoginPage() {
               {...register('password')}
             />
             <div className="text-right">
-              <Link to="/forgot-password" className="text-sm font-medium text-indigo-600 hover:text-indigo-700">
+              <Link
+                to="/forgot-password"
+                className="text-sm font-medium text-indigo-600 hover:text-indigo-700"
+              >
                 Forgot your password?
               </Link>
             </div>

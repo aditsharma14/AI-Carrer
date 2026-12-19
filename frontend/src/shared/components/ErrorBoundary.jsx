@@ -34,7 +34,8 @@ export class ErrorBoundary extends Component {
         </div>
         <p className="text-sm font-medium text-slate-700">Something went wrong</p>
         <p className="max-w-sm text-sm text-slate-500">
-          The page hit an unexpected error. Reloading usually fixes it — if it keeps happening, let us know.
+          The page hit an unexpected error. Reloading usually fixes it — if it keeps happening, let
+          us know.
         </p>
         <Button variant="secondary" size="sm" onClick={() => window.location.reload()}>
           Reload page

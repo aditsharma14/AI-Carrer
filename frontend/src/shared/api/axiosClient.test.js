@@ -24,15 +24,21 @@ describe('axiosClient: what a 401 does', () => {
   const originalLocation = window.location;
   let assign;
 
-  const reply = (status, data = {}) => async (config) => {
-    const response = { status, data, config, headers: {}, statusText: '' };
-    if (status >= 400) throw new axios.AxiosError('failed', 'ERR_BAD_REQUEST', config, null, response);
-    return response;
-  };
+  const reply =
+    (status, data = {}) =>
+    async (config) => {
+      const response = { status, data, config, headers: {}, statusText: '' };
+      if (status >= 400)
+        throw new axios.AxiosError('failed', 'ERR_BAD_REQUEST', config, null, response);
+      return response;
+    };
 
   beforeEach(() => {
     assign = vi.fn();
-    Object.defineProperty(window, 'location', { configurable: true, value: { ...originalLocation, assign } });
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: { ...originalLocation, assign },
+    });
     clearAccessToken();
   });
   afterEach(() => {
@@ -42,16 +48,20 @@ describe('axiosClient: what a 401 does', () => {
     clearAccessToken();
   });
 
-  it.each(['/auth/refresh', '/auth/login', '/auth/signup', '/auth/forgot-password', '/auth/reset-password', '/auth/verify-email'])(
-    'a 401 from %s is returned as an error: no second refresh, no redirect',
-    async (path) => {
-      const refresh = vi.spyOn(axios, 'post');
-      axiosClient.defaults.adapter = reply(401, { message: 'no session' });
-      await expect(axiosClient.post(path)).rejects.toMatchObject({ status: 401 });
-      expect(refresh).not.toHaveBeenCalled();
-      expect(assign).not.toHaveBeenCalled();
-    }
-  );
+  it.each([
+    '/auth/refresh',
+    '/auth/login',
+    '/auth/signup',
+    '/auth/forgot-password',
+    '/auth/reset-password',
+    '/auth/verify-email',
+  ])('a 401 from %s is returned as an error: no second refresh, no redirect', async (path) => {
+    const refresh = vi.spyOn(axios, 'post');
+    axiosClient.defaults.adapter = reply(401, { message: 'no session' });
+    await expect(axiosClient.post(path)).rejects.toMatchObject({ status: 401 });
+    expect(refresh).not.toHaveBeenCalled();
+    expect(assign).not.toHaveBeenCalled();
+  });
 
   it('a 401 from an ordinary request refreshes once and sends the user to /login when that fails', async () => {
     const refresh = vi.spyOn(axios, 'post').mockRejectedValue(new Error('refresh refused'));
@@ -66,7 +76,9 @@ describe('axiosClient: what a 401 does', () => {
     const seen = [];
     axiosClient.defaults.adapter = async (config) => {
       seen.push(config.headers.Authorization);
-      return config.headers.Authorization === 'Bearer fresh-token' ? reply(200, { ok: true })(config) : reply(401)(config);
+      return config.headers.Authorization === 'Bearer fresh-token'
+        ? reply(200, { ok: true })(config)
+        : reply(401)(config);
     };
     setAccessToken('stale-token');
     const res = await axiosClient.get('/resumes');

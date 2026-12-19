@@ -1,7 +1,17 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, FileText, Target, Mic, Briefcase, Users, BarChart3, Sparkles, Map, Pencil, ChevronDown,
+  ArrowRight,
+  FileText,
+  Target,
+  Mic,
+  Briefcase,
+  Users,
+  BarChart3,
+  Sparkles,
+  Map,
+  Pencil,
+  ChevronDown,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '../../shared/components/Button';
@@ -26,22 +36,62 @@ const STATS = [
 ];
 
 const SEEKER_FEATURES = [
-  { icon: FileText, title: 'ATS-ready resumes', description: 'Get an instant score and concrete fixes before you apply.' },
-  { icon: Target, title: 'Skill gap analysis', description: 'See exactly what separates you from your target role.' },
-  { icon: Mic, title: 'Mock interviews', description: 'Practice with AI-generated questions and structured feedback.' },
+  {
+    icon: FileText,
+    title: 'ATS-ready resumes',
+    description: 'Get an instant score and concrete fixes before you apply.',
+  },
+  {
+    icon: Target,
+    title: 'Skill gap analysis',
+    description: 'See exactly what separates you from your target role.',
+  },
+  {
+    icon: Mic,
+    title: 'Mock interviews',
+    description: 'Practice with AI-generated questions and structured feedback.',
+  },
 ];
 
 const HIRING_FEATURES = [
-  { icon: Briefcase, title: 'AI candidate matching', description: 'Every applicant scored against your job requirements automatically.' },
-  { icon: Users, title: 'Ranked shortlists', description: 'Stop reading every resume — review a ranked, explainable shortlist.' },
-  { icon: BarChart3, title: 'Hiring analytics', description: 'Funnel health and time-to-hire, visible at a glance.' },
+  {
+    icon: Briefcase,
+    title: 'AI candidate matching',
+    description: 'Every applicant scored against your job requirements automatically.',
+  },
+  {
+    icon: Users,
+    title: 'Ranked shortlists',
+    description: 'Stop reading every resume — review a ranked, explainable shortlist.',
+  },
+  {
+    icon: BarChart3,
+    title: 'Hiring analytics',
+    description: 'Funnel health and time-to-hire, visible at a glance.',
+  },
 ];
 
 const WORKFLOW_STEPS = [
-  { step: '01', title: 'Upload your resume', description: 'Drop in a PDF or DOCX — parsed and structured in seconds.' },
-  { step: '02', title: 'Get scored instantly', description: 'A reproducible ATS score with section-by-section AI suggestions.' },
-  { step: '03', title: 'Close your skill gaps', description: 'See exactly what separates you from your target role.' },
-  { step: '04', title: 'Practice interviews', description: 'Mock interviews with structured, evidence-based feedback.' },
+  {
+    step: '01',
+    title: 'Upload your resume',
+    description: 'Drop in a PDF or DOCX — parsed and structured in seconds.',
+  },
+  {
+    step: '02',
+    title: 'Get scored instantly',
+    description: 'A reproducible ATS score with section-by-section AI suggestions.',
+  },
+  {
+    step: '03',
+    title: 'Close your skill gaps',
+    description: 'See exactly what separates you from your target role.',
+  },
+  {
+    step: '04',
+    title: 'Practice interviews',
+    description: 'Mock interviews with structured, evidence-based feedback.',
+  },
 ];
 
 const PREVIEWS = [
@@ -58,11 +108,26 @@ const ROADMAP_PREVIEW = [
 ];
 
 const FAQS = [
-  { q: 'Is CareerCoach AI free for job seekers?', a: 'Yes — resume scoring, skill gap analysis, and a limited number of mock interviews are free forever.' },
-  { q: 'How is the ATS score calculated?', a: "We score keywords, formatting, and section completeness against real ATS parsing rules, and it's reproducible — re-running it gives you the same score." },
-  { q: 'Do recruiters see the same AI as job seekers?', a: 'Yes — the same resume parsing, scoring, and matching engine powers both products, just pointed at different problems.' },
-  { q: 'Can I cancel my recruiter plan anytime?', a: 'Yes, monthly plans can be cancelled anytime from your organization settings — no lock-in contracts.' },
-  { q: 'Is my resume data kept private?', a: 'Your resume and interview data are scoped to your account and never shared across organizations.' },
+  {
+    q: 'Is CareerCoach AI free for job seekers?',
+    a: 'Yes — resume scoring, skill gap analysis, and a limited number of mock interviews are free forever.',
+  },
+  {
+    q: 'How is the ATS score calculated?',
+    a: "We score keywords, formatting, and section completeness against real ATS parsing rules, and it's reproducible — re-running it gives you the same score.",
+  },
+  {
+    q: 'Do recruiters see the same AI as job seekers?',
+    a: 'Yes — the same resume parsing, scoring, and matching engine powers both products, just pointed at different problems.',
+  },
+  {
+    q: 'Can I cancel my recruiter plan anytime?',
+    a: 'Yes, monthly plans can be cancelled anytime from your organization settings — no lock-in contracts.',
+  },
+  {
+    q: 'Is my resume data kept private?',
+    a: 'Your resume and interview data are scoped to your account and never shared across organizations.',
+  },
 ];
 
 function HeroWidgetCluster() {
@@ -82,7 +147,10 @@ function HeroWidgetCluster() {
       </div>
 
       <div className="relative w-full max-w-sm">
-        <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}>
+        <motion.div
+          animate={{ y: [0, -8, 0] }}
+          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+        >
           <ResumeScoreCard
             score={86}
             breakdown={[
@@ -99,7 +167,9 @@ function HeroWidgetCluster() {
           transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
         >
           <AIInsightCard title="AI Suggestion" className="shadow-lg shadow-slate-900/10">
-            <p className="text-xs">Quantify the impact in your "Backend Engineer" bullet for a stronger ATS match.</p>
+            <p className="text-xs">
+              Quantify the impact in your "Backend Engineer" bullet for a stronger ATS match.
+            </p>
           </AIInsightCard>
         </motion.div>
 
@@ -149,7 +219,8 @@ function ProductPreviewPanel({ activePreview }) {
         </div>
         <div className="flex justify-start">
           <div className="max-w-[85%] rounded-2xl rounded-bl-sm border border-violet-100 bg-violet-50 px-4 py-2.5 text-sm text-slate-700">
-            Strong structure — quantify the impact next time (e.g. latency or error-rate improvement).
+            Strong structure — quantify the impact next time (e.g. latency or error-rate
+            improvement).
           </div>
         </div>
       </div>
@@ -165,7 +236,9 @@ function ProductPreviewPanel({ activePreview }) {
         </div>
         <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
           <p className="text-xs text-slate-400">Summary</p>
-          <p className="text-sm text-slate-800">Backend engineer with 5 years building distributed systems...</p>
+          <p className="text-sm text-slate-800">
+            Backend engineer with 5 years building distributed systems...
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Badge>Node.js</Badge>
@@ -186,7 +259,9 @@ function ProductPreviewPanel({ activePreview }) {
           </div>
           <div className="pb-6">
             <p className="text-sm font-semibold text-slate-900">{item.skill}</p>
-            <Badge variant={item.priority} className="mt-1">{item.label}</Badge>
+            <Badge variant={item.priority} className="mt-1">
+              {item.label}
+            </Badge>
           </div>
         </div>
       ))}
@@ -197,9 +272,18 @@ function ProductPreviewPanel({ activePreview }) {
 function FaqItem({ faq, isOpen, onToggle }) {
   return (
     <div className="border-b border-slate-200 py-5">
-      <button onClick={onToggle} className="flex w-full items-center justify-between gap-4 text-left">
+      <button
+        onClick={onToggle}
+        className="flex w-full items-center justify-between gap-4 text-left"
+      >
         <span className="text-sm font-semibold text-slate-900">{faq.q}</span>
-        <ChevronDown size={18} className={cn('shrink-0 text-slate-400 transition-transform duration-200', isOpen && 'rotate-180')} />
+        <ChevronDown
+          size={18}
+          className={cn(
+            'shrink-0 text-slate-400 transition-transform duration-200',
+            isOpen && 'rotate-180'
+          )}
+        />
       </button>
       <AnimatePresence initial={false}>
         {isOpen && (
@@ -235,7 +319,10 @@ export function LandingPage() {
                 <Sparkles size={12} /> AI Career Copilot
               </Badge>
             </motion.div>
-            <motion.h1 variants={fadeUp} className="text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
+            <motion.h1
+              variants={fadeUp}
+              className="text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl"
+            >
               One AI for your career.
               <br />
               <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
@@ -243,8 +330,9 @@ export function LandingPage() {
               </span>
             </motion.h1>
             <motion.p variants={fadeUp} className="mt-5 max-w-md text-lg text-slate-600">
-              CareerCoach AI scores resumes, closes skill gaps, and runs mock interviews for job seekers —
-              and ranks, screens, and summarizes candidates for recruiters. Same AI, two sides of the table.
+              CareerCoach AI scores resumes, closes skill gaps, and runs mock interviews for job
+              seekers — and ranks, screens, and summarizes candidates for recruiters. Same AI, two
+              sides of the table.
             </motion.p>
             <motion.div variants={fadeUp} className="mt-8 flex flex-wrap gap-3">
               <Button as={Link} to="/signup" size="lg">
@@ -286,18 +374,34 @@ export function LandingPage() {
         />
         <div className="mt-14 grid gap-10 md:grid-cols-2">
           <div>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-indigo-600">For job seekers</p>
+            <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-indigo-600">
+              For job seekers
+            </p>
             <div className="space-y-4">
               {SEEKER_FEATURES.map((f) => (
-                <FeatureCard key={f.title} icon={f.icon} title={f.title} description={f.description} tone="indigo" />
+                <FeatureCard
+                  key={f.title}
+                  icon={f.icon}
+                  title={f.title}
+                  description={f.description}
+                  tone="indigo"
+                />
               ))}
             </div>
           </div>
           <div>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-violet-600">For recruiters</p>
+            <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-violet-600">
+              For recruiters
+            </p>
             <div className="space-y-4">
               {HIRING_FEATURES.map((f) => (
-                <FeatureCard key={f.title} icon={f.icon} title={f.title} description={f.description} tone="violet" />
+                <FeatureCard
+                  key={f.title}
+                  icon={f.icon}
+                  title={f.title}
+                  description={f.description}
+                  tone="violet"
+                />
               ))}
             </div>
           </div>
@@ -321,7 +425,11 @@ export function LandingPage() {
           >
             <div className="absolute left-0 right-0 top-6 hidden h-px bg-slate-200 lg:block" />
             {WORKFLOW_STEPS.map((s) => (
-              <motion.div key={s.step} variants={fadeUp} className="relative text-center lg:text-left">
+              <motion.div
+                key={s.step}
+                variants={fadeUp}
+                className="relative text-center lg:text-left"
+              >
                 <div className="relative z-10 mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-sm font-semibold text-white lg:mx-0">
                   {s.step}
                 </div>
@@ -395,7 +503,12 @@ export function LandingPage() {
           <SectionTitle eyebrow="FAQ" title="Frequently asked questions" />
           <div className="mt-10">
             {FAQS.map((faq, i) => (
-              <FaqItem key={faq.q} faq={faq} isOpen={openFaq === i} onToggle={() => setOpenFaq(openFaq === i ? -1 : i)} />
+              <FaqItem
+                key={faq.q}
+                faq={faq}
+                isOpen={openFaq === i}
+                onToggle={() => setOpenFaq(openFaq === i ? -1 : i)}
+              />
             ))}
           </div>
         </div>
@@ -403,8 +516,13 @@ export function LandingPage() {
 
       {/* Final CTA */}
       <section className="mx-auto max-w-6xl px-6 py-20">
-        <motion.div {...viewportFadeUp} className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 px-8 py-16 text-center">
-          <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Ready to see it in action?</h2>
+        <motion.div
+          {...viewportFadeUp}
+          className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 px-8 py-16 text-center"
+        >
+          <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            Ready to see it in action?
+          </h2>
           <p className="mt-3 text-indigo-100">Free to start. No credit card required.</p>
           <Button
             as={Link}

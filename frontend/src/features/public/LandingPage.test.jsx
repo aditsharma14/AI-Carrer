@@ -51,6 +51,8 @@ describe('LandingPage has no fabricated testimonials (PROD-04)', () => {
     expect(container.textContent).not.toMatch(/testimonial/i);
     expect(container.querySelectorAll('blockquote, q, figure > figcaption')).toHaveLength(0);
     // A quoted sentence followed by a person's name is how the removed cards read.
-    expect(container.textContent).not.toMatch(/[“"][^”"]{40,}[”"]\s*[—-]?\s*[A-Z][a-z]+ [A-Z][a-z]+/);
+    expect(container.textContent).not.toMatch(
+      /[“"][^”"]{40,}[”"]\s*[—-]?\s*[A-Z][a-z]+ [A-Z][a-z]+/
+    );
   });
 });

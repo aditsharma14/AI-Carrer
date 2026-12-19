@@ -18,12 +18,19 @@ export function ResumeScoreCard({ score, label = 'ATS Score', breakdown }) {
           className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full"
           style={{ background: `conic-gradient(${ring} ${score * 3.6}deg, #e2e8f0 0deg)` }}
         >
-          <div className={cn('flex h-15 w-15 items-center justify-center rounded-full bg-white text-lg font-semibold', text)}>
+          <div
+            className={cn(
+              'flex h-15 w-15 items-center justify-center rounded-full bg-white text-lg font-semibold',
+              text
+            )}
+          >
             {score}
           </div>
         </div>
         <div>
-          <p className={cn('inline-flex rounded-full px-2 py-0.5 text-xs font-medium', bg, text)}>{label}</p>
+          <p className={cn('inline-flex rounded-full px-2 py-0.5 text-xs font-medium', bg, text)}>
+            {label}
+          </p>
           <p className="mt-1 text-sm text-slate-500">out of 100</p>
         </div>
       </div>

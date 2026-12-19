@@ -49,7 +49,9 @@ export function AuthProvider({ children }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, status, login, signup, logout, hasToken: !!getAccessToken() }}>
+    <AuthContext.Provider
+      value={{ user, status, login, signup, logout, hasToken: !!getAccessToken() }}
+    >
       {children}
     </AuthContext.Provider>
   );

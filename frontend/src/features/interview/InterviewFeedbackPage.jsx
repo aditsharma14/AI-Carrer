@@ -22,10 +22,17 @@ export function InterviewFeedbackPage() {
     <div className="max-w-2xl mx-auto space-y-6">
       <motion.div variants={fadeUp} initial="hidden" animate="show">
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Interview Feedback</h1>
-        <p className="text-sm text-slate-500 mt-1">{session.targetRole} · {new Date(session.createdAt).toLocaleDateString()}</p>
+        <p className="text-sm text-slate-500 mt-1">
+          {session.targetRole} · {new Date(session.createdAt).toLocaleDateString()}
+        </p>
       </motion.div>
 
-      <motion.div variants={staggerContainer} initial="hidden" animate="show" className="grid sm:grid-cols-2 gap-5">
+      <motion.div
+        variants={staggerContainer}
+        initial="hidden"
+        animate="show"
+        className="grid sm:grid-cols-2 gap-5"
+      >
         <motion.div variants={fadeUp}>
           <AIInsightCard title="Strengths">
             <ul className="space-y-1.5">
@@ -60,7 +67,9 @@ export function InterviewFeedbackPage() {
             {feedback.scorePerQuestion.map((q, i) => (
               <div key={i} className="flex items-center justify-between text-sm">
                 <span className="text-slate-600 truncate pr-3">{q.question}</span>
-                <Badge variant={q.score >= 70 ? 'success' : q.score >= 50 ? 'warning' : 'danger'}>{q.score}/100</Badge>
+                <Badge variant={q.score >= 70 ? 'success' : q.score >= 50 ? 'warning' : 'danger'}>
+                  {q.score}/100
+                </Badge>
               </div>
             ))}
           </div>

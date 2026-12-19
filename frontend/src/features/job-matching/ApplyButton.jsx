@@ -19,7 +19,10 @@ export function ApplyButton({ jobId }) {
 
   if (apply.isSuccess) {
     return (
-      <div role="status" className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+      <div
+        role="status"
+        className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
+      >
         <CheckCircle2 size={15} /> Application sent. The recruiter can now see your resume.
       </div>
     );
@@ -27,16 +30,24 @@ export function ApplyButton({ jobId }) {
 
   if (status === 409) {
     return (
-      <div role="status" className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+      <div
+        role="status"
+        className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700"
+      >
         <CheckCircle2 size={15} className="text-slate-400" /> You have already applied to this job.
       </div>
     );
   }
 
-  const noResume = (status === 400 && /resume/i.test(apply.error.message || '')) || (!isLoading && resumes.length === 0);
+  const noResume =
+    (status === 400 && /resume/i.test(apply.error.message || '')) ||
+    (!isLoading && resumes.length === 0);
   if (noResume) {
     return (
-      <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+      <div
+        role="status"
+        className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+      >
         <Info size={15} /> Add a resume before you apply.
         <Button as={Link} to="/app/resumes" size="sm" variant="secondary">
           Add a resume

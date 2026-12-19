@@ -6,7 +6,8 @@ export function CandidateScoreBadge({ score, label }) {
   const variant = score >= 80 ? 'success' : score >= 60 ? 'warning' : 'danger';
   return (
     <Badge variant={variant} className="tabular-nums">
-      {label ? `${label}: ` : ''}{score}%
+      {label ? `${label}: ` : ''}
+      {score}%
     </Badge>
   );
 }

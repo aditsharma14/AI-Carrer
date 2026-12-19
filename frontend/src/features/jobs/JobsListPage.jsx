@@ -23,7 +23,15 @@ export function JobsListPage() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const debouncedSearch = useDebounce(search);
-  const { items: jobs, isLoading, isError, refetch, hasMore, loadMore, isLoadingMore } = useJobs({
+  const {
+    items: jobs,
+    isLoading,
+    isError,
+    refetch,
+    hasMore,
+    loadMore,
+    isLoadingMore,
+  } = useJobs({
     search: debouncedSearch,
     status,
   });
@@ -33,15 +41,26 @@ export function JobsListPage() {
       key: 'title',
       header: 'Job',
       render: (job) => (
-        <Link to={`/app/jobs/${job.id}`} className="font-medium text-slate-900 hover:text-indigo-600">
+        <Link
+          to={`/app/jobs/${job.id}`}
+          className="font-medium text-slate-900 hover:text-indigo-600"
+        >
           {job.title}
         </Link>
       ),
     },
     { key: 'location', header: 'Location', render: (job) => job.location || 'Remote' },
     { key: 'applicants', header: 'Applicants', render: (job) => job.applicantCount ?? 0 },
-    { key: 'status', header: 'Status', render: (job) => <Badge variant={STATUS_VARIANT[job.status]}>{job.status}</Badge> },
-    { key: 'created', header: 'Created', render: (job) => new Date(job.createdAt).toLocaleDateString() },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (job) => <Badge variant={STATUS_VARIANT[job.status]}>{job.status}</Badge>,
+    },
+    {
+      key: 'created',
+      header: 'Created',
+      render: (job) => new Date(job.createdAt).toLocaleDateString(),
+    },
   ];
 
   return (
@@ -54,7 +73,9 @@ export function JobsListPage() {
       >
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Jobs</h1>
-          <p className="text-sm text-slate-500 mt-1">Manage open roles and trigger AI candidate matching.</p>
+          <p className="text-sm text-slate-500 mt-1">
+            Manage open roles and trigger AI candidate matching.
+          </p>
         </div>
         <Button as={Link} to="/app/jobs/new">
           <Plus size={15} /> New job
@@ -62,11 +83,27 @@ export function JobsListPage() {
       </motion.div>
 
       <div className="flex gap-3">
-        <SearchInput value={search} onChange={setSearch} placeholder="Search jobs..." className="max-w-sm" />
-        <FilterSelect label="All statuses" value={status} onChange={setStatus} options={STATUS_OPTIONS} />
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search jobs..."
+          className="max-w-sm"
+        />
+        <FilterSelect
+          label="All statuses"
+          value={status}
+          onChange={setStatus}
+          options={STATUS_OPTIONS}
+        />
       </div>
 
-      <DataTable columns={columns} data={jobs} isLoading={isLoading} error={isError} onRetry={refetch} />
+      <DataTable
+        columns={columns}
+        data={jobs}
+        isLoading={isLoading}
+        error={isError}
+        onRetry={refetch}
+      />
 
       <Pagination hasMore={hasMore} loadMore={loadMore} isLoadingMore={isLoadingMore} />
     </div>

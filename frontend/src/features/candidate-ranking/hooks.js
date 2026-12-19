@@ -31,7 +31,8 @@ export function useUpdateApplicationStatus(jobId) {
     queryClient.invalidateQueries({ queryKey: ['candidate'] });
   };
   return useMutation({
-    mutationFn: ({ applicationId, status }) => candidatesApi.updateStatus(jobId, applicationId, status),
+    mutationFn: ({ applicationId, status }) =>
+      candidatesApi.updateStatus(jobId, applicationId, status),
     onSuccess: (application) => {
       refresh();
       toast.success(`Moved to ${application.status}`);

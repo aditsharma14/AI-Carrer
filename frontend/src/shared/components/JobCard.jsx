@@ -30,9 +30,7 @@ export const JobCard = memo(function JobCard({ job, to, onMouseEnter }) {
       </div>
 
       <div className="mt-3 flex items-center justify-between">
-        {typeof job.matchScore === 'number' && (
-          <Badge variant="ai">{job.matchScore}% match</Badge>
-        )}
+        {typeof job.matchScore === 'number' && <Badge variant="ai">{job.matchScore}% match</Badge>}
         {typeof job.applicantCount === 'number' && (
           <span className="flex items-center gap-1 text-xs text-slate-500">
             <Users size={13} /> {job.applicantCount} applicants

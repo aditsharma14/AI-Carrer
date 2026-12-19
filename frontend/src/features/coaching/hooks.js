@@ -9,7 +9,10 @@ export function useSkillGap(targetRole) {
 }
 
 export function useLatestSkillGap() {
-  return useQuery({ queryKey: ['coaching', 'skill-gap', 'latest'], queryFn: coachingApi.getLatestSkillGap });
+  return useQuery({
+    queryKey: ['coaching', 'skill-gap', 'latest'],
+    queryFn: coachingApi.getLatestSkillGap,
+  });
 }
 
 // Plain request/response for now (not the SSE token-stream the full
@@ -48,7 +51,8 @@ export function useCoachingChat() {
 
   const decide = useMutation({
     mutationFn: ({ runId, decision }) => coachingApi.decideRun(runId, decision),
-    onError: (err) => toast.error(err.message || 'Your decision could not be saved. Please try again.'),
+    onError: (err) =>
+      toast.error(err.message || 'Your decision could not be saved. Please try again.'),
     onSuccess: (outcome, { decision }) => {
       setPending(null);
       const fallback = decision === 'approve' ? 'Done.' : 'Okay, I will not do that.';

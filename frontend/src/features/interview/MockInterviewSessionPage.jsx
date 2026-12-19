@@ -18,7 +18,8 @@ import { useMockInterviewSession } from './hooks';
 export function MockInterviewSessionPage() {
   const { sessionId } = useParams();
   const navigate = useNavigate();
-  const { session, isLoading, error, respond, respondError, isResponding } = useMockInterviewSession(sessionId);
+  const { session, isLoading, error, respond, respondError, isResponding } =
+    useMockInterviewSession(sessionId);
   const [answer, setAnswer] = useState('');
   const bottomRef = useRef(null);
   const prevLengthRef = useRef(0);
@@ -58,8 +59,13 @@ export function MockInterviewSessionPage() {
   return (
     <div className="max-w-2xl mx-auto flex h-[calc(100vh-7rem)] flex-col">
       <div className="border-b border-slate-200 pb-3 mb-4">
-        <h1 className="text-base font-semibold text-slate-900">Mock Interview — {session.targetRole}</h1>
-        <p className="text-xs text-slate-500 mt-0.5">Question {session.transcript.filter((t) => t.role === 'assistant').length} of {session.totalQuestions || '—'}</p>
+        <h1 className="text-base font-semibold text-slate-900">
+          Mock Interview — {session.targetRole}
+        </h1>
+        <p className="text-xs text-slate-500 mt-0.5">
+          Question {session.transcript.filter((t) => t.role === 'assistant').length} of{' '}
+          {session.totalQuestions || '—'}
+        </p>
       </div>
 
       <div className="flex-1 overflow-y-auto space-y-4 pr-1">
@@ -88,7 +94,12 @@ export function MockInterviewSessionPage() {
           </motion.div>
         ))}
         {isResponding && (
-          <motion.div variants={fadeUp} initial="hidden" animate="show" className="flex justify-start">
+          <motion.div
+            variants={fadeUp}
+            initial="hidden"
+            animate="show"
+            className="flex justify-start"
+          >
             <div className="flex items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-4 py-2.5 text-sm text-slate-400">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-violet-400" />
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-violet-400 [animation-delay:150ms]" />
@@ -97,7 +108,12 @@ export function MockInterviewSessionPage() {
           </motion.div>
         )}
         {respondError && (
-          <motion.div variants={fadeUp} initial="hidden" animate="show" className="flex justify-start">
+          <motion.div
+            variants={fadeUp}
+            initial="hidden"
+            animate="show"
+            className="flex justify-start"
+          >
             <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700">
               Couldn't send that answer.
               <button

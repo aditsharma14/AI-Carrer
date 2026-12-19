@@ -10,9 +10,13 @@ import { resumesApi } from './api';
 import { useUpdateResume, useDeleteResume, parsePollInterval } from './hooks';
 
 function setup(hook) {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
   const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
-  const wrapper = ({ children }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+  const wrapper = ({ children }) => (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  );
   return { queryClient, invalidate, ...renderHook(hook, { wrapper }) };
 }
 
@@ -49,11 +53,18 @@ describe('useDeleteResume', () => {
   });
 
   it('on a refusal (409) it rejects with the server message and shows no success toast', async () => {
-    resumesApi.remove.mockRejectedValue(Object.assign(new Error('This resume is attached to a job application and cannot be deleted'), { status: 409 }));
+    resumesApi.remove.mockRejectedValue(
+      Object.assign(
+        new Error('This resume is attached to a job application and cannot be deleted'),
+        { status: 409 }
+      )
+    );
     const { result } = setup(() => useDeleteResume());
 
     await act(async () => {
-      await expect(result.current.mutateAsync('r1')).rejects.toThrow(/attached to a job application/);
+      await expect(result.current.mutateAsync('r1')).rejects.toThrow(
+        /attached to a job application/
+      );
     });
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(toast.success).not.toHaveBeenCalled();

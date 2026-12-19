@@ -64,10 +64,7 @@ export function Modal({ open, onClose, title, children, className }) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={cn(
-          'relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-md',
-          className
-        )}
+        className={cn('relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-md', className)}
       >
         <div className="flex items-center justify-between mb-4">
           {title && <h2 className="text-lg font-semibold text-slate-900">{title}</h2>}

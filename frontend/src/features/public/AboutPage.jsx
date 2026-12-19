@@ -19,18 +19,20 @@ export function AboutPage() {
 
         <div className="mt-6 space-y-5 leading-relaxed text-slate-600">
           <p>
-            Hiring is broken from both sides of the table. Job seekers send resumes into systems they can't see
-            inside of, and recruiters drown in applications they can't all read carefully. We built CareerCoach AI
-            on a simple bet: both problems are solved by the same underlying AI — resume parsing, scoring, and
-            matching — just pointed in different directions.
+            Hiring is broken from both sides of the table. Job seekers send resumes into systems
+            they can't see inside of, and recruiters drown in applications they can't all read
+            carefully. We built CareerCoach AI on a simple bet: both problems are solved by the same
+            underlying AI — resume parsing, scoring, and matching — just pointed in different
+            directions.
           </p>
           <p>
-            For job seekers, that means an ATS score you can actually trust, a skill gap analysis grounded in your
-            real resume, and mock interviews that give you evidence-based feedback instead of generic tips.
+            For job seekers, that means an ATS score you can actually trust, a skill gap analysis
+            grounded in your real resume, and mock interviews that give you evidence-based feedback
+            instead of generic tips.
           </p>
           <p>
-            For recruiters, it means every applicant arrives pre-scored against your actual job requirements, with
-            a ranked, explainable shortlist instead of a folder of unsorted PDFs.
+            For recruiters, it means every applicant arrives pre-scored against your actual job
+            requirements, with a ranked, explainable shortlist instead of a folder of unsorted PDFs.
           </p>
           <p>One AI core. Two products. Built to be trusted by both sides.</p>
         </div>

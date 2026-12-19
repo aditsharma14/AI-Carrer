@@ -44,7 +44,10 @@ export function DataTable({
         </thead>
         <tbody>
           {data.map((row) => (
-            <tr key={rowKey(row)} className="border-b border-slate-100 last:border-0 hover:bg-slate-50">
+            <tr
+              key={rowKey(row)}
+              className="border-b border-slate-100 last:border-0 hover:bg-slate-50"
+            >
               {columns.map((col) => (
                 <td key={col.key} className="px-4 py-3 text-slate-700 whitespace-nowrap">
                   {col.render(row)}

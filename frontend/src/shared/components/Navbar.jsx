@@ -70,7 +70,10 @@ export function Navbar({ onMenuClick }) {
       </div>
 
       <div className="flex items-center gap-2">
-        <button aria-label="Notifications" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100">
+        <button
+          aria-label="Notifications"
+          className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+        >
           <Bell size={18} strokeWidth={1.75} />
         </button>
 

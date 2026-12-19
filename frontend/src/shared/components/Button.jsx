@@ -4,7 +4,8 @@ import { cn } from '../lib/cn';
 const VARIANTS = {
   primary:
     'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-700 hover:shadow-md hover:shadow-indigo-600/25 focus-visible:outline-indigo-600',
-  secondary: 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 hover:border-slate-400',
+  secondary:
+    'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 hover:border-slate-400',
   ghost: 'text-slate-600 hover:bg-slate-100',
   destructive: 'bg-rose-600 text-white hover:bg-rose-700',
 };

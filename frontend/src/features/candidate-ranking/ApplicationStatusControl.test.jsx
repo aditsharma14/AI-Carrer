@@ -13,7 +13,8 @@ beforeEach(() => {
   useUpdateApplicationStatus.mockReturnValue({ mutate, isPending: false });
 });
 
-const renderControl = (status) => render(<ApplicationStatusControl jobId="job-1" applicationId="app-1" status={status} />);
+const renderControl = (status) =>
+  render(<ApplicationStatusControl jobId="job-1" applicationId="app-1" status={status} />);
 
 describe('ApplicationStatusControl', () => {
   it('shows the current stage and offers only the moves the server allows', () => {
@@ -31,7 +32,10 @@ describe('ApplicationStatusControl', () => {
     await userEvent.selectOptions(screen.getByLabelText('Move to stage'), 'screening');
     await userEvent.click(move);
 
-    expect(mutate).toHaveBeenCalledWith({ applicationId: 'app-1', status: 'screening' }, expect.any(Object));
+    expect(mutate).toHaveBeenCalledWith(
+      { applicationId: 'app-1', status: 'screening' },
+      expect.any(Object)
+    );
   });
 
   it('a final stage shows no control at all', () => {
@@ -43,7 +47,9 @@ describe('ApplicationStatusControl', () => {
   });
 
   it('renders nothing when the row has no application (for example a comparison view)', () => {
-    const { container } = render(<ApplicationStatusControl jobId="job-1" applicationId={undefined} status={undefined} />);
+    const { container } = render(
+      <ApplicationStatusControl jobId="job-1" applicationId={undefined} status={undefined} />
+    );
     expect(container).toBeEmptyDOMElement();
   });
 });

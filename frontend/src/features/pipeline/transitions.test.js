@@ -19,6 +19,7 @@ describe('pipeline transitions (frontend copy)', () => {
   });
 
   it('only ever points at statuses that exist', () => {
-    for (const targets of Object.values(TRANSITIONS)) for (const t of targets) expect(STATUSES).toContain(t);
+    for (const targets of Object.values(TRANSITIONS))
+      for (const t of targets) expect(STATUSES).toContain(t);
   });
 });

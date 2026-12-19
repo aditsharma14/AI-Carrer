@@ -31,7 +31,9 @@ export function CoachingChatPage() {
     <div className="mx-auto flex max-w-3xl flex-col gap-4">
       <motion.div variants={fadeUp} initial="hidden" animate="show">
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Career coach</h1>
-        <p className="mt-1 text-sm text-slate-500">Ask about your resume, a role you want, or how to prepare. Answers are AI-generated.</p>
+        <p className="mt-1 text-sm text-slate-500">
+          Ask about your resume, a role you want, or how to prepare. Answers are AI-generated.
+        </p>
       </motion.div>
 
       <div
@@ -41,10 +43,17 @@ export function CoachingChatPage() {
         aria-label="Conversation with the career coach"
       >
         {messages.length === 0 && (
-          <EmptyState icon={Sparkles} title="Start a conversation" description="For example: What should I improve before applying for backend roles?" />
+          <EmptyState
+            icon={Sparkles}
+            title="Start a conversation"
+            description="For example: What should I improve before applying for backend roles?"
+          />
         )}
         {messages.map((message, index) => (
-          <div key={index} className={cn('flex', message.role === 'user' ? 'justify-end' : 'justify-start')}>
+          <div
+            key={index}
+            className={cn('flex', message.role === 'user' ? 'justify-end' : 'justify-start')}
+          >
             <p
               className={cn(
                 'max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-2 text-sm',
@@ -59,7 +68,13 @@ export function CoachingChatPage() {
         <div ref={bottomRef} />
       </div>
 
-      {pending && <PendingApproval description={pending.description} onDecide={decide} isDeciding={isDeciding} />}
+      {pending && (
+        <PendingApproval
+          description={pending.description}
+          onDecide={decide}
+          isDeciding={isDeciding}
+        />
+      )}
 
       <form onSubmit={submit} className="flex items-end gap-2">
         <label htmlFor="coach-message" className="sr-only">

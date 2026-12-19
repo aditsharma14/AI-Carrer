@@ -25,23 +25,36 @@ export function CandidateDetailsPage() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <motion.div variants={fadeUp} initial="hidden" animate="show" className="flex items-start justify-between">
+      <motion.div
+        variants={fadeUp}
+        initial="hidden"
+        animate="show"
+        className="flex items-start justify-between"
+      >
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-base font-semibold text-slate-600">
             {candidate.name[0]?.toUpperCase()}
           </div>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{candidate.name}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+              {candidate.name}
+            </h1>
             <p className="text-sm text-slate-500 mt-0.5">{candidate.headline}</p>
           </div>
         </div>
-        {typeof candidate.score === 'number' && <CandidateScoreBadge score={candidate.score} label="Match" />}
+        {typeof candidate.score === 'number' && (
+          <CandidateScoreBadge score={candidate.score} label="Match" />
+        )}
       </motion.div>
 
       {jobId && candidate.applicationId && (
         <div className="space-y-2">
           <h2 className="text-base font-semibold text-slate-900">Hiring stage</h2>
-          <ApplicationStatusControl jobId={jobId} applicationId={candidate.applicationId} status={candidate.status} />
+          <ApplicationStatusControl
+            jobId={jobId}
+            applicationId={candidate.applicationId}
+            status={candidate.status}
+          />
           {candidate.statusHistory?.length > 0 && (
             <ol className="space-y-1 text-xs text-slate-500" aria-label="Status history">
               {candidate.statusHistory.map((entry, index) => (
@@ -57,7 +70,11 @@ export function CandidateDetailsPage() {
 
       {candidate.topSkills?.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
-          {candidate.topSkills.map((skill) => <Badge key={skill} variant="neutral">{skill}</Badge>)}
+          {candidate.topSkills.map((skill) => (
+            <Badge key={skill} variant="neutral">
+              {skill}
+            </Badge>
+          ))}
         </div>
       )}
 
@@ -81,9 +98,16 @@ export function CandidateDetailsPage() {
           <h2 className="text-base font-semibold text-slate-900 mb-3">Experience</h2>
           <div className="space-y-3">
             {candidate.experience.map((exp, i) => (
-              <div key={i} className="rounded-lg border border-slate-200 p-3 transition-colors hover:border-slate-300">
-                <p className="text-sm font-medium text-slate-900">{exp.title} · {exp.company}</p>
-                <p className="text-xs text-slate-500 mt-0.5">{exp.startDate} — {exp.endDate || 'Present'}</p>
+              <div
+                key={i}
+                className="rounded-lg border border-slate-200 p-3 transition-colors hover:border-slate-300"
+              >
+                <p className="text-sm font-medium text-slate-900">
+                  {exp.title} · {exp.company}
+                </p>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {exp.startDate} — {exp.endDate || 'Present'}
+                </p>
               </div>
             ))}
           </div>

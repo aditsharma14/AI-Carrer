@@ -12,7 +12,14 @@ import { ApplyButton } from './ApplyButton';
 
 const mutate = vi.fn();
 function setup({ apply = {}, resumes = [{ id: 'r1' }], isLoading = false } = {}) {
-  useApplyToJob.mockReturnValue({ mutate, isPending: false, isSuccess: false, isError: false, error: null, ...apply });
+  useApplyToJob.mockReturnValue({
+    mutate,
+    isPending: false,
+    isSuccess: false,
+    isError: false,
+    error: null,
+    ...apply,
+  });
   useResumes.mockReturnValue({ items: resumes, isLoading });
   return render(
     <MemoryRouter>
@@ -37,7 +44,12 @@ describe('ApplyButton states', () => {
   });
 
   it('already applied (409): says so, with no Apply button', () => {
-    setup({ apply: { isError: true, error: { status: 409, message: 'You have already applied to this job' } } });
+    setup({
+      apply: {
+        isError: true,
+        error: { status: 409, message: 'You have already applied to this job' },
+      },
+    });
     expect(screen.getByRole('status')).toHaveTextContent(/already applied/i);
     expect(screen.queryByRole('button', { name: 'Apply' })).not.toBeInTheDocument();
   });
@@ -45,13 +57,18 @@ describe('ApplyButton states', () => {
   it('no resume (known from the resume list): asks for one and links to the resumes page, without calling the server', () => {
     setup({ resumes: [] });
     expect(screen.getByRole('status')).toHaveTextContent(/add a resume/i);
-    expect(screen.getByRole('link', { name: 'Add a resume' })).toHaveAttribute('href', '/app/resumes');
+    expect(screen.getByRole('link', { name: 'Add a resume' })).toHaveAttribute(
+      'href',
+      '/app/resumes'
+    );
     expect(screen.queryByRole('button', { name: 'Apply' })).not.toBeInTheDocument();
     expect(mutate).not.toHaveBeenCalled();
   });
 
   it('no resume (server 400 about a resume): same state', () => {
-    setup({ apply: { isError: true, error: { status: 400, message: 'Upload a resume before applying' } } });
+    setup({
+      apply: { isError: true, error: { status: 400, message: 'Upload a resume before applying' } },
+    });
     expect(screen.getByRole('link', { name: 'Add a resume' })).toBeInTheDocument();
   });
 

@@ -19,14 +19,18 @@ export function HiringAnalyticsPage() {
     <div className="space-y-6">
       <motion.div variants={fadeUp} initial="hidden" animate="show">
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Hiring Analytics</h1>
-        <p className="text-sm text-slate-500 mt-1">Funnel health and hiring velocity across your organization.</p>
+        <p className="text-sm text-slate-500 mt-1">
+          Funnel health and hiring velocity across your organization.
+        </p>
       </motion.div>
 
       {failed && <ErrorState title="Couldn't load the analytics" onRetry={retry} />}
 
       {overview.isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-5">
-          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-24 w-full" />
+          ))}
         </div>
       ) : (
         <motion.div
@@ -36,18 +40,32 @@ export function HiringAnalyticsPage() {
           className="grid grid-cols-1 sm:grid-cols-4 gap-5"
         >
           <motion.div variants={fadeUp}>
-            <AnalyticsCard label="Open jobs" value={overview.data?.openJobs ?? 0} icon={Briefcase} />
+            <AnalyticsCard
+              label="Open jobs"
+              value={overview.data?.openJobs ?? 0}
+              icon={Briefcase}
+            />
           </motion.div>
           <motion.div variants={fadeUp}>
-            <AnalyticsCard label="Active candidates" value={overview.data?.activeCandidates ?? 0} icon={Users} />
+            <AnalyticsCard
+              label="Active candidates"
+              value={overview.data?.activeCandidates ?? 0}
+              icon={Users}
+            />
           </motion.div>
           <motion.div variants={fadeUp}>
-            <AnalyticsCard label="Avg. time to hire" value={overview.data?.avgTimeToHireDays ? `${overview.data.avgTimeToHireDays}d` : '—'} icon={Clock} />
+            <AnalyticsCard
+              label="Avg. time to hire"
+              value={overview.data?.avgTimeToHireDays ? `${overview.data.avgTimeToHireDays}d` : '—'}
+              icon={Clock}
+            />
           </motion.div>
           <motion.div variants={fadeUp}>
             <AnalyticsCard
               label="Offer acceptance"
-              value={overview.data?.offerAcceptanceRate ? `${overview.data.offerAcceptanceRate}%` : '—'}
+              value={
+                overview.data?.offerAcceptanceRate ? `${overview.data.offerAcceptanceRate}%` : '—'
+              }
               icon={TrendingUp}
             />
           </motion.div>
@@ -65,7 +83,10 @@ export function HiringAnalyticsPage() {
           </BarChart>
         </ChartCard>
 
-        <ChartCard title="Time to hire" description="Average days from application to offer, by month">
+        <ChartCard
+          title="Time to hire"
+          description="Average days from application to offer, by month"
+        >
           <LineChart data={timeToHire.data?.points || []}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
             <XAxis dataKey="month" tick={{ fontSize: 12 }} stroke="#94a3b8" />

@@ -9,7 +9,9 @@ import { useAiAction } from '../../shared/hooks/useAiAction';
 const PARSE_POLL_MS = 3000;
 export function parsePollInterval(query) {
   const pages = query.state.data?.pages ?? [];
-  return pages.some((page) => page.items?.some((resume) => resume.status === 'processing')) ? PARSE_POLL_MS : false;
+  return pages.some((page) => page.items?.some((resume) => resume.status === 'processing'))
+    ? PARSE_POLL_MS
+    : false;
 }
 
 export function useResumes() {

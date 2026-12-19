@@ -34,7 +34,11 @@ export function SkillGapPage() {
           onChange={(e) => setTargetRole(e.target.value)}
           className="flex-1"
         />
-        <Button onClick={() => skillGap.trigger()} loading={skillGap.isLoading} disabled={!targetRole}>
+        <Button
+          onClick={() => skillGap.trigger()}
+          loading={skillGap.isLoading}
+          disabled={!targetRole}
+        >
           Analyze
         </Button>
       </div>
@@ -44,14 +48,21 @@ export function SkillGapPage() {
       )}
 
       {skillGap.result && (
-        <motion.div variants={staggerContainer} initial="hidden" animate="show" className="grid sm:grid-cols-2 gap-5">
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          animate="show"
+          className="grid sm:grid-cols-2 gap-5"
+        >
           <motion.div variants={fadeUp}>
             <AIInsightCard title="Gaps to close">
               <div className="space-y-2.5">
                 {skillGap.result.gaps.map((gap) => (
                   <div key={gap.skill} className="flex items-center justify-between">
                     <span>{gap.skill}</span>
-                    <Badge variant={PRIORITY_VARIANT[gap.priority] || 'neutral'}>{gap.priority}</Badge>
+                    <Badge variant={PRIORITY_VARIANT[gap.priority] || 'neutral'}>
+                      {gap.priority}
+                    </Badge>
                   </div>
                 ))}
               </div>
@@ -61,7 +72,11 @@ export function SkillGapPage() {
           <motion.div variants={fadeUp}>
             <AIInsightCard title="Your strengths">
               <div className="flex flex-wrap gap-1.5">
-                {skillGap.result.strengths.map((s) => <Badge key={s} variant="success">{s}</Badge>)}
+                {skillGap.result.strengths.map((s) => (
+                  <Badge key={s} variant="success">
+                    {s}
+                  </Badge>
+                ))}
               </div>
             </AIInsightCard>
           </motion.div>
