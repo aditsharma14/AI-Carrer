@@ -59,7 +59,7 @@ describe('live rows match the repository', () => {
 });
 
 describe('the back-filled ADRs (0016 to 0025) point at things that exist', () => {
-  const adrs = fs.readdirSync(path.join(ROOT, 'docs/adr')).filter((f) => /^00(1[6-9]|2\d)-.*\.md$/.test(f));
+  const adrs = fs.readdirSync(path.join(ROOT, 'docs/adr')).filter((f) => /^00(1[6-9]|2[0-5])-.*\.md$/.test(f));
   it('there are ten, each with commit, tests and a CI run link, and every test file it names exists', () => {
     expect(adrs).toHaveLength(10);
     for (const f of adrs) {

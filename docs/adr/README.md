@@ -31,6 +31,9 @@ our minds**. The code shows what was built; these show what was rejected and why
 | [0023](0023-openapi-from-the-route-table.md) | The OpenAPI document is generated from the route table and the validation schemas | Accepted |
 | [0024](0024-verified-release-and-staging-in-ci.md) | A release is verified before it is published, and staging runs in CI | Accepted |
 | [0025](0025-audit-floor-and-tenant-metrics.md) | Every mutating route writes an audit event, and usage metrics carry a bounded tenant label | Accepted |
+| [0026](0026-hardened-runtime-images.md) | Runtime images are distroless (Node) or Alpine (Python), and every image must scan at zero HIGH and CRITICAL | Accepted |
+| [0027](0027-file-size-gate.md) | No source file over 300 lines in backend/src or ai_service/src, enforced by a test | Accepted |
+| [0028](0028-injection-scanner-families-and-variants.md) | The injection scanner matches technique families and normalised variants; the Python port is generated from the JavaScript patterns | Accepted |
 
 ## Template
 

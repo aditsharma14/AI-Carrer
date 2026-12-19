@@ -47,6 +47,7 @@
     "eval:agent": "node eval/agent-eval.js",
     "eval:rag": "node eval/rag-eval.js",
     "eval:check": "node eval/run.js --provider stub --embedding stub --check",
+    "eval:cache": "node eval/cache-measure.js",
     "check:deployment": "node scripts/check-deployment.js",
     "lint": "eslint .",
     "backup": "node scripts/backup.js",

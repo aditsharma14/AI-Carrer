@@ -1,0 +1,30 @@
+{
+  "measured": "2026-12-19",
+  "provider": "stub (in-memory stand-in for Redis)",
+  "workload": {
+    "requests": 300,
+    "distinctResumes": 58,
+    "distribution": "weight 1/(rank+1) over 73 synthetic resumes, seed 20261220 (an assumption, not production traffic)"
+  },
+  "withoutCache": {
+    "requests": 300,
+    "providerCalls": 300,
+    "tokensIn": 0,
+    "tokensOut": 0,
+    "wallMsOnStub": 99
+  },
+  "withCache": {
+    "requests": 300,
+    "providerCalls": 58,
+    "tokensIn": 0,
+    "tokensOut": 0,
+    "wallMsOnStub": 15
+  },
+  "providerCallsAvoided": 242,
+  "hitRate": 0.8067,
+  "tokensAvoided": {
+    "in": 0,
+    "out": 0
+  },
+  "note": "Counts are exact; the stub reports no token usage, so tokens are 0 here. wallMsOnStub is not a latency claim: the stub answers in about a millisecond."
+}

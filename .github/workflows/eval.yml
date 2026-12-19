@@ -5,7 +5,12 @@ name: AI evaluation (manual)
 #
 # Setup: add GROQ_API_KEY and HF_TOKEN as repository secrets
 # (Settings > Secrets and variables > Actions).
+#
+# Weekly (Monday 04:00 UTC) it runs the same suites against the free Groq and Hugging Face tiers with the defaults below, but only when
+# both secrets exist: without them the run reports "skipped: no keys" and succeeds, so a repository that has not added keys stays green.
 on:
+  schedule:
+    - cron: '0 4 * * 1'
   workflow_dispatch:
     inputs:
       provider:
@@ -45,21 +50,34 @@ jobs:
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v4
+      - name: Skip the scheduled run when the keys are not configured
+        id: keys
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && { [ -z "$GROQ_API_KEY" ] || [ -z "$HF_TOKEN" ]; }; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "skipped: no GROQ_API_KEY / HF_TOKEN repository secrets (see docs/OWNER-TASKS.md)"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.keys.outputs.skip != 'true'
+        uses: actions/checkout@v7
+      - if: steps.keys.outputs.skip != 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: backend/package-lock.json
-      - run: npm ci
+      - if: steps.keys.outputs.skip != 'true'
+        run: npm ci
       - name: Run the evaluation
+        if: steps.keys.outputs.skip != 'true'
         # Inputs go through environment variables, never interpolated into the
         # script text, so an input value can't be executed as shell.
         env:
-          PROVIDER: ${{ inputs.provider }}
-          EMBEDDING: ${{ inputs.embedding }}
+          PROVIDER: ${{ inputs.provider || 'groq' }}
+          EMBEDDING: ${{ inputs.embedding || 'huggingface' }}
           MODEL: ${{ inputs.model }}
-          SUITES: ${{ inputs.suites }}
+          SUITES: ${{ inputs.suites || 'parse,match,injection,retrieval' }}
           CHECK: ${{ inputs.check }}
         run: |
           args=(--provider "$PROVIDER" --embedding "$EMBEDDING" --suites "$SUITES" --concurrency 2)
@@ -67,7 +85,7 @@ jobs:
           if [ "$CHECK" = "true" ]; then args+=(--check); fi
           npm run eval -- "${args[@]}" | tee eval-report.txt
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.keys.outputs.skip != 'true'
         with:
           name: eval-results
           path: |
