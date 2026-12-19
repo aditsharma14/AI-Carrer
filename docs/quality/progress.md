@@ -30,7 +30,7 @@
 - [ ] mutation floors 90+ on security-relevant files
 
 ## Phase 5: frontend (5a-5k)
-- [ ] 5a TypeScript strict + generated API types
+- [ ] 5a (changed by owner: JS/JSX only) Zod schemas + OpenAPI contract tests in the frontend, JSDoc types; no .ts/.tsx
 - [ ] 5b tokens + light/dark + kit
 - [ ] 5c workshop
 - [ ] 5d UX states, palette, shortcuts, reduced motion

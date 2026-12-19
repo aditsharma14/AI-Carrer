@@ -28,3 +28,16 @@ every figure in a doc cites a saved output; owner-only steps go to `docs/OWNER-T
 ## Stop conditions
 A required check red after 3 honest fix attempts; only owner-blocked work left; a hard rule would break; Phase 9 reached;
 everything done.
+
+## Owner decision (2026-12-20): JavaScript and JSX only
+No `.ts` or `.tsx` files anywhere. This replaces 5a (TypeScript migration) and the openapi-typescript step:
+- Frontend stays `.js`/`.jsx`. API shape safety comes from Zod schemas shared with the backend plus contract tests against
+  `docs/openapi.json` (a backend contract change fails a frontend test), and JSDoc types where they help.
+- Backend keeps the existing `checkJs` strict ratchet over `.js` files (no TypeScript sources); burning its errors down stays in Phase 4.
+- Everything else in Phase 5 (tokens, kit, workshop, a11y, visual, Lighthouse, coverage) is unchanged, written in JSX.
+
+## Owner decision (2026-12-20): no Docker until the owner says so
+No `docker` or `docker compose` commands are run locally. Work that needs it (prod-overlay boot test, backup/restore drill on the
+stack, Schemathesis fuzz against the stack, game-day drills, Mailpit end to end, Ollama evals, local e2e) is deferred and
+listed in `progress.md` as "needs Docker". CI still runs Docker on GitHub's runners. Done before this decision: Phase 1 image scans.
+
