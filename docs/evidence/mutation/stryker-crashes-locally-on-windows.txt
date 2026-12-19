@@ -1,0 +1,79 @@
+[32m01:18:43 (4248) INFO ProjectReader[39m Found 1 of 1347 file(s) to be mutated.
+[32m01:18:43 (4248) INFO Instrumenter[39m Instrumented 1 source file(s) with 42 mutant(s)
+[32m01:18:45 (4248) INFO ConcurrencyTokenProvider[39m Creating 1 test runner process(es).
+[32m01:18:47 (4248) INFO Sandbox[39m In place mode is enabled, Stryker will be overriding YOUR files. Find your backup at: .stryker-tmp\backup-CIrb0k
+[32m01:18:49 (4248) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[33m01:19:24 (4248) WARN ChildProcessProxy[39m Child process [pid 17716] exited unexpectedly with exit code 3221225477 (without signal). Last part of stdout and stderr was:
+	
+	[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/MyCode/AI-Carrer/backend[39m
+	
+	 ChildProcessCrashedError: Child process [pid 17716] exited unexpectedly with exit code 3221225477 (without signal). Last part of stdout and stderr was:
+	
+	[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/MyCode/AI-Carrer/backend[39m
+	
+	
+    at ChildProcess.handleUnexpectedExit (file:///C:/MyCode/AI-Carrer/backend/node_modules/@stryker-mutator/core/dist/src/child-proxy/child-process-proxy.js:180:31)
+    at ChildProcess.emit (node:events:509:28)
+    at maybeClose (node:internal/child_process:1124:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:306:5) {
+  innerError: undefined,
+  pid: 17716,
+  exitCode: 3221225477,
+  signal: null
+}
+[33m01:19:52 (4248) WARN ChildProcessProxy[39m Child process [pid 36128] exited unexpectedly with exit code 3221225477 (without signal). Last part of stdout and stderr was:
+	
+	[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/MyCode/AI-Carrer/backend[39m
+	
+	 ChildProcessCrashedError: Child process [pid 36128] exited unexpectedly with exit code 3221225477 (without signal). Last part of stdout and stderr was:
+	
+	[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/MyCode/AI-Carrer/backend[39m
+	
+	
+    at ChildProcess.handleUnexpectedExit (file:///C:/MyCode/AI-Carrer/backend/node_modules/@stryker-mutator/core/dist/src/child-proxy/child-process-proxy.js:180:31)
+    at ChildProcess.emit (node:events:509:28)
+    at maybeClose (node:internal/child_process:1124:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:306:5) {
+  innerError: undefined,
+  pid: 36128,
+  exitCode: 3221225477,
+  signal: null
+}
+[91m01:19:54 (4248) ERROR DryRunExecutor[39m One or more tests resulted in an error:
+	Test runner crashed. Tried twice to restart it without any luck. Last time the error message was: Error: Child process [pid 36128] exited unexpectedly with exit code 3221225477 (without signal). Last part of stdout and stderr was:
+	
+	[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/MyCode/AI-Carrer/backend[39m
+	
+	
+Error: Child process [pid 36128] exited unexpectedly with exit code 3221225477 (without signal). Last part of stdout and stderr was:
+	
+	[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/MyCode/AI-Carrer/backend[39m
+	
+	
+    at ChildProcess.handleUnexpectedExit (file:///C:/MyCode/AI-Carrer/backend/node_modules/@stryker-mutator/core/dist/src/child-proxy/child-process-proxy.js:180:31)
+    at ChildProcess.emit (node:events:509:28)
+    at maybeClose (node:internal/child_process:1124:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:306:5)
+[91m01:19:54 (4248) ERROR Stryker[39m Unexpected error occurred while running Stryker Error: Something went wrong in the initial test run
+    at DryRunExecutor.validateResultCompleted (file:///C:/MyCode/AI-Carrer/backend/node_modules/@stryker-mutator/core/dist/src/process/3-dry-run-executor.js:76:15)
+    at DryRunExecutor.executeDryRun (file:///C:/MyCode/AI-Carrer/backend/node_modules/@stryker-mutator/core/dist/src/process/3-dry-run-executor.js:100:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async WorkItem.execute (file:///C:/MyCode/AI-Carrer/backend/node_modules/@stryker-mutator/core/dist/src/concurrent/pool.js:34:28)
+    at async file:///C:/MyCode/AI-Carrer/backend/node_modules/@stryker-mutator/core/dist/src/concurrent/pool.js:71:13
+[32m01:19:54 (4248) INFO Stryker[39m This might be a known problem with a solution documented in our troubleshooting guide.
+[32m01:19:54 (4248) INFO Stryker[39m You can find it at https://stryker-mutator.io/docs/stryker-js/troubleshooting/
+[32m01:19:54 (4248) INFO Stryker[39m Still having trouble figuring out what went wrong? Try `npx stryker run --fileLogLevel trace --logLevel debug` to get some more info.
+[32m01:19:55 (4248) INFO Sandbox[39m Resetting your original files from .stryker-tmp\backup-CIrb0k.
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+Error: Something went wrong in the initial test run
+    at DryRunExecutor.validateResultCompleted (file:///C:/MyCode/AI-Carrer/backend/node_modules/@stryker-mutator/core/dist/src/process/3-dry-run-executor.js:76:15)
+    at DryRunExecutor.executeDryRun (file:///C:/MyCode/AI-Carrer/backend/node_modules/@stryker-mutator/core/dist/src/process/3-dry-run-executor.js:100:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async WorkItem.execute (file:///C:/MyCode/AI-Carrer/backend/node_modules/@stryker-mutator/core/dist/src/concurrent/pool.js:34:28)
+    at async file:///C:/MyCode/AI-Carrer/backend/node_modules/@stryker-mutator/core/dist/src/concurrent/pool.js:71:13
+
+Node.js v24.16.0
+exit=1

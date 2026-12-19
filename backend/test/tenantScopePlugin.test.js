@@ -173,3 +173,55 @@ describe('tenantScope plugin: aggregate', () => {
     await expect(Unscoped.aggregate([{ $group: { _id: '$name' } }]).exec()).rejects.toThrow(NOT_CONNECTED);
   });
 });
+
+// Mutation survivors of the nightly run (tenantScope.plugin.js 82.28 percent), each pinned here.
+describe('tenantScope plugin: bulkWrite, every op type and every malformed op', () => {
+  const filtered = () => ({
+    updateOne: { filter: { orgId, a: 1 }, update: { $set: { n: 1 } } },
+    updateMany: { filter: { orgId, a: 1 }, update: { $set: { n: 1 } } },
+    replaceOne: { filter: { orgId, a: 1 }, replacement: { orgId, n: 1 } },
+    deleteOne: { filter: { orgId, a: 1 } },
+    deleteMany: { filter: { orgId, a: 1 } },
+  });
+
+  for (const type of ['updateOne', 'updateMany', 'replaceOne', 'deleteOne', 'deleteMany']) {
+    it(`${type}: allowed with an orgId filter, refused without one`, async () => {
+      const body = filtered()[type];
+      await expect(Scoped.bulkWrite([{ [type]: body }])).rejects.toThrow(NOT_CONNECTED);
+      await expect(Scoped.bulkWrite([{ [type]: { ...body, filter: { a: 1 } } }])).rejects.toThrow(
+        new RegExp(`operation 0 \\(${type}\\) has no orgId`)
+      );
+    });
+  }
+
+  it('an op type it does not know is refused even when it carries an orgId filter', async () => {
+    await expect(Scoped.bulkWrite([{ frobnicate: { filter: { orgId } } }])).rejects.toThrow(/operation 0 \(frobnicate\) has no orgId/);
+  });
+
+  it('a malformed op is refused with the usual message, not a TypeError', async () => {
+    await expect(Scoped.bulkWrite([{ insertOne: {} }])).rejects.toThrow(/operation 0 \(insertOne\) has no orgId/);
+    await expect(Scoped.bulkWrite([{ insertOne: undefined }])).rejects.toThrow(/operation 0 \(insertOne\) has no orgId/);
+    await expect(Scoped.bulkWrite([{ updateOne: {} }])).rejects.toThrow(/operation 0 \(updateOne\) has no orgId/);
+    await expect(Scoped.bulkWrite([{ updateOne: undefined }])).rejects.toThrow(/operation 0 \(updateOne\) has no orgId/);
+  });
+
+  it('keeps the exact refusal message of the model-level guards', async () => {
+    await expect(Scoped.bulkWrite([{ deleteMany: { filter: {} } }])).rejects.toThrow(
+      'Refusing to run bulkWrite on Scoped: operation 0 (deleteMany) has no orgId. ' +
+        'Every bulkWrite on a tenant-scoped model must be scoped to one tenant by hand ' +
+        '(see backend/src/plugins/tenantScope.plugin.js).'
+    );
+  });
+});
+
+describe('tenantScope plugin: insertMany edge cases', () => {
+  it('a single document that is not wrapped in an array is checked too', async () => {
+    await expect(Scoped.insertMany({ name: 'x' })).rejects.toThrow(/Refusing to run insertMany on Scoped: document 0 has no orgId/);
+    await expect(Scoped.insertMany({ orgId, name: 'x' })).rejects.toThrow(NOT_CONNECTED);
+  });
+
+  it('a null or undefined entry is refused with the usual message, not a TypeError', async () => {
+    await expect(Scoped.insertMany([null])).rejects.toThrow(/document 0 has no orgId/);
+    await expect(Scoped.insertMany([{ orgId }, undefined])).rejects.toThrow(/document 1 has no orgId/);
+  });
+});

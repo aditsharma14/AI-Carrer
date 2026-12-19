@@ -77,3 +77,59 @@ describe('limiting', () => {
     expect((await get()).status).toBe(429);
   });
 });
+
+describe('keys and stores (mutation survivors of the nightly run, each pinned by name)', () => {
+  it('two different users with no tenant, from one address, each get their own budget', async () => {
+    const get = await serve(rateLimitTier('general', { limit: 1 }));
+    expect((await get({ 'x-user': 'u1' })).status).toBe(200);
+    expect((await get({ 'x-user': 'u2' })).status).toBe(200); // the IP fallback would have shared one bucket
+    expect((await get({ 'x-user': 'u1' })).status).toBe(429);
+    expect((await get({ 'x-user': 'u2' })).status).toBe(429);
+  });
+
+  it('the key a user-only caller is counted under names the user', async () => {
+    const seen = [];
+    const store = { init() {}, async increment(key) { seen.push(key); return { totalHits: 1, resetTime: new Date(Date.now() + 1000) }; }, async decrement() {}, async resetKey() {} };
+    const get = await serve(rateLimitTier('general', { store }));
+    await get({ 'x-user': 'u7' });
+    await get({ 'x-org': 'o3', 'x-user': 'u7' });
+    expect(seen).toEqual(['user:u7', 'org:o3:user:u7']);
+  });
+
+  it('a store passed in is the store used (not replaced by the default one)', async () => {
+    let calls = 0;
+    const store = { init() {}, async increment() { calls += 1; return { totalHits: 1, resetTime: new Date(Date.now() + 1000) }; }, async decrement() {}, async resetKey() {} };
+    const get = await serve(rateLimitTier('general', { store }));
+    await get({ 'x-user': 'u1' });
+    expect(calls).toBe(1);
+  });
+
+  describe('buildStore', () => {
+    const env = require('../src/config/env');
+    const RedisRateLimitStore = require('../src/middleware/redisRateLimitStore');
+    const redisModulePath = require.resolve('../src/config/redis');
+    let before;
+    afterEach(() => {
+      env.rateLimit.store = before;
+      delete require.cache[redisModulePath];
+    });
+
+    it('is undefined when the store is memory, so express-rate-limit keeps its own', () => {
+      before = env.rateLimit.store;
+      env.rateLimit.store = 'memory';
+      expect(rateLimitTier.buildStore('auth')).toBeUndefined();
+    });
+
+    it('is a Redis store with a prefix per tier, whose client is the shared cache connection, looked up on first use', () => {
+      before = env.rateLimit.store;
+      env.rateLimit.store = 'redis';
+      const sentinel = { sentinel: true };
+      require.cache[redisModulePath] = { id: redisModulePath, filename: redisModulePath, loaded: true, exports: { cacheConnection: sentinel } };
+      const store = rateLimitTier.buildStore('aiHeavy');
+      expect(store).toBeInstanceOf(RedisRateLimitStore);
+      expect(store.prefix).toBe('rl:aiHeavy:');
+      expect(store.clientOrGetter()).toBe(sentinel);
+      expect(rateLimitTier.buildStore('auth').prefix).toBe('rl:auth:');
+    });
+  });
+});
