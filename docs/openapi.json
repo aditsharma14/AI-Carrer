@@ -4301,7 +4301,7 @@
                     "type": "string",
                     "minLength": 2,
                     "maxLength": 120,
-                    "pattern": "^[^\\p{Cc}\\p{Cs}]*$"
+                    "pattern": "^[ -~\\u00a0-\\uffff]*$"
                   },
                   "jobId": {
                     "type": "string"
