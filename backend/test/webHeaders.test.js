@@ -46,12 +46,13 @@ describe('web container security headers (SEC-04)', () => {
     expect(csp).not.toContain('unsafe-eval');
   });
 
-  it('lets the app run: its own API origin for requests, Google Fonts for the stylesheet it imports', () => {
+  it('lets the app run: its own API origin for requests; fonts are served by the app itself, so no third-party font host is allowed', () => {
     const csp = headerValue(render('https://api.example.com/api/v1'), 'Content-Security-Policy');
     expect(csp).toContain("connect-src 'self' https://api.example.com;");
     expect(csp).not.toContain('__API_ORIGIN__');
-    expect(csp).toContain('https://fonts.googleapis.com');
-    expect(csp).toContain('https://fonts.gstatic.com');
+    expect(csp).not.toContain('fonts.googleapis.com');
+    expect(csp).not.toContain('fonts.gstatic.com');
+    expect(csp).toContain("font-src 'self'");
   });
 
   it('the Dockerfile renders the API origin from the same build argument Vite uses and installs the snippet', () => {

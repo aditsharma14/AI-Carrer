@@ -21,6 +21,7 @@ export function PricingPage() {
             product could be packaged.
           </p>
 
+          <h2 className="sr-only">Plans and what each includes</h2>
           <div className="mt-14 grid gap-5 text-left sm:grid-cols-2 lg:grid-cols-4">
             {PRICING_PLANS.map((plan) => (
               <PricingCard key={plan.id} plan={plan} />

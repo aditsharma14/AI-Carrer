@@ -43,3 +43,20 @@ describe.each(PAGES)('%s page', (_name, Page) => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 });
+
+describe.each(PAGES)('%s page headings', (_name, Page) => {
+  it('never skip a level going down (h1 to h3 with no h2 confuses screen-reader navigation; Lighthouse heading-order)', () => {
+    render(
+      <MemoryRouter>
+        <Page />
+      </MemoryRouter>
+    );
+    const levels = screen.getAllByRole('heading').map((h) => Number(h.tagName.slice(1)));
+    levels.forEach((level, i) => {
+      if (i > 0)
+        expect(level, `heading ${i + 1} (h${level}) after h${levels[i - 1]}`).toBeLessThanOrEqual(
+          levels[i - 1] + 1
+        );
+    });
+  });
+});

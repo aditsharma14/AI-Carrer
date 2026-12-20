@@ -482,7 +482,7 @@ jobs:
           retention-days: 14
 
   # The built frontend in a real browser, with the API answered by the test (no database, no docker): layout at phone, tablet and laptop
-  # widths, axe (WCAG 2 A and AA, including colour contrast) in the light and the dark theme, and keyboard-only journeys.
+  # widths, axe (WCAG 2 A and AA, including colour contrast) in the light and the dark theme, keyboard-only journeys, and Lighthouse budgets.
   browser:
     name: Browser checks (layout, axe, keyboard)
     runs-on: ubuntu-latest
@@ -509,6 +509,12 @@ jobs:
         working-directory: e2e
         env:
           CI: 'true'
+      - name: Lighthouse budgets (Web Vitals, accessibility, SEO) on the public pages
+        run: |
+          nohup npm --prefix ../frontend run preview -- --port 4173 --strictPort > preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:4173/ > /dev/null && break; sleep 1; done
+          node lighthouse/run.mjs
+        working-directory: e2e
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

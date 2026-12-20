@@ -168,7 +168,7 @@ function HeroWidgetCluster() {
           animate={{ y: [0, -10, 0] }}
           transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
         >
-          <AIInsightCard title="AI Suggestion" className="shadow-lg shadow-slate-900/10">
+          <AIInsightCard title="AI Suggestion" as="p" className="shadow-lg shadow-slate-900/10">
             <p className="text-xs">
               Quantify the impact in your "Backend Engineer" bullet for a stronger ATS match.
             </p>
@@ -186,7 +186,7 @@ function HeroWidgetCluster() {
           </Card>
         </motion.div>
       </div>
-      <p className="absolute inset-x-0 bottom-0 text-center text-xs text-slate-500 lg:-bottom-8">
+      <p className="absolute inset-x-0 bottom-0 text-right text-xs text-slate-500 lg:-bottom-8">
         Illustration with sample data
       </p>
     </div>
@@ -324,7 +324,8 @@ export function LandingPage() {
         {/* Hero */}
         <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-50 via-white to-white">
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-16 pt-16 lg:grid-cols-2 lg:pt-24">
-            <motion.div initial="hidden" animate="show" variants={staggerContainer}>
+            {/* initial={false}: the hero text is on screen from the first paint. Fading it in from opacity 0 delayed the largest paint by about 2 s (Lighthouse, 5h). */}
+            <motion.div initial={false} animate="show" variants={staggerContainer}>
               <motion.div variants={fadeUp}>
                 <Badge variant="gradient" className="mb-5">
                   <Sparkles size={12} /> AI Career Copilot

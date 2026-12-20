@@ -114,16 +114,16 @@ export function FeaturesPage() {
         </section>
 
         <section className="mx-auto max-w-5xl px-6 pb-12">
-          <div className="mb-4 flex items-center gap-2">
+          <h2 className="mb-4 flex items-center gap-2">
             <Badge variant="info">Job seekers</Badge>
-          </div>
+          </h2>
           <FeatureGrid items={SEEKER} tone="indigo" />
         </section>
 
         <section className="mx-auto max-w-5xl px-6 pb-20">
-          <div className="mb-4 flex items-center gap-2">
+          <h2 className="mb-4 flex items-center gap-2">
             <Badge variant="ai">Recruiters</Badge>
-          </div>
+          </h2>
           <FeatureGrid items={RECRUITER} tone="violet" />
         </section>
       </main>

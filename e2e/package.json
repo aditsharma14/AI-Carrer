@@ -11,6 +11,8 @@
     "report": "playwright show-report"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.2"
+    "@playwright/test": "^1.65.2",
+    "chrome-launcher": "^1.2.3",
+    "lighthouse": "^13.9.1"
   }
 }

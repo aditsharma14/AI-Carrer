@@ -1,0 +1,10 @@
+{
+  "performance": { "min": 85 },
+  "accessibility": { "min": 100 },
+  "bestPractices": { "min": 90 },
+  "seo": { "min": 100 },
+  "lcpMs": { "max": 2500 },
+  "cls": { "max": 0.1 },
+  "tbtMs": { "max": 400 },
+  "fcpMs": { "max": 1800 }
+}

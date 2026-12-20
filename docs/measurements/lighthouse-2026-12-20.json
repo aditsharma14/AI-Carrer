@@ -1,0 +1,49 @@
+{
+  "measuredWith": "lighthouse 13.9.1, mobile preset, median of 3 runs",
+  "results": {
+    "/": {
+      "performance": 98,
+      "accessibility": 100,
+      "bestPractices": 96,
+      "seo": 100,
+      "fcpMs": 960,
+      "lcpMs": 960,
+      "tbtMs": 177,
+      "cls": 0,
+      "transferKb": 241
+    },
+    "/features": {
+      "performance": 99,
+      "accessibility": 100,
+      "bestPractices": 96,
+      "seo": 100,
+      "fcpMs": 911,
+      "lcpMs": 911,
+      "tbtMs": 104,
+      "cls": 0,
+      "transferKb": 233
+    },
+    "/pricing": {
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 96,
+      "seo": 100,
+      "fcpMs": 954,
+      "lcpMs": 954,
+      "tbtMs": 85,
+      "cls": 0,
+      "transferKb": 228
+    },
+    "/login": {
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 96,
+      "seo": 100,
+      "fcpMs": 958,
+      "lcpMs": 958,
+      "tbtMs": 81,
+      "cls": 0,
+      "transferKb": 240
+    }
+  }
+}
