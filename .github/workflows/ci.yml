@@ -56,6 +56,8 @@ jobs:
           name: sbom-backend
           path: backend/sbom-backend.cdx.json
           retention-days: 30
+      # Phase 4: no source file over 300 lines in backend/src or ai_service/src (ADR 0027; also pinned by backend/test/fileSize.test.js).
+      - run: node ../ops/health/file-size.js
       # ESLint (recommended + no-unused-vars + no-shadow): fails on any error (DEBT-01).
       - run: npm run lint
       # R-16: strict tsc --checkJs on the tenant plugin, ai/runtime, ai/client, identity and repositories, as a per-file ratchet.
