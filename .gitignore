@@ -45,3 +45,5 @@ e2e/playwright-report/
 backend/.stryker-tmp/
 backend/reports/
 .env.prod
+backend/.vitest-diagnostics/
+backend/.vitest/

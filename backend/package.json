@@ -30,6 +30,7 @@
     "worker": "node src/worker.js",
     "worker:dev": "nodemon src/worker.js",
     "test": "vitest run",
+    "test:local": "node scripts/vitest-local.js",
     "test:coverage": "vitest run --coverage --testTimeout=30000",
     "test:integration": "vitest run --config vitest.integration.config.mjs",
     "test:integration:local": "node scripts/integration-local.js",
