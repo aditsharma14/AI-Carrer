@@ -46,7 +46,7 @@
 - [x] 5k FRONTEND.md + ADRs 0030, 0031, 0032 (each names its code, tests and measurement)
 
 ## Phase 6-10
-- [~] 6 gates: backend coverage unit+integration merged and gated, mutation break 90 (test-enforced), Schemathesis fuzz job (no 5xx) added; still to do: confirm the new CI jobs green, frontend property tests
+- [x] 6 gates: backend coverage unit+integration merged and gated (measured 92.67 / 87.16 / 91.07 / 94.03, CI run 50672068267 green), mutation break 90 (test-enforced), Schemathesis fuzz job (found and fixed a 500 on interview targetRole), frontend property tests (src/shared/lib/properties.test.js)
 - [~] 7 operations (alerts, drills, email via Mailpit): game day run locally on Docker Desktop (passes with a measured slow AI-kill fallback, OBS-F4, docs/GAMEDAY_POSTMORTEM.md); local e2e 2 of 2 pass (docs/evidence/e2e-local-2026-12-20.txt); Mailpit integration test written and green locally (test/integration/mailpit.test.js), runs in CI; alerts and drills still to do
 - [ ] 8 docs and story
 - [ ] 9 audit prompt written, owner runs audit rounds
