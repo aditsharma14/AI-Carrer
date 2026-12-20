@@ -39,7 +39,7 @@
 - [x] 5d UX states, palette, shortcuts, reduced motion (command palette Ctrl+K, ? shortcuts and g-then-number jumps; skip link and focus on page change; mobile menu as Radix dialog; MotionConfig reducedMotion; tests for each)
 - [x] 5e responsive checks (Playwright against vite preview, API answered by the test: 8 public and 11 signed-in pages at 360, 768 and 1280 px do not scroll sideways; menu is a drawer on a phone; found and fixed missing main landmarks and h1s, a name mismatch on the upload zone; evidence docs/evidence/browser-checks-2026-12-20.txt)
 - [x] 5f axe + keyboard journeys (axe WCAG 2 A/AA in light and dark on every page, no allow-list: found dark-mode contrast failures on every page, fixed in the token generator with a contrast floor; 6 keyboard-only journeys; CI job `browser`)
-- [ ] 5g visual regression
+- [x] 5g visual regression (24 screenshot baselines: 6 screens x light and dark x laptop and phone, made in the Playwright docker image; CI job `visual` runs in the same image; update with `npm run test:browser:update` in e2e)
 - [ ] 5h performance + Lighthouse gates
 - [ ] 5i coverage 90/85, MSW, e2e journeys
 - [x] 5j public pages (invented figures removed: no user, company or speed-up numbers, no "trusted by"; remaining counts come from the page's own lists; example scores labelled sample data; pricing says there is no billing yet and the cancel-anytime answer is gone; tests in honestContent.test.jsx and landmarks.test.jsx)

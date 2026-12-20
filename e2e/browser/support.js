@@ -2,7 +2,12 @@
 const path = require('path');
 const fs = require('fs');
 
-const AXE_SOURCE = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'node_modules', 'axe-core', 'axe.min.js'), 'utf8');
+// Read when first needed: the visual specs run in a docker image that has no frontend/node_modules.
+let axeSource = '';
+function axeScript() {
+  axeSource ||= fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'node_modules', 'axe-core', 'axe.min.js'), 'utf8');
+  return axeSource;
+}
 
 const USERS = {
   seeker: { id: 'u1', name: 'Sam Seeker', email: 'sam@example.test', role: 'seeker' },
@@ -54,7 +59,7 @@ async function axeViolations(page) {
     undefined,
     { timeout: 10_000 }
   );
-  await page.evaluate(AXE_SOURCE);
+  await page.evaluate(axeScript());
   return page.evaluate(async () => {
     const r = await /** @type {any} */ (window).axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
     return r.violations.map((/** @type {any} */ v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')) }));

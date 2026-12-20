@@ -6,6 +6,7 @@
   "scripts": {
     "test": "playwright test",
     "test:browser": "playwright test -c playwright.browser.config.js",
+    "test:browser:update": "playwright test -c playwright.browser.config.js visual --update-snapshots",
     "test:ui": "playwright test --ui",
     "report": "playwright show-report"
   },
