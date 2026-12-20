@@ -34,6 +34,7 @@ our minds**. The code shows what was built; these show what was rejected and why
 | [0026](0026-hardened-runtime-images.md) | Runtime images are distroless (Node) or Alpine (Python), and every image must scan at zero HIGH and CRITICAL | Accepted |
 | [0027](0027-file-size-gate.md) | No source file over 300 lines in backend/src or ai_service/src, enforced by a test | Accepted |
 | [0028](0028-injection-scanner-families-and-variants.md) | The injection scanner matches technique families and normalised variants; the Python port is generated from the JavaScript patterns | Accepted |
+| [0029](0029-design-tokens-dark-theme-and-radix-kit.md) | Design tokens with a generated dark theme; Radix for dialog, menu and tooltip; forms on zod/mini | Accepted |
 
 ## Template
 

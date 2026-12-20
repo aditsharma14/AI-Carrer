@@ -1,5 +1,5 @@
 import { Bar, BarChart, CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from 'recharts';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { Briefcase, Users, Clock, TrendingUp } from 'lucide-react';
 import { AnalyticsCard } from '../../shared/components/AnalyticsCard';
 import { ChartCard } from '../../shared/components/ChartCard';

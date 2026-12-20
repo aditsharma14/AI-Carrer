@@ -1,6 +1,6 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { cn } from '../../shared/lib/cn';
 import { Button } from '../../shared/components/Button';

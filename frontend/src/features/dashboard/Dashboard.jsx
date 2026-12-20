@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { useAuth } from '../auth/AuthContext';
 import { useOrg } from '../organizations/OrgContext';
 import { WIDGETS_BY_ROLE } from './widgetRegistry';

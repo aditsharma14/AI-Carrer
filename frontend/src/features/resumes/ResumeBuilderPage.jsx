@@ -2,7 +2,7 @@ import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { Plus, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { resumeBuilderSchema } from '../../shared/lib/schemas/resume.schema';

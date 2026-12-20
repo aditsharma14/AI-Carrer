@@ -1,0 +1,33 @@
+/*
+ * Design tokens (Phase 5b). One place for the values the app's look is built from.
+ *
+ * Colors are Tailwind's stock scales (slate = neutrals, indigo = brand, violet = AI, emerald/amber/rose/sky = status) used directly in
+ * class names, so there is no second palette to keep in step. What is defined here is what Tailwind has no default for:
+ *   - the font stack,
+ *   - the two page tones (canvas = the page behind, surface = a card on it),
+ *   - semantic names for the roles components care about (brand, ai, success, warning, danger, info), so a new component asks for
+ *     `bg-brand` and not "indigo-600".
+ *
+ * Dark mode: `<html data-theme="dark">` re-points every scale at its mirror step (dark.generated.css, produced by
+ * scripts/gen-dark-tokens.mjs), so semantic names and stock class names both flip. The choice and its storage: shared/theme/theme.js.
+ * The role mapping and the reasons: docs/FRONTEND.md and ADR 0029.
+ */
+@theme {
+  --font-sans:
+    'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  --color-canvas: #f8fafc;
+  --color-surface: #ffffff;
+}
+
+@theme inline {
+  --color-brand: var(--color-indigo-600);
+  --color-brand-soft: var(--color-indigo-50);
+  --color-ai: var(--color-violet-600);
+  --color-ai-soft: var(--color-violet-50);
+  --color-success: var(--color-emerald-600);
+  --color-warning: var(--color-amber-600);
+  --color-danger: var(--color-rose-600);
+  --color-info: var(--color-sky-600);
+  --color-muted: var(--color-slate-500);
+}

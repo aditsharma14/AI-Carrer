@@ -1,7 +1,7 @@
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { motion } from 'framer-motion';
+import * as z from 'zod/mini';
+import { m as motion } from 'framer-motion';
 import { UserMinus } from 'lucide-react';
 import { Input } from '../../shared/components/Input';
 import { Button } from '../../shared/components/Button';
@@ -14,7 +14,7 @@ import { useOrg } from '../organizations/OrgContext';
 import { useOrgMembers, useInviteMember, useRemoveMember } from '../organizations/hooks';
 
 const inviteSchema = z.object({
-  email: z.string().email('Enter a valid email'),
+  email: z.email('Enter a valid email'),
   role: z.enum(['recruiter', 'hiring_manager', 'interviewer', 'org_admin']),
 });
 

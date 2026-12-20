@@ -1,5 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { Users, Sparkles, MapPin, Loader2, CheckCircle2 } from 'lucide-react';
 import { Badge } from '../../shared/components/Badge';
 import { Button } from '../../shared/components/Button';

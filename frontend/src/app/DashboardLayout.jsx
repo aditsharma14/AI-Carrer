@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { motion, useAnimationControls } from 'framer-motion';
+import { m as motion, useAnimationControls } from 'framer-motion';
 import { Sidebar } from '../shared/components/Sidebar';
 import { Navbar } from '../shared/components/Navbar';
 import { FeedbackWidget } from '../features/feedback/FeedbackWidget';

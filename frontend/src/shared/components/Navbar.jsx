@@ -1,16 +1,9 @@
-import { useState } from 'react';
-import { Bell, ChevronDown, LogOut, Menu } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Bell, ChevronDown, LogOut, Menu as MenuIcon } from 'lucide-react';
 import { useAuth } from '../../features/auth/AuthContext';
 import { useOrg } from '../../features/organizations/OrgContext';
-import { cn } from '../lib/cn';
-
-const dropdownMotion = {
-  initial: { opacity: 0, scale: 0.96, y: -4 },
-  animate: { opacity: 1, scale: 1, y: 0 },
-  exit: { opacity: 0, scale: 0.96, y: -4 },
-  transition: { duration: 0.15 },
-};
+import { ThemeToggle } from '../theme/ThemeToggle';
+import { Menu, MenuItem, MenuLabel } from './Menu';
+import { Tooltip } from './Tooltip';
 
 /**
  * @param {{ onMenuClick: () => void }} props
@@ -18,8 +11,7 @@ const dropdownMotion = {
 export function Navbar(/** @type {any} */ { onMenuClick }) {
   const { user, logout } = useAuth();
   const { orgName, memberships, activeOrgId, switchOrg } = useOrg();
-  const [orgMenuOpen, setOrgMenuOpen] = useState(false);
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const several = /** @type {any} */ (memberships).length > 1;
 
   return (
     <header className="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 md:px-6">
@@ -29,96 +21,71 @@ export function Navbar(/** @type {any} */ { onMenuClick }) {
           aria-label="Open menu"
           className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 md:hidden"
         >
-          <Menu size={19} />
+          <MenuIcon size={19} aria-hidden="true" />
         </button>
 
-        <div className="relative">
-          {
-            /** @type {any} */ (memberships).length > 1 ? (
-              <button
-                onClick={() => setOrgMenuOpen((v) => !v)}
-                className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
-              >
+        {several ? (
+          <Menu
+            trigger={
+              <button className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">
                 {orgName}
-                <ChevronDown size={14} className="text-slate-400" />
+                <ChevronDown size={14} className="text-slate-400" aria-hidden="true" />
               </button>
-            ) : (
-              <span className="px-2 text-sm font-medium text-slate-700">{orgName}</span>
-            )
-          }
-
-          <AnimatePresence>
-            {orgMenuOpen && (
-              <motion.div
-                {...dropdownMotion}
-                className="absolute left-0 top-full z-20 mt-1 w-56 rounded-xl border border-slate-200 bg-white p-1 shadow-md"
-              >
-                {
-                  /** @type {any} */ (memberships).map((/** @type {any} */ m) => (
-                    <button
-                      key={m.orgId}
-                      onClick={() => {
-                        /** @type {any} */ (switchOrg)(m.orgId);
-                        setOrgMenuOpen(false);
-                      }}
-                      className={cn(
-                        'flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50',
-                        m.orgId === activeOrgId && 'font-medium text-indigo-700'
-                      )}
-                    >
-                      {m.orgName}
-                    </button>
-                  ))
-                }
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+            }
+          >
+            {
+              /** @type {any} */ (memberships).map((/** @type {any} */ m) => (
+                <MenuItem
+                  key={m.orgId}
+                  tone={m.orgId === activeOrgId ? 'current' : 'default'}
+                  onSelect={() => /** @type {any} */ (switchOrg)(m.orgId)}
+                >
+                  {m.orgName}
+                </MenuItem>
+              ))
+            }
+          </Menu>
+        ) : (
+          <span className="px-2 text-sm font-medium text-slate-700">{orgName}</span>
+        )}
       </div>
 
       <div className="flex items-center gap-2">
-        <button
-          aria-label="Notifications"
-          className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
-        >
-          <Bell size={18} strokeWidth={1.75} />
-        </button>
-
-        <div className="relative">
+        <ThemeToggle />
+        <Tooltip label="Notifications">
           <button
-            onClick={() => setUserMenuOpen((v) => !v)}
-            className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-slate-100"
+            aria-label="Notifications"
+            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
           >
-            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-xs font-semibold text-white">
-              {/** @type {any} */ (user)?.name?.[0]?.toUpperCase() || '?'}
-            </div>
+            <Bell size={18} strokeWidth={1.75} aria-hidden="true" />
           </button>
+        </Tooltip>
 
-          <AnimatePresence>
-            {userMenuOpen && (
-              <motion.div
-                {...dropdownMotion}
-                className="absolute right-0 top-full z-20 mt-1 w-48 rounded-xl border border-slate-200 bg-white p-1 shadow-md"
-              >
-                <div className="border-b border-slate-100 px-3 py-2">
-                  <p className="truncate text-sm font-medium text-slate-900">
-                    {/** @type {any} */ (user)?.name}
-                  </p>
-                  <p className="truncate text-xs text-slate-500">
-                    {/** @type {any} */ (user)?.email}
-                  </p>
-                </div>
-                <button
-                  onClick={logout}
-                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-rose-600 hover:bg-rose-50"
-                >
-                  <LogOut size={15} />
-                  Log out
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+        <Menu
+          align="end"
+          className="w-56"
+          trigger={
+            <button
+              aria-label="Account menu"
+              className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-slate-100"
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-xs font-semibold text-white">
+                {/** @type {any} */ (user)?.name?.[0]?.toUpperCase() || '?'}
+              </span>
+            </button>
+          }
+        >
+          <MenuLabel>
+            <p className="truncate text-sm font-medium text-slate-900">
+              {/** @type {any} */ (user)?.name}
+            </p>
+            <p className="truncate text-xs text-slate-500">{/** @type {any} */ (user)?.email}</p>
+          </MenuLabel>
+          <MenuItem tone="danger" onSelect={() => logout()}>
+            <LogOut size={15} aria-hidden="true" />
+            Log out
+          </MenuItem>
+        </Menu>
       </div>
     </header>
   );

@@ -1,5 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { ThumbsUp, TrendingUp } from 'lucide-react';
 import { AIInsightCard } from '../../shared/components/AIInsightCard';
 import { Badge } from '../../shared/components/Badge';

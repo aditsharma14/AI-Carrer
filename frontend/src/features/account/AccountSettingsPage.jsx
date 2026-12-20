@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { exportAccountSchema, deleteAccountSchema } from '../../shared/lib/schemas/profile.schema';
 import { Input } from '../../shared/components/Input';
 import { Button } from '../../shared/components/Button';

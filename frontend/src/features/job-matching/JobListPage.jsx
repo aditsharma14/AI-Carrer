@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { Briefcase } from 'lucide-react';
 import { SearchInput } from '../../shared/components/SearchInput';
 import { JobCard } from '../../shared/components/JobCard';

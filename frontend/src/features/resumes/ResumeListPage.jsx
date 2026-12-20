@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { FileText, Plus } from 'lucide-react';
 import { Button } from '../../shared/components/Button';
 import { Badge } from '../../shared/components/Badge';

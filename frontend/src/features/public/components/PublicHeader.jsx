@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Sparkles, Menu, X } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m as motion } from 'framer-motion';
 import { Button } from '../../../shared/components/Button';
+import { ThemeToggle } from '../../../shared/theme/ThemeToggle';
 
 const LINKS = [
   { to: '/features', label: 'Features' },
@@ -45,6 +46,8 @@ export function PublicHeader() {
             Sign up
           </Button>
         </div>
+
+        <ThemeToggle />
 
         <button
           aria-label={mobileOpen ? 'Close menu' : 'Open menu'}

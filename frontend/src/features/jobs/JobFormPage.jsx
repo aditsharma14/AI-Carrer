@@ -1,7 +1,7 @@
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { jobPostingSchema } from '../../shared/lib/schemas/job.schema';
 import { Input } from '../../shared/components/Input';
 import { Button } from '../../shared/components/Button';

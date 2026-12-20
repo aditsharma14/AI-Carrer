@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { Sparkles, X } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../lib/cn';
 import { useOrg } from '../../features/organizations/OrgContext';
 import { NAV_BY_ROLE } from '../../features/dashboard/navConfig';

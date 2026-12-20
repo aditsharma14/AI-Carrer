@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { Send, RotateCcw } from 'lucide-react';
 import { Button } from '../../shared/components/Button';
 import { Skeleton } from '../../shared/components/Skeleton';

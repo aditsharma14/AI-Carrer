@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { MapPin } from 'lucide-react';
 import { Badge } from '../../shared/components/Badge';
 import { AIInsightCard } from '../../shared/components/AIInsightCard';

@@ -6,8 +6,8 @@ Routes: 67. Named by at least one test: 63. Named by none: 4.
 
 | Method | Path | Tests naming it |
 |---|---|---|
-| POST | `/auth/signup` | `auditCoverage.test.js`, `integration/accountLifecycle.test.js`, `integration/atomicWrites.test.js` +7 |
-| POST | `/auth/login` | `auditCoverage.test.js`, `demoGuard.test.js`, `integration/accountLifecycle.test.js` +10 |
+| POST | `/auth/signup` | `auditCoverage.test.js`, `integration/accountLifecycle.test.js`, `integration/atomicWrites.test.js` +8 |
+| POST | `/auth/login` | `auditCoverage.test.js`, `demoGuard.test.js`, `integration/accountLifecycle.test.js` +11 |
 | POST | `/auth/refresh` | `auditCoverage.test.js`, `integration/accountLifecycle.test.js`, `integration/auth.test.js` +2 |
 | POST | `/auth/logout` | `integration/sessions.test.js` |
 | POST | `/auth/logout-all` | `integration/audit.test.js`, `integration/sessions.test.js` |
@@ -20,8 +20,8 @@ Routes: 67. Named by at least one test: 63. Named by none: 4.
 | GET | `/organizations/members` | `integration/audit.test.js`, `integration/isolation.test.js` |
 | POST | `/organizations/invites` | `integration/audit.test.js`, `integration/demo.test.js`, `integration/sessions.test.js` |
 | DELETE | `/organizations/members/:membershipId` | `integration/audit.test.js`, `integration/isolation.test.js` |
-| POST | `/auth/forgot-password` | `auditCoverage.test.js`, `integration/accountLifecycle.test.js` |
-| POST | `/auth/reset-password` | `auditCoverage.test.js`, `integration/accountLifecycle.test.js` |
+| POST | `/auth/forgot-password` | `auditCoverage.test.js`, `integration/accountLifecycle.test.js`, `integration/mailpit.test.js` |
+| POST | `/auth/reset-password` | `auditCoverage.test.js`, `integration/accountLifecycle.test.js`, `integration/mailpit.test.js` |
 | POST | `/auth/verify-email` | `auditCoverage.test.js`, `integration/accountLifecycle.test.js` |
 | POST | `/auth/verify-email/resend` | `integration/accountLifecycle.test.js` |
 | POST | `/users/me/export` | `integration/accountLifecycle.test.js`, `integration/feedback.test.js` |

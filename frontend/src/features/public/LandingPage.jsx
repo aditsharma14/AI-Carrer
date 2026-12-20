@@ -13,7 +13,7 @@ import {
   Pencil,
   ChevronDown,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { Button } from '../../shared/components/Button';
 import { Card } from '../../shared/components/Card';
 import { Badge } from '../../shared/components/Badge';

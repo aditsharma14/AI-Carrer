@@ -1,16 +1,19 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { RootLayout } from './RootLayout';
-import { DashboardLayout } from './DashboardLayout';
 import { RequireAuth } from './guards/RequireAuth';
 import { RequireOrgContext } from './guards/RequireOrgContext';
 import { RequireRole } from './guards/RequireRole';
 import { PageLoader } from '../shared/components/PageLoader';
 
-// Every page is its own chunk instead of one ~1MB bundle — a seeker only
+// The signed-in shell (navbar, sidebar, menus, feedback dialog) is a chunk of its own too, so the public pages and the login screen do
+// not download it. Every page is its own chunk instead of one ~1MB bundle — a seeker only
 // ever downloads seeker pages, a recruiter only recruiter pages, and nobody
 // downloads all ~30 pages just to see the login screen. Layouts/guards stay
 // eager (tiny, needed immediately); only route content is lazy.
+const DashboardLayout = lazy(() =>
+  import('./DashboardLayout').then((m) => ({ default: m.DashboardLayout }))
+);
 const LandingPage = lazy(() =>
   import('../features/public/LandingPage').then((m) => ({ default: m.LandingPage }))
 );

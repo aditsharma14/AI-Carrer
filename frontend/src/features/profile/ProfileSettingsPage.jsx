@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { profileSchema, changePasswordSchema } from '../../shared/lib/schemas/profile.schema';
 import { Input } from '../../shared/components/Input';
 import { Button } from '../../shared/components/Button';

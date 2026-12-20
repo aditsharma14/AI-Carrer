@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { Input } from '../../shared/components/Input';
 import { Button } from '../../shared/components/Button';
 import { Card, CardHeader } from '../../shared/components/Card';

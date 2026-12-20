@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
 import { Button } from '../../shared/components/Button';
 import { FilterSelect } from '../../shared/components/FilterSelect';
