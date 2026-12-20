@@ -1,0 +1,12 @@
+Trial, 2026-12-21: the unchanged frontend (vite.config.js as on main) in a scratch copy, with vitest 5.1.2 AND @vitest/coverage-v8 5.1.2.
+Command: npx vitest run --coverage --coverage.reporter=text-summary
+ Test Files  52 passed (52)
+      Tests  476 passed | 12 skipped (488)
+Statements   : 93.87% ( 1579/1682 )
+Branches     : 88.03% ( 912/1036 )
+Functions    : 91.67% ( 716/781 )
+Lines        : 94.75% ( 1410/1488 )
+All four are above the gate (93 / 87 / 91 / 94).
+
+Cause of the 0% on the Dependabot PR (#14): it bumps vitest to 5.1.2 and leaves @vitest/coverage-v8 at 4.1.12 (checked in `gh pr diff 14`:
+only "vitest" changes in package.json). Tests pass; the report reads 0% on every file (Statements 0/1682 in that PR's CI log).

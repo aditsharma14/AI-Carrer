@@ -10,6 +10,9 @@ updates:
     schedule: { interval: weekly, day: monday }
     open-pull-requests-limit: 5
     groups:
+      # vitest and its coverage provider must be the same major (backend/test/vitestPairing.test.js), so they travel in one PR
+      vitest:
+        patterns: ["vitest", "@vitest/*"]
       backend-minor-and-patch:
         update-types: [minor, patch]
     labels: [dependencies, backend]
@@ -19,6 +22,9 @@ updates:
     schedule: { interval: weekly, day: monday }
     open-pull-requests-limit: 5
     groups:
+      # vitest and its coverage provider must be the same major (backend/test/vitestPairing.test.js), so they travel in one PR
+      vitest:
+        patterns: ["vitest", "@vitest/*"]
       frontend-minor-and-patch:
         update-types: [minor, patch]
     labels: [dependencies, frontend]
