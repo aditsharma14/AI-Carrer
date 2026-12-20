@@ -8,7 +8,7 @@ on:
 # A newer push to the same branch cancels the run it makes obsolete.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
