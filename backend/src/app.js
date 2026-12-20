@@ -64,6 +64,7 @@ app.use('/internal/agent-tools', require('./ai/agentCallback/agentToolCallback')
 const frontend = env.serveFrontendFromApi ? require('./lib/frontendFromApi').createFrontend(env.frontendDistDir) : null;
 if (frontend) app.use(frontend.assets);
 
+app.use(require('./middleware/contentTypeGuard.middleware').rejectMalformedContentType);
 app.use(express.json({ limit: JSON_BODY_LIMIT }));
 app.use(cookieParser());
 

@@ -1,0 +1,15 @@
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 6379
+    }
+  ]
+}
+{"integrity":{"ok":true,"problems":[],"collections":26,"documents":16}}
+◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+{"ts":"2026-12-20T07:39:00.281Z","level":"info","message":"mongodb connected","uri":"mongodb://localhost:27117/ai_career_backup_restore?directConnection=true"}
+{"smoke":"passed","checks":30,"failed":[]}
+backup and restore check passed (SIMULATED data, CI runner)

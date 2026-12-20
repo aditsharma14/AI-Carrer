@@ -1,0 +1,848 @@
+Schemathesis v4.36.4
+━━━━━━━━━━━━━━━━━━━━
+
+ ✅  Loaded specification from
+ http://host.docker.internal:4000/api/v1/openapi.json (in 2.19s)
+
+     Base URL:         http://host.docker.internal:4000/api/v1
+     Specification:    Open API 3.1.0
+     Operations:       67 selected / 67 total
+
+ ✅  API capabilities:
+
+     Supports NULL byte in headers:                            ✘
+     Accepts backslash and control characters in URL paths:    ✓
+
+ ⏭   Examples (in 0.07s)
+
+     ⏭  67 skipped
+
+ ❌  Coverage (in 13.09s)
+
+     ✅ 29 passed  ❌ 38 failed
+
+ ✅  Fuzzing (in 8.35s)
+
+     ✅ 67 passed
+
+=================================== FAILURES ===================================
+_________________ DELETE /organizations/members/{membershipId} _________________
+1. Test Case ID: FlEbwO
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"c805e282-d33d-4841-900f-b41f168d2741"}`
+
+Reproduce with:
+
+    curl -X DELETE -H 'Authorization: [Filtered]' -H 'Content-Type: ;' http://host.docker.internal:4000/api/v1/organizations/members/0
+
+    st replay FlEbwO
+
+__________________________ DELETE /resumes/{resumeId} __________________________
+1. Test Case ID: rxmfnQ
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"e384a33a-c784-486b-b9c8-582ca76693e6"}`
+
+Reproduce with:
+
+    curl -X DELETE -H 'Authorization: [Filtered]' -H 'Content-Type: ;' http://host.docker.internal:4000/api/v1/resumes/0
+
+    st replay rxmfnQ
+
+_______________________________ DELETE /users/me _______________________________
+1. Test Case ID: RwaxIX
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"2f8b0bc2-2d3e-4907-b6b7-0372c34f169f"}`
+
+Reproduce with:
+
+    curl -X DELETE -H 'Authorization: [Filtered]' -H 'Content-Type: ;' -d '{"password": "[Filtered]", "confirm": "DELETE"}' http://host.docker.internal:4000/api/v1/users/me
+
+    st replay RwaxIX
+
+_____________________________ PATCH /jobs/{jobId} ______________________________
+1. Test Case ID: HqtAYk
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"29a1b2e1-7266-4323-8125-b2538bac83d4"}`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: ;' -d '{"title": "00", "location": "", "employmentType": "full_time", "description": "00000000000000000000", "status": "draft"}' http://host.docker.internal:4000/api/v1/jobs/0
+
+    st replay HqtAYk
+
+___________ PATCH /jobs/{jobId}/applications/{applicationId}/status ____________
+1. Test Case ID: BFm0Rh
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"8d755d23-088f-485c-bab9-8a6faeb2a159"}`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: ;' -d '{"status": "applied"}' http://host.docker.internal:4000/api/v1/jobs/0/applications/0/status
+
+    st replay BFm0Rh
+
+________________________ PATCH /organizations/settings _________________________
+1. Test Case ID: yb4nLd
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"7e018d7b-9caa-49f9-9253-c87b8bd4011c"}`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: ;' -d '{"name": "0", "settings": {"allowSeekerSelfSignup": false}}' http://host.docker.internal:4000/api/v1/organizations/settings
+
+    st replay yb4nLd
+
+__________________________ PATCH /resumes/{resumeId} ___________________________
+1. Test Case ID: ENmEDl
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"922242f1-8bdf-42cf-bd7f-d5bddb479b04"}`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: ;' -d '{"title": "0", "summary": "", "skills": [], "experience": [], "education": []}' http://host.docker.internal:4000/api/v1/resumes/0
+
+    st replay ENmEDl
+
+_______________________________ PATCH /users/me ________________________________
+1. Test Case ID: ibXoUM
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"ca794fdf-ace6-4d61-851b-dd683ff78174"}`
+
+Reproduce with:
+
+    curl -X PATCH -H 'Authorization: [Filtered]' -H 'Content-Type: ;' -d '{"name": "0", "email": "0@0.AA"}' http://host.docker.internal:4000/api/v1/users/me
+
+    st replay ibXoUM
+
+______________________ POST /agent-runs/{runId}/decision _______________________
+1. Test Case ID: RmTEpT
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"85a41094-a207-48b5-8798-106226967566"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: ;' -d '{"decision": "approve"}' http://host.docker.internal:4000/api/v1/agent-runs/000000000000000000000000/decision
+
+    st replay RmTEpT
+
+__________________________ POST /auth/forgot-password __________________________
+1. Test Case ID: gapbaj
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"8b27cf85-9142-4b8e-8a2b-168a3ed86d28"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Content-Type: ;' -H 'Authorization: [Filtered]' -d '{"email": "0@0.AA"}' http://host.docker.internal:4000/api/v1/auth/forgot-password
+
+    st replay gapbaj
+
+_______________________________ POST /auth/login _______________________________
+1. Test Case ID: 9Ux1y2
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"511bb988-9e82-4ec6-842b-f02ac339523c"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Content-Type: ;' -H 'Authorization: [Filtered]' -d '{"email": "0@0.AA", "password": "[Filtered]"}' http://host.docker.internal:4000/api/v1/auth/login
+
+    st replay 9Ux1y2
+
+______________________________ POST /auth/logout _______________________________
+1. Test Case ID: EKKvyE
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"c6a26a32-c2ea-430c-a421-14f9b890b08d"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: ;' http://host.docker.internal:4000/api/v1/auth/logout
+
+    st replay EKKvyE
+
+____________________________ POST /auth/logout-all _____________________________
+1. Test Case ID: ZYX00j
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"936784a4-44e0-47bd-a344-a926af6bdfe8"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: ;' http://host.docker.internal:4000/api/v1/auth/logout-all
+
+    st replay ZYX00j
+
+______________________________ POST /auth/refresh ______________________________
+1. Test Case ID: EFFIYW
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"d3f29b02-e2ca-45c7-b06d-3411ef5cef07"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Content-Type: ;' -H 'Authorization: [Filtered]' http://host.docker.internal:4000/api/v1/auth/refresh
+
+    st replay EFFIYW
+
+__________________________ POST /auth/reset-password ___________________________
+1. Test Case ID: beUh1A
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"f1ef5277-6417-4244-bccc-e4ee8bcfe988"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Content-Type: ;' -H 'Authorization: [Filtered]' -d '{"token": "[Filtered]", "password": "[Filtered]"}' http://host.docker.internal:4000/api/v1/auth/reset-password
+
+    st replay beUh1A
+
+______________________________ POST /auth/signup _______________________________
+1. Test Case ID: Ldtb8H
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"6aff2887-c8e6-43a3-a52b-2d3530636a95"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Content-Type: ;' -H 'Authorization: [Filtered]' -d '{"name": "0", "email": "0@0.AA", "password": "[Filtered]", "organizationName": "0", "role": "org_admin"}' http://host.docker.internal:4000/api/v1/auth/signup
+
+    st replay Ldtb8H
+
+___________________________ POST /auth/verify-email ____________________________
+1. Test Case ID: 7tc9ga
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"eb0ab4e6-4e43-4aff-9a82-cdd7bbe0419e"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Content-Type: ;' -H 'Authorization: [Filtered]' -d '{"token": "[Filtered]"}' http://host.docker.internal:4000/api/v1/auth/verify-email
+
+    st replay 7tc9ga
+
+________________________ POST /auth/verify-email/resend ________________________
+1. Test Case ID: 21HI5p
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"ff3b6ac0-01c9-42ab-b070-c05e731e7d81"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: ;' http://host.docker.internal:4000/api/v1/auth/verify-email/resend
+
+    st replay 21HI5p
+
+___________________________ POST /coaching/sessions ____________________________
+1. Test Case ID: Z2cEsb
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"6142c610-ed00-4f55-8b62-1ed352482aeb"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: ;' http://host.docker.internal:4000/api/v1/coaching/sessions
+
+    st replay Z2cEsb
+
+_________________ POST /coaching/sessions/{sessionId}/messages _________________
+1. Test Case ID: fTZF7i
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"b9842b2e-ee4c-4a7a-aba7-f50a3c4c273b"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: ;' -d '{"message": "0"}' http://host.docker.internal:4000/api/v1/coaching/sessions/0/messages
+
+    st replay fTZF7i
+
+_____________ POST /coaching/sessions/{sessionId}/messages/stream ______________
+1. Test Case ID: kpR3Tj
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"7cf56103-e532-483b-82b1-d57b4c906eb7"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: ;' -d '{"message": "0"}' http://host.docker.internal:4000/api/v1/coaching/sessions/0/messages/stream
+
+    st replay kpR3Tj
+
+_______________________________ POST /demo/login _______________________________
+1. Test Case ID: sbaobA
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"c964e024-5cc1-4214-9fda-7023bb2d0d29"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Content-Type: ;' -H 'Authorization: [Filtered]' -d '{"account": "0"}' http://host.docker.internal:4000/api/v1/demo/login
+
+    st replay sbaobA
+
+________________________________ POST /feedback ________________________________
+1. Test Case ID: 3sO89f
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"5b5e047b-713d-4110-8da6-5351fc2a39bd"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: ;' -d '{"message": "0", "page": "", "rating": 1}' http://host.docker.internal:4000/api/v1/feedback
+
+    st replay 3sO89f
+
+__________________________ POST /interviews/generate ___________________________
+1. Test Case ID: xFcFfF
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"5a9d5254-814f-4aa0-a02c-e2040760cb36"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: ;' -d '{"targetRole": "00", "jobId": "", "type": "behavioral"}' http://host.docker.internal:4000/api/v1/interviews/generate
+
+    st replay xFcFfF
+
+________________________ POST /interviews/mock-sessions ________________________
+1. Test Case ID: xnxe7R
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"3d082c1b-cedf-498e-99eb-e85fe630caae"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: ;' -d '{"interviewSetId": ""}' http://host.docker.internal:4000/api/v1/interviews/mock-sessions
+
+    st replay xnxe7R
+
+______________ POST /interviews/mock-sessions/{sessionId}/respond ______________
+1. Test Case ID: A5vj20
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"044a3b0f-6c12-43f1-9b62-235310da8c50"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: ;' -d '{"answer": "0"}' http://host.docker.internal:4000/api/v1/interviews/mock-sessions/0/respond
+
+    st replay A5vj20
+
+__________________________________ POST /jobs __________________________________
+1. Test Case ID: dQoyY9
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"3a1372b2-f03b-4bb0-a635-dc2581c0fd31"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Idempotency-Key: [Filtered]' -H 'Authorization: [Filtered]' -H 'Content-Type: ;' -d '{"title": "00", "location": "", "employmentType": "full_time", "description": "00000000000000000000", "status": "draft"}' http://host.docker.internal:4000/api/v1/jobs
+
+    st replay dQoyY9
+
+___________________________ POST /jobs/{jobId}/apply ___________________________
+1. Test Case ID: hz7GIR
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"b621db3a-55d2-4b83-8199-a654e7a5a242"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Idempotency-Key: [Filtered]' -H 'Authorization: [Filtered]' -H 'Content-Type: ;' http://host.docker.internal:4000/api/v1/jobs/0/apply
+
+    st replay hz7GIR
+
+_____________ POST /jobs/{jobId}/candidates/{candidateId}/summary ______________
+1. Test Case ID: qJZ88e
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"eed063d1-1205-430e-bf44-f6f2e231fca0"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: ;' http://host.docker.internal:4000/api/v1/jobs/0/candidates/0/summary
+
+    st replay qJZ88e
+
+___________________________ POST /jobs/{jobId}/match ___________________________
+1. Test Case ID: 4Smadr
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"91520adf-813d-4076-a936-d26d4bfaa578"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: ;' http://host.docker.internal:4000/api/v1/jobs/0/match
+
+    st replay 4Smadr
+
+_____________________________ POST /learning/plans _____________________________
+1. Test Case ID: 0WT1tT
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"8295b31d-3f6e-4cee-a1a8-83f0a4058625"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: ;' http://host.docker.internal:4000/api/v1/learning/plans
+
+    st replay 0WT1tT
+
+_________________________ POST /organizations/invites __________________________
+1. Test Case ID: 1tsUba
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"3a7ea76f-c273-4462-8669-2df27ed0b9d1"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: ;' -d '{"email": "0@0.AA", "role": "org_admin"}' http://host.docker.internal:4000/api/v1/organizations/invites
+
+    st replay 1tsUba
+
+________________________________ POST /resumes _________________________________
+1. Test Case ID: CJSkuU
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"d1b5ed59-c880-436a-a52c-539bd9fcab6a"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: ;' -d '{"title": "0", "summary": "", "skills": [], "experience": [], "education": []}' http://host.docker.internal:4000/api/v1/resumes
+
+    st replay CJSkuU
+
+_____________________________ POST /resumes/upload _____________________________
+1. Test Case ID: wuahlP
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"a861b09f-8545-4a59-8267-bbf62a6f84af"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: ;' http://host.docker.internal:4000/api/v1/resumes/upload
+
+    st replay wuahlP
+
+______________________ POST /resumes/{resumeId}/ats-score ______________________
+1. Test Case ID: vcy6G3
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"06110aec-2d89-45de-bf6f-e85842931547"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: ;' -d '{"jobId": ""}' http://host.docker.internal:4000/api/v1/resumes/0/ats-score
+
+    st replay vcy6G3
+
+_______________________ POST /resumes/{resumeId}/review ________________________
+1. Test Case ID: eSlTsV
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"4085f99e-db7a-438e-9951-f9b954ff1dc9"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: ;' http://host.docker.internal:4000/api/v1/resumes/0/review
+
+    st replay eSlTsV
+
+____________________________ POST /users/me/export _____________________________
+1. Test Case ID: JX597u
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"0db51e68-c41c-4528-b894-6ba036cacb58"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: ;' -d '{"password": "[Filtered]"}' http://host.docker.internal:4000/api/v1/users/me/export
+
+    st replay JX597u
+
+___________________________ POST /users/me/password ____________________________
+1. Test Case ID: em3xQ6
+
+- ST102 Server error on undeclared request Content-Type
+
+    Malformed `Content-Type: ;` returned 500, expected 400 Bad Request or 415 Unsupported Media Type
+
+    Reject a malformed `Content-Type` before parsing the request body
+
+[500] Internal Server Error:
+
+    `{"code":"INTERNAL","message":"Internal server error","requestId":"f8c1fbae-763e-481d-978f-81893d03b9f5"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: ;' -d '{"currentPassword": "[Filtered]", "newPassword": "[Filtered]"}' http://host.docker.internal:4000/api/v1/users/me/password
+
+    st replay em3xQ6
+
+=================================== WARNINGS ===================================
+
+Rate limited: 54 operations mostly returned 429 Too Many Requests, leaving the logic behind them untested
+
+  - DELETE /organizations/members/{membershipId}
+  - DELETE /resumes/{resumeId}
+  - DELETE /users/me
+  - GET /agent-runs/{runId}
+  - GET /ai-jobs/{jobId}
+  - GET /analytics/hiring-funnel
+  - GET /analytics/overview
+  - GET /analytics/time-to-hire
+  - GET /audit-log
+  - GET /auth/me
+  - GET /candidates/search
+  - GET /candidates/{candidateId}
+  - GET /coaching/sessions
+  - GET /coaching/skill-gap
+  - GET /coaching/skill-gap/latest
+  - GET /demo/accounts
+  - GET /feedback
+  - GET /interviews/mock-sessions
+  - GET /interviews/mock-sessions/{sessionId}
+  - GET /jobs
+  - GET /jobs/matches
+  - GET /jobs/{jobId}
+  - GET /jobs/{jobId}/candidates
+  - GET /jobs/{jobId}/match
+  - GET /learning/recommendations
+  - GET /learning/recommendations/latest
+  - GET /organizations/members
+  - GET /organizations/my-memberships
+  - GET /organizations/settings
+  - GET /resumes
+  - GET /resumes/latest-ats-score
+  - GET /resumes/{resumeId}
+  - PATCH /jobs/{jobId}
+  - PATCH /resumes/{resumeId}
+  - POST /agent-runs/{runId}/decision
+  - POST /auth/forgot-password
+  - POST /auth/logout
+  - POST /auth/logout-all
+  - POST /auth/refresh
+  - POST /auth/signup
+  - POST /auth/verify-email
+  - POST /auth/verify-email/resend
+  - POST /coaching/sessions
+  - POST /demo/login
+  - POST /interviews/mock-sessions
+  - POST /jobs
+  - POST /jobs/{jobId}/apply
+  - POST /jobs/{jobId}/candidates/{candidateId}/summary
+  - POST /jobs/{jobId}/match
+  - POST /learning/plans
+  - POST /resumes
+  - POST /resumes/upload
+  - POST /resumes/{resumeId}/review
+  - POST /users/me/export
+
+💡 Send requests no faster than the API allows with `--rate-limit`, e.g. `--rate-limit=100/m`
+
+=================================== SUMMARY ====================================
+
+API Operations:
+  Selected: 67/67
+  Tested: 67
+
+Test Phases:
+  ⏭  Examples
+  ❌ Coverage
+  ✅ Fuzzing
+  ⏭  Stateful (not applicable)
+
+Failures:
+  ❌ ST102 Server error on undeclared request Content-Type: 38
+
+For more information, run `st explain ST102`.
+
+Warnings:
+  ⚠️ Rate limited: 54 operations mostly returned 429 responses
+
+_______________________________ Schema Coverage ________________________________
+
+Operations            67/67    100.0%
+Parameters            63/63    100.0%
+Keywords             296/296   100.0%
+Examples               5/5     100.0%
+Responses            143/270    52.9%
+Response Keywords    828/1218   67.9%
+
+HTML report         ./schema-coverage.html
+
+Test cases:
+  2875 generated, 38 found 38 unique failures
+
+Seed: 258177869394337452468681924897184315884
+
+======================= 38 failures, 1 warning in 21.84s =======================
