@@ -17,7 +17,7 @@ import { useRankedCandidates, useCandidateSummary } from '../candidate-ranking/h
 // that synthesizes existing AI output (Job Matcher's scores, the Candidate
 // Summary Generator) into a triage list, rather than a new backend service
 // for what is really "Candidate Ranker + a verdict threshold."
-function verdict(score) {
+function verdict(/** @type {any} */ score) {
   if (score >= 80) return { label: 'Strong fit', variant: 'success' };
   if (score >= 60) return { label: 'Possible fit', variant: 'warning' };
   return { label: 'Not a fit', variant: 'danger' };
@@ -31,7 +31,7 @@ export function AiScreeningPage() {
   const summary = useCandidateSummary(jobId);
   const [summarized, setSummarized] = useState({});
 
-  function generateSummary(candidateId) {
+  function generateSummary(/** @type {any} */ candidateId) {
     summary.mutate(candidateId, {
       onSuccess: (data) => setSummarized((prev) => ({ ...prev, [candidateId]: data.summary })),
     });
@@ -41,7 +41,7 @@ export function AiScreeningPage() {
     {
       key: 'name',
       header: 'Candidate',
-      render: (c) => (
+      render: (/** @type {any} */ c) => (
         <Link
           to={`/app/candidates/${c.id}?jobId=${jobId}`}
           className="font-medium text-slate-900 hover:text-indigo-600"
@@ -53,19 +53,19 @@ export function AiScreeningPage() {
     {
       key: 'verdict',
       header: 'AI verdict',
-      render: (c) => {
+      render: (/** @type {any} */ c) => {
         const v = verdict(c.score);
         return <Badge variant={v.variant}>{v.label}</Badge>;
       },
     },
-    { key: 'score', header: 'Score', render: (c) => `${c.score}%` },
+    { key: 'score', header: 'Score', render: (/** @type {any} */ c) => `${c.score}%` },
     {
       key: 'summary',
       header: 'AI summary',
-      render: (c) =>
-        summarized[c.id] ? (
+      render: (/** @type {any} */ c) =>
+        /** @type {any} */ (summarized)[c.id] ? (
           <span className="text-slate-600 line-clamp-2 max-w-xs inline-block">
-            {summarized[c.id]}
+            {/** @type {any} */ (summarized)[c.id]}
           </span>
         ) : (
           <Button
@@ -92,8 +92,8 @@ export function AiScreeningPage() {
       <FilterSelect
         label="Select a job"
         value={jobId}
-        onChange={(v) => setSearchParams(v ? { jobId: v } : {})}
-        options={jobs.map((j) => ({ value: j.id, label: j.title }))}
+        onChange={(/** @type {any} */ v) => setSearchParams(v ? { jobId: v } : {})}
+        options={jobs.map((/** @type {any} */ j) => ({ value: j.id, label: j.title }))}
       />
 
       {jobsError && <ErrorState title="Couldn't load your jobs" onRetry={refetchJobs} />}

@@ -10,10 +10,10 @@ import { ApplicationStatusControl } from './ApplicationStatusControl';
 const mutate = vi.fn();
 beforeEach(() => {
   vi.clearAllMocks();
-  useUpdateApplicationStatus.mockReturnValue({ mutate, isPending: false });
+  /** @type {any} */ (useUpdateApplicationStatus).mockReturnValue({ mutate, isPending: false });
 });
 
-const renderControl = (status) =>
+const renderControl = (/** @type {any} */ status) =>
   render(<ApplicationStatusControl jobId="job-1" applicationId="app-1" status={status} />);
 
 describe('ApplicationStatusControl', () => {

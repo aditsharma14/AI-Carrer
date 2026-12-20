@@ -37,10 +37,12 @@ export function ResumeBuilderPage() {
     handleSubmit,
     reset,
     formState: { errors, isDirty, isSubmitSuccessful },
-  } = useForm({
-    resolver: zodResolver(resumeBuilderSchema),
-    defaultValues: { title: '', summary: '', skills: '', experience: [], education: [] },
-  });
+  } = useForm(
+    /** @type {any} */ ({
+      resolver: /** @type {any} */ (zodResolver(resumeBuilderSchema)),
+      defaultValues: { title: '', summary: '', skills: '', experience: [], education: [] },
+    })
+  );
 
   // Longest form in the app (Basics + repeatable Experience/Education) — the
   // one place losing unsaved work to an accidental refresh actually stings.
@@ -54,12 +56,12 @@ export function ResumeBuilderPage() {
   const experience = useFieldArray({ control, name: 'experience' });
   const education = useFieldArray({ control, name: 'education' });
 
-  async function onSubmit(values) {
+  async function onSubmit(/** @type {any} */ values) {
     try {
       const resume = await saving.mutateAsync(formValuesToPayload(values));
       navigate(`/app/resumes/${resume.id}`);
     } catch (err) {
-      toast.error(err.message || 'Could not save resume');
+      toast.error(/** @type {any} */ (err).message || 'Could not save resume');
     }
   }
 
@@ -149,18 +151,18 @@ export function ResumeBuilderPage() {
               <div className="grid grid-cols-2 gap-3">
                 <Input
                   label="Title"
-                  error={errors.experience?.[index]?.title?.message}
+                  error={/** @type {any} */ (errors.experience)?.[index]?.title?.message}
                   {...register(`experience.${index}.title`)}
                 />
                 <Input
                   label="Company"
-                  error={errors.experience?.[index]?.company?.message}
+                  error={/** @type {any} */ (errors.experience)?.[index]?.company?.message}
                   {...register(`experience.${index}.company`)}
                 />
                 <Input
                   label="Start date"
                   placeholder="Jan 2022"
-                  error={errors.experience?.[index]?.startDate?.message}
+                  error={/** @type {any} */ (errors.experience)?.[index]?.startDate?.message}
                   {...register(`experience.${index}.startDate`)}
                 />
                 <Input
@@ -210,12 +212,12 @@ export function ResumeBuilderPage() {
               <div className="grid grid-cols-2 gap-3">
                 <Input
                   label="School"
-                  error={errors.education?.[index]?.school?.message}
+                  error={/** @type {any} */ (errors.education)?.[index]?.school?.message}
                   {...register(`education.${index}.school`)}
                 />
                 <Input
                   label="Degree"
-                  error={errors.education?.[index]?.degree?.message}
+                  error={/** @type {any} */ (errors.education)?.[index]?.degree?.message}
                   {...register(`education.${index}.degree`)}
                 />
                 <Input label="Year" {...register(`education.${index}.year`)} />

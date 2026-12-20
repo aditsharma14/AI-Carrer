@@ -33,7 +33,7 @@ export function JobListPage() {
   // useJobMatch() reads in JobDetailPage.jsx, so this is a real cache warm,
   // not a wasted request.
   const handlePrefetchJob = useCallback(
-    (jobId) => {
+    (/** @type {any} */ jobId) => {
       queryClient.prefetchQuery({
         queryKey: ['job-match', jobId],
         queryFn: () => jobMatchingApi.getJobMatch(jobId),
@@ -83,7 +83,7 @@ export function JobListPage() {
           animate="show"
           className="grid grid-cols-1 sm:grid-cols-2 gap-4"
         >
-          {jobs.map((job) => (
+          {jobs.map((/** @type {any} */ job) => (
             <motion.div key={job.id} variants={fadeUp}>
               <JobCard
                 job={job}

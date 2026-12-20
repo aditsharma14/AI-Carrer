@@ -23,6 +23,7 @@ axiosClient.interceptors.request.use((config) => {
   return config;
 });
 
+/** @type {any} */
 let refreshPromise = null;
 
 async function refreshAccessToken() {

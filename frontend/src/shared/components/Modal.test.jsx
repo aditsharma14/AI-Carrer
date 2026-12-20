@@ -6,7 +6,7 @@ import { Modal } from './Modal';
 /**
  * @param {{ onClose?: Mock<Procedure> }} props
  */
-function Harness({ onClose = vi.fn() } = {}) {
+function Harness(/** @type {any} */ { onClose = vi.fn() } = {}) {
   return (
     <Modal open title="Confirm" onClose={onClose}>
       <button type="button">First</button>

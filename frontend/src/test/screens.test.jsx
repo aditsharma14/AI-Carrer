@@ -6,10 +6,10 @@ vi.mock('../shared/api/axiosClient', async () => ({
   axiosClient: (await import('./screens.jsx')).axiosMock,
 }));
 vi.mock('../features/organizations/OrgContext', () => ({
-  OrgProvider: ({ children }) => children,
+  OrgProvider: (/** @type {any} */ { children }) => children,
   useOrg: () => ({
     activeOrgId: 'org1',
-    role: globalThis.__screenRole || 'recruiter',
+    role: /** @type {any} */ (globalThis).__screenRole || 'recruiter',
     orgName: 'Acme',
     memberships: [{ orgId: 'org1', role: 'recruiter', orgName: 'Acme' }],
     isLoading: false,
@@ -17,7 +17,7 @@ vi.mock('../features/organizations/OrgContext', () => ({
   }),
 }));
 vi.mock('../features/auth/AuthContext', () => ({
-  AuthProvider: ({ children }) => children,
+  AuthProvider: (/** @type {any} */ { children }) => children,
   useAuth: () => ({
     user: { id: 'u1', name: 'Test User', email: 'test@example.test', emailVerified: true },
     status: 'authenticated',
@@ -184,17 +184,17 @@ const NO_MOUNT_FETCH = [
 ];
 const ERROR_UI = /something went wrong|try again|could not|couldn't|failed to|unable to|error/i;
 
-async function loadPage(entry) {
+async function loadPage(/** @type {any} */ entry) {
   const mod = await entry[1]();
   return mod[entry[2]];
 }
 
-async function serious(container) {
+async function serious(/** @type {any} */ container) {
   const result = await axe.run(container, {
     rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
   }); // jsdom has no layout, so contrast cannot be computed
   return result.violations
-    .filter((v) => ['serious', 'critical'].includes(v.impact))
+    .filter((v) => ['serious', 'critical'].includes(/** @type {any} */ (v.impact)))
     .map(
       (v) =>
         `${v.id} (${v.impact}): ${v.nodes.length} node(s), e.g. ${v.nodes[0]?.html?.slice(0, 120)}`
@@ -214,14 +214,14 @@ describe.each(SCREENS)('%s', (...entry) => {
   const [name, , , path, url] = entry;
   const where = { path, url: url || path };
 
-  const fetches = !NO_MOUNT_FETCH.includes(name);
+  const fetches = !NO_MOUNT_FETCH.includes(/** @type {any} */ (name));
   const itF = fetches ? it : it.skip;
 
   it('opens without a request exactly when it is on the no-fetch list', async () => {
     calls.length = 0;
     network.handler = networkError;
     const Page = await loadPage(entry);
-    renderScreen(Page, where);
+    renderScreen(Page, /** @type {any} */ (where));
     await new Promise((r) => setTimeout(r, 120));
     expect(
       calls.some((c) => c.startsWith('GET')),
@@ -232,7 +232,7 @@ describe.each(SCREENS)('%s', (...entry) => {
   itF('shows an error with a retry when the network is down, not a blank page', async () => {
     network.handler = networkError;
     const Page = await loadPage(entry);
-    const { container } = renderScreen(Page, where);
+    const { container } = renderScreen(Page, /** @type {any} */ (where));
     await waitFor(() => expect(container.textContent).toMatch(ERROR_UI), { timeout: 4000 });
     expect(container.textContent.trim().length).toBeGreaterThan(20);
   });
@@ -240,14 +240,14 @@ describe.each(SCREENS)('%s', (...entry) => {
   itF('shows an error when the server answers 500', async () => {
     network.handler = serverError;
     const Page = await loadPage(entry);
-    const { container } = renderScreen(Page, where);
+    const { container } = renderScreen(Page, /** @type {any} */ (where));
     await waitFor(() => expect(container.textContent).toMatch(ERROR_UI), { timeout: 4000 });
   });
 
   it('has no serious accessibility violation (error state, or the form for a screen that fetches nothing)', async () => {
     network.handler = networkError;
     const Page = await loadPage(entry);
-    const { container } = renderScreen(Page, where);
+    const { container } = renderScreen(Page, /** @type {any} */ (where));
     if (fetches)
       await waitFor(() => expect(container.textContent).toMatch(ERROR_UI), { timeout: 4000 });
     else await new Promise((r) => setTimeout(r, 100));
@@ -258,10 +258,10 @@ describe.each(SCREENS)('%s', (...entry) => {
 
 describe('Dashboard as a job seeker (three widgets, each with its own error state)', () => {
   beforeEach(() => {
-    globalThis.__screenRole = 'seeker';
+    /** @type {any} */ (globalThis).__screenRole = 'seeker';
   });
   afterEach(() => {
-    delete globalThis.__screenRole;
+    delete (/** @type {any} */ (globalThis).__screenRole);
   });
   it('each widget shows its own error with a retry', async () => {
     network.handler = networkError;

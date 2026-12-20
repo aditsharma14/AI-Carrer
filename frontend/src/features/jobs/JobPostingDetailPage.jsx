@@ -33,7 +33,7 @@ export function JobPostingDetailPage() {
             <MapPin size={13} /> {job.location || 'Remote'} · {job.applicantCount ?? 0} applicants
           </p>
         </div>
-        <Badge variant={STATUS_VARIANT[job.status]}>{job.status}</Badge>
+        <Badge variant={/** @type {any} */ (STATUS_VARIANT)[job.status]}>{job.status}</Badge>
       </motion.div>
 
       <Card className="text-sm text-slate-700 whitespace-pre-line leading-relaxed">

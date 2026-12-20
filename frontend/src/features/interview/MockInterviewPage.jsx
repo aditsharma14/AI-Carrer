@@ -37,13 +37,13 @@ export function MockInterviewPage() {
 
   async function handleStart() {
     try {
-      const interviewSet = await generate.triggerAsync({ targetRole, type });
+      const interviewSet = await generate.triggerAsync(/** @type {any} */ ({ targetRole, type }));
       const session = await startSession.mutateAsync({
-        interviewSetId: interviewSet.interviewSetId,
+        interviewSetId: /** @type {any} */ (interviewSet).interviewSetId,
       });
       navigate(`/app/interview/mock/${session.id}`);
     } catch (err) {
-      toast.error(err.message || 'Could not start the interview');
+      toast.error(/** @type {any} */ (err).message || 'Could not start the interview');
     }
   }
 
@@ -61,7 +61,7 @@ export function MockInterviewPage() {
           <Input
             placeholder="Target role, e.g. Product Manager"
             value={targetRole}
-            onChange={(e) => setTargetRole(e.target.value)}
+            onChange={(/** @type {any} */ e) => setTargetRole(e.target.value)}
             className="flex-1"
           />
           <FilterSelect
@@ -104,7 +104,7 @@ export function MockInterviewPage() {
             animate="show"
             className="space-y-2"
           >
-            {sessions.map((s) => (
+            {sessions.map((/** @type {any} */ s) => (
               <motion.button
                 key={s.id}
                 variants={fadeUp}
@@ -123,7 +123,7 @@ export function MockInterviewPage() {
                     {new Date(s.createdAt).toLocaleDateString()}
                   </p>
                 </div>
-                <Badge variant={STATUS_VARIANT[s.status] || 'neutral'}>
+                <Badge variant={/** @type {any} */ (STATUS_VARIANT)[s.status] || 'neutral'}>
                   {s.status.replace('_', ' ')}
                 </Badge>
               </motion.button>

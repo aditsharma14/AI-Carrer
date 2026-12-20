@@ -6,11 +6,11 @@ import { useUploadResume } from './hooks';
 // Plain HTML5 drag events instead of react-dropzone — the only behavior
 // needed is "accept one PDF/DOCX file," which doesn't justify a dependency.
 export function ResumeUploadCard() {
-  const inputRef = useRef(null);
+  const inputRef = useRef(/** @type {any} */ (null));
   const [dragging, setDragging] = useState(false);
   const upload = useUploadResume();
 
-  function handleFile(file) {
+  function handleFile(/** @type {any} */ file) {
     if (!file) return;
     upload.mutate(file);
   }
@@ -33,7 +33,7 @@ export function ResumeUploadCard() {
           setDragging(false);
           handleFile(e.dataTransfer.files[0]);
         }}
-        onClick={() => inputRef.current?.click()}
+        onClick={() => /** @type {any} */ (inputRef.current)?.click()}
         onKeyDown={(e) => {
           // A native <label> can't be Tab-focused when it wraps a visually
           // hidden input, so this drop zone needs its own keyboard handler to
@@ -41,7 +41,7 @@ export function ResumeUploadCard() {
           // <button> would respond to.
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            inputRef.current?.click();
+            /** @type {any} */ (inputRef.current)?.click();
           }
         }}
         className={cn(
@@ -71,7 +71,7 @@ export function ResumeUploadCard() {
         aria-label="Resume file (PDF or DOCX)"
         tabIndex={-1}
         className="hidden"
-        onChange={(e) => handleFile(e.target.files[0])}
+        onChange={(e) => handleFile(/** @type {any} */ (e.target.files)[0])}
       />
     </>
   );

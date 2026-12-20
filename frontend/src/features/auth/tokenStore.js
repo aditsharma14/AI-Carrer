@@ -3,13 +3,15 @@
 // further exploit, while an in-memory value requires the script to run while
 // it's still in scope. The refresh token is an httpOnly cookie the JS layer
 // never touches at all.
+/** @type {any} */
+/** @type {any} */
 let accessToken = null;
 
 export function getAccessToken() {
   return accessToken;
 }
 
-export function setAccessToken(token) {
+export function setAccessToken(/** @type {any} */ token) {
   accessToken = token;
 }
 

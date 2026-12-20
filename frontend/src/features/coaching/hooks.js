@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { coachingApi } from './api';
 import { useAiAction } from '../../shared/hooks/useAiAction';
 
-export function useSkillGap(targetRole) {
+export function useSkillGap(/** @type {any} */ targetRole) {
   return useAiAction(() => coachingApi.getSkillGap(targetRole));
 }
 
@@ -21,9 +21,9 @@ export function useLatestSkillGap() {
 // touches this hook, not the page.
 export function useCoachingChat() {
   const queryClient = useQueryClient();
-  const [sessionId, setSessionId] = useState(null);
-  const [messages, setMessages] = useState([]);
-  const [pending, setPending] = useState(null); // { runId, description }: an action the coach is waiting for the user to approve or reject
+  const [sessionId, setSessionId] = useState(/** @type {any} */ (null));
+  const [messages, setMessages] = useState(/** @type {any[]} */ ([]));
+  const [pending, setPending] = useState(/** @type {any} */ (null)); // { runId, description }: an action the coach is waiting for the user to approve or reject
 
   const ensureSession = useMutation({
     mutationFn: coachingApi.createSession,
@@ -50,7 +50,7 @@ export function useCoachingChat() {
   });
 
   const decide = useMutation({
-    mutationFn: ({ runId, decision }) => coachingApi.decideRun(runId, decision),
+    mutationFn: (/** @type {any} */ { runId, decision }) => coachingApi.decideRun(runId, decision),
     onError: (err) =>
       toast.error(err.message || 'Your decision could not be saved. Please try again.'),
     onSuccess: (outcome, { decision }) => {
@@ -65,7 +65,8 @@ export function useCoachingChat() {
     sendMessage: send.mutate,
     isSending: send.isPending,
     pending,
-    decide: (decision) => pending && decide.mutate({ runId: pending.runId, decision }),
+    decide: (/** @type {any} */ decision) =>
+      pending && decide.mutate({ runId: /** @type {any} */ (pending).runId, decision }),
     isDeciding: decide.isPending,
   };
 }

@@ -4,7 +4,9 @@ import { cn } from '../lib/cn';
 /**
  * @param {{ value: string; onChange: (...args: any[]) => any; placeholder?: string; className: string }} props
  */
-export function SearchInput({ value, onChange, placeholder = 'Search...', className }) {
+export function SearchInput(
+  /** @type {any} */ { value, onChange, placeholder = 'Search...', className }
+) {
   return (
     <div className={cn('relative', className)}>
       <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />

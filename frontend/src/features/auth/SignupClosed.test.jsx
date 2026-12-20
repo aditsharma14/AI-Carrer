@@ -25,8 +25,8 @@ function renderSignup() {
 
 describe('SignupPage when sign-ups are closed (VITE_SIGNUP_CLOSED=true)', () => {
   beforeEach(() => {
-    authApi.refresh.mockRejectedValue(new Error('no session'));
-    authApi.demoAccounts.mockRejectedValue(new Error('404'));
+    /** @type {any} */ (authApi.refresh).mockRejectedValue(new Error('no session'));
+    /** @type {any} */ (authApi.demoAccounts).mockRejectedValue(new Error('404'));
   });
   afterEach(() => vi.unstubAllEnvs());
 

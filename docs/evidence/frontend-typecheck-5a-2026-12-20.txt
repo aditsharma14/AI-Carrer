@@ -1,0 +1,28 @@
+Phase 5a, frontend strict checkJs (tsc --strict over all of frontend/src, JavaScript and JSX, no .ts files)
+Date: 2026-12-20. Command: cd frontend && npm run typecheck
+
+Errors over the whole of frontend/src:
+  930  at the start of 5a (first run)
+  628  after props were typed from JSX call sites (50 of 175 files clean; baseline committed)
+  622  at the start of this session segment (the run below is from it)
+    0  at the end: 175 of 175 files clean, ratchet baseline empty
+
+Errors by folder in the 622-error run (the ten largest; the rest were smaller):
+  79 src/features/resumes        78 src/shared/components
+  71 src/features/auth           49 src/features/candidate-ranking
+  45 src/features/interview      42 src/features/account
+  31 src/features/coaching       28 src/features/jobs
+  22 src/features/job-matching   20 src/shared/api
+After: every folder 0.
+
+Error kinds in that run: 192 implicit any parameter (TS7006), 147 property missing on a type (TS2339),
+112 type not assignable (TS2322; 52 of them were framer-motion variants, fixed by typing the three shared
+variants in shared/lib/motion.js with the library's Variants type), 27 argument mismatch, 25 indexing, 24 unknown
+name, 22 implicit any in a destructured parameter, 18 unknown error in catch.
+
+How it was done: parameters, state and refs given JSDoc types; the shared Input given a real component type;
+the react-hook-form calls (useForm) take an `any` options object so field names are not narrowed to the defaults;
+use-site `/** @type {any} */` casts where a library types a value too narrowly. No @ts-ignore or @ts-expect-error exists in frontend/src; the two eslint-disable lines there
+(AuthContext, OrgContext, each with a reason) predate 5a and none was added. `@type {any}` appears 531 times in
+frontend/src (grep, parameter annotations and casts together): that is the typing debt still to tighten. Frontend tests: 238 passed, 12 skipped (unchanged), build ok,
+prettier clean (format:check is now a CI step and part of npm run verify).

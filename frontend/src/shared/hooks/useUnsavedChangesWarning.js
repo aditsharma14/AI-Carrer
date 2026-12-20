@@ -6,11 +6,11 @@ import { useEffect } from 'react';
 // with the data-router API (`createBrowserRouter`), and this app uses the
 // classic <Routes>/<Route> API. Migrating routers to get that is a bigger
 // architectural change than this hook is meant to make.
-export function useUnsavedChangesWarning(shouldWarn) {
+export function useUnsavedChangesWarning(/** @type {any} */ shouldWarn) {
   useEffect(() => {
     if (!shouldWarn) return;
 
-    function handleBeforeUnload(e) {
+    function handleBeforeUnload(/** @type {any} */ e) {
       e.preventDefault();
       e.returnValue = '';
     }

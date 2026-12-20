@@ -43,6 +43,6 @@ export const NAV_BY_ROLE = {
 };
 // hiring_manager and org_admin reuse the recruiter nav — capability
 // differences within those pages are enforced by RBAC, not by hiding nav items.
-NAV_BY_ROLE.hiring_manager = NAV_BY_ROLE.recruiter;
-NAV_BY_ROLE.org_admin = NAV_BY_ROLE.recruiter;
-NAV_BY_ROLE.interviewer = NAV_BY_ROLE.recruiter;
+/** @type {any} */ (NAV_BY_ROLE).hiring_manager = NAV_BY_ROLE.recruiter;
+/** @type {any} */ (NAV_BY_ROLE).org_admin = NAV_BY_ROLE.recruiter;
+/** @type {any} */ (NAV_BY_ROLE).interviewer = NAV_BY_ROLE.recruiter;

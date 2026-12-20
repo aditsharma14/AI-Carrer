@@ -22,11 +22,12 @@ describe('axiosClient', () => {
 describe('axiosClient: what a 401 does', () => {
   const originalAdapter = axiosClient.defaults.adapter;
   const originalLocation = window.location;
+  /** @type {any} */
   let assign;
 
   const reply =
-    (status, data = {}) =>
-    async (config) => {
+    (/** @type {any} */ status, data = {}) =>
+    async (/** @type {any} */ config) => {
       const response = { status, data, config, headers: {}, statusText: '' };
       if (status >= 400)
         throw new axios.AxiosError('failed', 'ERR_BAD_REQUEST', config, null, response);
@@ -73,6 +74,7 @@ describe('axiosClient: what a 401 does', () => {
 
   it('a 401 from an ordinary request is retried with the new token when the refresh works', async () => {
     vi.spyOn(axios, 'post').mockResolvedValue({ data: { accessToken: 'fresh-token' } });
+    /** @type {any[]} */
     const seen = [];
     axiosClient.defaults.adapter = async (config) => {
       seen.push(config.headers.Authorization);

@@ -5,7 +5,7 @@ import { PrivacyPage } from './PrivacyPage';
 import { TermsPage } from './TermsPage';
 import { PublicFooter } from './components/PublicFooter';
 
-const renderPage = (ui) => render(<MemoryRouter>{ui}</MemoryRouter>);
+const renderPage = (/** @type {any} */ ui) => render(<MemoryRouter>{ui}</MemoryRouter>);
 
 describe('privacy page', () => {
   it('says what is collected, where it goes, how long it is kept and how to leave', () => {
@@ -36,8 +36,8 @@ describe('privacy page', () => {
   it('does not invent a contact address: with none configured it points to the repository', () => {
     renderPage(<PrivacyPage />);
     const contact = screen.getByRole('heading', { name: /contact/i }).parentElement;
-    expect(within(contact).queryByRole('link', { name: /@/ })).toBeNull();
-    expect(contact.textContent).toMatch(/repository/i);
+    expect(within(/** @type {any} */ (contact)).queryByRole('link', { name: /@/ })).toBeNull();
+    expect(/** @type {any} */ (contact).textContent).toMatch(/repository/i);
   });
 });
 

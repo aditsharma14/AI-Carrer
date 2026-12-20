@@ -36,7 +36,7 @@ export function InterviewFeedbackPage() {
         <motion.div variants={fadeUp}>
           <AIInsightCard title="Strengths">
             <ul className="space-y-1.5">
-              {feedback.strengths.map((s, i) => (
+              {feedback.strengths.map((/** @type {any} */ s, /** @type {any} */ i) => (
                 <li key={i} className="flex items-start gap-2">
                   <ThumbsUp size={14} className="mt-0.5 shrink-0 text-violet-600" />
                   {s}
@@ -49,7 +49,7 @@ export function InterviewFeedbackPage() {
         <motion.div variants={fadeUp}>
           <AIInsightCard title="Areas to improve">
             <ul className="space-y-1.5">
-              {feedback.improvements.map((s, i) => (
+              {feedback.improvements.map((/** @type {any} */ s, /** @type {any} */ i) => (
                 <li key={i} className="flex items-start gap-2">
                   <TrendingUp size={14} className="mt-0.5 shrink-0 text-violet-600" />
                   {s}
@@ -64,7 +64,7 @@ export function InterviewFeedbackPage() {
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="text-sm font-semibold text-slate-900 mb-3">Per-question scores</h2>
           <div className="space-y-3">
-            {feedback.scorePerQuestion.map((q, i) => (
+            {feedback.scorePerQuestion.map((/** @type {any} */ q, /** @type {any} */ i) => (
               <div key={i} className="flex items-center justify-between text-sm">
                 <span className="text-slate-600 truncate pr-3">{q.question}</span>
                 <Badge variant={q.score >= 70 ? 'success' : q.score >= 50 ? 'warning' : 'danger'}>

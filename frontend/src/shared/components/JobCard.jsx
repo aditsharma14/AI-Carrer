@@ -20,7 +20,7 @@ const STATUS_VARIANT = { open: 'success', draft: 'neutral', closed: 'danger' };
  * @param {{ job?: any; to?: any; onMouseEnter?: (...args: any[]) => any }} props
  * @param {{ job?: any; to?: any; onMouseEnter?: (...args: any[]) => any }} props
  */
-export const JobCard = memo(function JobCard({ job, to, onMouseEnter }) {
+export const JobCard = memo(function JobCard(/** @type {any} */ { job, to, onMouseEnter }) {
   return (
     <Card as={Link} variant="interactive" to={to} onMouseEnter={onMouseEnter}>
       <div className="flex items-start justify-between">
@@ -30,7 +30,9 @@ export const JobCard = memo(function JobCard({ job, to, onMouseEnter }) {
             <MapPin size={12} /> {job.location || 'Remote'}
           </p>
         </div>
-        {job.status && <Badge variant={STATUS_VARIANT[job.status]}>{job.status}</Badge>}
+        {job.status && (
+          <Badge variant={/** @type {any} */ (STATUS_VARIANT)[job.status]}>{job.status}</Badge>
+        )}
       </div>
 
       <div className="mt-3 flex items-center justify-between">

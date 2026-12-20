@@ -7,9 +7,11 @@ import { useAiAction } from '../../shared/hooks/useAiAction';
 // While any listed resume is still being parsed (status 'processing'), re-read the list
 // every few seconds so it flips to 'parsed' by itself; otherwise do not poll.
 const PARSE_POLL_MS = 3000;
-export function parsePollInterval(query) {
+export function parsePollInterval(/** @type {any} */ query) {
   const pages = query.state.data?.pages ?? [];
-  return pages.some((page) => page.items?.some((resume) => resume.status === 'processing'))
+  return pages.some((/** @type {any} */ page) =>
+    page.items?.some((/** @type {any} */ resume) => resume.status === 'processing')
+  )
     ? PARSE_POLL_MS
     : false;
 }
@@ -25,7 +27,7 @@ export function useResumes() {
   return { ...query, ...flattenPages(query) };
 }
 
-export function useResume(resumeId) {
+export function useResume(/** @type {any} */ resumeId) {
   return useQuery({
     queryKey: ['resumes', resumeId],
     queryFn: () => resumesApi.get(resumeId),
@@ -55,7 +57,7 @@ export function useCreateManualResume() {
   });
 }
 
-export function useUpdateResume(resumeId) {
+export function useUpdateResume(/** @type {any} */ resumeId) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload) => resumesApi.update(resumeId, payload),
@@ -81,10 +83,10 @@ export function useDeleteResume() {
   });
 }
 
-export function useRequestAtsScore(resumeId) {
-  return useAiAction((jobId) => resumesApi.requestAtsScore(resumeId, jobId));
+export function useRequestAtsScore(/** @type {any} */ resumeId) {
+  return useAiAction((/** @type {any} */ jobId) => resumesApi.requestAtsScore(resumeId, jobId));
 }
 
-export function useRequestReview(resumeId) {
+export function useRequestReview(/** @type {any} */ resumeId) {
   return useAiAction(() => resumesApi.requestReview(resumeId));
 }

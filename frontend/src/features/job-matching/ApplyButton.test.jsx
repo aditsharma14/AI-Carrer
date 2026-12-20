@@ -12,7 +12,7 @@ import { ApplyButton } from './ApplyButton';
 
 const mutate = vi.fn();
 function setup({ apply = {}, resumes = [{ id: 'r1' }], isLoading = false } = {}) {
-  useApplyToJob.mockReturnValue({
+  /** @type {any} */ (useApplyToJob).mockReturnValue({
     mutate,
     isPending: false,
     isSuccess: false,
@@ -20,7 +20,7 @@ function setup({ apply = {}, resumes = [{ id: 'r1' }], isLoading = false } = {})
     error: null,
     ...apply,
   });
-  useResumes.mockReturnValue({ items: resumes, isLoading });
+  /** @type {any} */ (useResumes).mockReturnValue({ items: resumes, isLoading });
   return render(
     <MemoryRouter>
       <ApplyButton jobId="job-1" />

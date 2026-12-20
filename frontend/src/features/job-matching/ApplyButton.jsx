@@ -15,10 +15,10 @@ import { useApplyToJob } from './hooks';
 /**
  * @param {{ jobId: string | undefined }} props
  */
-export function ApplyButton({ jobId }) {
+export function ApplyButton(/** @type {any} */ { jobId }) {
   const apply = useApplyToJob(jobId);
   const { items: resumes, isLoading } = useResumes();
-  const status = apply.error?.status;
+  const status = /** @type {any} */ (apply.error)?.status;
 
   if (apply.isSuccess) {
     return (
@@ -43,7 +43,7 @@ export function ApplyButton({ jobId }) {
   }
 
   const noResume =
-    (status === 400 && /resume/i.test(apply.error.message || '')) ||
+    (status === 400 && /resume/i.test(/** @type {any} */ (apply.error).message || '')) ||
     (!isLoading && resumes.length === 0);
   if (noResume) {
     return (

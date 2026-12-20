@@ -16,7 +16,7 @@ const renderAt = (path = '/app/job-matching') =>
 
 describe('FeedbackWidget', () => {
   beforeEach(() => {
-    feedbackApi.submit.mockReset();
+    /** @type {any} */ (feedbackApi.submit).mockReset();
   });
 
   it('is a button until opened, and opens a dialog with a message box', async () => {
@@ -36,7 +36,7 @@ describe('FeedbackWidget', () => {
   });
 
   it('sends the message, the rating and the page it was written on, then says thanks', async () => {
-    feedbackApi.submit.mockResolvedValue({ id: 'f1' });
+    /** @type {any} */ (feedbackApi.submit).mockResolvedValue({ id: 'f1' });
     renderAt('/app/coach');
     await userEvent.click(screen.getByRole('button', { name: /feedback/i }));
     await userEvent.type(
@@ -56,7 +56,7 @@ describe('FeedbackWidget', () => {
   });
 
   it('keeps what was typed and says so when sending fails', async () => {
-    feedbackApi.submit.mockRejectedValue(new Error('Network down'));
+    /** @type {any} */ (feedbackApi.submit).mockRejectedValue(new Error('Network down'));
     renderAt();
     await userEvent.click(screen.getByRole('button', { name: /feedback/i }));
     await userEvent.type(

@@ -30,7 +30,7 @@ const existing = {
 const createMutateAsync = vi.fn();
 const updateMutateAsync = vi.fn();
 
-function renderAt(path) {
+function renderAt(/** @type {any} */ path) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
@@ -44,16 +44,30 @@ function renderAt(path) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  useCreateManualResume.mockReturnValue({ mutateAsync: createMutateAsync, isPending: false });
-  useUpdateResume.mockReturnValue({ mutateAsync: updateMutateAsync, isPending: false });
-  useResume.mockReturnValue({ data: undefined, isLoading: false, isError: false });
+  /** @type {any} */ (useCreateManualResume).mockReturnValue({
+    mutateAsync: createMutateAsync,
+    isPending: false,
+  });
+  /** @type {any} */ (useUpdateResume).mockReturnValue({
+    mutateAsync: updateMutateAsync,
+    isPending: false,
+  });
+  /** @type {any} */ (useResume).mockReturnValue({
+    data: undefined,
+    isLoading: false,
+    isError: false,
+  });
   createMutateAsync.mockResolvedValue({ id: 'new-1' });
   updateMutateAsync.mockResolvedValue({ id: 'r1' });
 });
 
 describe('ResumeBuilderPage edit mode', () => {
   it('loads the existing resume into the form', async () => {
-    useResume.mockReturnValue({ data: existing, isLoading: false, isError: false });
+    /** @type {any} */ (useResume).mockReturnValue({
+      data: existing,
+      isLoading: false,
+      isError: false,
+    });
     renderAt('/app/resumes/r1/edit');
 
     expect(await screen.findByRole('heading', { name: 'Edit resume' })).toBeInTheDocument();
@@ -64,7 +78,11 @@ describe('ResumeBuilderPage edit mode', () => {
   });
 
   it('saves with an UPDATE (not a create), sending the edited fields, then returns to the resume', async () => {
-    useResume.mockReturnValue({ data: existing, isLoading: false, isError: false });
+    /** @type {any} */ (useResume).mockReturnValue({
+      data: existing,
+      isLoading: false,
+      isError: false,
+    });
     renderAt('/app/resumes/r1/edit');
     const title = await screen.findByLabelText('Resume name');
     await waitFor(() => expect(title).toHaveValue('Backend CV'));
@@ -83,7 +101,11 @@ describe('ResumeBuilderPage edit mode', () => {
   });
 
   it('shows a skeleton while the resume loads and does not render the form', () => {
-    useResume.mockReturnValue({ data: undefined, isLoading: true, isError: false });
+    /** @type {any} */ (useResume).mockReturnValue({
+      data: undefined,
+      isLoading: true,
+      isError: false,
+    });
     renderAt('/app/resumes/r1/edit');
     expect(screen.queryByLabelText('Resume name')).not.toBeInTheDocument();
   });

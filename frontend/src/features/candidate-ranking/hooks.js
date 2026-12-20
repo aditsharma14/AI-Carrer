@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import { flattenPages } from '../../shared/hooks/usePagination';
 import { candidatesApi } from './api';
 
-export function useRankedCandidates(jobId, sort = 'score') {
+export function useRankedCandidates(/** @type {any} */ jobId, sort = 'score') {
   const query = useInfiniteQuery({
     queryKey: ['job', jobId, 'candidates', sort],
     queryFn: ({ pageParam }) => candidatesApi.listRanked(jobId, { cursor: pageParam, sort }),
@@ -14,7 +14,7 @@ export function useRankedCandidates(jobId, sort = 'score') {
   return flattenPages(query);
 }
 
-export function useCandidate(candidateId, jobId) {
+export function useCandidate(/** @type {any} */ candidateId, /** @type {any} */ jobId) {
   return useQuery({
     queryKey: ['candidate', candidateId, jobId],
     queryFn: () => candidatesApi.getCandidate(candidateId, { jobId }),
@@ -24,14 +24,14 @@ export function useCandidate(candidateId, jobId) {
 
 // After any attempt (success or a refused move) re-read the list and the detail, so the
 // screen shows what the server now holds: on a 409 someone else may have moved it.
-export function useUpdateApplicationStatus(jobId) {
+export function useUpdateApplicationStatus(/** @type {any} */ jobId) {
   const queryClient = useQueryClient();
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ['job', jobId, 'candidates'] });
     queryClient.invalidateQueries({ queryKey: ['candidate'] });
   };
   return useMutation({
-    mutationFn: ({ applicationId, status }) =>
+    mutationFn: (/** @type {any} */ { applicationId, status }) =>
       candidatesApi.updateStatus(jobId, applicationId, status),
     onSuccess: (application) => {
       refresh();
@@ -44,7 +44,7 @@ export function useUpdateApplicationStatus(jobId) {
   });
 }
 
-export function useCandidateSummary(jobId) {
+export function useCandidateSummary(/** @type {any} */ jobId) {
   return useMutation({
     mutationFn: (candidateId) => candidatesApi.getSummary(jobId, candidateId),
   });

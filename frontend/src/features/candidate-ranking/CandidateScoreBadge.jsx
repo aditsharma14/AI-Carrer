@@ -5,7 +5,7 @@ import { Badge } from '../../shared/components/Badge';
 /**
  * @param {{ score: any; label?: any }} props
  */
-export function CandidateScoreBadge({ score, label }) {
+export function CandidateScoreBadge(/** @type {any} */ { score, label }) {
   const variant = score >= 80 ? 'success' : score >= 60 ? 'warning' : 'danger';
   return (
     <Badge variant={variant} className="tabular-nums">

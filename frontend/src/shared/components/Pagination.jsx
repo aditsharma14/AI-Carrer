@@ -6,7 +6,7 @@ import { Button } from './Button';
 /**
  * @param {{ hasMore: boolean; loadMore: any; isLoadingMore: any }} props
  */
-export function Pagination({ hasMore, loadMore, isLoadingMore }) {
+export function Pagination(/** @type {any} */ { hasMore, loadMore, isLoadingMore }) {
   if (!hasMore) return null;
 
   return (

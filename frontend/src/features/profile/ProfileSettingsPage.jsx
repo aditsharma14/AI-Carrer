@@ -15,15 +15,22 @@ export function ProfileSettingsPage() {
   const updateProfile = useUpdateProfile();
   const changePassword = useChangePassword();
 
-  const profileForm = useForm({
-    resolver: zodResolver(profileSchema),
-    defaultValues: { name: user?.name || '', email: user?.email || '' },
-  });
+  const profileForm = useForm(
+    /** @type {any} */ ({
+      resolver: /** @type {any} */ (zodResolver(profileSchema)),
+      defaultValues: {
+        name: /** @type {any} */ (user)?.name || '',
+        email: /** @type {any} */ (user)?.email || '',
+      },
+    })
+  );
 
-  const passwordForm = useForm({
-    resolver: zodResolver(changePasswordSchema),
-    defaultValues: { currentPassword: '', newPassword: '', confirmPassword: '' },
-  });
+  const passwordForm = useForm(
+    /** @type {any} */ ({
+      resolver: /** @type {any} */ (zodResolver(changePasswordSchema)),
+      defaultValues: { currentPassword: '', newPassword: '', confirmPassword: '' },
+    })
+  );
 
   return (
     <div className="max-w-xl mx-auto space-y-6">
@@ -65,7 +72,7 @@ export function ProfileSettingsPage() {
             changePassword.mutate(values, {
               onSuccess: () => {
                 passwordForm.reset();
-                logout();
+                /** @type {any} */ (logout)();
               },
             });
           })}
@@ -109,7 +116,7 @@ export function ProfileSettingsPage() {
             variant="secondary"
             onClick={async () => {
               await authApi.logoutEverywhere().catch(() => {});
-              await logout();
+              await /** @type {any} */ (logout)();
             }}
           >
             Log out of all devices

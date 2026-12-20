@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 /**
  * @param {{ text: any; active?: boolean; speed?: number }} props
  */
-export function TypewriterText({ text, active = true, speed = 12 }) {
+export function TypewriterText(/** @type {any} */ { text, active = true, speed = 12 }) {
   // Starts at 0 via initial state rather than an effect-driven reset — each
   // message gets its own fresh TypewriterText instance (parent keys by
   // message index), so there's never a case where the same instance needs to

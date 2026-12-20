@@ -8,7 +8,7 @@ import { cn } from '../lib/cn';
 /**
  * @param {{ title: string; children: import('react').ReactNode; className?: string }} props
  */
-export function AIInsightCard({ title, children, className }) {
+export function AIInsightCard(/** @type {any} */ { title, children, className }) {
   return (
     <div className={cn('rounded-xl border border-violet-200 bg-violet-50/50 p-5', className)}>
       <div className="flex items-center gap-2 mb-3">

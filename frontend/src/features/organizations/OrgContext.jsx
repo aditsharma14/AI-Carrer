@@ -4,7 +4,7 @@ import { useAuth } from '../auth/AuthContext';
 import { organizationsApi } from './api';
 import { setActiveOrgId } from './orgStore';
 
-const OrgContext = createContext(null);
+const OrgContext = createContext(/** @type {any} */ (null));
 
 const STORAGE_KEY = 'activeOrgId';
 
@@ -14,7 +14,7 @@ const STORAGE_KEY = 'activeOrgId';
 /**
  * @param {{ children: import('react').ReactNode }} props
  */
-export function OrgProvider({ children }) {
+export function OrgProvider(/** @type {any} */ { children }) {
   const { status } = useAuth();
   // The user's explicit choice (via switchOrg) or whatever was last persisted —
   // activeOrgId itself is *derived* from this plus the memberships query
@@ -29,7 +29,7 @@ export function OrgProvider({ children }) {
 
   const activeOrgId = useMemo(() => {
     if (!memberships?.length) return null;
-    const stillValid = memberships.some((m) => m.orgId === overrideOrgId);
+    const stillValid = memberships.some((/** @type {any} */ m) => m.orgId === overrideOrgId);
     return stillValid ? overrideOrgId : memberships[0].orgId;
   }, [memberships, overrideOrgId]);
 
@@ -41,11 +41,11 @@ export function OrgProvider({ children }) {
     localStorage.setItem(STORAGE_KEY, activeOrgId);
   }, [activeOrgId]);
 
-  function switchOrg(orgId) {
+  function switchOrg(/** @type {any} */ orgId) {
     setOverrideOrgId(orgId);
   }
 
-  const activeMembership = memberships?.find((m) => m.orgId === activeOrgId);
+  const activeMembership = memberships?.find((/** @type {any} */ m) => m.orgId === activeOrgId);
 
   return (
     <OrgContext.Provider

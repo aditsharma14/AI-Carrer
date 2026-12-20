@@ -71,7 +71,7 @@ export function ResumeListPage() {
           animate="show"
           className="grid grid-cols-1 sm:grid-cols-2 gap-4"
         >
-          {resumes.map((resume) => (
+          {resumes.map((/** @type {any} */ resume) => (
             <motion.div key={resume.id} variants={fadeUp}>
               <Link
                 to={`/app/resumes/${resume.id}`}
@@ -85,7 +85,7 @@ export function ResumeListPage() {
                     />
                     <span className="text-sm font-medium text-slate-900">{resume.title}</span>
                   </div>
-                  <Badge variant={STATUS_VARIANT[resume.status] || 'neutral'}>
+                  <Badge variant={/** @type {any} */ (STATUS_VARIANT)[resume.status] || 'neutral'}>
                     {resume.status}
                   </Badge>
                 </div>

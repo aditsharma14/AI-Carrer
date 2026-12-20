@@ -31,7 +31,7 @@ export function FeedbackWidget() {
     setOpen(true);
   }
 
-  async function submit(event) {
+  async function submit(/** @type {any} */ event) {
     event.preventDefault();
     if (!message.trim()) {
       setError('Write a message first.');
@@ -47,7 +47,7 @@ export function FeedbackWidget() {
       });
       setSent(true);
     } catch (err) {
-      setError(err.message || 'Could not send your feedback. Try again.');
+      setError(/** @type {any} */ (err).message || 'Could not send your feedback. Try again.');
     } finally {
       setSending(false);
     }

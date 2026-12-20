@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, useCallback } from 'rea
 import { authApi } from './api';
 import { getAccessToken, setAccessToken, clearAccessToken } from './tokenStore';
 
-const AuthContext = createContext(null);
+const AuthContext = createContext(/** @type {any} */ (null));
 
 // Rarely-changing, cross-cutting global (current user) — exactly the case
 // React Context is for. Everything else (resumes, jobs, candidates) is server
@@ -10,8 +10,8 @@ const AuthContext = createContext(null);
 /**
  * @param {{ children: import('react').ReactNode }} props
  */
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+export function AuthProvider(/** @type {any} */ { children }) {
+  const [user, setUser] = useState(/** @type {any} */ (null));
   const [status, setStatus] = useState('loading'); // loading | authenticated | anonymous
 
   useEffect(() => {
@@ -28,7 +28,7 @@ export function AuthProvider({ children }) {
       });
   }, []);
 
-  const login = useCallback(async (credentials) => {
+  const login = useCallback(async (/** @type {any} */ credentials) => {
     const data = await authApi.login(credentials);
     setAccessToken(data.accessToken);
     setUser(data.user);
@@ -36,7 +36,7 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
-  const demoLogin = useCallback(async (account) => {
+  const demoLogin = useCallback(async (/** @type {any} */ account) => {
     const data = await authApi.demoLogin(account);
     setAccessToken(data.accessToken);
     setUser(data.user);
@@ -44,7 +44,7 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
-  const signup = useCallback(async (payload) => {
+  const signup = useCallback(async (/** @type {any} */ payload) => {
     const data = await authApi.signup(payload);
     setAccessToken(data.accessToken);
     setUser(data.user);

@@ -45,7 +45,7 @@ describe('the chat page with a pending approval', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('shows approve and reject only while a run is pending, and passes the decision on', async () => {
-    useCoachingChat.mockReturnValue({
+    /** @type {any} */ (useCoachingChat).mockReturnValue({
       ...base,
       pending: { runId: 'r1', description: 'Save the goal "G"' },
     });
@@ -55,7 +55,7 @@ describe('the chat page with a pending approval', () => {
     await userEvent.click(screen.getByRole('button', { name: /reject/i }));
     expect(decide).toHaveBeenCalledWith('reject');
 
-    useCoachingChat.mockReturnValue({ ...base, pending: null });
+    /** @type {any} */ (useCoachingChat).mockReturnValue({ ...base, pending: null });
     rerender(<CoachingChatPage />);
     expect(screen.queryByRole('group', { name: 'Approval needed' })).not.toBeInTheDocument();
   });

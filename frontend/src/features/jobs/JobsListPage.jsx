@@ -40,7 +40,7 @@ export function JobsListPage() {
     {
       key: 'title',
       header: 'Job',
-      render: (job) => (
+      render: (/** @type {any} */ job) => (
         <Link
           to={`/app/jobs/${job.id}`}
           className="font-medium text-slate-900 hover:text-indigo-600"
@@ -49,17 +49,27 @@ export function JobsListPage() {
         </Link>
       ),
     },
-    { key: 'location', header: 'Location', render: (job) => job.location || 'Remote' },
-    { key: 'applicants', header: 'Applicants', render: (job) => job.applicantCount ?? 0 },
+    {
+      key: 'location',
+      header: 'Location',
+      render: (/** @type {any} */ job) => job.location || 'Remote',
+    },
+    {
+      key: 'applicants',
+      header: 'Applicants',
+      render: (/** @type {any} */ job) => job.applicantCount ?? 0,
+    },
     {
       key: 'status',
       header: 'Status',
-      render: (job) => <Badge variant={STATUS_VARIANT[job.status]}>{job.status}</Badge>,
+      render: (/** @type {any} */ job) => (
+        <Badge variant={/** @type {any} */ (STATUS_VARIANT)[job.status]}>{job.status}</Badge>
+      ),
     },
     {
       key: 'created',
       header: 'Created',
-      render: (job) => new Date(job.createdAt).toLocaleDateString(),
+      render: (/** @type {any} */ job) => new Date(job.createdAt).toLocaleDateString(),
     },
   ];
 

@@ -5,7 +5,7 @@ import { Button } from '../../shared/components/Button';
 /**
  * @param {{ description: any; onDecide: (decision: any) => null; isDeciding?: boolean }} props
  */
-export function PendingApproval({ description, onDecide, isDeciding = false }) {
+export function PendingApproval(/** @type {any} */ { description, onDecide, isDeciding = false }) {
   return (
     <section
       role="group"

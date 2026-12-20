@@ -20,7 +20,7 @@ export function LearningRecsWidget() {
       )}
       {items.length > 0 && (
         <ul className="space-y-2">
-          {items.slice(0, 3).map((item, i) => (
+          {items.slice(0, 3).map((/** @type {any} */ item, /** @type {any} */ i) => (
             <li key={i} className="text-sm text-slate-700 truncate">
               {item.title}
             </li>

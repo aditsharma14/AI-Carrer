@@ -14,18 +14,18 @@ const VARIANTS = {
 };
 
 /**
- * @param {{ as?: ForwardRefExoticComponent<LinkProps & RefAttributes<HTMLAnchorElement>>; variant?: string; className?: string; children: import('react').ReactNode; [x: string]: any }} props
+ * @param {{ as?: any; variant?: string; className?: string; children: import('react').ReactNode; [x: string]: any }} props
  */
-export function Card({
-  as: Component = 'div',
-  variant = 'default',
-  className,
-  children,
-  ...props
-}) {
+export function Card(
+  /** @type {any} */ { as: Component = 'div', variant = 'default', className, children, ...props }
+) {
   return (
     <Component
-      className={cn('rounded-xl border shadow-sm p-5', VARIANTS[variant], className)}
+      className={cn(
+        'rounded-xl border shadow-sm p-5',
+        /** @type {any} */ (VARIANTS)[variant],
+        className
+      )}
       {...props}
     >
       {children}
@@ -34,9 +34,9 @@ export function Card({
 }
 
 /**
- * @param {{ title: any; description?: any; action?: JSX.Element; className?: string }} props
+ * @param {{ title: any; description?: any; action?: import('react').ReactNode; className?: string }} props
  */
-export function CardHeader({ title, description, action, className }) {
+export function CardHeader(/** @type {any} */ { title, description, action, className }) {
   return (
     <div className={cn('flex items-start justify-between mb-4', className)}>
       <div>

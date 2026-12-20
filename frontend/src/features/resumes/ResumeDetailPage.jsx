@@ -27,18 +27,18 @@ const TABS = [
 /**
  * @param {{ resumeId: string | undefined }} props
  */
-export function DeleteResumeControl({ resumeId }) {
+export function DeleteResumeControl(/** @type {any} */ { resumeId }) {
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
   const deleteResume = useDeleteResume();
 
   async function confirm() {
     try {
-      await deleteResume.mutateAsync(resumeId);
+      await deleteResume.mutateAsync(/** @type {any} */ (resumeId));
       navigate('/app/resumes');
     } catch (err) {
       setConfirming(false);
-      toast.error(err.message || 'Could not delete the resume');
+      toast.error(/** @type {any} */ (err).message || 'Could not delete the resume');
     }
   }
 
@@ -121,7 +121,7 @@ export function ResumeDetailPage() {
 /**
  * @param {{ resume: any }} props
  */
-function OverviewTab({ resume }) {
+function OverviewTab(/** @type {any} */ { resume }) {
   const data = resume.structuredData || {};
   return (
     <div className="space-y-5">
@@ -129,7 +129,7 @@ function OverviewTab({ resume }) {
 
       {data.skills?.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
-          {data.skills.map((s) => (
+          {data.skills.map((/** @type {any} */ s) => (
             <Badge key={s}>{s}</Badge>
           ))}
         </div>
@@ -144,7 +144,7 @@ function OverviewTab({ resume }) {
             animate="show"
             className="space-y-3"
           >
-            {data.experience.map((exp, i) => (
+            {data.experience.map((/** @type {any} */ exp, /** @type {any} */ i) => (
               <motion.div
                 key={i}
                 variants={fadeUp}
@@ -171,9 +171,9 @@ function OverviewTab({ resume }) {
 /**
  * @param {{ resumeId: string | undefined }} props
  */
-function AnalyzerTab({ resumeId }) {
+function AnalyzerTab(/** @type {any} */ { resumeId }) {
   const review = useRequestReview(resumeId);
-  const suggestions = review.result?.suggestions || [];
+  const suggestions = /** @type {any} */ (review.result)?.suggestions || [];
 
   return (
     <div className="space-y-4">
@@ -185,7 +185,7 @@ function AnalyzerTab({ resumeId }) {
 
       {suggestions.length > 0 && (
         <div className="space-y-3">
-          {suggestions.map((s, i) => (
+          {suggestions.map((/** @type {any} */ s, /** @type {any} */ i) => (
             <AIInsightCard key={i} title={s.section}>
               <p className="font-medium text-slate-800">{s.issue}</p>
               <p>{s.suggestion}</p>
@@ -200,7 +200,7 @@ function AnalyzerTab({ resumeId }) {
 /**
  * @param {{ resumeId: string | undefined }} props
  */
-function AtsTab({ resumeId }) {
+function AtsTab(/** @type {any} */ { resumeId }) {
   const ats = useRequestAtsScore(resumeId);
 
   return (
@@ -213,18 +213,25 @@ function AtsTab({ resumeId }) {
 
       {ats.result && (
         <>
-          <ResumeScoreCard score={ats.result.score} breakdown={ats.result.breakdown} />
-          {ats.result.missingKeywords?.length > 0 && (
-            <AIInsightCard title="Missing keywords">
-              <div className="flex flex-wrap gap-1.5">
-                {ats.result.missingKeywords.map((kw) => (
-                  <Badge key={kw} variant="warning">
-                    {kw}
-                  </Badge>
-                ))}
-              </div>
-            </AIInsightCard>
-          )}
+          <ResumeScoreCard
+            score={/** @type {any} */ (ats.result).score}
+            breakdown={/** @type {any} */ (ats.result).breakdown}
+          />
+          {
+            /** @type {any} */ (ats.result).missingKeywords?.length > 0 && (
+              <AIInsightCard title="Missing keywords">
+                <div className="flex flex-wrap gap-1.5">
+                  {
+                    /** @type {any} */ (ats.result).missingKeywords.map((/** @type {any} */ kw) => (
+                      <Badge key={kw} variant="warning">
+                        {kw}
+                      </Badge>
+                    ))
+                  }
+                </div>
+              </AIInsightCard>
+            )
+          }
         </>
       )}
     </div>

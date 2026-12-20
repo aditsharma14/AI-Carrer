@@ -13,17 +13,17 @@ import { PendingApproval } from './PendingApproval';
 export function CoachingChatPage() {
   const { messages, sendMessage, isSending, pending, decide, isDeciding } = useCoachingChat();
   const [draft, setDraft] = useState('');
-  const bottomRef = useRef(null);
+  const bottomRef = useRef(/** @type {any} */ (null));
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView?.({ behavior: 'smooth' });
+    /** @type {any} */ (bottomRef.current)?.scrollIntoView?.({ behavior: 'smooth' });
   }, [messages.length, isSending]);
 
-  function submit(event) {
+  function submit(/** @type {any} */ event) {
     event.preventDefault();
     const text = draft.trim();
     if (!text || isSending) return;
-    sendMessage(text);
+    sendMessage(/** @type {any} */ (text));
     setDraft('');
   }
 
@@ -52,15 +52,20 @@ export function CoachingChatPage() {
         {messages.map((message, index) => (
           <div
             key={index}
-            className={cn('flex', message.role === 'user' ? 'justify-end' : 'justify-start')}
+            className={cn(
+              'flex',
+              /** @type {any} */ (message).role === 'user' ? 'justify-end' : 'justify-start'
+            )}
           >
             <p
               className={cn(
                 'max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-2 text-sm',
-                message.role === 'user' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-800'
+                /** @type {any} */ (message).role === 'user'
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-slate-100 text-slate-800'
               )}
             >
-              {message.text}
+              {/** @type {any} */ (message).text}
             </p>
           </div>
         ))}
@@ -70,7 +75,7 @@ export function CoachingChatPage() {
 
       {pending && (
         <PendingApproval
-          description={pending.description}
+          description={/** @type {any} */ (pending).description}
           onDecide={decide}
           isDeciding={isDeciding}
         />

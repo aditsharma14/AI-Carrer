@@ -49,19 +49,21 @@ function SignupForm() {
     handleSubmit,
     control,
     formState: { errors },
-  } = useForm({
-    resolver: zodResolver(signupSchema),
-    defaultValues: { role: 'seeker' },
-  });
+  } = useForm(
+    /** @type {any} */ ({
+      resolver: /** @type {any} */ (zodResolver(signupSchema)),
+      defaultValues: { role: 'seeker' },
+    })
+  );
 
   const role = useWatch({ control, name: 'role' });
 
-  async function onSubmit(values) {
+  async function onSubmit(/** @type {any} */ values) {
     try {
       await signup.mutateAsync(values);
       navigate('/app/dashboard', { replace: true });
     } catch (err) {
-      toast.error(err.message || 'Could not create your account');
+      toast.error(/** @type {any} */ (err).message || 'Could not create your account');
     }
   }
 
@@ -107,27 +109,27 @@ function SignupForm() {
             <Input
               label="Full name"
               placeholder="Jane Doe"
-              error={errors.name?.message}
+              error={/** @type {any} */ (errors).name?.message}
               {...register('name')}
             />
             <Input
               label="Email"
               type="email"
               placeholder="you@company.com"
-              error={errors.email?.message}
+              error={/** @type {any} */ (errors).email?.message}
               {...register('email')}
             />
             <Input
               label={role === 'org_admin' ? 'Company name' : 'A name for your workspace'}
               placeholder={role === 'org_admin' ? 'Acme Inc.' : 'My Career Workspace'}
-              error={errors.organizationName?.message}
+              error={/** @type {any} */ (errors).organizationName?.message}
               {...register('organizationName')}
             />
             <Input
               label="Password"
               type="password"
               placeholder="At least 8 characters"
-              error={errors.password?.message}
+              error={/** @type {any} */ (errors).password?.message}
               {...register('password')}
             />
             <Button type="submit" className="w-full" loading={signup.isPending}>

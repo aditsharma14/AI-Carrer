@@ -31,7 +31,9 @@
 
 ## Phase 5: frontend (5a-5k)
 - [~] 5a (owner: JS/JSX only, no .ts/.tsx) `// @ts-check`-style strict tsc over all of frontend/src, folder by folder to 0 errors (CI step `npm run typecheck`, ratchet `frontend/typecheck-baseline.json`); PLUS openapi.json -> JSDoc typedefs; PLUS Zod parity + OpenAPI contract tests.
-  - Ratchet wired (frontend script, ops/dev/verify.js, ci.yml). Baseline 930 errors in 175 files; after component prop typing 628 errors (50 files clean). Remaining: features/* folders, tests, typedef generation, contract tests.
+  - [x] 5a part 1: strict checkJs over all of frontend/src at 0 errors (175 of 175 files, ratchet baseline empty, CI step `npm run typecheck`, `format:check` CI step added; counts by folder in docs/evidence/frontend-typecheck-5a-2026-12-20.txt)
+  - [ ] 5a part 2: JSDoc typedefs generated from docs/openapi.json, Zod parity test, OpenAPI contract tests
+  - Ratchet wired (frontend script, ops/dev/verify.js, ci.yml). Baseline 930 errors in 175 files; 628 after component prop typing; 0 at the end of part 1.
 - [ ] 5b tokens + light/dark + kit
 - [ ] 5c workshop
 - [ ] 5d UX states, palette, shortcuts, reduced motion

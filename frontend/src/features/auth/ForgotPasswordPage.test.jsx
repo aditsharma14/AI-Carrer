@@ -13,10 +13,11 @@ const renderPage = () =>
       <ForgotPasswordPage />
     </MemoryRouter>
   );
-const apiError = (status, code) => Object.assign(new Error('x'), { status, code });
+const apiError = (/** @type {any} */ status, /** @type {any} */ code = undefined) =>
+  Object.assign(new Error('x'), { status, code });
 
 describe('ForgotPasswordPage', () => {
-  beforeEach(() => authApi.forgotPassword.mockReset());
+  beforeEach(() => /** @type {any} */ (authApi.forgotPassword).mockReset());
 
   it('refuses an address that is not an email without calling the server', async () => {
     renderPage();
@@ -27,7 +28,9 @@ describe('ForgotPasswordPage', () => {
   });
 
   it('says the same thing for any address: a reset link is on its way if an account exists', async () => {
-    authApi.forgotPassword.mockResolvedValue({ message: 'whatever the server says' });
+    /** @type {any} */ (authApi.forgotPassword).mockResolvedValue({
+      message: 'whatever the server says',
+    });
     renderPage();
     await userEvent.type(screen.getByLabelText('Email'), 'someone@example.com');
     await userEvent.click(screen.getByRole('button', { name: 'Send reset link' }));
@@ -39,7 +42,7 @@ describe('ForgotPasswordPage', () => {
   });
 
   it('reports a server problem as a problem, not as success', async () => {
-    authApi.forgotPassword.mockRejectedValueOnce(apiError(503));
+    /** @type {any} */ (authApi.forgotPassword).mockRejectedValueOnce(apiError(503));
     renderPage();
     await userEvent.type(screen.getByLabelText('Email'), 'someone@example.com');
     await userEvent.click(screen.getByRole('button', { name: 'Send reset link' }));
@@ -49,7 +52,7 @@ describe('ForgotPasswordPage', () => {
   });
 
   it('can be completed with the keyboard alone: type, then Enter', async () => {
-    authApi.forgotPassword.mockResolvedValue({});
+    /** @type {any} */ (authApi.forgotPassword).mockResolvedValue({});
     renderPage();
     await userEvent.tab(); // the logo link
     await userEvent.tab(); // the email field

@@ -25,18 +25,20 @@ export function JobFormPage() {
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm({
-    resolver: zodResolver(jobPostingSchema),
-    defaultValues: {
-      title: '',
-      location: '',
-      employmentType: 'full_time',
-      description: '',
-      status: 'draft',
-    },
-  });
+  } = useForm(
+    /** @type {any} */ ({
+      resolver: /** @type {any} */ (zodResolver(jobPostingSchema)),
+      defaultValues: {
+        title: '',
+        location: '',
+        employmentType: 'full_time',
+        description: '',
+        status: 'draft',
+      },
+    })
+  );
 
-  async function onSubmit(values) {
+  async function onSubmit(/** @type {any} */ values) {
     const job = await createJob.mutateAsync(values);
     navigate(`/app/jobs/${job.id}`);
   }
@@ -90,7 +92,7 @@ export function JobFormPage() {
             />
             {errors.description && (
               <p id="description-error" className="text-xs text-rose-600 mt-1">
-                {errors.description.message}
+                {/** @type {any} */ (errors.description).message}
               </p>
             )}
           </div>

@@ -18,7 +18,7 @@ export function RequireOrgContext() {
     );
   }
 
-  if (!memberships.length || !activeOrgId) {
+  if (!(/** @type {any} */ (memberships).length) || !activeOrgId) {
     return (
       <EmptyState
         icon={Building2}

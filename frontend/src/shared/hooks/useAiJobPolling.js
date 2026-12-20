@@ -7,7 +7,7 @@ const ACTIVE_STATUSES = ['queued', 'processing'];
 // generation — see docs/ARCHITECTURE.md §13) reports through the same
 // GET /ai-jobs/:jobId shape, so one polling hook covers all of them instead
 // of a bespoke poller per feature.
-export function useAiJobPolling(jobId, { onDone } = {}) {
+export function useAiJobPolling(/** @type {any} */ jobId, /** @type {any} */ { onDone } = {}) {
   const query = useQuery({
     queryKey: ['ai-job', jobId],
     queryFn: () => axiosClient.get(`/ai-jobs/${jobId}`).then((r) => r.data),

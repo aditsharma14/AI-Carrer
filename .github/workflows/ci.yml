@@ -311,6 +311,7 @@ jobs:
           path: frontend/sbom-frontend.cdx.json
           retention-days: 30
       - run: npm run lint
+      - run: npm run format:check
       # Phase 5a: strict tsc --checkJs over all of frontend/src as a per-file ratchet (frontend/typecheck-baseline.json). Root TypeScript.
       - run: npm ci --prefix .. --ignore-scripts
       - run: npm run typecheck

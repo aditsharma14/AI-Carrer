@@ -10,7 +10,7 @@ import { cn } from '../lib/cn';
 /**
  * @param {{ label: any; value: string | number; icon?: ForwardRefExoticComponent<Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>>; trend?: { direction: string; value: string; } }} props
  */
-export function AnalyticsCard({ label, value, icon: Icon, trend }) {
+export function AnalyticsCard(/** @type {any} */ { label, value, icon: Icon, trend }) {
   const isPositive = trend?.direction === 'up';
 
   return (

@@ -42,13 +42,13 @@ function renderButtons(onSignedIn = vi.fn()) {
 
 describe('DemoLoginButtons', () => {
   beforeEach(() => {
-    authApi.refresh.mockRejectedValue(new Error('no session'));
-    authApi.demoAccounts.mockReset();
-    authApi.demoLogin.mockReset();
+    /** @type {any} */ (authApi.refresh).mockRejectedValue(new Error('no session'));
+    /** @type {any} */ (authApi.demoAccounts).mockReset();
+    /** @type {any} */ (authApi.demoLogin).mockReset();
   });
 
   it('shows nothing when the server is not in demo mode (the route answers 404)', async () => {
-    authApi.demoAccounts.mockRejectedValue(
+    /** @type {any} */ (authApi.demoAccounts).mockRejectedValue(
       Object.assign(new Error('Route not found'), { status: 404 })
     );
     renderButtons();
@@ -58,7 +58,7 @@ describe('DemoLoginButtons', () => {
   });
 
   it('shows one button per demo account, with what it opens', async () => {
-    authApi.demoAccounts.mockResolvedValue({ accounts: ACCOUNTS });
+    /** @type {any} */ (authApi.demoAccounts).mockResolvedValue({ accounts: ACCOUNTS });
     renderButtons();
     expect(await screen.findByRole('button', { name: /try as a recruiter/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /try as a job seeker/i })).toBeInTheDocument();
@@ -66,8 +66,8 @@ describe('DemoLoginButtons', () => {
   });
 
   it('signs in with one click, with no password, and hands over to the page', async () => {
-    authApi.demoAccounts.mockResolvedValue({ accounts: ACCOUNTS });
-    authApi.demoLogin.mockResolvedValue({
+    /** @type {any} */ (authApi.demoAccounts).mockResolvedValue({ accounts: ACCOUNTS });
+    /** @type {any} */ (authApi.demoLogin).mockResolvedValue({
       accessToken: 'tok',
       user: { id: 'u1', name: 'Sam Seeker', email: 'seeker@demo.invalid' },
     });
@@ -78,8 +78,10 @@ describe('DemoLoginButtons', () => {
   });
 
   it('says so, and stays usable, when the sign-in fails', async () => {
-    authApi.demoAccounts.mockResolvedValue({ accounts: ACCOUNTS });
-    authApi.demoLogin.mockRejectedValue(new Error('The demo has not been seeded yet.'));
+    /** @type {any} */ (authApi.demoAccounts).mockResolvedValue({ accounts: ACCOUNTS });
+    /** @type {any} */ (authApi.demoLogin).mockRejectedValue(
+      new Error('The demo has not been seeded yet.')
+    );
     const onSignedIn = renderButtons();
     await userEvent.click(await screen.findByRole('button', { name: /try as a recruiter/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/not been seeded/i);

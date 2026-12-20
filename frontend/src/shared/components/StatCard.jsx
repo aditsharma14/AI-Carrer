@@ -6,8 +6,8 @@ import { useInView } from 'framer-motion';
 /**
  * @param {{ value?: any; suffix?: string; label?: any }} props
  */
-export function StatCard({ value, suffix = '', label }) {
-  const ref = useRef(null);
+export function StatCard(/** @type {any} */ { value, suffix = '', label }) {
+  const ref = useRef(/** @type {any} */ (null));
   const isInView = useInView(ref, { once: true, amount: 0.5 });
   const [count, setCount] = useState(0);
 

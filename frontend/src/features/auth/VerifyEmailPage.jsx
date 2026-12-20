@@ -9,7 +9,7 @@ import { takeTokenFromHash } from './linkToken';
 export function VerifyEmailPage() {
   const [token] = useState(takeTokenFromHash);
   const [status, setStatus] = useState(token ? 'working' : 'invalid'); // working | verified | invalid | error
-  const headingRef = useRef(null);
+  const headingRef = useRef(/** @type {any} */ (null));
   const started = useRef(false);
 
   useEffect(() => {
@@ -22,7 +22,7 @@ export function VerifyEmailPage() {
   }, [token]);
 
   useEffect(() => {
-    if (status !== 'working') headingRef.current?.focus();
+    if (status !== 'working') /** @type {any} */ (headingRef.current)?.focus();
   }, [status]);
 
   const copy = {
@@ -39,12 +39,12 @@ export function VerifyEmailPage() {
   }[status];
 
   return (
-    <AuthShell title={copy.title} headingRef={headingRef}>
+    <AuthShell title={/** @type {any} */ (copy).title} headingRef={headingRef}>
       <p
         role={status === 'invalid' || status === 'error' ? 'alert' : 'status'}
         className="mb-4 text-sm text-slate-600"
       >
-        {copy.body}
+        {/** @type {any} */ (copy).body}
       </p>
       {status !== 'working' && (
         <Button as={Link} to="/app/dashboard" className="w-full">

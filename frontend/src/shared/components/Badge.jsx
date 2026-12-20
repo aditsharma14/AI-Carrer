@@ -17,12 +17,12 @@ const VARIANTS = {
 /**
  * @param {{ variant?: string; className?: string; children: import('react').ReactNode }} props
  */
-export function Badge({ variant = 'neutral', className, children }) {
+export function Badge(/** @type {any} */ { variant = 'neutral', className, children }) {
   return (
     <span
       className={cn(
         'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium',
-        VARIANTS[variant],
+        /** @type {any} */ (VARIANTS)[variant],
         className
       )}
     >

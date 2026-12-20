@@ -10,7 +10,7 @@ import { useUpdateApplicationStatus } from './hooks';
 /**
  * @param {{ jobId: string; applicationId: any; status: any }} props
  */
-export function ApplicationStatusControl({ jobId, applicationId, status }) {
+export function ApplicationStatusControl(/** @type {any} */ { jobId, applicationId, status }) {
   const [target, setTarget] = useState('');
   const update = useUpdateApplicationStatus(jobId);
   const options = allowedNext(status);
@@ -19,12 +19,16 @@ export function ApplicationStatusControl({ jobId, applicationId, status }) {
 
   function move() {
     if (!target) return;
-    update.mutate({ applicationId, status: target }, { onSuccess: () => setTarget('') });
+    update.mutate(/** @type {any} */ ({ applicationId, status: target }), {
+      onSuccess: () => setTarget(''),
+    });
   }
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Badge variant={STATUS_VARIANT[status] || 'neutral'}>{STATUS_LABEL[status] || status}</Badge>
+      <Badge variant={/** @type {any} */ (STATUS_VARIANT)[status] || 'neutral'}>
+        {/** @type {any} */ (STATUS_LABEL)[status] || status}
+      </Badge>
       {options.length === 0 ? (
         <span className="text-xs text-slate-400">Final</span>
       ) : (
@@ -39,9 +43,9 @@ export function ApplicationStatusControl({ jobId, applicationId, status }) {
             className="h-8 rounded-lg border border-slate-300 bg-white px-2 text-sm"
           >
             <option value="">Move to…</option>
-            {options.map((next) => (
+            {options.map((/** @type {any} */ next) => (
               <option key={next} value={next}>
-                {STATUS_LABEL[next]}
+                {/** @type {any} */ (STATUS_LABEL)[next]}
               </option>
             ))}
           </select>

@@ -8,7 +8,7 @@ import { cn } from '../lib/cn';
 /**
  * @param {{ plan: { id: string; name: string; price: string; description: string; features: string[]; period?: undefined; highlighted?: undefined; } | { id: string; name: string; price: string; period: string; description: string; features: string[]; highlighted?: undefined; } | { id: string; name: string; price: string; period: string; description: string; features: string[]; highlighted: boolean; } }} props
  */
-export function PricingCard({ plan }) {
+export function PricingCard(/** @type {any} */ { plan }) {
   return (
     <Card
       variant={plan.highlighted ? 'elevated' : 'default'}
@@ -31,16 +31,12 @@ export function PricingCard({ plan }) {
       <p className="mt-1 text-sm text-slate-500">{plan.description}</p>
 
       <ul className="mt-5 flex-1 space-y-2">
-        {plan.features.map(
-          (
-            /** @type {boolean | import("react").Key | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<import("react").ReactNode> | Promise<string | number | bigint | boolean | import("react").ReactPortal | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<import("react").ReactNode> | null | undefined> | null | undefined} */ f
-          ) => (
-            <li key={f} className="flex items-start gap-2 text-sm text-slate-600">
-              <Check size={15} className="mt-0.5 shrink-0 text-emerald-600" />
-              {f}
-            </li>
-          )
-        )}
+        {plan.features.map((/** @type {any} */ f) => (
+          <li key={f} className="flex items-start gap-2 text-sm text-slate-600">
+            <Check size={15} className="mt-0.5 shrink-0 text-emerald-600" />
+            {f}
+          </li>
+        ))}
       </ul>
 
       <Button

@@ -48,7 +48,7 @@ export function JobDetailPage() {
         <motion.div variants={fadeUp}>
           <AIInsightCard title="Why you match">
             <div className="flex flex-wrap gap-1.5">
-              {matchedSkills.map((s) => (
+              {matchedSkills.map((/** @type {any} */ s) => (
                 <Badge key={s} variant="success">
                   {s}
                 </Badge>
@@ -61,7 +61,7 @@ export function JobDetailPage() {
           <motion.div variants={fadeUp}>
             <AIInsightCard title="Skills this role expects that you haven't shown yet">
               <div className="flex flex-wrap gap-1.5">
-                {gapSkills.map((s) => (
+                {gapSkills.map((/** @type {any} */ s) => (
                   <Badge key={s} variant="warning">
                     {s}
                   </Badge>

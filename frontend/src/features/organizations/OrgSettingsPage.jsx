@@ -30,7 +30,7 @@ export function OrgSettingsPage() {
 /**
  * @param {{ data: any }} props
  */
-function OrgSettingsForm({ data }) {
+function OrgSettingsForm(/** @type {any} */ { data }) {
   const updateSettings = useUpdateOrgSettings();
   const [name, setName] = useState(data.name);
   const [allowSeekerSelfSignup, setAllowSeekerSelfSignup] = useState(
@@ -51,7 +51,11 @@ function OrgSettingsForm({ data }) {
       <Card>
         <CardHeader title="General" action={<Badge variant="info">{data.plan} plan</Badge>} />
         <div className="space-y-5">
-          <Input label="Organization name" value={name} onChange={(e) => setName(e.target.value)} />
+          <Input
+            label="Organization name"
+            value={name}
+            onChange={(/** @type {any} */ e) => setName(e.target.value)}
+          />
 
           <label
             htmlFor="allowSeekerSelfSignup"

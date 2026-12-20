@@ -7,12 +7,19 @@ const TONES = {
 };
 
 /**
- * @param {{ icon: ForwardRefExoticComponent<Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>>; title: string; description: string; tone?: string; className?: string }} props
+ * @param {{ icon: any; title: string; description: string; tone?: string; className?: string }} props
  */
-export function FeatureCard({ icon: Icon, title, description, tone = 'indigo', className }) {
+export function FeatureCard(
+  /** @type {any} */ { icon: Icon, title, description, tone = 'indigo', className }
+) {
   return (
     <Card variant="elevated" className={className}>
-      <div className={cn('flex h-10 w-10 items-center justify-center rounded-lg', TONES[tone])}>
+      <div
+        className={cn(
+          'flex h-10 w-10 items-center justify-center rounded-lg',
+          /** @type {any} */ (TONES)[tone]
+        )}
+      >
         <Icon size={20} strokeWidth={1.75} />
       </div>
       <h3 className="mt-4 text-sm font-semibold text-slate-900">{title}</h3>

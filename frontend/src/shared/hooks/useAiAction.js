@@ -7,30 +7,30 @@ import { useAiJobPolling } from './useAiJobPolling';
 // docs/ARCHITECTURE.md §5.1 §13: the request either returns the result
 // directly (cache hit) or a { jobId } to poll. One hook handles both so each
 // feature's code doesn't re-implement the branch.
-export function useAiAction(mutationFn) {
-  const [jobId, setJobId] = useState(null);
-  const [result, setResult] = useState(null);
+export function useAiAction(/** @type {any} */ mutationFn) {
+  const [jobId, setJobId] = useState(/** @type {any} */ (null));
+  const [result, setResult] = useState(/** @type {any} */ (null));
   const lastArgsRef = useRef(undefined);
 
   const mutation = useMutation({
     mutationFn,
     onSuccess: (data) => {
-      if (data?.jobId) {
+      if (/** @type {any} */ (data)?.jobId) {
         setResult(null);
-        setJobId(data.jobId);
+        setJobId(/** @type {any} */ (data).jobId);
       } else {
         setJobId(null);
-        setResult(data);
+        setResult(/** @type {any} */ (data));
       }
     },
   });
 
   const polling = useAiJobPolling(jobId, {
-    onDone: (job) => setResult(job.resultRef || job.result),
+    onDone: (/** @type {any} */ job) => setResult(job.resultRef || job.result),
   });
 
   const trigger = useCallback(
-    (variables) => {
+    (/** @type {any} */ variables = undefined) => {
       lastArgsRef.current = variables;
       mutation.mutate(variables);
     },

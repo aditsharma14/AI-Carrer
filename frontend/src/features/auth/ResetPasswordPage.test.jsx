@@ -13,12 +13,13 @@ const renderPage = () =>
       <ResetPasswordPage />
     </MemoryRouter>
   );
-const apiError = (status, code) => Object.assign(new Error('x'), { status, code });
+const apiError = (/** @type {any} */ status, /** @type {any} */ code = undefined) =>
+  Object.assign(new Error('x'), { status, code });
 const TOKEN = '64b7f0f0f0f0f0f0f0f0f0f0.' + 'A'.repeat(43);
 
 describe('ResetPasswordPage', () => {
   beforeEach(() => {
-    authApi.resetPassword.mockReset();
+    /** @type {any} */ (authApi.resetPassword).mockReset();
     window.history.replaceState(null, '', '/reset-password#token=' + encodeURIComponent(TOKEN));
   });
   afterEach(() => window.history.replaceState(null, '', '/'));
@@ -61,7 +62,7 @@ describe('ResetPasswordPage', () => {
   });
 
   it('sends the token and the new password, then moves focus to the confirmation', async () => {
-    authApi.resetPassword.mockResolvedValue({});
+    /** @type {any} */ (authApi.resetPassword).mockResolvedValue({});
     renderPage();
     await userEvent.type(screen.getByLabelText('New password'), 'a-brand-new-password-1');
     await userEvent.type(screen.getByLabelText('Confirm new password'), 'a-brand-new-password-1');
@@ -76,7 +77,7 @@ describe('ResetPasswordPage', () => {
   });
 
   it('shows the "cannot be used" page when the server says the token is spent or expired', async () => {
-    authApi.resetPassword.mockRejectedValue(apiError(400, 'INVALID_TOKEN'));
+    /** @type {any} */ (authApi.resetPassword).mockRejectedValue(apiError(400, 'INVALID_TOKEN'));
     renderPage();
     await userEvent.type(screen.getByLabelText('New password'), 'a-brand-new-password-1');
     await userEvent.type(screen.getByLabelText('Confirm new password'), 'a-brand-new-password-1');
@@ -88,7 +89,7 @@ describe('ResetPasswordPage', () => {
   });
 
   it('keeps the form and says so for any other failure', async () => {
-    authApi.resetPassword.mockRejectedValue(apiError(503));
+    /** @type {any} */ (authApi.resetPassword).mockRejectedValue(apiError(503));
     renderPage();
     await userEvent.type(screen.getByLabelText('New password'), 'a-brand-new-password-1');
     await userEvent.type(screen.getByLabelText('Confirm new password'), 'a-brand-new-password-1');
@@ -98,7 +99,7 @@ describe('ResetPasswordPage', () => {
   });
 
   it('can be completed with the keyboard alone', async () => {
-    authApi.resetPassword.mockResolvedValue({});
+    /** @type {any} */ (authApi.resetPassword).mockResolvedValue({});
     renderPage();
     await userEvent.tab(); // logo
     await userEvent.tab();

@@ -9,12 +9,12 @@ import toast from 'react-hot-toast';
 import { resumesApi } from './api';
 import { useUpdateResume, useDeleteResume, parsePollInterval } from './hooks';
 
-function setup(hook) {
+function setup(/** @type {any} */ hook) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
-  const wrapper = ({ children }) => (
+  const wrapper = (/** @type {any} */ { children }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
   return { queryClient, invalidate, ...renderHook(hook, { wrapper }) };
@@ -25,7 +25,7 @@ describe('useUpdateResume', () => {
 
   it('patches the resume, puts the saved version in the cache and refreshes the list', async () => {
     const saved = { id: 'r1', title: 'New', structuredData: {} };
-    resumesApi.update.mockResolvedValue(saved);
+    /** @type {any} */ (resumesApi.update).mockResolvedValue(saved);
     const { result, queryClient, invalidate } = setup(() => useUpdateResume('r1'));
 
     await act(() => result.current.mutateAsync({ title: 'New' }));
@@ -41,7 +41,7 @@ describe('useDeleteResume', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('deletes by id, drops the cached resume and refreshes the list', async () => {
-    resumesApi.remove.mockResolvedValue('');
+    /** @type {any} */ (resumesApi.remove).mockResolvedValue('');
     const { result, queryClient, invalidate } = setup(() => useDeleteResume());
     queryClient.setQueryData(['resumes', 'r1'], { id: 'r1' });
 
@@ -53,7 +53,7 @@ describe('useDeleteResume', () => {
   });
 
   it('on a refusal (409) it rejects with the server message and shows no success toast', async () => {
-    resumesApi.remove.mockRejectedValue(
+    /** @type {any} */ (resumesApi.remove).mockRejectedValue(
       Object.assign(
         new Error('This resume is attached to a job application and cannot be deleted'),
         { status: 409 }
@@ -72,7 +72,7 @@ describe('useDeleteResume', () => {
 });
 
 describe('parsePollInterval', () => {
-  const query = (items) => ({ state: { data: { pages: [{ items }] } } });
+  const query = (/** @type {any} */ items) => ({ state: { data: { pages: [{ items }] } } });
   it('polls every few seconds while a resume is processing, and stops once none is', () => {
     expect(parsePollInterval(query([{ status: 'parsed' }, { status: 'processing' }]))).toBe(3000);
     expect(parsePollInterval(query([{ status: 'parsed' }]))).toBe(false);

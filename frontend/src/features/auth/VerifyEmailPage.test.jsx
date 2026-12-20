@@ -12,18 +12,19 @@ const renderPage = () =>
       <VerifyEmailPage />
     </MemoryRouter>
   );
-const apiError = (status, code) => Object.assign(new Error('x'), { status, code });
+const apiError = (/** @type {any} */ status, /** @type {any} */ code = undefined) =>
+  Object.assign(new Error('x'), { status, code });
 const TOKEN = '64b7f0f0f0f0f0f0f0f0f0f0.' + 'B'.repeat(43);
 
 describe('VerifyEmailPage', () => {
   beforeEach(() => {
-    authApi.verifyEmail.mockReset();
+    /** @type {any} */ (authApi.verifyEmail).mockReset();
     window.history.replaceState(null, '', '/verify-email#token=' + encodeURIComponent(TOKEN));
   });
   afterEach(() => window.history.replaceState(null, '', '/'));
 
   it('confirms the address on arrival, once, and clears the token from the address bar', async () => {
-    authApi.verifyEmail.mockResolvedValue({ verified: true });
+    /** @type {any} */ (authApi.verifyEmail).mockResolvedValue({ verified: true });
     renderPage();
     const heading = await screen.findByRole('heading', { name: 'Email confirmed' });
     expect(authApi.verifyEmail).toHaveBeenCalledTimes(1);
@@ -34,7 +35,7 @@ describe('VerifyEmailPage', () => {
   });
 
   it('says the link is unusable when the server refuses it', async () => {
-    authApi.verifyEmail.mockRejectedValue(apiError(400, 'INVALID_TOKEN'));
+    /** @type {any} */ (authApi.verifyEmail).mockRejectedValue(apiError(400, 'INVALID_TOKEN'));
     renderPage();
     expect(
       await screen.findByRole('heading', { name: 'This link cannot be used' })
@@ -50,7 +51,7 @@ describe('VerifyEmailPage', () => {
   });
 
   it('tells a server failure apart from a bad link', async () => {
-    authApi.verifyEmail.mockRejectedValue(apiError(503));
+    /** @type {any} */ (authApi.verifyEmail).mockRejectedValue(apiError(503));
     renderPage();
     expect(
       await screen.findByRole('heading', { name: 'We could not confirm your email' })

@@ -34,8 +34,8 @@ function renderSignupPage() {
 
 describe('SignupPage', () => {
   beforeEach(() => {
-    authApi.refresh.mockRejectedValue(new Error('no session'));
-    authApi.signup.mockReset();
+    /** @type {any} */ (authApi.refresh).mockRejectedValue(new Error('no session'));
+    /** @type {any} */ (authApi.signup).mockReset();
   });
 
   it('defaults to the "job seeking" role and labels the workspace field accordingly', () => {
@@ -63,7 +63,7 @@ describe('SignupPage', () => {
   });
 
   it('submits valid input through authApi.signup', async () => {
-    authApi.signup.mockResolvedValue({
+    /** @type {any} */ (authApi.signup).mockResolvedValue({
       accessToken: 'token',
       user: { id: '1', name: 'Jane Doe', email: 'jane@example.com' },
     });

@@ -23,8 +23,8 @@ describe('analytics (off unless the operator configures it)', () => {
     ).toBe(true);
     const [tag] = scripts();
     expect(scripts()).toHaveLength(1);
-    expect(tag.src).toBe('https://stats.example.org/script.js');
-    expect(tag.defer).toBe(true);
+    expect(/** @type {any} */ (tag).src).toBe('https://stats.example.org/script.js');
+    expect(/** @type {any} */ (tag).defer).toBe(true);
     expect(tag.getAttribute('data-domain')).toBe('app.example.org');
   });
 

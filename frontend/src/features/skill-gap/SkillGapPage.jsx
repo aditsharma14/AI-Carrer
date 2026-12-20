@@ -31,7 +31,7 @@ export function SkillGapPage() {
         <Input
           placeholder="Target role, e.g. Senior Frontend Engineer"
           value={targetRole}
-          onChange={(e) => setTargetRole(e.target.value)}
+          onChange={(/** @type {any} */ e) => setTargetRole(e.target.value)}
           className="flex-1"
         />
         <Button
@@ -57,14 +57,18 @@ export function SkillGapPage() {
           <motion.div variants={fadeUp}>
             <AIInsightCard title="Gaps to close">
               <div className="space-y-2.5">
-                {skillGap.result.gaps.map((gap) => (
-                  <div key={gap.skill} className="flex items-center justify-between">
-                    <span>{gap.skill}</span>
-                    <Badge variant={PRIORITY_VARIANT[gap.priority] || 'neutral'}>
-                      {gap.priority}
-                    </Badge>
-                  </div>
-                ))}
+                {
+                  /** @type {any} */ (skillGap.result).gaps.map((/** @type {any} */ gap) => (
+                    <div key={gap.skill} className="flex items-center justify-between">
+                      <span>{gap.skill}</span>
+                      <Badge
+                        variant={/** @type {any} */ (PRIORITY_VARIANT)[gap.priority] || 'neutral'}
+                      >
+                        {gap.priority}
+                      </Badge>
+                    </div>
+                  ))
+                }
               </div>
             </AIInsightCard>
           </motion.div>
@@ -72,11 +76,13 @@ export function SkillGapPage() {
           <motion.div variants={fadeUp}>
             <AIInsightCard title="Your strengths">
               <div className="flex flex-wrap gap-1.5">
-                {skillGap.result.strengths.map((s) => (
-                  <Badge key={s} variant="success">
-                    {s}
-                  </Badge>
-                ))}
+                {
+                  /** @type {any} */ (skillGap.result).strengths.map((/** @type {any} */ s) => (
+                    <Badge key={s} variant="success">
+                      {s}
+                    </Badge>
+                  ))
+                }
               </div>
             </AIInsightCard>
           </motion.div>

@@ -4,8 +4,8 @@ import { STATUSES, TRANSITIONS, STATUS_LABEL, STATUS_VARIANT, allowedNext } from
 describe('pipeline transitions (frontend copy)', () => {
   it('has a label, a colour and a rule for every status', () => {
     for (const status of STATUSES) {
-      expect(STATUS_LABEL[status]).toBeTruthy();
-      expect(STATUS_VARIANT[status]).toBeTruthy();
+      expect(/** @type {any} */ (STATUS_LABEL)[status]).toBeTruthy();
+      expect(/** @type {any} */ (STATUS_VARIANT)[status]).toBeTruthy();
       expect(TRANSITIONS).toHaveProperty(status);
     }
   });

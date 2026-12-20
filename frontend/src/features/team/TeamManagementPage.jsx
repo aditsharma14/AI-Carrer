@@ -38,27 +38,29 @@ export function TeamManagementPage() {
     handleSubmit,
     formState: { errors },
     reset,
-  } = useForm({
-    resolver: zodResolver(inviteSchema),
-    defaultValues: { email: '', role: 'recruiter' },
-  });
+  } = useForm(
+    /** @type {any} */ ({
+      resolver: /** @type {any} */ (zodResolver(inviteSchema)),
+      defaultValues: { email: '', role: 'recruiter' },
+    })
+  );
 
-  function onInvite(values) {
+  function onInvite(/** @type {any} */ values) {
     invite.mutate(values, { onSuccess: () => reset() });
   }
 
   const columns = [
-    { key: 'name', header: 'Name', render: (m) => m.name },
-    { key: 'email', header: 'Email', render: (m) => m.email },
+    { key: 'name', header: 'Name', render: (/** @type {any} */ m) => m.name },
+    { key: 'email', header: 'Email', render: (/** @type {any} */ m) => m.email },
     {
       key: 'role',
       header: 'Role',
-      render: (m) => <Badge variant="info">{m.role.replace('_', ' ')}</Badge>,
+      render: (/** @type {any} */ m) => <Badge variant="info">{m.role.replace('_', ' ')}</Badge>,
     },
     {
       key: 'status',
       header: 'Status',
-      render: (m) => (
+      render: (/** @type {any} */ m) => (
         <Badge variant={m.status === 'active' ? 'success' : 'neutral'}>{m.status}</Badge>
       ),
     },
@@ -67,7 +69,7 @@ export function TeamManagementPage() {
           {
             key: 'actions',
             header: '',
-            render: (m) => (
+            render: (/** @type {any} */ m) => (
               <button
                 onClick={() => removeMember.mutate(m.membershipId)}
                 aria-label={`Remove ${m.name}`}

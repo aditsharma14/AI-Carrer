@@ -7,14 +7,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 // What every mocked axios call does; tests replace it per case. Receives (method, url, config).
 export const network = { handler: () => Promise.resolve({ data: [] }) };
+/** @type {any[]} */
 export const calls = [];
 export const session = { role: 'recruiter' };
 export const axiosMock = Object.fromEntries(
   ['get', 'post', 'put', 'patch', 'delete'].map((m) => [
     m,
-    vi.fn((url, ...rest) => {
+    vi.fn((/** @type {any} */ url, /** @type {any[]} */ ...rest) => {
       calls.push(`${m.toUpperCase()} ${url}`);
-      return network.handler(m, url, rest);
+      return /** @type {any} */ (network).handler(m, url, rest);
     }),
   ])
 );
@@ -31,7 +32,10 @@ export const serverError = () =>
     })
   );
 
-export function renderScreen(Page, { path = '/', url = '/' } = {}) {
+export function renderScreen(
+  /** @type {any} */ Page,
+  /** @type {any} */ { path = '/', url = '/' } = {}
+) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },
   });

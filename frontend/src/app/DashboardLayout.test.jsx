@@ -9,10 +9,11 @@ import { DashboardLayout } from './DashboardLayout';
 vi.mock('../shared/components/Sidebar', () => ({ Sidebar: () => null }));
 vi.mock('../shared/components/Navbar', () => ({ Navbar: () => null }));
 
+/** @type {any} */
 let mounts;
 function Chat() {
   const [text, setText] = useState('');
-  const [sent, setSent] = useState([]);
+  const [sent, setSent] = useState(/** @type {any[]} */ ([]));
   useEffect(() => {
     mounts += 1;
   }, []);

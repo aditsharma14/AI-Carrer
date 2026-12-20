@@ -30,7 +30,7 @@ function renderControl() {
 describe('DeleteResumeControl', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    useDeleteResume.mockReturnValue({ mutateAsync, isPending: false });
+    /** @type {any} */ (useDeleteResume).mockReturnValue({ mutateAsync, isPending: false });
   });
 
   it('needs a confirmation: the first click only asks', async () => {

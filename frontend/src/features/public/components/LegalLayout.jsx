@@ -5,7 +5,7 @@ import { PublicFooter } from './PublicFooter';
 /**
  * @param {{ title: any; updated: any; children: import('react').ReactNode }} props
  */
-export function LegalLayout({ title, updated, children }) {
+export function LegalLayout(/** @type {any} */ { title, updated, children }) {
   return (
     <div className="bg-canvas">
       <PublicHeader />
@@ -22,7 +22,7 @@ export function LegalLayout({ title, updated, children }) {
 /**
  * @param {{ title: any; children: import('react').ReactNode }} props
  */
-export function LegalSection({ title, children }) {
+export function LegalSection(/** @type {any} */ { title, children }) {
   return (
     <section>
       <h2 className="text-lg font-semibold text-slate-900">{title}</h2>

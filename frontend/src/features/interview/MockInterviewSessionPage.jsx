@@ -21,12 +21,12 @@ export function MockInterviewSessionPage() {
   const { session, isLoading, error, respond, respondError, isResponding } =
     useMockInterviewSession(sessionId);
   const [answer, setAnswer] = useState('');
-  const bottomRef = useRef(null);
+  const bottomRef = useRef(/** @type {any} */ (null));
   const prevLengthRef = useRef(0);
   const [freshIndex, setFreshIndex] = useState(-1);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    /** @type {any} */ (bottomRef.current)?.scrollIntoView({ behavior: 'smooth' });
   }, [session?.transcript?.length]);
 
   useEffect(() => {
@@ -50,10 +50,10 @@ export function MockInterviewSessionPage() {
   // Answer is only cleared on success — a failed request keeps the typed
   // text in the box instead of silently discarding it, so "Retry" doesn't
   // require retyping.
-  function handleSubmit(e) {
+  function handleSubmit(/** @type {any} */ e) {
     e.preventDefault();
     if (!answer.trim()) return;
-    respond(answer.trim(), { onSuccess: () => setAnswer('') });
+    respond(/** @type {any} */ (answer.trim()), { onSuccess: () => setAnswer('') });
   }
 
   return (
@@ -63,13 +63,14 @@ export function MockInterviewSessionPage() {
           Mock Interview — {session.targetRole}
         </h1>
         <p className="text-xs text-slate-500 mt-0.5">
-          Question {session.transcript.filter((t) => t.role === 'assistant').length} of{' '}
+          Question{' '}
+          {session.transcript.filter((/** @type {any} */ t) => t.role === 'assistant').length} of{' '}
           {session.totalQuestions || '—'}
         </p>
       </div>
 
       <div className="flex-1 overflow-y-auto space-y-4 pr-1">
-        {session.transcript.map((turn, i) => (
+        {session.transcript.map((/** @type {any} */ turn, /** @type {any} */ i) => (
           <motion.div
             key={i}
             variants={fadeUp}
@@ -118,7 +119,9 @@ export function MockInterviewSessionPage() {
               Couldn't send that answer.
               <button
                 type="button"
-                onClick={() => respond(answer.trim(), { onSuccess: () => setAnswer('') })}
+                onClick={() =>
+                  respond(/** @type {any} */ (answer.trim()), { onSuccess: () => setAnswer('') })
+                }
                 className="inline-flex items-center gap-1 font-medium underline hover:text-rose-800"
               >
                 <RotateCcw size={13} /> Retry

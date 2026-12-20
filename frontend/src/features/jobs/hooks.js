@@ -5,7 +5,7 @@ import { flattenPages } from '../../shared/hooks/usePagination';
 import { useOrg } from '../organizations/OrgContext';
 import { jobsApi } from './api';
 
-export function useJobs({ search, status } = {}) {
+export function useJobs(/** @type {any} */ { search, status } = {}) {
   const { activeOrgId } = useOrg();
   const query = useInfiniteQuery({
     queryKey: ['org', activeOrgId, 'jobs', search, status],
@@ -17,7 +17,7 @@ export function useJobs({ search, status } = {}) {
   return flattenPages(query);
 }
 
-export function useJob(jobId) {
+export function useJob(/** @type {any} */ jobId) {
   return useQuery({
     queryKey: ['job', jobId],
     queryFn: () => jobsApi.get(jobId),
@@ -37,7 +37,7 @@ export function useCreateJob() {
   });
 }
 
-export function useUpdateJob(jobId) {
+export function useUpdateJob(/** @type {any} */ jobId) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload) => jobsApi.update(jobId, payload),
@@ -48,6 +48,6 @@ export function useUpdateJob(jobId) {
   });
 }
 
-export function useTriggerMatching(jobId) {
+export function useTriggerMatching(/** @type {any} */ jobId) {
   return useAiAction(() => jobsApi.triggerMatching(jobId));
 }

@@ -14,7 +14,7 @@ function scoreColor(score) {
 /**
  * @param {{ score: number; label?: string; breakdown?: { label: string; value: number; }[] }} props
  */
-export function ResumeScoreCard({ score, label = 'ATS Score', breakdown }) {
+export function ResumeScoreCard(/** @type {any} */ { score, label = 'ATS Score', breakdown }) {
   const { ring, text, bg } = scoreColor(score);
 
   return (
@@ -43,24 +43,20 @@ export function ResumeScoreCard({ score, label = 'ATS Score', breakdown }) {
 
       {breakdown && (
         <div className="mt-4 space-y-2.5">
-          {breakdown.map(
-            (
-              /** @type {{ label: boolean | import("react").Key | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<import("react").ReactNode> | Promise<string | number | bigint | boolean | import("react").ReactPortal | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<import("react").ReactNode> | null | undefined> | null | undefined; value: string | number | bigint | boolean | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<import("react").ReactNode> | import("react").ReactPortal | Promise<string | number | bigint | boolean | import("react").ReactPortal | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<import("react").ReactNode> | null | undefined> | null | undefined; }} */ item
-            ) => (
-              <div key={item.label}>
-                <div className="flex justify-between text-xs text-slate-600 mb-1">
-                  <span>{item.label}</span>
-                  <span className="font-medium">{item.value}%</span>
-                </div>
-                <div className="h-1.5 w-full rounded-full bg-slate-100">
-                  <div
-                    className="h-1.5 rounded-full bg-indigo-500"
-                    style={{ width: `${item.value}%` }}
-                  />
-                </div>
+          {breakdown.map((/** @type {any} */ item) => (
+            <div key={item.label}>
+              <div className="flex justify-between text-xs text-slate-600 mb-1">
+                <span>{item.label}</span>
+                <span className="font-medium">{item.value}%</span>
               </div>
-            )
-          )}
+              <div className="h-1.5 w-full rounded-full bg-slate-100">
+                <div
+                  className="h-1.5 rounded-full bg-indigo-500"
+                  style={{ width: `${item.value}%` }}
+                />
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </div>

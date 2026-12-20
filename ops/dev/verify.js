@@ -13,6 +13,7 @@ const STAGES = [
   { name: 'backend lint', dir: 'backend', args: ['run', 'lint'], why: 'ESLint found a problem in the backend' },
   { name: 'backend types (strict checkJs ratchet)', dir: 'backend', args: ['run', 'typecheck'], why: 'a file has more type errors than backend/typecheck-baseline.json allows (or fewer: lower the baseline)' },
   { name: 'backend tests', dir: 'backend', args: ['test'], why: 'a backend unit test failed', slow: true },
+  { name: 'frontend format', dir: 'frontend', args: ['run', 'format:check'], why: 'Prettier would change a frontend file: run npm run format in frontend' },
   { name: 'frontend lint', dir: 'frontend', args: ['run', 'lint'], why: 'ESLint found a problem in the frontend' },
   { name: 'frontend types (strict checkJs ratchet)', dir: 'frontend', args: ['run', 'typecheck'], why: 'a frontend file has more type errors than frontend/typecheck-baseline.json allows (or fewer: run with --write)' },
   { name: 'frontend tests', dir: 'frontend', args: ['run', 'test'], why: 'a frontend test failed', slow: true },

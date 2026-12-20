@@ -4,7 +4,7 @@ import { flattenPages } from '../../shared/hooks/usePagination';
 import { interviewApi } from './api';
 
 export function useGenerateInterview() {
-  return useAiAction((payload) => interviewApi.generate(payload));
+  return useAiAction((/** @type {any} */ payload) => interviewApi.generate(payload));
 }
 
 export function useMockSessions() {
@@ -24,7 +24,7 @@ export function useStartMockSession() {
 // Drives the live Q&A loop: each answer either returns the next question or
 // flips status to 'completed' with final feedback attached — the page just
 // watches `session.status`, it doesn't manage the conversation state itself.
-export function useMockInterviewSession(sessionId) {
+export function useMockInterviewSession(/** @type {any} */ sessionId) {
   const queryClient = useQueryClient();
 
   const sessionQuery = useQuery({

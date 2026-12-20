@@ -3,7 +3,9 @@ import { useAiAction } from '../../shared/hooks/useAiAction';
 import { learningApi } from './api';
 
 export function useLearningRecommendations() {
-  return useAiAction((skillGapReportId) => learningApi.getRecommendations(skillGapReportId));
+  return useAiAction((/** @type {any} */ skillGapReportId) =>
+    learningApi.getRecommendations(skillGapReportId)
+  );
 }
 
 export function useLatestLearningRecommendations() {

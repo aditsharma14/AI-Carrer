@@ -1,7 +1,7 @@
 /**
  * @param {{ icon?: ForwardRefExoticComponent<Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>>; title: any; description?: any; action?: any }} props
  */
-export function EmptyState({ icon: Icon, title, description, action }) {
+export function EmptyState(/** @type {any} */ { icon: Icon, title, description, action }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
       {Icon && (

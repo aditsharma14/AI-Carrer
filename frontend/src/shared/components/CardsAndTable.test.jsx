@@ -7,9 +7,7 @@ import { DataTable } from './DataTable';
 import { TypewriterText } from './TypewriterText';
 import { AnalyticsCard } from './AnalyticsCard';
 
-const inRouter = (
-  /** @type {string | number | bigint | boolean | import("react").JSX.Element | Iterable<import("react").ReactNode> | Promise<string | number | bigint | boolean | import("react").ReactPortal | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<import("react").ReactNode> | null | undefined> | null | undefined} */ ui
-) => render(<MemoryRouter>{ui}</MemoryRouter>);
+const inRouter = (/** @type {any} */ ui) => render(<MemoryRouter>{ui}</MemoryRouter>);
 
 describe('CandidateCard', () => {
   const base = {
@@ -125,7 +123,13 @@ describe('DataTable', () => {
     expect(screen.getByRole('columnheader', { name: 'Name' })).toBeInTheDocument();
     expect(screen.getAllByRole('row')).toHaveLength(3);
     expect(screen.getByText('Ben')).toBeInTheDocument();
-    render(<DataTable columns={columns} rowKey={(r) => r.name} data={[{ name: 'Cy', age: 1 }]} />);
+    render(
+      <DataTable
+        columns={columns}
+        rowKey={(/** @type {any} */ r) => /** @type {any} */ (r).name}
+        data={[{ name: 'Cy', age: 1 }]}
+      />
+    );
     expect(screen.getByText('Cy')).toBeInTheDocument();
   });
 
@@ -173,9 +177,7 @@ describe('TypewriterText', () => {
 
 describe('AnalyticsCard', () => {
   it('shows label and value, an optional icon, and an up or down trend', () => {
-    const Icon = (
-      /** @type {import("react").JSX.IntrinsicAttributes & import("react").SVGProps<SVGSVGElement>} */ props
-    ) => <svg data-testid="icon" {...props} />;
+    const Icon = (/** @type {any} */ props) => <svg data-testid="icon" {...props} />;
     const { unmount } = render(
       <AnalyticsCard
         label="Views"

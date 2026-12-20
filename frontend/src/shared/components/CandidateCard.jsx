@@ -21,13 +21,9 @@ function scoreVariant(score) {
  * @param {{ candidate?: any; selected?: any; onToggleSelect?: (...args: any[]) => any; jobId?: any; statusControl?: any }} props
  * @param {{ candidate?: any; selected?: any; onToggleSelect?: (...args: any[]) => any; jobId?: any; statusControl?: any }} props
  */
-export const CandidateCard = memo(function CandidateCard({
-  candidate,
-  selected,
-  onToggleSelect,
-  jobId,
-  statusControl,
-}) {
+export const CandidateCard = memo(function CandidateCard(
+  /** @type {any} */ { candidate, selected, onToggleSelect, jobId, statusControl }
+) {
   return (
     <Card variant="interactive" className="relative">
       {onToggleSelect && (

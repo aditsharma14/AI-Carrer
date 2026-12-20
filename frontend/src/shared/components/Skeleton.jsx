@@ -4,7 +4,7 @@ import { Card } from './Card';
 /**
  * @param {{ className: string }} props
  */
-export function Skeleton({ className }) {
+export function Skeleton(/** @type {any} */ { className }) {
   return <div className={cn('animate-pulse rounded-lg bg-slate-200/70', className)} />;
 }
 

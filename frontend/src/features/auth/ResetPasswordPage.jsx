@@ -14,23 +14,25 @@ export function ResetPasswordPage() {
   const [token] = useState(takeTokenFromHash);
   const [status, setStatus] = useState('form'); // form | done | invalid
   const [problem, setProblem] = useState('');
-  const headingRef = useRef(null);
+  const headingRef = useRef(/** @type {any} */ (null));
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(resetPasswordSchema) });
+  } = useForm(
+    /** @type {any} */ ({ resolver: /** @type {any} */ (zodResolver(resetPasswordSchema)) })
+  );
 
-  async function onSubmit({ password }) {
+  async function onSubmit(/** @type {any} */ { password }) {
     setProblem('');
     try {
       await authApi.resetPassword({ token, password });
       setStatus('done');
     } catch (err) {
-      if (err.code === 'INVALID_TOKEN') setStatus('invalid');
+      if (/** @type {any} */ (err).code === 'INVALID_TOKEN') setStatus('invalid');
       else
         setProblem(
-          err.status === 400
+          /** @type {any} */ (err).status === 400
             ? 'That password is not allowed. Use 8 to 72 bytes.'
             : 'We could not change the password just now. Please try again.'
         );
@@ -39,7 +41,7 @@ export function ResetPasswordPage() {
 
   // Move focus to the heading when the page changes state, so a screen reader announces it and a keyboard user is not left on a vanished button.
   useEffect(() => {
-    if (status !== 'form') headingRef.current?.focus();
+    if (status !== 'form') /** @type {any} */ (headingRef.current)?.focus();
   }, [status]);
 
   if (!token || status === 'invalid') {

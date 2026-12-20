@@ -10,8 +10,8 @@ import { NAV_BY_ROLE } from '../dashboard/navConfig';
 import routerSource from '../../app/router.jsx?raw';
 
 const sendMessage = vi.fn();
-function setup({ messages = [], isSending = false } = {}) {
-  useCoachingChat.mockReturnValue({ messages, sendMessage, isSending });
+function setup(/** @type {any} */ { messages = [], isSending = false } = {}) {
+  /** @type {any} */ (useCoachingChat).mockReturnValue({ messages, sendMessage, isSending });
   return render(<CoachingChatPage />);
 }
 

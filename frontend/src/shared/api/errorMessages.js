@@ -25,9 +25,9 @@ export const MESSAGES = {
 };
 
 // Prefer our own wording for a known code; fall back to the server message only for 4xx codes we do not know, never for 5xx.
-export function messageFor(error) {
+export function messageFor(/** @type {any} */ error) {
   const code = error?.code;
-  if (code && MESSAGES[code]) return MESSAGES[code];
+  if (code && /** @type {any} */ (MESSAGES)[code]) return /** @type {any} */ (MESSAGES)[code];
   if (error?.status >= 400 && error.status < 500 && error.message) return error.message;
   return MESSAGES.UNKNOWN;
 }

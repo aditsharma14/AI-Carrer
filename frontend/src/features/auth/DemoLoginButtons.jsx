@@ -9,7 +9,7 @@ import { useDemoLogin } from './hooks';
 /**
  * @param {{ onSignedIn: () => void | Promise<void> }} props
  */
-export function DemoLoginButtons({ onSignedIn }) {
+export function DemoLoginButtons(/** @type {any} */ { onSignedIn }) {
   const accounts = useQuery({
     queryKey: ['demo', 'accounts'],
     queryFn: authApi.demoAccounts,
@@ -28,7 +28,7 @@ export function DemoLoginButtons({ onSignedIn }) {
     setFailure('');
     setPending(key);
     try {
-      await demoLogin.mutateAsync(key);
+      await demoLogin.mutateAsync(/** @type {any} */ (key));
       onSignedIn();
     } catch (err) {
       setFailure(

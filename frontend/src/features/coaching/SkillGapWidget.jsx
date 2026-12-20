@@ -26,10 +26,12 @@ export function SkillGapWidget() {
       )}
       {gaps.length > 0 && (
         <div className="space-y-2">
-          {gaps.slice(0, 3).map((gap) => (
+          {gaps.slice(0, 3).map((/** @type {any} */ gap) => (
             <div key={gap.skill} className="flex items-center justify-between text-sm">
               <span className="text-slate-700">{gap.skill}</span>
-              <Badge variant={PRIORITY_VARIANT[gap.priority] || 'neutral'}>{gap.priority}</Badge>
+              <Badge variant={/** @type {any} */ (PRIORITY_VARIANT)[gap.priority] || 'neutral'}>
+                {gap.priority}
+              </Badge>
             </div>
           ))}
         </div>

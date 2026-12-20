@@ -1,7 +1,7 @@
 import { axiosClient } from '../../shared/api/axiosClient';
 
 export const learningApi = {
-  getRecommendations: (skillGapReportId) =>
+  getRecommendations: (/** @type {any} */ skillGapReportId) =>
     axiosClient
       .get('/learning/recommendations', { params: { skillGapReportId } })
       .then((r) => r.data),

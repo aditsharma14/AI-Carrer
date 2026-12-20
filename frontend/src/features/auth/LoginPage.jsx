@@ -21,14 +21,14 @@ export function LoginPage() {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm({ resolver: zodResolver(loginSchema) });
+  } = useForm(/** @type {any} */ ({ resolver: /** @type {any} */ (zodResolver(loginSchema)) }));
 
-  async function onSubmit(values) {
+  async function onSubmit(/** @type {any} */ values) {
     try {
       await login.mutateAsync(values);
       navigate(location.state?.from?.pathname || '/app/dashboard', { replace: true });
     } catch (err) {
-      toast.error(err.message || 'Invalid email or password');
+      toast.error(/** @type {any} */ (err).message || 'Invalid email or password');
     }
   }
 

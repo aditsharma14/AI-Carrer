@@ -24,7 +24,7 @@ export function CandidateRankingPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const jobId = searchParams.get('jobId') || '';
   const [sort, setSort] = useState('score');
-  const [selected, setSelected] = useState([]);
+  const [selected, setSelected] = useState(/** @type {any[]} */ ([]));
 
   const { items: jobs, isError: jobsError, refetch: refetchJobs } = useJobs({ status: 'open' });
   const {
@@ -37,8 +37,10 @@ export function CandidateRankingPage() {
     isLoadingMore,
   } = useRankedCandidates(jobId, sort);
 
-  function toggleSelect(id) {
-    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  function toggleSelect(/** @type {any} */ id) {
+    setSelected((prev) =>
+      prev.includes(/** @type {any} */ (id)) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
   }
 
   return (
@@ -70,8 +72,8 @@ export function CandidateRankingPage() {
         <FilterSelect
           label="Select a job"
           value={jobId}
-          onChange={(v) => setSearchParams(v ? { jobId: v } : {})}
-          options={jobs.map((j) => ({ value: j.id, label: j.title }))}
+          onChange={(/** @type {any} */ v) => setSearchParams(v ? { jobId: v } : {})}
+          options={jobs.map((/** @type {any} */ j) => ({ value: j.id, label: j.title }))}
         />
         {jobId && <FilterSelect value={sort} onChange={setSort} options={SORT_OPTIONS} />}
       </div>
@@ -107,11 +109,11 @@ export function CandidateRankingPage() {
           animate="show"
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
         >
-          {candidates.map((candidate) => (
+          {candidates.map((/** @type {any} */ candidate) => (
             <motion.div key={candidate.id} variants={fadeUp}>
               <CandidateCard
                 candidate={candidate}
-                selected={selected.includes(candidate.id)}
+                selected={selected.includes(/** @type {any} */ (candidate.id))}
                 onToggleSelect={toggleSelect}
                 jobId={jobId}
                 statusControl={

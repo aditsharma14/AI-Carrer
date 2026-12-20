@@ -57,10 +57,13 @@ export function CandidateDetailsPage() {
           />
           {candidate.statusHistory?.length > 0 && (
             <ol className="space-y-1 text-xs text-slate-500" aria-label="Status history">
-              {candidate.statusHistory.map((entry, index) => (
+              {candidate.statusHistory.map((/** @type {any} */ entry, /** @type {any} */ index) => (
                 <li key={index}>
-                  {entry.from ? `${STATUS_LABEL[entry.from] || entry.from} → ` : ''}
-                  {STATUS_LABEL[entry.to] || entry.to} · {new Date(entry.at).toLocaleString()}
+                  {entry.from
+                    ? `${/** @type {any} */ (STATUS_LABEL)[entry.from] || entry.from} → `
+                    : ''}
+                  {/** @type {any} */ (STATUS_LABEL)[entry.to] || entry.to} ·{' '}
+                  {new Date(entry.at).toLocaleString()}
                 </li>
               ))}
             </ol>
@@ -70,7 +73,7 @@ export function CandidateDetailsPage() {
 
       {candidate.topSkills?.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
-          {candidate.topSkills.map((skill) => (
+          {candidate.topSkills.map((/** @type {any} */ skill) => (
             <Badge key={skill} variant="neutral">
               {skill}
             </Badge>
@@ -81,7 +84,10 @@ export function CandidateDetailsPage() {
       {jobId && (
         <div>
           {!summary.data && (
-            <Button onClick={() => summary.mutate(candidateId)} loading={summary.isPending}>
+            <Button
+              onClick={() => summary.mutate(/** @type {any} */ (candidateId))}
+              loading={summary.isPending}
+            >
               <Sparkles size={15} /> Generate AI summary
             </Button>
           )}
@@ -97,7 +103,7 @@ export function CandidateDetailsPage() {
         <div>
           <h2 className="text-base font-semibold text-slate-900 mb-3">Experience</h2>
           <div className="space-y-3">
-            {candidate.experience.map((exp, i) => (
+            {candidate.experience.map((/** @type {any} */ exp, /** @type {any} */ i) => (
               <div
                 key={i}
                 className="rounded-lg border border-slate-200 p-3 transition-colors hover:border-slate-300"

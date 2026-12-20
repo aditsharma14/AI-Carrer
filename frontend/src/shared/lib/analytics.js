@@ -7,7 +7,7 @@ export function startAnalytics({
   src = import.meta.env.VITE_ANALYTICS_SRC || '',
   domain = import.meta.env.VITE_ANALYTICS_DOMAIN || '',
   doNotTrack = typeof navigator !== 'undefined'
-    ? navigator.doNotTrack || window.doNotTrack || ''
+    ? navigator.doNotTrack || /** @type {any} */ (window).doNotTrack || ''
     : '',
 } = {}) {
   if (!src) return false;

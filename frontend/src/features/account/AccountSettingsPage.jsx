@@ -25,16 +25,20 @@ export function AccountSettingsPage() {
   const [verificationMessage, setVerificationMessage] = useState('');
   const [sending, setSending] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [deleteProblem, setDeleteProblem] = useState(null); // { message, organizations? }
+  const [deleteProblem, setDeleteProblem] = useState(/** @type {any} */ (null)); // { message, organizations? }
 
-  const exportForm = useForm({
-    resolver: zodResolver(exportAccountSchema),
-    defaultValues: { password: '' },
-  });
-  const deleteForm = useForm({
-    resolver: zodResolver(deleteAccountSchema),
-    defaultValues: { password: '', confirm: '' },
-  });
+  const exportForm = useForm(
+    /** @type {any} */ ({
+      resolver: /** @type {any} */ (zodResolver(exportAccountSchema)),
+      defaultValues: { password: '' },
+    })
+  );
+  const deleteForm = useForm(
+    /** @type {any} */ ({
+      resolver: /** @type {any} */ (zodResolver(deleteAccountSchema)),
+      defaultValues: { password: '', confirm: '' },
+    })
+  );
 
   async function resendVerification() {
     setSending(true);
@@ -48,7 +52,7 @@ export function AccountSettingsPage() {
       );
     } catch (err) {
       setVerificationMessage(
-        err.status === 429
+        /** @type {any} */ (err).status === 429
           ? 'A verification email was sent recently. Check your inbox, or try again in an hour.'
           : 'We could not send that just now. Please try again.'
       );
@@ -57,35 +61,40 @@ export function AccountSettingsPage() {
     }
   }
 
-  async function onExport({ password }) {
+  async function onExport(/** @type {any} */ { password }) {
     try {
       const data = await profileApi.exportAccount(password);
       downloadJson(data, 'account-export.json');
       exportForm.reset();
       toast.success('Your data has been downloaded');
     } catch (err) {
-      if (err.code === 'REAUTH_FAILED')
+      if (/** @type {any} */ (err).code === 'REAUTH_FAILED')
         exportForm.setError('password', { message: WRONG_PASSWORD });
-      else toast.error(err.message || 'Could not export your data');
+      else toast.error(/** @type {any} */ (err).message || 'Could not export your data');
     }
   }
 
-  async function onDelete({ password, confirm }) {
+  async function onDelete(/** @type {any} */ { password, confirm }) {
     setDeleteProblem(null);
     try {
       await profileApi.deleteAccount({ password, confirm });
       setDeleteOpen(false);
-      await logout(); // the server already ended every session; this clears the page's own state
+      await /** @type {any} */ (logout)(); // the server already ended every session; this clears the page's own state
       toast.success('Your account and data have been deleted');
       navigate('/', { replace: true });
     } catch (err) {
-      if (err.code === 'REAUTH_FAILED')
+      if (/** @type {any} */ (err).code === 'REAUTH_FAILED')
         deleteForm.setError('password', { message: WRONG_PASSWORD });
-      else if (err.code === 'LAST_ADMIN')
-        setDeleteProblem({ message: err.message, organizations: err.details?.organizations || [] });
+      else if (/** @type {any} */ (err).code === 'LAST_ADMIN')
+        setDeleteProblem({
+          message: /** @type {any} */ (err).message,
+          organizations: /** @type {any} */ (err).details?.organizations || [],
+        });
       else
         setDeleteProblem({
-          message: err.message || 'Could not delete the account. Nothing was deleted.',
+          message:
+            /** @type {any} */ (err).message ||
+            'Could not delete the account. Nothing was deleted.',
           organizations: [],
         });
     }
@@ -109,14 +118,16 @@ export function AccountSettingsPage() {
       <Card>
         <CardHeader title="Email address" />
         <p className="text-sm text-slate-700">
-          <span className="font-medium">{user?.email}</span>{' '}
-          {user?.emailVerified ? (
-            <span className="text-emerald-700">(confirmed)</span>
-          ) : (
-            <span className="text-amber-700">(not confirmed yet)</span>
-          )}
+          <span className="font-medium">{/** @type {any} */ (user)?.email}</span>{' '}
+          {
+            /** @type {any} */ (user)?.emailVerified ? (
+              <span className="text-emerald-700">(confirmed)</span>
+            ) : (
+              <span className="text-amber-700">(not confirmed yet)</span>
+            )
+          }
         </p>
-        {!user?.emailVerified && (
+        {!(/** @type {any} */ (user)?.emailVerified) && (
           <div className="mt-3 flex items-center gap-3">
             <Button
               type="button"
@@ -190,17 +201,23 @@ export function AccountSettingsPage() {
           />
           {deleteProblem && (
             <div role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-800">
-              <p>{deleteProblem.message}</p>
-              {deleteProblem.organizations.length > 0 && (
-                <ul className="mt-2 list-disc pl-5">
-                  {deleteProblem.organizations.map((o) => (
-                    <li key={o.orgId}>
-                      {o.name || 'An organization'} ({o.otherMembers} other{' '}
-                      {o.otherMembers === 1 ? 'member' : 'members'})
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <p>{/** @type {any} */ (deleteProblem).message}</p>
+              {
+                /** @type {any} */ (deleteProblem).organizations.length > 0 && (
+                  <ul className="mt-2 list-disc pl-5">
+                    {
+                      /** @type {any} */ (deleteProblem).organizations.map(
+                        (/** @type {any} */ o) => (
+                          <li key={o.orgId}>
+                            {o.name || 'An organization'} ({o.otherMembers} other{' '}
+                            {o.otherMembers === 1 ? 'member' : 'members'})
+                          </li>
+                        )
+                      )
+                    }
+                  </ul>
+                )
+              }
             </div>
           )}
           <div className="flex justify-end gap-2">

@@ -28,8 +28,8 @@ const renderPage = () =>
       <AccountSettingsPage />
     </MemoryRouter>
   );
-const apiError = (status, code, extra = {}) =>
-  Object.assign(new Error(extra.message || 'x'), { status, code, ...extra });
+const apiError = (/** @type {any} */ status, /** @type {any} */ code, extra = {}) =>
+  Object.assign(new Error(/** @type {any} */ (extra).message || 'x'), { status, code, ...extra });
 
 describe('AccountSettingsPage', () => {
   beforeEach(() => {
@@ -42,12 +42,12 @@ describe('AccountSettingsPage', () => {
       logout,
       navigate,
     ])
-      fn.mockReset();
+      /** @type {any} */ (fn).mockReset();
   });
 
   describe('email verification', () => {
     it('offers to send a verification email while the address is unconfirmed, and says what happened', async () => {
-      authApi.resendVerification.mockResolvedValue({ alreadyVerified: false });
+      /** @type {any} */ (authApi.resendVerification).mockResolvedValue({ alreadyVerified: false });
       renderPage();
       expect(screen.getByText('(not confirmed yet)')).toBeInTheDocument();
       await userEvent.click(screen.getByRole('button', { name: 'Send verification email' }));
@@ -57,7 +57,9 @@ describe('AccountSettingsPage', () => {
     });
 
     it('explains the hourly limit', async () => {
-      authApi.resendVerification.mockRejectedValue(apiError(429, 'RATE_LIMITED'));
+      /** @type {any} */ (authApi.resendVerification).mockRejectedValue(
+        apiError(429, 'RATE_LIMITED')
+      );
       renderPage();
       await userEvent.click(screen.getByRole('button', { name: 'Send verification email' }));
       await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/sent recently/i));
@@ -82,7 +84,9 @@ describe('AccountSettingsPage', () => {
     });
 
     it('downloads the file after the server accepts the password', async () => {
-      profileApi.exportAccount.mockResolvedValue({ format: 'ai-career-account-export/1' });
+      /** @type {any} */ (profileApi.exportAccount).mockResolvedValue({
+        format: 'ai-career-account-export/1',
+      });
       renderPage();
       await userEvent.type(screen.getByLabelText('Confirm your password'), 'my-password');
       await userEvent.click(screen.getByRole('button', { name: 'Download my data' }));
@@ -96,7 +100,9 @@ describe('AccountSettingsPage', () => {
     });
 
     it('shows a wrong password on the field and downloads nothing', async () => {
-      profileApi.exportAccount.mockRejectedValue(apiError(403, 'REAUTH_FAILED'));
+      /** @type {any} */ (profileApi.exportAccount).mockRejectedValue(
+        apiError(403, 'REAUTH_FAILED')
+      );
       renderPage();
       await userEvent.type(screen.getByLabelText('Confirm your password'), 'wrong');
       await userEvent.click(screen.getByRole('button', { name: 'Download my data' }));
@@ -142,8 +148,8 @@ describe('AccountSettingsPage', () => {
     });
 
     it('deletes, signs the page out and leaves for the home page', async () => {
-      profileApi.deleteAccount.mockResolvedValue({ deleted: true });
-      logout.mockResolvedValue();
+      /** @type {any} */ (profileApi.deleteAccount).mockResolvedValue({ deleted: true });
+      logout.mockResolvedValue(undefined);
       const dialog = await openDialog();
       await userEvent.type(within(dialog).getByLabelText('Your password'), 'my-password');
       await userEvent.type(within(dialog).getByLabelText('Type DELETE to confirm'), 'DELETE');
@@ -157,8 +163,8 @@ describe('AccountSettingsPage', () => {
     });
 
     it('can be completed with the keyboard alone', async () => {
-      profileApi.deleteAccount.mockResolvedValue({ deleted: true });
-      logout.mockResolvedValue();
+      /** @type {any} */ (profileApi.deleteAccount).mockResolvedValue({ deleted: true });
+      logout.mockResolvedValue(undefined);
       renderPage();
       screen.getByRole('button', { name: 'Delete my account…' }).focus();
       await userEvent.keyboard('{Enter}');
@@ -172,7 +178,9 @@ describe('AccountSettingsPage', () => {
     });
 
     it('shows a wrong password on its field and keeps the dialog open', async () => {
-      profileApi.deleteAccount.mockRejectedValue(apiError(403, 'REAUTH_FAILED'));
+      /** @type {any} */ (profileApi.deleteAccount).mockRejectedValue(
+        apiError(403, 'REAUTH_FAILED')
+      );
       const dialog = await openDialog();
       await userEvent.type(within(dialog).getByLabelText('Your password'), 'nope');
       await userEvent.type(within(dialog).getByLabelText('Type DELETE to confirm'), 'DELETE');
@@ -183,7 +191,7 @@ describe('AccountSettingsPage', () => {
     });
 
     it('when the person is the last administrator, names the organizations and deletes nothing', async () => {
-      profileApi.deleteAccount.mockRejectedValue(
+      /** @type {any} */ (profileApi.deleteAccount).mockRejectedValue(
         apiError(409, 'LAST_ADMIN', {
           message: 'You are the only administrator of an organization that has other members.',
           details: {

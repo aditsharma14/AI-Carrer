@@ -191,7 +191,7 @@ function HeroWidgetCluster() {
 /**
  * @param {{ activePreview: string }} props
  */
-function ProductPreviewPanel({ activePreview }) {
+function ProductPreviewPanel(/** @type {any} */ { activePreview }) {
   if (activePreview === 'ats') {
     return (
       <div className="mx-auto max-w-xs">
@@ -275,7 +275,7 @@ function ProductPreviewPanel({ activePreview }) {
 /**
  * @param {{ faq: { q: string; a: string; }; isOpen: boolean; onToggle: () => void }} props
  */
-function FaqItem({ faq, isOpen, onToggle }) {
+function FaqItem(/** @type {any} */ { faq, isOpen, onToggle }) {
   return (
     <div className="border-b border-slate-200 py-5">
       <button

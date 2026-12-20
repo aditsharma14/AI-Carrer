@@ -18,9 +18,11 @@ export function ForgotPasswordPage() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(forgotPasswordSchema) });
+  } = useForm(
+    /** @type {any} */ ({ resolver: /** @type {any} */ (zodResolver(forgotPasswordSchema)) })
+  );
 
-  async function onSubmit({ email }) {
+  async function onSubmit(/** @type {any} */ { email }) {
     setProblem('');
     try {
       await authApi.forgotPassword(email);
@@ -28,7 +30,7 @@ export function ForgotPasswordPage() {
     } catch (err) {
       // 400 means the address is not shaped like one; anything else is a server or network problem.
       setProblem(
-        err.status === 400
+        /** @type {any} */ (err).status === 400
           ? 'Enter a valid email address.'
           : 'We could not send that just now. Please try again in a moment.'
       );

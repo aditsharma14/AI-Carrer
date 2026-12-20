@@ -81,12 +81,12 @@ const RECRUITER = [
 ];
 
 /**
- * @param {{ items: { icon: ForwardRefExoticComponent<Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>>; title: string; description: string; }[]; tone: any }} props
+ * @param {{ items: { icon: any; title: string; description: string; }[]; tone: any }} props
  */
-function FeatureGrid({ items, tone }) {
+function FeatureGrid(/** @type {any} */ { items, tone }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      {items.map((f) => (
+      {items.map((/** @type {any} */ f) => (
         <FeatureCard
           key={f.title}
           icon={f.icon}

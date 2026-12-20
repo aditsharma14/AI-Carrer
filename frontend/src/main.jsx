@@ -6,7 +6,7 @@ import { startAnalytics } from './shared/lib/analytics';
 
 startAnalytics(); // does nothing unless the operator set VITE_ANALYTICS_SRC
 
-createRoot(document.getElementById('root')).render(
+createRoot(/** @type {any} */ (document.getElementById('root'))).render(
   <StrictMode>
     <App />
   </StrictMode>

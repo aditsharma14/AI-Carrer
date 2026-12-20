@@ -55,7 +55,7 @@ export function InterviewGeneratorPage() {
             <Input
               placeholder="Target role, e.g. Staff Backend Engineer"
               value={targetRole}
-              onChange={(e) => setTargetRole(e.target.value)}
+              onChange={(/** @type {any} */ e) => setTargetRole(e.target.value)}
               className="flex-1"
             />
           )}
@@ -79,23 +79,29 @@ export function InterviewGeneratorPage() {
         <EmptyState icon={Sparkles} title="No questions generated yet" />
       )}
 
-      {generate.result?.questions?.length > 0 && (
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          animate="show"
-          className="space-y-3"
-        >
-          {generate.result.questions.map((q, i) => (
-            <motion.div key={i} variants={fadeUp}>
-              <AIInsightCard title={`Question ${i + 1}`}>
-                <p className="font-medium text-slate-800">{q.question}</p>
-                {q.rationale && <p className="text-slate-500">{q.rationale}</p>}
-              </AIInsightCard>
-            </motion.div>
-          ))}
-        </motion.div>
-      )}
+      {
+        /** @type {any} */ (generate.result)?.questions?.length > 0 && (
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            animate="show"
+            className="space-y-3"
+          >
+            {
+              /** @type {any} */ (generate.result).questions.map(
+                (/** @type {any} */ q, /** @type {any} */ i) => (
+                  <motion.div key={i} variants={fadeUp}>
+                    <AIInsightCard title={`Question ${i + 1}`}>
+                      <p className="font-medium text-slate-800">{q.question}</p>
+                      {q.rationale && <p className="text-slate-500">{q.rationale}</p>}
+                    </AIInsightCard>
+                  </motion.div>
+                )
+              )
+            }
+          </motion.div>
+        )
+      }
     </div>
   );
 }

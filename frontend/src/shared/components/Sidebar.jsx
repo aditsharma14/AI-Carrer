@@ -8,10 +8,10 @@ import { NAV_BY_ROLE } from '../../features/dashboard/navConfig';
 /**
  * @param {{ items: any; onNavigate?: (...args: any[]) => any }} props
  */
-function SidebarNav({ items, onNavigate }) {
+function SidebarNav(/** @type {any} */ { items, onNavigate }) {
   return (
     <nav className="flex-1 space-y-0.5">
-      {items.map(({ to, label, icon: Icon }) => (
+      {items.map((/** @type {any} */ { to, label, icon: Icon }) => (
         <NavLink
           key={to}
           to={to}
@@ -36,9 +36,9 @@ function SidebarNav({ items, onNavigate }) {
 /**
  * @param {{ mobileOpen?: boolean; onClose: () => void }} props
  */
-export function Sidebar({ mobileOpen = false, onClose }) {
+export function Sidebar(/** @type {any} */ { mobileOpen = false, onClose }) {
   const { role } = useOrg();
-  const items = NAV_BY_ROLE[role] || [];
+  const items = /** @type {any} */ (NAV_BY_ROLE)[role] || [];
 
   return (
     <>

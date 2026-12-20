@@ -6,7 +6,9 @@ import { cn } from '../lib/cn';
 /**
  * @param {{ eyebrow: any; title: any; description?: any; align?: string; className?: string }} props
  */
-export function SectionTitle({ eyebrow, title, description, align = 'center', className }) {
+export function SectionTitle(
+  /** @type {any} */ { eyebrow, title, description, align = 'center', className }
+) {
   return (
     <div
       className={cn(

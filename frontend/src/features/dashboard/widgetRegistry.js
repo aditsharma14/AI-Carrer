@@ -11,6 +11,6 @@ export const WIDGETS_BY_ROLE = {
   seeker: [AtsScoreWidget, SkillGapWidget, LearningRecsWidget],
   recruiter: [RecruiterOverviewWidget],
 };
-WIDGETS_BY_ROLE.hiring_manager = WIDGETS_BY_ROLE.recruiter;
-WIDGETS_BY_ROLE.org_admin = WIDGETS_BY_ROLE.recruiter;
-WIDGETS_BY_ROLE.interviewer = WIDGETS_BY_ROLE.recruiter;
+/** @type {any} */ (WIDGETS_BY_ROLE).hiring_manager = WIDGETS_BY_ROLE.recruiter;
+/** @type {any} */ (WIDGETS_BY_ROLE).org_admin = WIDGETS_BY_ROLE.recruiter;
+/** @type {any} */ (WIDGETS_BY_ROLE).interviewer = WIDGETS_BY_ROLE.recruiter;

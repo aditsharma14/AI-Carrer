@@ -35,8 +35,8 @@ export function CareerRoadmapPage() {
     a.priority === 'high' ? -1 : b.priority === 'high' ? 1 : 0
   );
 
-  function resourcesFor(skill) {
-    return (learning.data?.items || []).filter((item) => item.skill === skill);
+  function resourcesFor(/** @type {any} */ skill) {
+    return (learning.data?.items || []).filter((/** @type {any} */ item) => item.skill === skill);
   }
 
   return (
@@ -73,7 +73,7 @@ export function CareerRoadmapPage() {
           />
 
           {gaps.map((gap, i) => {
-            const style = PRIORITY_STYLES[gap.priority] || PRIORITY_STYLES.low;
+            const style = /** @type {any} */ (PRIORITY_STYLES)[gap.priority] || PRIORITY_STYLES.low;
             const resources = resourcesFor(gap.skill);
             return (
               <motion.li key={gap.skill} variants={fadeUp} className="relative pl-11">
@@ -93,7 +93,7 @@ export function CareerRoadmapPage() {
                   </div>
 
                   <ul className="mt-3 space-y-1.5">
-                    {resources.map((r, j) => (
+                    {resources.map((/** @type {any} */ r, /** @type {any} */ j) => (
                       <li key={j} className="flex items-center gap-1.5 text-sm text-slate-600">
                         <ArrowRight size={13} className="shrink-0 text-indigo-400" />
                         {r.title}

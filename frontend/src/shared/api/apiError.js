@@ -2,7 +2,7 @@
 // see backend/src/middleware/error.middleware.js) into one predictable object
 // regardless of where the failure happened (network, validation, server).
 export class ApiError extends Error {
-  constructor({ code, message, details, requestId, status }) {
+  constructor(/** @type {any} */ { code, message, details, requestId, status }) {
     super(message || 'Something went wrong');
     this.code = code || 'UNKNOWN';
     this.details = details;
@@ -11,7 +11,7 @@ export class ApiError extends Error {
   }
 }
 
-export function toApiError(error) {
+export function toApiError(/** @type {any} */ error) {
   if (error.response) {
     const { data, status } = error.response;
     return new ApiError({
@@ -22,5 +22,7 @@ export function toApiError(error) {
       status,
     });
   }
-  return new ApiError({ code: 'NETWORK_ERROR', message: 'Could not reach the server' });
+  return new ApiError(
+    /** @type {any} */ ({ code: 'NETWORK_ERROR', message: 'Could not reach the server' })
+  );
 }

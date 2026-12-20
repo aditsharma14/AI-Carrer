@@ -5,7 +5,7 @@ import { RootLayout } from '../app/RootLayout';
 import { useOnlineStatus } from '../shared/hooks/useOnlineStatus';
 
 // R-17: the offline state. The banner is mounted once, in RootLayout, so every screen (public and signed-in) gets it.
-const setOnline = (value) =>
+const setOnline = (/** @type {any} */ value) =>
   Object.defineProperty(window.navigator, 'onLine', { configurable: true, value });
 afterEach(() => {
   cleanup();

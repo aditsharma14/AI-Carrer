@@ -11,16 +11,16 @@ import { resumesApi } from './api';
 describe('resumesApi', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    axiosClient.post.mockResolvedValue({ data: { ok: true } });
-    axiosClient.patch.mockResolvedValue({ data: { ok: true } });
-    axiosClient.delete.mockResolvedValue({ data: '' });
+    /** @type {any} */ (axiosClient.post).mockResolvedValue({ data: { ok: true } });
+    /** @type {any} */ (axiosClient.patch).mockResolvedValue({ data: { ok: true } });
+    /** @type {any} */ (axiosClient.delete).mockResolvedValue({ data: '' });
   });
 
   it('upload posts to /resumes/upload with the multipart field "resume" (not "file")', async () => {
     const file = new File(['%PDF-1.4'], 'cv.pdf', { type: 'application/pdf' });
     await resumesApi.upload(file);
 
-    const [url, form] = axiosClient.post.mock.calls[0];
+    const [url, form] = /** @type {any} */ (axiosClient.post).mock.calls[0];
     expect(url).toBe('/resumes/upload');
     expect(form).toBeInstanceOf(FormData);
     expect(form.get('resume')).toBe(file);

@@ -9,7 +9,7 @@ import { useLearningRecommendations } from './hooks';
 
 export function LearningRecommendationsPage() {
   const recs = useLearningRecommendations();
-  const items = recs.result?.items || [];
+  const items = /** @type {any} */ (recs.result)?.items || [];
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -41,7 +41,7 @@ export function LearningRecommendationsPage() {
       )}
 
       <motion.div variants={staggerContainer} initial="hidden" animate="show" className="space-y-3">
-        {items.map((item, i) => (
+        {items.map((/** @type {any} */ item, /** @type {any} */ i) => (
           <motion.div key={i} variants={fadeUp}>
             <Card>
               <div className="flex items-start justify-between">

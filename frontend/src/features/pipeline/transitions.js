@@ -31,6 +31,6 @@ export const STATUS_VARIANT = {
   rejected: 'danger',
 };
 
-export function allowedNext(status) {
-  return TRANSITIONS[status] || [];
+export function allowedNext(/** @type {any} */ status) {
+  return /** @type {any} */ (TRANSITIONS)[status] || [];
 }

@@ -16,9 +16,9 @@ const FOCUSABLE_SELECTOR =
 /**
  * @param {{ open: boolean; onClose: () => void; title: any; children: import('react').ReactNode; className?: string }} props
  */
-export function Modal({ open, onClose, title, children, className }) {
-  const panelRef = useRef(null);
-  const triggerRef = useRef(null);
+export function Modal(/** @type {any} */ { open, onClose, title, children, className }) {
+  const panelRef = useRef(/** @type {any} */ (null));
+  const triggerRef = useRef(/** @type {any} */ (null));
 
   useEffect(() => {
     if (!open) return;
@@ -29,7 +29,7 @@ export function Modal({ open, onClose, title, children, className }) {
     triggerRef.current = document.activeElement;
 
     const panel = panelRef.current;
-    const focusable = panel?.querySelectorAll(FOCUSABLE_SELECTOR);
+    const focusable = /** @type {any} */ (panel)?.querySelectorAll(FOCUSABLE_SELECTOR);
     focusable?.[0]?.focus();
 
     /**
@@ -56,7 +56,7 @@ export function Modal({ open, onClose, title, children, className }) {
     document.addEventListener('keydown', handleKey);
     return () => {
       document.removeEventListener('keydown', handleKey);
-      triggerRef.current?.focus?.();
+      /** @type {any} */ (triggerRef.current)?.focus?.();
     };
   }, [open, onClose]);
 

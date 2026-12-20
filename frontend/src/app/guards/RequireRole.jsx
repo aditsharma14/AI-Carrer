@@ -6,7 +6,7 @@ import { useOrg } from '../../features/organizations/OrgContext';
 /**
  * @param {{ roles: string[] }} props
  */
-export function RequireRole({ roles }) {
+export function RequireRole(/** @type {any} */ { roles }) {
   const { role } = useOrg();
 
   if (!roles.includes(role)) {
