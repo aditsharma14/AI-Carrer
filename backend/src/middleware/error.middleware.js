@@ -6,10 +6,11 @@ const { reportError } = require('../lib/errorReporter');
 // all of it lands here, and the client always gets back the same shape:
 // { code, message, details, requestId }. This must be registered LAST in
 // app.js — Express only treats a 4-argument function as an error handler.
-module.exports = function errorHandler(/** @type {{ name: string; errors: undefined; path: any; type: string; code: number; message: string | undefined; stack: any; }} */ err, /** @type {{ log: Console; requestId: any; tenant: { id: any; }; route: { path: any; }; }} */ req, /** @type {{ status: (arg0: any) => { (): any; new (): any; json: { (arg0: { code: any; 
+module.exports = function errorHandler(/** @type {any} */ err, /** @type {any} */ req, /** @type {{ status: (arg0: any) => { (): any; new (): any; json: { (arg0: { code: any; 
 // Never leak internal error text for 5xx — the client gets a generic
 // message, the real one only goes to the server-side log above.
 message: any; details: any; requestId: any; }): void; new (): any; }; }; }} */ res, /** @type {any} */ _next) {
+  /** @type {any} */
   let apiError = err;
 
   if (!(err instanceof ApiError)) {

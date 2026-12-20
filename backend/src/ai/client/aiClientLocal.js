@@ -81,7 +81,7 @@ function shapeOutput(promptVersion, content, agent) {
 // One attempt against one named provider, including output validation.
 /**
  * @param {string} name
- * @param {{ promptVersion: any, messages: any, mock?: any, tools: any, agent: any, usage: any, signal: any }} param1
+ * @param {{ promptVersion?: any, messages?: any, mock?: any, tools?: any, agent?: any, usage?: any, signal?: any }} param1
  */
 async function completeWith(name, { promptVersion, messages, mock, tools, agent, usage, signal } = {}) {
   const provider = getProvider(name);

@@ -7,7 +7,7 @@ module.exports = {
    * @param {import("mongoose").Types.ObjectId} orgId
    * @param {string} type
    * @param {{ applicationId: string; jobId: string; recruiterUserId: string; }} payload
-   * @param {{ session: import('mongoose').ClientSession }} param3
+   * @param {{ session?: import('mongoose').ClientSession }} param3
    */
   add(orgId, type, payload, { session } = {}) {
     return Outbox.create([{ orgId, type, payload }], { session }).then(([row]) => row);

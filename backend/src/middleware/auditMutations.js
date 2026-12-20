@@ -12,7 +12,7 @@ const { requestState } = require('../lib/requestContext');
 
 const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
-module.exports = function auditMutations(/** @type {{ method: string; user: { id: any; }; baseUrl: any; route: { path: any; }; tenant: { id: any; }; requestId: any; }} */ req, /** @type {{ on: (arg0: string, arg1: () => void) => void; statusCode: number; }} */ res, /** @type {() => any} */ next) {
+module.exports = function auditMutations(/** @type {any} */ req, /** @type {any} */ res, /** @type {() => any} */ next) {
   if (!MUTATING.has(req.method)) return next();
   const state = requestState();
   res.on('finish', () => {

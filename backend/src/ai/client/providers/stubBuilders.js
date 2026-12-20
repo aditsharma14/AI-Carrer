@@ -173,7 +173,7 @@ function interviewQuestions(messages) {
 
 /**
  * @param {any} messages
- * @param {{ agent: any }} param1
+ * @param {{ agent?: any }} param1
  */
 function interviewFeedback(messages, { agent } = {}) {
   const questionsAndAnswers = JSON.parse(taggedContent(messages, 'transcript'));
@@ -265,7 +265,7 @@ function candidateSummaryReply(messages) {
 
 /**
  * @param {any} messages
- * @param {{ agent: any, tools?: any }} param1
+ * @param {{ agent?: any, tools?: any }} param1
  */
 function learningRecommendations(messages, { agent, tools = [] } = {}) {
   const rawGaps = taggedContent(messages, 'skill_gaps');

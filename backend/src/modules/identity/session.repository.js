@@ -60,7 +60,7 @@ module.exports = {
 
   /**
    * @param {import("mongoose").Types.ObjectId} userId
-   * @param {{ session: import('mongoose').ClientSession }} param1
+   * @param {{ session?: import('mongoose').ClientSession }} param1
    */
   async revokeAllForUser(userId, { session } = {}) {
     const result = await Session.updateMany({ userId, revokedAt: null }, { $set: { revokedAt: new Date() } }, { session });
@@ -71,7 +71,7 @@ module.exports = {
   // Account deletion: the rows go, not just their tokens.
   /**
    * @param {any} userId
-   * @param {{ session: any }} param1
+   * @param {{ session?: any }} param1
    */
   async deleteAllForUser(userId, { session } = {}) {
     const result = await Session.deleteMany({ userId }, { session });

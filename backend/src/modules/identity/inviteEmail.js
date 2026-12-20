@@ -18,7 +18,7 @@ function defaultEnqueue(data) {
 // must not turn a successful invite into an error (or leave the inviter
 // retrying an invite that already exists).
 /**
- * @param {{ to: any, inviterName: any, orgName: any, role: any }} param0
+ * @param {{ to?: any, inviterName?: any, orgName?: any, role?: any }} param0
  */
 async function sendInviteEmail({ to, inviterName, orgName, role }, { enqueue = defaultEnqueue } = {}) {
   try {

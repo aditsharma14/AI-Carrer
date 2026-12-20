@@ -4,8 +4,8 @@ const { cursorFilter, buildPage } = require('../../lib/pagination');
 module.exports = {
   /**
    * @param {import("mongoose").Types.ObjectId} orgId
-   * @param {{ jobId: ObjectId, candidateUserId: any, candidateOrgId: any, resumeId: any }} param1
-   * @param {{ session: import('mongoose').ClientSession }} param2
+   * @param {{ jobId?: ObjectId, candidateUserId?: any, candidateOrgId?: any, resumeId?: any }} param1
+   * @param {{ session?: import('mongoose').ClientSession }} param2
    */
   async create(orgId, { jobId, candidateUserId, candidateOrgId, resumeId }, { session } = {}) {
     const [application] = await Application.create(
@@ -27,7 +27,7 @@ module.exports = {
   /**
    * @param {any} jobId
    * @param {any} candidateUserId
-   * @param {{ session: any }} param2
+   * @param {{ session?: any }} param2
    */
   findByJobAndCandidate(jobId, candidateUserId, { session } = {}) {
     // No orgId in this filter by design — a candidate must never be able to
@@ -68,7 +68,7 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {any} jobId
-   * @param {{ cursor: any, limit?: any }} param2
+   * @param {{ cursor?: any, limit?: any }} param2
    */
   async listByJob(orgId, jobId, { cursor, limit = 50 } = {}) {
     const filter = { orgId, jobId, ...cursorFilter(cursor) };
@@ -103,7 +103,7 @@ module.exports = {
   // load an unbounded pool. Projection only: the ids that lead to the candidate's resume.
   /**
    * @param {any} orgId
-   * @param {{ jobId: any, limit?: any }} param1
+   * @param {{ jobId?: any, limit?: any }} param1
    */
   listForSearch(orgId, { jobId, limit = 2000 } = {}) {
     const filter = { orgId };

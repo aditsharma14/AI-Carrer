@@ -6,7 +6,7 @@ module.exports = {
   // without it); entries with no organization (sign-in, password change: account-level events) are never in an organization's log.
   /**
    * @param {any} orgId
-   * @param {{ cursor: any, actor: any, action: any, limit?: any }} param1
+   * @param {{ cursor?: any, actor?: any, action?: any, limit?: any }} param1
    */
   listByOrg(orgId, { cursor, actor, action, limit = 50 } = {}) {
     const filter = { orgId, ...cursorFilter(cursor) };

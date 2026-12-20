@@ -9,7 +9,7 @@ module.exports = {
   // last, and pass it to the query (lib/transaction.js). Without one they behave as before.
   /**
    * @param {{ email?: string | RegExp | undefined; name?: string | RegExp | undefined; passwordHash?: string | RegExp | undefined; emailVerifiedAt?: import("mongoose").DateQueryTypeCasting | null | undefined; createdAt?: import("mongoose").DateQueryTypeCasting | undefined; updatedAt?: import("mongoose").DateQueryTypeCasting | undefined; _id?: import("mongoose").ObjectIdQueryTypeCasting | undefined; }} data
-   * @param {{ session: import('mongoose').ClientSession }} param1
+   * @param {{ session?: import('mongoose').ClientSession }} param1
    */
   async create(data, { session } = {}) {
     const [user] = await User.create([data], { session });
@@ -43,7 +43,7 @@ module.exports = {
   /**
    * @param {any} userId
    * @param {import("mongoose").UpdateQuery<{ email: string; name: string; passwordHash: string; emailVerifiedAt?: NativeDate | null | undefined; } & import("mongoose").DefaultTimestampProps> | undefined} updates
-   * @param {{ session: any }} param2
+   * @param {{ session?: any }} param2
    */
   updateById(userId, updates, { session } = {}) {
     return User.findByIdAndUpdate(userId, updates, { new: true, session });
@@ -54,7 +54,7 @@ module.exports = {
   /**
    * @param {import("mongoose").Types.ObjectId} userId
    * @param {string} passwordHash
-   * @param {{ session: import('mongoose').ClientSession }} param2
+   * @param {{ session?: import('mongoose').ClientSession }} param2
    */
   setPasswordAndConfirmMailbox(userId, passwordHash, { session } = {}) {
     return User.findByIdAndUpdate(userId, [{ $set: { passwordHash: { $literal: passwordHash }, emailVerifiedAt: { $ifNull: ['$emailVerifiedAt', '$$NOW'] } } }], { new: true, session, updatePipeline: true });
@@ -69,7 +69,7 @@ module.exports = {
   },
   /**
    * @param {import("mongoose").Types.ObjectId} userId
-   * @param {{ session: import('mongoose').ClientSession }} param1
+   * @param {{ session?: import('mongoose').ClientSession }} param1
    */
   deleteById(userId, { session } = {}) {
     return User.deleteOne({ _id: userId }, { session });

@@ -38,7 +38,8 @@ describe('DOCX extraction limits (SEC-03)', () => {
 
     // Abandoned at the 10 MB limit, not after inflating all 80 MB.
     expect(Date.now() - started).toBeLessThan(5000);
-  });
+    // The test's own timeout covers building the 80 MB archive too, which is slow when 16 workers share the CPU; the 5 s assertion above is unchanged.
+  }, 30000);
 
   it('rejects an archive with an absurd number of entries', async () => {
     await expect(extractText(await docxWith(100, MAX_DOCX_ENTRIES + 10))).rejects.toMatchObject({ statusCode: 400 });

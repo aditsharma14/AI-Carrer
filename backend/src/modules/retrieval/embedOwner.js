@@ -19,7 +19,7 @@ const hashOf = (/** @type {{ type: any; text: any; }} */ chunk) => crypto.create
 // if the provider fails the job fails and is retried, because mixing models would corrupt
 // every ranking.
 /**
- * @param {{ orgId: any, ownerType: any, ownerId: any, chunks: any }} param0
+ * @param {{ orgId?: any, ownerType?: any, ownerId?: any, chunks?: any }} param0
  */
 async function embedOwner({ orgId, ownerType, ownerId, chunks }, { store = defaultStore, embedMany = aiClient.embedMany } = {}) {
   const model = currentEmbeddingModel();

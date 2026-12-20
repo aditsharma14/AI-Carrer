@@ -29,7 +29,7 @@ const COMPILED = BLOCKED.map((b) => ({ ...b, method: b.method.toUpperCase(), pat
  * @param {() => boolean} isEnabled
  */
 function createDemoGuard(isEnabled) {
-  return function demoGuard(/** @type {{ method: string, path: string }} */ req, /** @type {any} */ _res, /** @type {import('express').NextFunction} */ next) {
+  return function demoGuard(/** @type {any} */ req, /** @type {any} */ _res, /** @type {import('express').NextFunction} */ next) {
     if (!isEnabled()) return next();
     const method = String(req.method).toUpperCase();
     const path = String(req.path).replace(/\/+$/, '') || '/';

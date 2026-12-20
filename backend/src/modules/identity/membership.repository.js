@@ -4,7 +4,7 @@ const membershipCache = require('./membershipCache');
 module.exports = {
   /**
    * @param {{ orgId?: import("mongoose").ObjectIdQueryTypeCasting | undefined; userId?: import("mongoose").ObjectIdQueryTypeCasting | undefined; role?: RegExp | "org_admin" | "recruiter" | "hiring_manager" | "interviewer" | "seeker" | undefined; status?: RegExp | "active" | "invited" | "suspended" | undefined; invitedBy?: import("mongoose").ObjectIdQueryTypeCasting | null | undefined; createdAt?: import("mongoose").DateQueryTypeCasting | undefined; updatedAt?: import("mongoose").DateQueryTypeCasting | undefined; _id?: import("mongoose").ObjectIdQueryTypeCasting | undefined; }} data
-   * @param {{ session: import('mongoose').ClientSession }} param1
+   * @param {{ session?: import('mongoose').ClientSession }} param1
    */
   async create(data, { session } = {}) {
     const [membership] = await Membership.create([data], { session });
@@ -30,7 +30,7 @@ module.exports = {
   // Cross-tenant on purpose, like findActiveByUserId: the filter is the person's own userId.
   /**
    * @param {any} userId
-   * @param {{ session: any }} param1
+   * @param {{ session?: any }} param1
    */
   findAllByUserId(userId, { session } = {}) {
     return Membership.find({ userId }, null, { allowCrossTenant: true, session }).lean();

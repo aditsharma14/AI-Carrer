@@ -26,8 +26,8 @@ const httpRequests = new client.Counter({
 });
 
 /**
- * @param {{ method: any; route: { path: any; }; tenant: { id: any; }; }} req
- * @param {{ on: (arg0: string, arg1: () => void) => void; statusCode: number; }} res
+ * @param {any} req
+ * @param {any} res
  * @param {import('express').NextFunction} next
  */
 function httpMetrics(req, res, next) {
@@ -92,8 +92,8 @@ function tokenMatches(header, token) {
 }
 
 /**
- * @param {{ get: (arg0: string) => any; }} req
- * @param {{ status: (arg0: number) => { (): any; new (): any; end: { (): any; new (): any; }; set: { (arg0: string, arg1: string): { (): any; new (): any; end: { (): any; new (): any; }; }; new (): any; }; }; set: (arg0: string, arg1: string) => void; end: (arg0: string) => any; }} res
+ * @param {any} req
+ * @param {any} res
  */
 async function metricsHandler(req, res) {
   const token = env.metricsToken;

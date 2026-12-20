@@ -33,7 +33,7 @@ function batches(texts) {
 
 /**
  * @param {any[]} texts
- * @param {{ inputType: any }} param1
+ * @param {{ inputType?: any }} param1
  */
 async function embedMany(texts, { inputType } = {}) {
   const clipped = texts.map((/** @type {any} */ t) => String(t).slice(0, MAX_TEXT_CHARS));

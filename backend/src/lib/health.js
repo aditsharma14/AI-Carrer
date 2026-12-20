@@ -80,7 +80,7 @@ async function checkQueue({ queue }) {
 const AI_PROBE_TTL_MS = 5000;
 let aiProbe = { at: 0, error: null, url: null };
 /**
- * @param {{ aiService: any }} param0
+ * @param {{ aiService?: any }} param0
  */
 async function checkAiService({ aiService }, { now = Date.now, fetchImpl = (/** @type {any} */ ...a) => fetch(...a) } = {}) {
   if (aiService.breakerState?.() === 'open') throw new Error('circuit breaker open');

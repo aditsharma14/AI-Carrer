@@ -4,7 +4,7 @@ const { setRefreshCookie, contextOf } = require('../identity/identity.controller
 
 /**
  * @param {any} req
- * @param {{ json: (body: any) => void }} res
+ * @param {any} res
  */
 async function accounts(req, res) {
   if (!demoService.isEnabled()) throw ApiError.notFound('Route');

@@ -73,6 +73,7 @@ async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
     pool.set(String(version._id), { application, version, chunks: chunkResumeVersion(version) });
   }
 
+  /** @type {any} */
   const response = { query: q, mode: 'lexical', degraded: null, searched: pool.size, scanned: 0, truncated: false, unindexed: 0, items: [], nameMatches };
   if (pool.size === 0) {
     await recordSearch(orgId, actorUserId, jobId, response);
@@ -88,6 +89,7 @@ async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
   for (const [versionId, { chunks }] of pool) chunks.forEach((/** @type {{ text: any; }} */ chunk, /** @type {any} */ index) => lexicalDocs.push({ id: `${versionId}:${index}`, text: chunk.text }));
 
   // --- semantic: best effort
+  /** @type {any} */
   let vectorChunkHits = null; // [{ id: 'versionId:chunkIndex', score }], best first; null when semantic ranking is unavailable
   let vectorByOwner = new Map();
   try {
@@ -123,7 +125,8 @@ async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
   const { lexicalChunks, fused } = await rankHybrid({ query: q, chunks: lexicalDocs, vectorHits: response.mode === 'hybrid' ? vectorChunkHits : null });
   const lexicalByOwner = groupChunks(lexicalChunks);
 
-  const reranked = rerankByRecency(fused.map((/** @type {{ id: any; }} */ f) => ({ ...f, createdAt: pool.get(f.id).application.createdAt })))
+  /** @type {any[]} */
+  const reranked = /** @type {any[]} */ (rerankByRecency(fused.map((/** @type {{ id: any; }} */ f) => ({ ...f, createdAt: pool.get(f.id).application.createdAt }))))
     .sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : 1))
     .slice(0, limit);
 
@@ -223,7 +226,7 @@ function buildEvidence({ versionId, chunks, queryTerms, lexical = [], vector = [
     const chunk = chunks[chunkIndex];
     if (!chunk || evidence.length >= EVIDENCE_PER_CANDIDATE) return;
     if (seen.has(chunkIndex)) {
-      evidence.find((e) => e.chunkIndex === chunkIndex).via.push(via);
+      /** @type {any} */ (evidence.find((e) => e.chunkIndex === chunkIndex)).via.push(via);
       return;
     }
     seen.add(chunkIndex);

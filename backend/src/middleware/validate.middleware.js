@@ -19,7 +19,7 @@ const ApiError = require('../lib/ApiError');
 // strings and none of Zod's coercion or defaults. Defining the property on the
 // request itself makes the validated value the one controllers read.
 /**
- * @param {{ [x: string]: any; }} req
+ * @param {any} req
  * @param {string} key
  * @param {any} value
  */

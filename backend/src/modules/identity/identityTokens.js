@@ -49,8 +49,8 @@ const labelOf = (/** @type {any} */ deviceLabel) => String(deviceLabel || '').sl
 // Several devices can be signed in at once, each with its own session.
 /**
  * @param {mongoose.Document<unknown, {}, { name: string; email: string; passwordHash: string; emailVerifiedAt?: NativeDate | null | undefined; } & mongoose.DefaultTimestampProps, { id: string; }, { timestamps: true; }> & Omit<{ name: string; email: string; passwordHash: string; emailVerifiedAt?: NativeDate | null | undefined; } & mongoose.DefaultTimestampProps & { _id: mongoose.Types.ObjectId; } & { __v: number; }, "id"> & mongoose.HydratedDocumentOverrides<{ id: string; }>} user
- * @param {{ deviceLabel: any }} param1
- * @param {{ session: import('mongoose').ClientSession }} param2
+ * @param {{ deviceLabel?: any }} param1
+ * @param {{ session?: import('mongoose').ClientSession }} param2
  */
 async function startSession(user, { deviceLabel } = {}, { session } = {}) {
   const sessionId = new mongoose.Types.ObjectId();

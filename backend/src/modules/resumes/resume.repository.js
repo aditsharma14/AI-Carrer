@@ -13,8 +13,8 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {any} userId
-   * @param {{ title: any, source: string, status: string }} param2
-   * @param {{ session: import('mongoose').ClientSession }} param3
+   * @param {{ title?: any, source?: string, status?: string }} param2
+   * @param {{ session?: import('mongoose').ClientSession }} param3
    */
   async createResume(orgId, userId, { title, source, status }, { session } = {}) {
     const [resume] = await Resume.create([{ orgId, userId, title, source, status }], { session });
@@ -24,8 +24,8 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {import("mongoose").Types.ObjectId} resumeId
-   * @param {{ rawText: null, structuredData: { summary: any; skills: any; experience: any; education: any; } | { [x: string]: any; }, security: any, sourceAiJobId: any }} param2
-   * @param {{ session: import('mongoose').ClientSession }} param3
+   * @param {{ rawText?: null, structuredData?: { summary?: any; skills?: any; experience?: any; education?: any; } | { [x: string]: any; }, security?: any, sourceAiJobId?: any }} param2
+   * @param {{ session?: import('mongoose').ClientSession }} param3
    */
   async createVersion(orgId, resumeId, { rawText, structuredData, security, sourceAiJobId }, { session } = {}) {
     const [version] = await ResumeVersion.create([{ orgId, resumeId, rawText, structuredData, security, sourceAiJobId }], { session });
@@ -46,7 +46,7 @@ module.exports = {
    * @param {import("mongoose").Types.ObjectId} resumeId
    * @param {import("mongoose").Types.ObjectId} versionId
    * @param {string} status
-   * @param {{ session: import('mongoose').ClientSession }} param4
+   * @param {{ session?: import('mongoose').ClientSession }} param4
    */
   setCurrentVersion(orgId, resumeId, versionId, status, { session } = {}) {
     return Resume.findOneAndUpdate({ _id: resumeId, orgId }, { currentVersionId: versionId, status }, { new: true, session });
@@ -56,7 +56,7 @@ module.exports = {
    * @param {any} orgId
    * @param {any} resumeId
    * @param {any} title
-   * @param {{ session: import('mongoose').ClientSession }} param3
+   * @param {{ session?: import('mongoose').ClientSession }} param3
    */
   updateTitle(orgId, resumeId, title, { session } = {}) {
     return Resume.findOneAndUpdate({ _id: resumeId, orgId }, { title }, { new: true, session });
@@ -65,7 +65,7 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {any} resumeId
-   * @param {{ session: import('mongoose').ClientSession }} param2
+   * @param {{ session?: import('mongoose').ClientSession }} param2
    */
   deleteResume(orgId, resumeId, { session } = {}) {
     return Resume.deleteOne({ _id: resumeId, orgId }, { session });
@@ -83,7 +83,7 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {any} resumeId
-   * @param {{ session: import('mongoose').ClientSession }} param2
+   * @param {{ session?: import('mongoose').ClientSession }} param2
    */
   deleteVersionsByResume(orgId, resumeId, { session } = {}) {
     return ResumeVersion.deleteMany({ orgId, resumeId }, { session });
@@ -112,7 +112,7 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {any} userId
-   * @param {{ cursor: any, limit?: number }} param2
+   * @param {{ cursor?: any, limit?: number }} param2
    */
   async listByOrgUser(orgId, userId, { cursor, limit = 20 } = {}) {
     const filter = { orgId, userId, ...cursorFilter(cursor) };

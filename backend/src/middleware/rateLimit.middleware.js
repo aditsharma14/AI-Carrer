@@ -16,7 +16,7 @@ const RedisRateLimitStore = require('./redisRateLimitStore');
 // so comparing it as a plain string lets an attacker bypass the limit just by
 // varying the address format. ipKeyGenerator normalizes that.
 /**
- * @param {{ tenant: { id: any; }; user: { id: any; }; ip: string; }} req
+ * @param {any} req
  */
 function keyGenerator(req) {
   if (req.tenant) return `org:${req.tenant.id}:user:${req.user.id}`;

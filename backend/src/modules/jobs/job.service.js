@@ -14,7 +14,7 @@ const extractSkillsFromDescription = skillsIn;
 // Every service function below hands the frontend `id`, never a raw Mongoose
 // document's `_id` — same convention as resume.service.js's shapeResume().
 /**
- * @param {(import("mongoose").Document<unknown, {}, { status: "draft" | "open" | "closed"; title: string; location: string; employmentType: "full_time" | "part_time" | "contract" | "internship"; description: string; orgId: import("mongoose").Types.ObjectId; createdBy: import("mongoose").Types.ObjectId; applicantCount: number; requirements?: { skills: string[]; } | null | undefined; } & import("mongoose").DefaultTimestampProps, { id: string; }, { timestamps: true; }> & Omit<{ status: "draft" | "open" | "closed"; title: string; location: string; employmentType: "full_time" | "part_time" | "contract" | "internship"; description: string; orgId: import("mongoose").Types.ObjectId; createdBy: import("mongoose").Types.ObjectId; applicantCount: number; requirements?: { skills: string[]; } | null | undefined; } & import("mongoose").DefaultTimestampProps & { _id: import("mongoose").Types.ObjectId; } & { __v: number; }, "id"> & import("mongoose").HydratedDocumentOverrides<{ id: string; }>) | null} job
+ * @param {any} job
  */
 function shapeJob(job) {
   return {
@@ -33,7 +33,7 @@ function shapeJob(job) {
 /**
  * @param {any} orgId
  * @param {any} userId
- * @param {{ description: any; title?: any; location?: any; employmentType?: any; skills?: any; status?: any; }} payload
+ * @param {any} payload
  */
 async function createJob(orgId, userId, payload) {
   const skills = extractSkillsFromDescription(payload.description);
@@ -57,7 +57,7 @@ async function getJob(orgId, jobId) {
  * @param {any} userId
  * @param {string} role
  * @param {any} jobId
- * @param {import("mongoose").UpdateQuery<{ orgId: import("mongoose").Types.ObjectId; createdBy: import("mongoose").Types.ObjectId; title: string; location: string; employmentType: "full_time" | "part_time" | "contract" | "internship"; description: string; status: "draft" | "open" | "closed"; applicantCount: number; requirements?: { skills: string[]; } | null | undefined; } & import("mongoose").DefaultTimestampProps> | undefined} updates
+ * @param {any} updates
  */
 async function updateJob(orgId, userId, role, jobId, updates) {
   const existing = await jobRepository.findByIdScoped(orgId, jobId);
@@ -78,7 +78,7 @@ async function updateJob(orgId, userId, role, jobId, updates) {
 
 /**
  * @param {any} orgId
- * @param {{ limit?: number | undefined; } | undefined} query
+ * @param {any} query
  */
 async function listJobs(orgId, query) {
   const page = await jobRepository.listByOrg(orgId, query);

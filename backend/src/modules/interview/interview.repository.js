@@ -48,7 +48,7 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {any} userId
-   * @param {{ cursor: any, limit?: any }} param2
+   * @param {{ cursor?: any, limit?: any }} param2
    */
   async listSessionsByUser(orgId, userId, { cursor, limit = 20 } = {}) {
     const filter = { orgId, userId, ...cursorFilter(cursor) };

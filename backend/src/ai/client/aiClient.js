@@ -95,7 +95,7 @@ async function complete({ promptVersion, messages, mock, tools = [], agent = fal
 // models; the stub ignores it.
 /**
  * @param {any} text
- * @param {{ inputType: any }} param1
+ * @param {{ inputType?: any }} param1
  */
 async function embed(text, { inputType } = {}) {
   const provider = getEmbeddingProvider(env.ai.embeddingProvider);
@@ -116,7 +116,7 @@ async function embed(text, { inputType } = {}) {
 
 /**
  * @param {string | any[]} texts
- * @param {{ inputType: any }} param1
+ * @param {{ inputType?: any }} param1
  */
 async function embedMany(texts, { inputType } = {}) {
   if (texts.length === 0) return [];

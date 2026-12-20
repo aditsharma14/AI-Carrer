@@ -49,7 +49,7 @@ module.exports = {
 
   /**
    * @param {any} orgId
-   * @param {{ cursor: any, status: any, search: any, limit?: any }} param1
+   * @param {{ cursor?: any, status?: any, search?: any, limit?: any }} param1
    */
   async listByOrg(orgId, { cursor, status, search, limit = 20 } = {}) {
     const filter = { orgId, ...cursorFilter(cursor) };
@@ -67,7 +67,7 @@ module.exports = {
   // the full description + requirements.skills to score each job, not just
   // the summary fields a plain UI list view would need.
   /**
-   * @param {{ cursor: any, search: any, limit?: any }} param0
+   * @param {{ cursor?: any, search?: any, limit?: any }} param0
    */
   async listOpenAcrossOrgs({ cursor, search, limit = 20 } = {}) {
     const filter = { status: 'open', ...cursorFilter(cursor) };
@@ -83,7 +83,7 @@ module.exports = {
   /**
    * @param {import("mongoose").Types.ObjectId} orgId
    * @param {any} jobId
-   * @param {{ session: import('mongoose').ClientSession }} param2
+   * @param {{ session?: import('mongoose').ClientSession }} param2
    */
   incrementApplicantCount(orgId, jobId, { session } = {}) {
     return Job.findOneAndUpdate({ _id: jobId, orgId }, { $inc: { applicantCount: 1 } }, { session });

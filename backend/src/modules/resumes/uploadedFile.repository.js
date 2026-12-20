@@ -4,8 +4,8 @@ module.exports = {
   // Takes part in a transaction when given { session } (lib/transaction.js).
   /**
    * @param {any} orgId
-   * @param {{ ownerUserId: any, mimetype: any, size: any, data: string | any[] }} param1
-   * @param {{ session: import('mongoose').ClientSession }} param2
+   * @param {{ ownerUserId?: any, mimetype?: any, size?: any, data?: string | any[] }} param1
+   * @param {{ session?: import('mongoose').ClientSession }} param2
    */
   async create(orgId, { ownerUserId, mimetype, size, data }, { session } = {}) {
     const [file] = await UploadedFile.create([{ orgId, ownerUserId, mimetype, size, data }], { session });

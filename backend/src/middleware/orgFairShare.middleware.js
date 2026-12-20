@@ -13,7 +13,7 @@ const num = (/** @type {string | undefined} */ v, /** @type {number} */ d) => (N
 const inFlight = new Map();
 
 /**
- * @param {{ perMinute?: any, maxInFlight?: any, store: any }} param0
+ * @param {{ perMinute?: any, maxInFlight?: any, store?: any }} param0
  */
 function orgFairShare({ perMinute = num(process.env.ORG_AI_PER_MIN, 60), maxInFlight = num(process.env.ORG_AI_MAX_INFLIGHT, 8), store } = {}) {
   const windowQuota = rateLimit({
@@ -21,14 +21,14 @@ function orgFairShare({ perMinute = num(process.env.ORG_AI_PER_MIN, 60), maxInFl
     limit: perMinute,
     standardHeaders: true,
     legacyHeaders: false,
-    keyGenerator: (/** @type {{ tenant: { id: any; }; }} */ req) => `org:${req.tenant?.id ?? 'none'}`,
+    keyGenerator: (/** @type {any} */ req) => `org:${req.tenant?.id ?? 'none'}`,
     store: store || rateLimitTier.buildStore('orgAi'),
-    skip: (/** @type {{ tenant: any; }} */ req) => !req.tenant, // not an organization request: the per-user tiers already apply
+    skip: (/** @type {any} */ req) => !req.tenant, // not an organization request: the per-user tiers already apply
     // through the error funnel, so the body has the one error shape (code, message, details, requestId)
     handler: (/** @type {any} */ req, /** @type {any} */ res, /** @type {import('express').NextFunction} */ next) => next(new ApiError(429, 'ORG_QUOTA_EXCEEDED', 'Your organization has used its AI request budget for this minute.')),
   });
 
-  return function orgFairShareMiddleware(/** @type {{ tenant: { id: any; }; }} */ req, /** @type {{ headersSent: any; set: (arg0: string, arg1: string) => void; on: (arg0: string, arg1: { (): void; (): void; }) => void; }} */ res, /** @type {import('express').NextFunction} */ next) {
+  return function orgFairShareMiddleware(/** @type {any} */ req, /** @type {any} */ res, /** @type {import('express').NextFunction} */ next) {
     windowQuota(req, res, (/** @type {any} */ err) => {
       if (err) return next(err);
       if (res.headersSent) return undefined;

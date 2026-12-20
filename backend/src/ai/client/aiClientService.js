@@ -37,11 +37,11 @@ async function invokeChainCapability(capability, request, real) {
   }
 }
 
-const attemptedProviders = (/** @type {{ tried: any[]; }} */ res) => res.tried.filter((/** @type {{ outcome: string; }} */ t) => t.outcome !== 'breaker_open').map((/** @type {{ provider: any; }} */ t) => t.provider);
+const attemptedProviders = (/** @type {any} */ res) => res.tried.filter((/** @type {{ outcome: string; }} */ t) => t.outcome !== 'breaker_open').map((/** @type {{ provider: any; }} */ t) => t.provider);
 
 // The service answered ok: book the call like a local one (stats, metrics, usage, fallback accounting).
 /**
- * @param {{ tokensIn: any; tokensOut: any; attempts: number; provider: any; model: any; }} res
+ * @param {any} res
  * @param {{ promptVersion: any, chain: string[], usage: any, started: number }} param1
  */
 function recordServiceSuccess(res, { promptVersion, chain, usage, started }) {

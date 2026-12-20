@@ -6,7 +6,7 @@ const Organization = require('./organization.model');
 module.exports = {
   /**
    * @param {{ name?: string | RegExp | undefined; plan?: RegExp | "free" | "starter" | "growth" | "enterprise" | undefined; settings?: { allowSeekerSelfSignup?: boolean | undefined; } | { allowSeekerSelfSignup?: boolean | undefined; } | { [x: string]: unknown; allowSeekerSelfSignup?: boolean | undefined; } | null | undefined; createdAt?: import("mongoose").DateQueryTypeCasting | undefined; updatedAt?: import("mongoose").DateQueryTypeCasting | undefined; _id?: import("mongoose").ObjectIdQueryTypeCasting | undefined; }} data
-   * @param {{ session: import('mongoose').ClientSession }} param1
+   * @param {{ session?: import('mongoose').ClientSession }} param1
    */
   async create(data, { session } = {}) {
     const [organization] = await Organization.create([data], { session });

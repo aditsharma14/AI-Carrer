@@ -47,7 +47,7 @@ async function requestPasswordReset(email, { mail = accountMail } = {}) {
 }
 
 /**
- * @param {{ token: any, password: any }} param0
+ * @param {{ token?: any, password?: any }} param0
  */
 async function resetPassword({ token, password }, { mail = accountMail } = {}) {
   const spent = await accountTokenService.consume(token, 'reset_password');

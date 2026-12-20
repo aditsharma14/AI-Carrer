@@ -15,8 +15,8 @@ const hash = (/** @type {string | NodeJS.ArrayBufferView<ArrayBufferLike>} */ se
 const ttlFor = (/** @type {string} */ purpose) => (purpose === 'reset_password' ? env.accountTokens.resetTtlMs : env.accountTokens.verifyTtlMs);
 
 /**
- * @param {{ userId: any, purpose: any, email?: any }} param0
- * @param {{ session: any }} param1
+ * @param {{ userId?: any, purpose?: any, email?: any }} param0
+ * @param {{ session?: any }} param1
  */
 async function issue({ userId, purpose, email = null }, { session } = {}) {
   const secret = crypto.randomBytes(SECRET_BYTES).toString('base64url');
@@ -45,7 +45,7 @@ function parse(token) {
 /**
  * @param {any} token
  * @param {any} purpose
- * @param {{ session: any }} param2
+ * @param {{ session?: any }} param2
  */
 async function consume(token, purpose, { session } = {}) {
   const parsed = parse(token);

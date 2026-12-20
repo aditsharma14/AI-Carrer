@@ -79,7 +79,7 @@ function chunkText(text, type = 'text', maxChars = MAX_CHUNK_CHARS) {
 // What is embedded for a stored resume version: its structured chunks (summary, skills, one
 // per job, education) or, when it has none, its raw text in paragraph-sized pieces.
 /**
- * @param {{ rawText: any; toObject: () => any; }} rawVersion
+ * @param {any} rawVersion
  */
 function chunkResumeVersion(rawVersion) {
   // Masked first (name, contact details, graduation year; MASK_PROTECTED_ATTRIBUTES): the chunks are what is embedded, stored and
