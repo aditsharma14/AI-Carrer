@@ -127,6 +127,12 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
+      # test/integration/mailpit.test.js: the email port through a real SMTP server (host ports 1125 SMTP, 8125 API).
+      mailpit:
+        image: axllent/mailpit:v1.29
+        ports:
+          - 1125:1025
+          - 8125:8025
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v4

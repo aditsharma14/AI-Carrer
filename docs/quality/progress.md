@@ -45,7 +45,7 @@
 
 ## Phase 6-10
 - [ ] 6 gates (coverage, property, fuzz, mutation in CI)
-- [ ] 7 operations (alerts, drills, email via Mailpit)
+- [~] 7 operations (alerts, drills, email via Mailpit): Mailpit integration test written and green locally (test/integration/mailpit.test.js), runs in CI; alerts and drills still to do
 - [ ] 8 docs and story
 - [ ] 9 audit prompt written, owner runs audit rounds
 - [ ] 10 final report

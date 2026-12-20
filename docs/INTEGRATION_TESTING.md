@@ -119,3 +119,7 @@ The primary mechanism is the convention: every repository method takes `orgId` f
 - The seeded users use bcrypt cost 4 for speed; the app's own signup path still uses cost 12.
 - It does not test the queue worker. Deletion, transactions and the queue purge are covered by `accountLifecycle.test.js` (reset and verification tokens, enumeration, re-authentication, export, erase with a residue scan of every collection, last-admin refusal). It runs in all three modes and uses `EMAIL_PROVIDER=dev`.
 - The first full run in CI is the first time these tests execute against a real MongoDB; see the milestone report for what was and was not run locally.
+
+## Email through a real SMTP server (Mailpit)
+
+`docker-compose.integration.yml` and the CI integration job also start Mailpit (host ports 1125 SMTP, 8125 API). `backend/test/integration/mailpit.test.js` switches the transport to SMTP before the config loads, has the real email processor send a password-reset mail, reads it back from Mailpit's HTTP API and follows its link to reset the password; it also checks no mail is sent for an unknown address. Every other integration file keeps the in-memory `dev` transport.
