@@ -45,7 +45,7 @@
 
 ## Phase 6-10
 - [ ] 6 gates (coverage, property, fuzz, mutation in CI)
-- [~] 7 operations (alerts, drills, email via Mailpit): Mailpit integration test written and green locally (test/integration/mailpit.test.js), runs in CI; alerts and drills still to do
+- [~] 7 operations (alerts, drills, email via Mailpit): game day run locally on Docker Desktop (passes with a measured slow AI-kill fallback, OBS-F4, docs/GAMEDAY_POSTMORTEM.md); local e2e 2 of 2 pass (docs/evidence/e2e-local-2026-12-20.txt); Mailpit integration test written and green locally (test/integration/mailpit.test.js), runs in CI; alerts and drills still to do
 - [ ] 8 docs and story
 - [ ] 9 audit prompt written, owner runs audit rounds
 - [ ] 10 final report
