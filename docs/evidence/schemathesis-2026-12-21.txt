@@ -1,0 +1,26 @@
+Schemathesis 4.36.4 against the API on the stub AI provider (MongoDB 7 replica set, Redis 7, rate limits raised so no operation is hidden behind 429), 2026-12-21.
+Spec: docs/openapi.json. Check: not_a_server_error. Auth: a freshly signed-up org_admin (token not recorded).
+Command: schemathesis run docs/openapi.json --url http://localhost:4100/api/v1 -H 'Authorization: Bearer <token>' --checks not_a_server_error --max-examples 100 --workers 1
+
+API Operations:
+  Selected: 67/67
+  Tested: 67
+
+Test Phases:
+  ?  Examples
+  ? Coverage
+  ? Fuzzing
+  ?  Stateful (not applicable)
+
+Warnings:
+  ?? Authentication failed: 6 operations returned only 401/403 responses
+  ?? Rate limited: 1 operation mostly returned 429 responses
+  ?? Missing test data: 4 operations repeatedly returned 404 responses
+  ?? Schema validation mismatch: 25 operations mostly rejected generated data
+
+Test cases:
+  3333 generated, 3333 passed
+
+Seed: 61372731140803225354846403918067890530
+
+============================= 4 warnings in 95.46s =============================

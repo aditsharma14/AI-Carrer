@@ -577,6 +577,84 @@ jobs:
           path: e2e/test-results-browser
           retention-days: 14
 
+  # Phase 6: Schemathesis against the running API (docs/openapi.json): every operation, generated and malformed input, and no response may
+  # be a 5xx. The API runs on the stub AI provider with the rate limits raised (otherwise most operations answer 429 and nothing is tested).
+  api-fuzz:
+    name: API fuzz (Schemathesis, no 5xx)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Start MongoDB 7 as a single-node replica set
+        working-directory: .
+        run: |
+          docker run -d --name mongo -p 27017:27017 mongo:7 --replSet rs0 --bind_ip_all
+          for i in $(seq 1 30); do docker exec mongo mongosh --quiet --eval "db.adminCommand('ping').ok" | grep -q 1 && break; sleep 2; done
+          docker exec mongo mongosh --quiet --eval "rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'localhost:27017'}]})"
+          for i in $(seq 1 30); do docker exec mongo mongosh --quiet --eval "db.hello().isWritablePrimary" | grep -q true && break; sleep 2; done
+      - run: npm ci
+      - name: Start the API
+        env:
+          NODE_ENV: development
+          PORT: 4100
+          MONGODB_URI: mongodb://localhost:27017/ai_career_fuzz?directConnection=true
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
+          JWT_ACCESS_SECRET: fuzz-access-secret-0123456789abcdef
+          JWT_REFRESH_SECRET: fuzz-refresh-secret-0123456789abcdef
+          AI_PROVIDER: stub
+          EMBEDDING_PROVIDER: stub
+          EMAIL_PROVIDER: dev
+          RATE_LIMIT_AUTH_MAX: 1000000
+          RATE_LIMIT_IP_MAX: 1000000
+          RATE_LIMIT_GENERAL_MAX: 1000000
+          RATE_LIMIT_AI_MAX: 1000000
+          ORG_AI_PER_MIN: 100000
+          ORG_AI_MAX_INFLIGHT: 10000
+          LOG_LEVEL: error
+        run: |
+          nohup node src/server.js > ../api-fuzz.log 2>&1 &
+          for i in $(seq 1 40); do [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:4100/ready || true)" = "200" ] && exit 0; sleep 2; done
+          cat ../api-fuzz.log; exit 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r ../ops/api/requirements-fuzz.txt
+      - name: Fuzz every operation (a 5xx fails the job)
+        shell: bash
+        run: |
+          TOKEN=$(curl -fsS -X POST http://localhost:4100/api/v1/auth/signup -H 'content-type: application/json' \
+            -d '{"name":"Fuzz Admin","email":"fuzz-admin@example.test","password":"a-Long-passw0rd-for-fuzz","organizationName":"Fuzz Org","role":"org_admin"}' | jq -r .accessToken)
+          echo "::add-mask::$TOKEN"
+          python -m schemathesis.cli run ../docs/openapi.json --url http://localhost:4100/api/v1 -H "Authorization: Bearer $TOKEN" \
+            --checks not_a_server_error --max-examples 50 --workers 1 | tee ../schemathesis.log
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: api-fuzz-log
+          path: |
+            api-fuzz.log
+            schemathesis.log
+          retention-days: 14
+
   compose-smoke:
     name: Full stack smoke test
     runs-on: ubuntu-latest

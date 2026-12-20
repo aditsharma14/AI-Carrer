@@ -1,6 +1,6 @@
 # Mutation testing (task 7)
 
-Stryker, run by `.github/workflows/mutation.yml` on Linux: **nightly at 02:17 UTC** (cron) and on manual dispatch. The local Windows runner crashes natively (exit 3221225477), so it is not run locally. Per-file floors live in `backend/mutation-thresholds.json` and are enforced by `backend/scripts/check-mutation.js` (the job fails below any file's floor); Stryker's own global `break` is 78 (`backend/stryker.config.json`). Floors are the achieved score minus about 3 points and only go up.
+Stryker, run by `.github/workflows/mutation.yml` on Linux: **nightly at 02:17 UTC** (cron) and on manual dispatch. The local Windows runner crashes natively (exit 3221225477), so it is not run locally. Per-file floors live in `backend/mutation-thresholds.json` and are enforced by `backend/scripts/check-mutation.js` (the job fails below any file's floor); Stryker's own global `break` is 90 (`backend/stryker.config.json`; every unit file scored 96.30 to 100 in run 50532484281). Floors are the achieved score minus about 3 points and only go up.
 
 ## Unit job (run 48408915213, 2026-12-09, 490 mutants, whole unit suite, in place)
 
