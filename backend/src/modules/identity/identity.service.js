@@ -77,7 +77,7 @@ async function refreshTokens(refreshToken) {
 
   let payload;
   try {
-    payload = jwt.verify(refreshToken, env.jwt.refreshSecret, { algorithms: ['HS256'] });
+    payload = jwt.verify(refreshToken, /** @type {any} */ (env.jwt.refreshSecret), { algorithms: ['HS256'] });
   } catch {
     throw ApiError.unauthorized('Invalid or expired refresh token');
   }
@@ -98,7 +98,7 @@ async function refreshTokens(refreshToken) {
 
   if (stored.tokenHash !== presented) return revokeFamily('was reused after rotation');
 
-  const user = await userRepository.findById(payload.sub);
+  const user = await userRepository.findById(/** @type {any} */ (payload.sub));
   if (!user) throw ApiError.unauthorized('Refresh token has been revoked');
 
   const next = signRefreshToken(user, stored._id);
@@ -151,7 +151,7 @@ async function updateProfile(userId, { name, email }) {
   const emailChanged = Boolean(before) && /** @type {any} */ (before).email !== email.toLowerCase();
   // A new address is unverified until its owner opens the link sent to it.
   const user = await userRepository.updateById(userId, emailChanged ? { name, email, emailVerifiedAt: null } : { name, email });
-  if (emailChanged) await accountRecoveryService.sendVerificationFor(user);
+  if (emailChanged) await accountRecoveryService.sendVerificationFor(/** @type {any} */ (user));
   return toPublicUser(user);
 }
 

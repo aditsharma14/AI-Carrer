@@ -19,7 +19,7 @@ const { shapeOutput } = require('./aiClientLocal');
 /**
  * @param {string} capability
  * @param {{ chain: any; tools?: any; earlierSummary?: any; toolResult?: any; retrievedContext?: any; history?: any; message: string; } | { agent?: boolean | undefined; tools?: { parameters?: any; description?: any; name: any; }[] | undefined; structured?: boolean | undefined; schema?: import("zod/v4/core").ZodStandardJSONSchemaPayload<any> | undefined; promptVersion: any; messages: any; chain: any; }} request
- * @param {string | any[]} real
+ * @param {any} real
  */
 async function invokeChainCapability(capability, request, real) {
   try {
@@ -63,7 +63,7 @@ function recordServiceSuccess(res, { promptVersion, chain, usage, started }) {
 // The service could answer but not usefully (every provider failed): count what it spent.
 /**
  * @param {string} capability
- * @param {string | any[]} attempted
+ * @param {any} attempted
  */
 function recordServiceExhausted(capability, attempted) {
   stats.calls += attempted.length;
@@ -72,9 +72,10 @@ function recordServiceExhausted(capability, attempted) {
 }
 
 /**
- * @param {string[]} chain
+ * @param {any} param0
+ * @param {any} chain
  */
-async function completeViaService({ promptVersion, messages, tools, agent, usage, turn }, /** @type {any} */ chain) {
+async function completeViaService({ promptVersion, messages, tools, agent, usage, turn }, chain) {
   const real = serviceChain(chain);
   if (!real.length) return { served: false, tried: [], assumed: [] };
   const coach = env.aiService.flags.coach && turn?.kind === 'careerCoach';

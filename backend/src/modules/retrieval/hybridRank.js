@@ -36,7 +36,7 @@ async function rankHybrid({ query, chunks, vectorHits }) {
      * @param {{ id: any, text: any }} param0
      * @param {{ id: any, score: any }} param0
      */
-    payload: { query, chunks: chunks.map(({ id, text }) => ({ id, text })), vectorHits: vectorHits ? vectorHits.map(({ id, score }) => ({ id, score })) : null },
+    payload: /** @type {any} */ { query, chunks: chunks.map((/** @type {any} */ { id, text }) => (/** @type {any} */ { id, text })), vectorHits: vectorHits ? vectorHits.map((/** @type {any} */ { id, score }) => ({ id, score })) : null },
     fallback: async () => local(),
   });
   // The local result is already in this shape; the service's is { lexicalChunks, fused } with plain objects.

@@ -69,7 +69,7 @@ function bulkOpHasOrgId(op) {
 
 module.exports = function tenantScopePlugin(/** @type {import('mongoose').Schema} */ schema) {
   for (const method of SCOPED_QUERY_METHODS) {
-    schema.pre(method, function () {
+    schema.pre(/** @type {any} */ (method), function () {
       const filter = this.getFilter();
       if (!filter.orgId && !this.getOptions().allowCrossTenant) {
         throw refuseQuery(method, this.model.modelName);

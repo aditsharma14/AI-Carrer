@@ -8,7 +8,7 @@ async function connectDb() {
   // time instead of "why is this list always empty in production."
   mongoose.set('strictQuery', true);
 
-  await mongoose.connect(env.mongoUri);
+  await mongoose.connect(/** @type {any} */ (env.mongoUri));
 
   // Mask credentials before logging — "mongodb://user:pass@host" must never
   // end up in a log aggregator in plain text.

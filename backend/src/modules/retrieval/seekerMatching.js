@@ -102,9 +102,9 @@ function scoreJobsLocal({ resumeSkills, resumeText, resumeVectors, jobs }) {
   return jobs.map((/** @type {{ skills: any[]; vectors: string | any[]; id: any; }} */ job) => {
     const { matchedSkills, gapSkills } = diffSkills(resumeSkills, job.skills);
     if (resumeVectors.length > 0 && job.vectors.length > 0) {
-      return { jobId: job.id, score: semanticScore(job.vectors, resumeVectors), scoreMethod: 'semantic', matchedSkills, gapSkills };
+      return { jobId: job.id, score: semanticScore(/** @type {any} */ (job.vectors), resumeVectors), scoreMethod: 'semantic', matchedSkills, gapSkills };
     }
-    return { jobId: job.id, score: keywordScoreFromText(job, resumeText, matchedSkills, gapSkills), scoreMethod: 'keyword', matchedSkills, gapSkills };
+    return { jobId: job.id, score: keywordScoreFromText(/** @type {any} */ (job), resumeText, matchedSkills, gapSkills), scoreMethod: 'keyword', matchedSkills, gapSkills };
   });
 }
 
@@ -116,7 +116,7 @@ function scoreJobsLocal({ resumeSkills, resumeText, resumeVectors, jobs }) {
  * @param {any[]} resumeVectors
  */
 function semanticScore(jobVectors, resumeVectors) {
-  const best = jobVectors.map((/** @type {string | any[]} */ jv) => Math.max(...resumeVectors.map((/** @type {string | any[]} */ rv) => cosine(jv, rv))));
+  const best = jobVectors.map((/** @type {any} */ jv) => Math.max(...resumeVectors.map((/** @type {string | any[]} */ rv) => cosine(jv, rv))));
   return toPercent(best.reduce((/** @type {any} */ sum, /** @type {any} */ v) => sum + v, 0) / best.length);
 }
 
@@ -127,8 +127,8 @@ const toPercent = (/** @type {number} */ similarity) => Math.max(0, Math.min(100
 /**
  * @param {{ title: any; description: any; }} job
  * @param {any} resumeText
- * @param {string | any[]} matchedSkills
- * @param {string | any[]} gapSkills
+ * @param {any} matchedSkills
+ * @param {any} gapSkills
  */
 function keywordScoreFromText(job, resumeText, matchedSkills, gapSkills) {
   const listed = matchedSkills.length + gapSkills.length;

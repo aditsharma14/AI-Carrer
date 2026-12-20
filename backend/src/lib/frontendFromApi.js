@@ -45,7 +45,7 @@ function createFrontend(dir) {
     },
   });
   return {
-    assets: (/** @type {import("node:http").IncomingMessage} */ req, /** @type {express.Response<any, Record<string, any>>} */ res, /** @type {any} */ next) => (isApiPath(/** @type {any} */ (req).path) || !['GET', 'HEAD'].includes(req.method) ? next() : files(req, res, next)),
+    assets: (/** @type {import("node:http").IncomingMessage} */ req, /** @type {express.Response<any, Record<string, any>>} */ res, /** @type {any} */ next) => (isApiPath(/** @type {any} */ (req).path) || !['GET', 'HEAD'].includes(/** @type {any} */ (req.method)) ? next() : files(req, res, next)),
     fallback: (/** @type {any} */ req, /** @type {any} */ res, /** @type {import('express').NextFunction} */ next) => {
       if (!['GET', 'HEAD'].includes(req.method) || isApiPath(req.path) || looksLikeFile(req.path)) return next();
       Object.entries(FRONTEND_HEADERS).forEach(([k, v]) => res.setHeader(k, v));

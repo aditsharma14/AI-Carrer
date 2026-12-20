@@ -80,7 +80,7 @@ function jsonInstruction(jsonSchema) {
 }
 
 /**
- * @param {string | any[]} messages
+ * @param {any} messages
  * @param {string} instruction
  */
 function withJsonInstruction(messages, instruction) {

@@ -12,5 +12,5 @@ const { QUEUE_NAMES } = require('../queues');
 module.exports = runAiJob(QUEUE_NAMES.EMBED_JOB, async ({ orgId, jobId }) => {
   const job = await jobRepository.findByIdScoped(orgId, jobId);
   if (!job) return { skipped: 'the job no longer exists' };
-  return embedOwner({ orgId, ownerType: 'job', ownerId: job._id, chunks: chunkJob(job) });
+  return embedOwner({ orgId, ownerType: 'job', ownerId: job._id, chunks: chunkJob(/** @type {any} */ (job)) });
 });

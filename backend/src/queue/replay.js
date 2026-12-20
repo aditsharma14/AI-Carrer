@@ -16,6 +16,7 @@ function createReplay({ repository, queues, routes, addBounded, bullJobId, markF
     if (!orgId) throw new Error('replay needs an orgId');
     const cap = Math.min(Math.max(Number(limit) || 20, 1), 200);
     const rows = await repository.listFailed(orgId, { type, limit: cap });
+    /** @type {any} */
     const summary = { found: rows.length, dryRun: !apply, replayed: 0, skipped: 0, failed: 0, ids: [] };
     for (const row of rows) {
       const route = routes[row.type];

@@ -56,7 +56,7 @@ function isNameWord(token) {
 }
 
 /**
- * @param {string | any[]} tokens
+ * @param {any} tokens
  */
 function looksLikeName(tokens) {
   const n = tokens.length;
@@ -139,8 +139,8 @@ function earliestDelimiter(s, withComma) {
 
 // "Reddy, Sahil" / "Carter, Emily J.": one surname word, a comma, then a given name (and initials) and nothing else.
 /**
- * @param {string | any[]} body
- * @param {string | any[]} segment
+ * @param {any} body
+ * @param {any} segment
  */
 function surnameFirst(body, segment) {
   if (body[segment.length] !== ',') return null;
@@ -161,7 +161,7 @@ function surnameFirst(body, segment) {
 
 // The person's name on one line, or null. `later` is true for any line after the first one looked at.
 /**
- * @param {string | any[]} line
+ * @param {any} line
  * @param {any} later
  * @param {any} prepared
  */
@@ -222,7 +222,7 @@ function maskHeaderName(text) {
 // Later whole-phrase occurrences of the same name (a signature, a reference line). ASCII-folded search, so
 // "SAHIL REDDY" matches "Sahil Reddy"; only the full phrase, so a company called "Reddy Foods" is left alone.
 /**
- * @param {string | any[]} text
+ * @param {any} text
  * @param {string} name
  * @param {any} from
  */

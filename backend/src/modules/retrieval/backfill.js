@@ -122,7 +122,7 @@ async function backfillEmbeddings({ mode = 'enqueue', refresh = false, store = d
         orgId: j.orgId,
         ownerId: j._id,
         createdBy: /** @type {any} */ (j).createdBy,
-        chunks: async () => chunkJob(await jobRepository.findByIdScoped(j.orgId, j._id)),
+        chunks: async () => chunkJob(/** @type {any} */ (await jobRepository.findByIdScoped(j.orgId, j._id))),
       }))
     );
   }

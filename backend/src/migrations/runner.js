@@ -31,7 +31,7 @@ function validate(migrations) {
 async function status(db, migrations) {
   validate(migrations);
   const applied = new Map((await db.collection(COLLECTION).find({}).toArray()).map((/** @type {{ _id: any; }} */ r) => [r._id, r]));
-  return migrations.map((/** @type {{ id: any; }} */ m) => ({ id: m.id, applied: applied.has(m.id), changed: applied.has(m.id) && applied.get(m.id).checksum !== checksum(m) }));
+  return migrations.map((/** @type {{ id: any; }} */ m) => ({ id: m.id, applied: applied.has(m.id), changed: applied.has(m.id) && applied.get(m.id).checksum !== checksum(/** @type {any} */ (m)) }));
 }
 
 /**
@@ -39,10 +39,11 @@ async function status(db, migrations) {
  * @param {{ map: (arg0: (m: any) => any[]) => Iterable<readonly [any, any]> | null | undefined; }} migrations
  */
 async function migrate(db, migrations, { direction = 'up', dryRun = false, steps = 1 } = {}) {
-  const rows = await status(db, migrations);
+  const rows = await status(/** @type {any} */ (db), migrations);
   const changed = rows.filter((/** @type {{ changed: any; }} */ r) => r.changed);
   if (changed.length) throw new Error(`applied migration changed after it ran: ${changed.map((/** @type {{ id: any; }} */ r) => r.id).join(', ')}`);
   const byId = new Map(migrations.map((/** @type {{ id: any; }} */ m) => [m.id, m]));
+  /** @type {any} */
   const report = { direction, dryRun, ran: [], skipped: [] };
 
   if (direction === 'up') {

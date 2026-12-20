@@ -10,7 +10,7 @@ const STOPWORDS = new Set([
  * @param {string} text
  */
 function extractKeywords(text) {
-  const words = text.toLowerCase().split(/[^a-z0-9+.#]+/).filter((/** @type {string | any[]} */ w) => w.length > 2 && !STOPWORDS.has(w));
+  const words = text.toLowerCase().split(/[^a-z0-9+.#]+/).filter((/** @type {any} */ w) => w.length > 2 && !STOPWORDS.has(w));
   return [...new Set(words)];
 }
 

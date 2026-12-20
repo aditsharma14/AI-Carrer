@@ -73,7 +73,7 @@ module.exports = {
     const filter = { status: 'open', ...cursorFilter(cursor) };
     if (search) /** @type {any} */ (filter).title = titleSearchFilter(search);
 
-    const docs = await Job.find(filter, null, { allowCrossTenant: true })
+    const docs = await Job.find(/** @type {any} */ (filter), null, { allowCrossTenant: true })
       .sort({ createdAt: -1, _id: -1 })
       .limit(limit + 1)
       .lean();

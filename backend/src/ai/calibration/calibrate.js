@@ -54,17 +54,17 @@ function load(file) {
   try {
     const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (validate(parsed)) doc = parsed;
-    else logger.warn('calibration file is not valid; scores are not calibrated', { file: path.basename(file) });
+    else logger.warn('calibration file is not valid; scores are not calibrated', { file: path.basename(/** @type {any} */ (file)) });
   } catch (err) {
-    if (/** @type {any} */ (err).code !== 'ENOENT') logger.warn('calibration file unreadable; scores are not calibrated', { file: path.basename(file), error: errorMessage(err) });
+    if (/** @type {any} */ (err).code !== 'ENOENT') logger.warn('calibration file unreadable; scores are not calibrated', { file: path.basename(/** @type {any} */ (file)), error: errorMessage(err) });
   }
   cache.set(file, doc);
   return doc;
 }
 
 /**
- * @param {string | any[]} xs
- * @param {string | any[]} ys
+ * @param {any} xs
+ * @param {any} ys
  * @param {number} x
  */
 function interpolate(xs, ys, x) {

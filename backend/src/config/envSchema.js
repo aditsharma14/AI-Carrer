@@ -130,7 +130,7 @@ const isSet = (/** @type {string | undefined} */ value) => value !== undefined &
 function checkValue(spec, value, problems) {
   const { name } = spec;
   if (spec.kind === 'int') {
-    if (!/^-?\d+$/.test(value)) return problems.push(`${name} must be an integer`);
+    if (!/^-?\d+$/.test(/** @type {any} */ (value))) return problems.push(`${name} must be an integer`);
     const n = Number(value);
     if (n < spec.min) problems.push(`${name} must be at least ${spec.min}`);
     if (spec.max !== undefined && n > spec.max) problems.push(`${name} must be at most ${spec.max}`);
@@ -139,7 +139,7 @@ function checkValue(spec, value, problems) {
   } else if (spec.kind === 'enum') {
     if (!spec.values.includes(value)) problems.push(`${name} must be one of: ${spec.values.join(', ')}`);
   } else if (spec.kind === 'json') {
-    try { JSON.parse(value); } catch { problems.push(`${name} must be valid JSON`); }
+    try { JSON.parse(/** @type {any} */ (value)); } catch { problems.push(`${name} must be valid JSON`); }
   } else if (spec.kind === 'url' || spec.url) {
     try {
       // A replica-set URI lists several hosts (mongodb://a:27017,b:27017/db), which the WHATWG URL parser rejects: check the scheme only.

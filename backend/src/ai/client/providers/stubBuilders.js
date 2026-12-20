@@ -180,7 +180,7 @@ function interviewFeedback(messages, { agent } = {}) {
   /**
    * @param {{ question: any, answer: any }} param0
    */
-  const scorePerQuestion = questionsAndAnswers.map(({ question, answer }) => {
+  const scorePerQuestion = questionsAndAnswers.map((/** @type {any} */ { question, answer }) => {
     const wordCount = (answer || '').trim().split(/\s+/).filter(Boolean).length;
     return { question, score: Math.min(100, 40 + wordCount * 4) };
   });
@@ -218,7 +218,7 @@ function skillGapExplanation(messages) {
 const SAVE_GOAL = /^\s*save (?:my |a )?goal\s*:\s*(\S.{0,199})$/i;
 
 /**
- * @param {string | any[]} messages
+ * @param {any} messages
  */
 function careerCoachReply(messages) {
   const finalUserTurn = messages[messages.length - 1]?.content || '';

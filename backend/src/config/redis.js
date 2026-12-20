@@ -7,7 +7,7 @@ const { buildOptions, CACHE_OPTIONS } = require('./redisOptions');
 // `cacheConnection` below is only ever used for AI response caching, so a
 // slow queue operation can never block a cache read or vice versa.
 function createConnection(overrides = {}) {
-  return new Redis(buildOptions(overrides));
+  return new /** @type {any} */ (Redis)(buildOptions(overrides));
 }
 
 const cacheConnection = createConnection(CACHE_OPTIONS);

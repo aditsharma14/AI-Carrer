@@ -13,7 +13,7 @@ async function embedChunks(chunks) {
 }
 
 /**
- * @param {string | any[]} a
+ * @param {any} a
  * @param {number[]} b
  */
 function cosineSimilarity(a, b) {

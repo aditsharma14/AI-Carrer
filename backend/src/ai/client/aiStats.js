@@ -17,7 +17,7 @@ class AiOutputError extends Error {
 // answer "how many calls, how many tokens, how often did the repair retry
 // fire, how often did output fail validation" for a run.
 function freshStats() {
-  return { calls: 0, errors: 0, outputErrors: 0, repaired: 0, fallbacks: 0, breakerSkips: 0, tokensIn: 0, tokensOut: 0, latenciesMs: [] };
+  return /** @type {{ calls: number, errors: number, outputErrors: number, repaired: number, fallbacks: number, breakerSkips: number, tokensIn: number, tokensOut: number, latenciesMs: number[] }} */ ({ calls: 0, errors: 0, outputErrors: 0, repaired: 0, fallbacks: 0, breakerSkips: 0, tokensIn: 0, tokensOut: 0, latenciesMs: [] });
 }
 const stats = freshStats(); // one object for the life of the process: the modules that share it never see a stale copy
 const getStats = () => ({ ...stats, latenciesMs: [...stats.latenciesMs] });

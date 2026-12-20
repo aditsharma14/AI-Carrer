@@ -65,7 +65,7 @@ module.exports = runAiJob(
 
     if (!version) {
       const { buffer, type } = await loadFile({ aiJobId, orgId, fileId, fileBuffer, mimetype });
-      const { rawText, structuredData, security } = await resumeParserService.parseResume({ fileBuffer: buffer, mimetype: type });
+      const { rawText, structuredData, security } = await resumeParserService.parseResume({ fileBuffer: buffer, mimetype: type});
       try {
         version = await resumeRepository.createVersion(orgId, resumeId, { rawText, structuredData, security, sourceAiJobId: aiJobId });
       } catch (err) {

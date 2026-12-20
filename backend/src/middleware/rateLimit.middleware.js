@@ -56,7 +56,7 @@ function buildStore(tierName) {
 function rateLimitTier(tierName, overrides = {}) {
   const name = /** @type {any} */ (TIERS)[tierName] ? tierName : 'general';
   const tier = /** @type {any} */ (TIERS)[name];
-  const limiter = rateLimit({
+  const limiter = /** @type {any} */ (rateLimit)({
     windowMs: tier.windowMs,
     limit: /** @type {any} */ (overrides).limit ?? tier.limit,
     standardHeaders: true,

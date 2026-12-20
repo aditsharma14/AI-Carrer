@@ -17,7 +17,7 @@ const { CONTENT_CODES, OUTAGE_CODES, breakerFor, getBreakerStates, providerCallF
 const { attemptedProviders, completeViaService, invokeChainCapability, recordServiceExhausted, recordServiceSuccess } = require('./aiClientService');
 
 /**
- * @param {{ promptVersion: any, messages: any, mock?: any, tools?: any, agent?: any, usage: any, turn: any, prior: any, skipService?: any }} param0
+ * @param {any} param0
  */
 async function complete({ promptVersion, messages, mock, tools = [], agent = false, usage, turn, prior, skipService = false }) {
   const chain = providerChain();
@@ -115,7 +115,7 @@ async function embed(text, { inputType } = {}) {
 }
 
 /**
- * @param {string | any[]} texts
+ * @param {any} texts
  * @param {{ inputType?: any }} param1
  */
 async function embedMany(texts, { inputType } = {}) {

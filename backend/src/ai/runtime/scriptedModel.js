@@ -14,7 +14,7 @@
 // A step may also carry { toolCalls: [...] } (several in one step), { throw: Error } or
 // { delayMs } (to hit a time budget).
 /**
- * @param {string | any[]} steps
+ * @param {any} steps
  */
 function scriptedModel(steps) {
   /**

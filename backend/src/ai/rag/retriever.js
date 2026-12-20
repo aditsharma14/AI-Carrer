@@ -13,7 +13,7 @@ const DEFAULT_TOP_K = 5;
 // over a small per-user chunk set. Honest scope decision for this stage —
 // see Batch 7's Production Considerations for when that would need to change.
 /**
- * @param {string | any[]} chunks
+ * @param {any} chunks
  * @param {any} query
  */
 async function retrieveTopChunks(chunks, query, topK = DEFAULT_TOP_K) {

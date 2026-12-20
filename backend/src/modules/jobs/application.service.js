@@ -55,7 +55,7 @@ async function changeStatus(orgId, actorUserId, jobId, applicationId, toStatus) 
     metadata: { jobId: String(jobId), from, to: toStatus },
   });
 
-  return shapeApplication(updated);
+  return shapeApplication(/** @type {any} */ (updated));
 }
 
 module.exports = { changeStatus, shapeApplication };

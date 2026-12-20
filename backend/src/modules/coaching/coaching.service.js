@@ -95,7 +95,7 @@ async function requestSkillGap(orgId, userId, targetRole) {
   const resumeSkills = /** @type {any} */ (/** @type {any} */ (resume).currentVersionId)?.structuredData.skills || [];
 
   const result = await skillGapAnalyzerService.analyzeSkillGap({ resumeSkills, targetRole });
-  await coachingRepository.createSkillGapReport(orgId, userId, result);
+  await coachingRepository.createSkillGapReport(orgId, userId, /** @type {any} */ (result));
   return result;
 }
 

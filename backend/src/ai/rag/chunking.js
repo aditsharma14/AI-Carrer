@@ -34,7 +34,7 @@ function chunkResume(structuredData) {
 // unit of "one exchange" in a coaching conversation, each becoming one
 // retrievable chunk with its own timestamp for recency reranking later.
 /**
- * @param {string | any[]} messages
+ * @param {any} messages
  */
 function chunkConversation(messages) {
   const chunks = [];

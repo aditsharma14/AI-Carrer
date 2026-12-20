@@ -8,6 +8,7 @@ const { mapRow, missingColumns } = require('./mapping');
  * @param {{ header: any, rows: any, mapping: any, uniqueBy: any, commit?: any, sink: any, maxErrorsListed?: any }} param0
  */
 async function runImport({ header, rows, mapping, uniqueBy, commit = false, sink, maxErrorsListed = 100 }) {
+  /** @type {any} */
   const report = { rows: rows.length, valid: 0, invalid: 0, duplicates: 0, committed: 0, dryRun: !commit, missingColumns: missingColumns(header, mapping), errors: [], wouldCreate: [] };
   if (report.missingColumns.length) {
     report.invalid = rows.length; // nothing can be mapped without the columns

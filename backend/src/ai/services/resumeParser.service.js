@@ -57,7 +57,7 @@ function readZipEntryLimited(entry, maxBytes) {
     let settled = false;
     const stream = entry.nodeStream();
 
-    stream.on('data', (/** @type {string | any[]} */ chunk) => {
+    stream.on('data', (/** @type {any} */ chunk) => {
       if (settled) return;
       total += chunk.length;
       if (total > maxBytes) {
@@ -203,7 +203,7 @@ async function structureViaService(rawText) {
   const real = serviceChain(aiClient.providerChain());
   if (!real.length) return { served: false }; // a chain that starts at the stub never leaves Node
   const started = Date.now();
-  const call = await aiClient.invokeChainCapability('resume.structure', buildResumeRequest(rawText, real), real);
+  const call = await aiClient.invokeChainCapability('resume.structure', /** @type {any} */ (buildResumeRequest(rawText, real)), real);
   if (call.prior) return { served: false, prior: call.prior };
   const res = call.res;
   const attempted = aiClient.attemptedProviders(res);
@@ -217,7 +217,7 @@ async function structureViaService(rawText) {
     logger.warn('resumeParser: the service answer failed validation, continuing locally', { provider: res.provider });
     return { served: false, prior: { tried: attempted, assumed: [] } };
   }
-  aiClient.recordServiceSuccess(res, { promptVersion: 'resumeParser.v2', chain: aiClient.providerChain(), started });
+  aiClient.recordServiceSuccess(res, /** @type {any} */ ({ promptVersion: 'resumeParser.v2', chain: aiClient.providerChain(), started }));
   const security = res.security;
   if (security.suspicious || security.droppedSkills.length > 0) {
     logger.warn('resumeParser: defenses acted on this resume', { rules: security.rules, redactions: security.redactions, droppedSkillCount: security.droppedSkills.length });

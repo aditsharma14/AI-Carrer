@@ -48,7 +48,7 @@ function createMongoVectorStore({ maxCandidates = env.retrieval?.maxCandidates ?
               chunkType: r.chunkType,
               text: r.text,
               dimension: r.dimension ?? r.vector.length,
-              vector: encodeVector(r.vector),
+              vector: encodeVector(/** @type {any} */ (r.vector)),
               createdAt: new Date(),
             },
           },

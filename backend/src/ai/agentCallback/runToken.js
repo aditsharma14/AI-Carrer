@@ -80,7 +80,7 @@ function verifyRunToken(token, { now = Date.now } = {}) {
   } catch {
     throw new RunTokenError('malformed');
   }
-  const text = (/** @type {string | any[]} */ v) => typeof v === 'string' && v.length > 0;
+  const text = (/** @type {any} */ v) => typeof v === 'string' && v.length > 0;
   if (!claims || claims.v !== 1 || !text(claims.rid) || !text(claims.org) || !text(claims.usr) || !text(claims.agent) || !Number.isFinite(claims.exp)) {
     throw new RunTokenError('malformed');
   }

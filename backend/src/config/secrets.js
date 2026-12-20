@@ -19,7 +19,7 @@ const PLACEHOLDER_PATTERN = /change-?me|dev-?only|placeholder|example|your[-_]|t
 
 /**
  * @param {string} name
- * @param {string | any[]} value
+ * @param {any} value
  */
 function problemsWith(name, value) {
   const problems = [];

@@ -37,7 +37,7 @@ module.exports = runAiJob(
         return {
           applicationId: String(application._id),
           candidateUserId: application.candidateUserId,
-          resumeText: resumeTextForMatching(resume?.currentVersionId),
+          resumeText: resumeTextForMatching(/** @type {any} */ (resume?.currentVersionId)),
           resumeSkills: /** @type {any} */ (resume?.currentVersionId)?.structuredData.skills || [],
         };
       })

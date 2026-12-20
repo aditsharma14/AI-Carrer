@@ -27,8 +27,8 @@ function headingOf(line) {
   return foldAscii(t);
 }
 /**
- * @param {string | any[]} lower
- * @param {string | any[]} word
+ * @param {any} lower
+ * @param {any} word
  * @param {boolean} prefix
  */
 function containsWord(lower, word, prefix) {

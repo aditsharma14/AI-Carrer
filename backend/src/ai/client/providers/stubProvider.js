@@ -29,11 +29,11 @@ const fixtures = {
   /**
    * @param {{ messages: any, options: any }} param0
    */
-  'learningRecommender.v2': ({ messages, ...options }) => learningRecommendations(messages, options),
+  'learningRecommender.v2': ({ messages, ...options }) => learningRecommendations(messages, /** @type {any} */ (options)),
   /**
    * @param {{ messages: any, options: any }} param0
    */
-  'mockInterviewAgent.v2': ({ messages, ...options }) => interviewFeedback(messages, options),
+  'mockInterviewAgent.v2': ({ messages, ...options }) => interviewFeedback(messages, /** @type {any} */ (options)),
   /**
    * @param {{ messages: any }} param0
    */

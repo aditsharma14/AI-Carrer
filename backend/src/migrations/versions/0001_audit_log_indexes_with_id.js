@@ -36,7 +36,7 @@ module.exports = {
   async up(db) {
     const col = db.collection(NAME);
     for (const [key, name] of NEW) await col.createIndex(key, { name }); // createIndex with the same name and key is a no-op
-    const have = await names(db);
+    const have = await names(/** @type {any} */ (db));
     for (const [, name] of OLD) if (have.has(name)) await col.dropIndex(name);
   },
   /**
@@ -45,7 +45,7 @@ module.exports = {
   async down(db) {
     const col = db.collection(NAME);
     for (const [key, name] of OLD) await col.createIndex(key, { name });
-    const have = await names(db);
+    const have = await names(/** @type {any} */ (db));
     for (const [, name] of NEW) if (have.has(name)) await col.dropIndex(name);
   },
 };

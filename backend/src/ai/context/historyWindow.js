@@ -15,7 +15,7 @@ const estimateTokens = (/** @type {string} */ text) => Math.ceil(String(text ?? 
 
 // messages: [{ role, text }] oldest first. Returns { history, earlierSummary, dropped, tokens }.
 /**
- * @param {string | any[]} messages
+ * @param {any} messages
  * @param {{ maxTokens: any }} param1
  */
 function fitHistory(messages, { maxTokens }) {

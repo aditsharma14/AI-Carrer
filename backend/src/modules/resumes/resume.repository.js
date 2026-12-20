@@ -17,7 +17,7 @@ module.exports = {
    * @param {{ session?: import('mongoose').ClientSession }} param3
    */
   async createResume(orgId, userId, { title, source, status }, { session } = {}) {
-    const [resume] = await Resume.create([{ orgId, userId, title, source, status }], { session });
+    const [resume] = await Resume.create(/** @type {any} */ ([{ orgId, userId, title, source, status }]), { session });
     return resume;
   },
 

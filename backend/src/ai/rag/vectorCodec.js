@@ -13,14 +13,14 @@ function encodeVector(vector) {
  * @param {{ buffer: any; }} stored
  */
 function decodeVector(stored) {
-  const bytes = stored instanceof Uint8Array ? stored : stored.buffer instanceof Uint8Array ? stored.buffer : Buffer.from(stored);
+  const bytes = stored instanceof Uint8Array ? stored : stored.buffer instanceof Uint8Array ? stored.buffer : Buffer.from(/** @type {any} */ (stored));
   const copy = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
   return new Float32Array(copy);
 }
 
 /**
- * @param {string | any[]} a
- * @param {string | any[]} b
+ * @param {any} a
+ * @param {any} b
  */
 function cosine(a, b) {
   let dot = 0;

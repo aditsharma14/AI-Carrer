@@ -6,11 +6,11 @@ const URL_TOKEN = '[URL]';
 const isUpper = (/** @type {string} */ ch) => ch !== ch.toLowerCase() && ch === ch.toUpperCase();
 const isLetter = (/** @type {string} */ ch) => ch.toLowerCase() !== ch.toUpperCase();
 const isDigit = (/** @type {number} */ ch) => ch >= '0' && ch <= '9';
-const isWordChar = (/** @type {string} */ ch) => isLetter(ch) || isDigit(ch) || ch === '_';
+const isWordChar = (/** @type {string} */ ch) => isLetter(ch) || isDigit(/** @type {any} */ (ch)) || ch === '_';
 const foldAscii = (/** @type {string} */ s) => s.replace(/[A-Z]/g, (/** @type {string} */ c) => String.fromCharCode(c.charCodeAt(0) + 32));
 const TRIM = ' \t\r\u00a0\ufeff';
 /**
- * @param {string | any[]} s
+ * @param {any} s
  */
 function trim(s) {
   let a = 0;

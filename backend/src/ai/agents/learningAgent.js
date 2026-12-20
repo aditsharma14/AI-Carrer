@@ -62,7 +62,7 @@ const agent = {
     promptVersion: 'learningRecommender.v2',
     buildMessages: (/** @type {any} */ toolResult) => learningRecommenderService.buildMessages({ targetRole, gaps, toolResult }),
     turn: () => ({ kind: 'learning', targetRole, gaps }),
-    fallback: () => ({ items: gaps.map(({ skill }) => ({ skill, title: 'Recommended courses', provider: 'Coursera', url: 'https://www.coursera.org' })) }),
+    fallback: () => ({ items: gaps.map((/** @type {any} */ { skill }) => ({ skill, title: 'Recommended courses', provider: 'Coursera', url: 'https://www.coursera.org' })) }),
   }),
 };
 
@@ -85,7 +85,7 @@ const planAgent = {
     promptVersion: 'learningRecommender.v2',
     buildMessages: (/** @type {any} */ toolResult) => learningRecommenderService.buildMessages({ targetRole, gaps, toolResult }),
     turn: () => ({ kind: 'learning', targetRole, gaps }),
-    fallback: () => ({ items: gaps.map(({ skill }) => ({ skill, title: 'Recommended courses', provider: 'Coursera', url: 'https://www.coursera.org' })) }),
+    fallback: () => ({ items: gaps.map((/** @type {any} */ { skill }) => ({ skill, title: 'Recommended courses', provider: 'Coursera', url: 'https://www.coursera.org' })) }),
   }),
 };
 

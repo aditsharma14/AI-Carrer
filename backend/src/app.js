@@ -21,7 +21,7 @@ app.set('trust proxy', env.trustProxy);
 
 // helmet first — security headers should apply to every response, including
 // ones that error out before reaching a route.
-app.use(helmet());
+app.use(/** @type {any} */ (helmet)());
 
 // credentials: true + an explicit origin (never '*') — the refresh token
 // travels as an httpOnly cookie (see identity.controller.js), and browsers
@@ -90,6 +90,6 @@ app.use((req, res, next) => next(ApiError.notFound('Route')));
 // Must be registered LAST — Express only treats a 4-argument middleware
 // function as an error handler, and only one registered after everything
 // else actually catches errors from everything else.
-app.use(errorHandler);
+app.use(/** @type {any} */ (errorHandler));
 
 module.exports = app;

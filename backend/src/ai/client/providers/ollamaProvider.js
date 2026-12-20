@@ -72,7 +72,7 @@ async function complete(options) {
 const MAX_BATCH = 64;
 
 /**
- * @param {string | any[]} texts
+ * @param {any} texts
  */
 async function embedMany(texts) {
   const model = env.ai.embeddingModelFor('ollama');

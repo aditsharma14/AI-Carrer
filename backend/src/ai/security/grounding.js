@@ -43,10 +43,12 @@ function groundSkills(skills, text) {
   /**
    * @type {never[]}
    */
+  /** @type {any[]} */
   const kept = [];
   /**
    * @type {never[]}
    */
+  /** @type {any[]} */
   const dropped = [];
   const seen = new Set();
   for (const skill of skills || []) {

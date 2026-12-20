@@ -29,7 +29,7 @@ function parseDsn(dsn) {
  * @param {{ message: any; name: any; stack: any; }} err
  * @param {{ requestId: any, tenant: any, route: any }} param1
  */
-function buildEvent(err, { requestId, tenant, route } = {}, environment = env.errorReporting.environment) {
+function buildEvent(err, /** @type {any} */ { requestId, tenant, route } = {}, environment = env.errorReporting.environment) {
   return {
     event_id: crypto.randomUUID().replaceAll('-', ''),
     timestamp: new Date().toISOString(),
@@ -55,7 +55,7 @@ function reportError(err, context = {}, { dsn = env.errorReporting.dsn, fetchImp
   fetchImpl(target.endpoint, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-sentry-auth': `Sentry sentry_version=7, sentry_client=ai-career/1, sentry_key=${target.key}` },
-    body: JSON.stringify(buildEvent(err, context)),
+    body: JSON.stringify(buildEvent(err, /** @type {any} */ (context))),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   })
     .then((res) => { if (res.ok) stats.sent += 1; else stats.failed += 1; })

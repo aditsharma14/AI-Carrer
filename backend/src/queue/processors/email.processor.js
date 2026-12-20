@@ -21,7 +21,7 @@ const isPermanent = (/** @type {unknown} */ err) => typeof /** @type {any} */ (e
 
 // Invoked by queue/workers/notificationWorker.js for each 'email' job.
 module.exports = async function processEmailJob(/** @type {{ data: unknown; }} */ job) {
-  const problem = payloadVersionProblem(job.data);
+  const problem = payloadVersionProblem(/** @type {any} */ (job.data));
   if (problem) throw new UnrecoverableError(problem);
 
   const parsed = emailJobSchema.safeParse(job.data);

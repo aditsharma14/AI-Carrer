@@ -16,7 +16,7 @@ const inFlight = new Map();
  * @param {{ perMinute?: any, maxInFlight?: any, store?: any }} param0
  */
 function orgFairShare({ perMinute = num(process.env.ORG_AI_PER_MIN, 60), maxInFlight = num(process.env.ORG_AI_MAX_INFLIGHT, 8), store } = {}) {
-  const windowQuota = rateLimit({
+  const windowQuota = /** @type {any} */ (rateLimit)({
     windowMs: 60_000,
     limit: perMinute,
     standardHeaders: true,
