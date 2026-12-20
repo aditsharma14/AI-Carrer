@@ -8,6 +8,7 @@ import { DashboardLayout } from './DashboardLayout';
 // The shell's own chrome is not under test; it needs auth and org context that this test does not build.
 vi.mock('../shared/components/Sidebar', () => ({ Sidebar: () => null }));
 vi.mock('../shared/components/Navbar', () => ({ Navbar: () => null }));
+vi.mock('../features/palette/CommandPalette', () => ({ CommandPalette: () => null }));
 
 /** @type {any} */
 let mounts;
@@ -81,5 +82,25 @@ describe('DashboardLayout page change (TD-49)', () => {
     await waitFor(() =>
       expect(screen.queryByRole('link', { name: 'Go to chat' })).not.toBeInTheDocument()
     );
+  });
+});
+
+// Keyboard and screen-reader users reach the page without tabbing through the whole sidebar and navbar first (WCAG 2.4.1), and moving
+// to a new page puts focus at its start so a screen reader announces it.
+describe('DashboardLayout landmarks', () => {
+  it('has a skip link that is the first thing Tab reaches, and it points at the main region', async () => {
+    renderApp();
+    await userEvent.tab();
+    const skip = screen.getByRole('link', { name: /skip to main content/i });
+    expect(skip).toHaveFocus();
+    const main = screen.getByRole('main');
+    expect(skip.getAttribute('href')).toBe(`#${main.id}`);
+    expect(main.id).not.toBe('');
+  });
+
+  it('moves focus to the main region after the person follows a link to another page', async () => {
+    renderApp();
+    await userEvent.click(screen.getByRole('link', { name: 'Go to chat' }));
+    await waitFor(() => expect(screen.getByRole('main')).toHaveFocus());
   });
 });

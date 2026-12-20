@@ -34,9 +34,9 @@
   - [x] 5a part 1: strict checkJs over all of frontend/src at 0 errors (175 of 175 files, ratchet baseline empty, CI step `npm run typecheck`, `format:check` CI step added; counts by folder in docs/evidence/frontend-typecheck-5a-2026-12-20.txt)
   - [x] 5a part 2: JSDoc typedefs generated from docs/openapi.json (`backend/scripts/gen-api-types.js` -> `frontend/src/shared/api/apiTypes.js`, drift test `backend/test/apiTypes.test.js`, used in the auth and jobs api modules); Zod parity test `frontend/src/shared/lib/schemas/openapiParity.test.js` (10 form schemas against the request bodies; it found 4 real gaps, fixed: signup organization name max 160, job title 2 to 120, job description 20 to 8000, resume title max 160); OpenAPI contract tests are `backend/test/apiContract.test.js` (breaking-change detector, a valid sample accepted and a missing required field refused for every operation) and `backend/test/uiApiContract.test.js` (every frontend API call has a backend route). Limit: the spec describes request bodies only, response bodies are not in it.
   - Ratchet wired (frontend script, ops/dev/verify.js, ci.yml). Baseline 930 errors in 175 files; 628 after component prop typing; 0 at the end of part 1.
-- [ ] 5b tokens + light/dark + kit
-- [ ] 5c workshop
-- [ ] 5d UX states, palette, shortcuts, reduced motion
+- [x] 5b tokens + light/dark + kit (tokens.css, generated dark theme + toggle + no-flash init, Radix dialog/menu/tooltip, zod/mini; entry 126.8 to 105.8 kB gzip, budget lowered 135 to 110; ADR 0029)
+- [x] 5c workshop (Ladle: `npm run workshop`, `workshop:build` in CI; stories for Button, Badge, Card, Input, states, dialog, menu, tooltip, theme switch; every story rendered and axe-checked by `src/stories.test.jsx`)
+- [x] 5d UX states, palette, shortcuts, reduced motion (command palette Ctrl+K, ? shortcuts and g-then-number jumps; skip link and focus on page change; mobile menu as Radix dialog; MotionConfig reducedMotion; tests for each)
 - [ ] 5e responsive checks
 - [ ] 5f axe + keyboard journeys
 - [ ] 5g visual regression

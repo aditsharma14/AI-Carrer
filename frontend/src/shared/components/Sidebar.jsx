@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { Sparkles, X } from 'lucide-react';
-import { m as motion, AnimatePresence } from 'framer-motion';
+import * as Dialog from '@radix-ui/react-dialog';
 import { cn } from '../lib/cn';
 import { useOrg } from '../../features/organizations/OrgContext';
 import { NAV_BY_ROLE } from '../../features/dashboard/navConfig';
@@ -31,8 +31,8 @@ function SidebarNav(/** @type {any} */ { items, onNavigate }) {
   );
 }
 
-// Desktop: static column. Mobile: an off-canvas drawer driven by DashboardLayout's
-// mobileNavOpen state, since Navbar (which has the hamburger) and Sidebar are siblings.
+// Desktop: static column. Mobile: an off-canvas drawer (a Radix dialog: named, Escape closes, focus stays inside and returns to the
+// menu button) driven by DashboardLayout's mobileNavOpen state, since Navbar (which has the hamburger) and Sidebar are siblings.
 /**
  * @param {{ mobileOpen?: boolean; onClose: () => void }} props
  */
@@ -52,44 +52,33 @@ export function Sidebar(/** @type {any} */ { mobileOpen = false, onClose }) {
         <SidebarNav items={items} />
       </aside>
 
-      <AnimatePresence>
-        {mobileOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={onClose}
-              className="fixed inset-0 z-30 bg-slate-900/40 md:hidden"
-            />
-            <motion.aside
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ duration: 0.25, ease: 'easeOut' }}
-              className="fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-white px-3 py-4 shadow-xl md:hidden"
-            >
-              <div className="mb-6 flex items-center justify-between px-2">
-                <div className="flex items-center gap-2">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-white">
-                    <Sparkles size={16} />
-                  </div>
-                  <span className="text-sm font-semibold text-slate-900">CareerCoach AI</span>
+      <Dialog.Root open={mobileOpen} onOpenChange={(next) => !next && onClose()}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="drawer-overlay fixed inset-0 z-30 bg-slate-900/40 md:hidden" />
+          <Dialog.Content
+            aria-label="Navigation menu"
+            aria-describedby={undefined}
+            className="drawer-panel fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-white px-3 py-4 shadow-xl outline-none md:hidden"
+          >
+            <Dialog.Title className="sr-only">Navigation menu</Dialog.Title>
+            <div className="mb-6 flex items-center justify-between px-2">
+              <div className="flex items-center gap-2">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-white">
+                  <Sparkles size={16} aria-hidden="true" />
                 </div>
-                <button
-                  onClick={onClose}
-                  aria-label="Close menu"
-                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
-                >
-                  <X size={18} />
-                </button>
+                <span className="text-sm font-semibold text-slate-900">CareerCoach AI</span>
               </div>
-              <SidebarNav items={items} onNavigate={onClose} />
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+              <Dialog.Close
+                aria-label="Close menu"
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+              >
+                <X size={18} aria-hidden="true" />
+              </Dialog.Close>
+            </div>
+            <SidebarNav items={items} onNavigate={onClose} />
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </>
   );
 }

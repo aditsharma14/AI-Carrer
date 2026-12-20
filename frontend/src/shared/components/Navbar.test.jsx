@@ -70,6 +70,15 @@ describe('Navbar', () => {
     expect(onMenuClick).toHaveBeenCalled();
   });
 
+  it('has a search button that opens the command palette', async () => {
+    const opened = vi.fn();
+    document.addEventListener('open-command-palette', opened);
+    render(<Navbar onMenuClick={() => {}} />);
+    await userEvent.click(screen.getByRole('button', { name: /search pages and actions/i }));
+    expect(opened).toHaveBeenCalledTimes(1);
+    document.removeEventListener('open-command-palette', opened);
+  });
+
   it('has the theme toggle', () => {
     render(<Navbar onMenuClick={() => {}} />);
     expect(screen.getByRole('button', { name: /theme:/i })).toBeInTheDocument();

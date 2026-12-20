@@ -42,3 +42,19 @@ export function nextPreference(preference) {
 
 export const systemPrefersDark = () =>
   typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+
+// A tiny store, so every control that shows or changes the theme (the toggle button, the command palette) reads the same value.
+// The stored choice is the single source of truth: getPreference reads it, setPreference writes it, applies it and tells subscribers.
+const listeners = new Set();
+export const getPreference = readPreference;
+/** @param {() => void} listener */
+export function subscribe(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+/** @param {string} preference */
+export function setPreference(preference) {
+  writePreference(preference);
+  applyTheme(/** @type {'light' | 'dark'} */ (resolveTheme(preference, systemPrefersDark())));
+  listeners.forEach((listener) => listener());
+}

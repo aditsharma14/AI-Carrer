@@ -31,3 +31,22 @@
   --color-info: var(--color-sky-600);
   --color-muted: var(--color-slate-500);
 }
+
+/* The mobile navigation drawer slides in from the left and its backdrop fades in; Radix marks the state on the elements. People who ask the
+   system for reduced motion get it without movement (the rule in index.css shortens every animation to nothing). */
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+.drawer-panel[data-state='open'] {
+  animation: drawer-in 0.25s ease-out;
+}
+.drawer-overlay[data-state='open'] {
+  animation: overlay-in 0.2s ease-out;
+}

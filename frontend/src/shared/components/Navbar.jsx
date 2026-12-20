@@ -1,4 +1,4 @@
-import { Bell, ChevronDown, LogOut, Menu as MenuIcon } from 'lucide-react';
+import { Bell, ChevronDown, LogOut, Menu as MenuIcon, Search } from 'lucide-react';
 import { useAuth } from '../../features/auth/AuthContext';
 import { useOrg } from '../../features/organizations/OrgContext';
 import { ThemeToggle } from '../theme/ThemeToggle';
@@ -51,6 +51,16 @@ export function Navbar(/** @type {any} */ { onMenuClick }) {
       </div>
 
       <div className="flex items-center gap-2">
+        <Tooltip label="Search pages and actions (Ctrl K)">
+          <button
+            type="button"
+            aria-label="Search pages and actions"
+            onClick={() => document.dispatchEvent(new Event('open-command-palette'))}
+            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+          >
+            <Search size={18} strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        </Tooltip>
         <ThemeToggle />
         <Tooltip label="Notifications">
           <button

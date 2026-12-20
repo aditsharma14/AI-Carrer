@@ -327,6 +327,8 @@ jobs:
       # R-17: gzip budget for the built JavaScript (entry, largest chunk, total); ratchets down only.
       - name: Bundle budget
         run: npm run check:bundle
+      # Phase 5c: the component workshop must build (a broken story fails the pull request); the stories are also rendered and checked with axe by `npm test`.
+      - run: npm run workshop:build
       # Fail on known-vulnerable production dependencies of the web app.
       - run: npm audit --omit=dev --audit-level=high
 
