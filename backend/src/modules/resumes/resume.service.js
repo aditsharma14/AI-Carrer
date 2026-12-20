@@ -215,7 +215,9 @@ async function updateResume(orgId, userId, resumeId, updates) {
   // The rename, the new version and the pointer move are one transaction (DATA-03),
   // so a half-applied edit cannot be seen.
   const { updated, version } = await transaction.run(async (session) => {
+    /** @type {any} */
     let doc = resume;
+    /** @type {any} */
     let ver = resume.currentVersionId;
     if (updates.title !== undefined) doc = await resumeRepository.updateTitle(orgId, resumeId, updates.title, { session });
     if (editsContent) {

@@ -58,7 +58,7 @@ function maskStructuredData(data, { enabled = isMaskingEnabled() } = {}) {
 // A resume version as it is embedded and scored: masked rawText and structuredData, nothing else changed.
 /**
  * @param {{ rawText: any; toObject: () => any; }} version
- * @param {{ enabled?: boolean | undefined; } | undefined} options
+ * @param {{ enabled?: boolean | undefined; }} [options]
  */
 function maskResumeVersion(version, options) {
   if (!version || !(options?.enabled ?? isMaskingEnabled())) return version;

@@ -166,7 +166,7 @@ async function enqueueAiJob({ orgId, type, queueName, jobName, createdBy, payloa
  * @param {any} queueName
  * @param {any} jobName
  * @param {Record<string, any>} data
- * @param {any} opts
+ * @param {any} [opts]
  */
 async function enqueueJob(queueName, jobName, data, opts) {
   await addBounded(queueName, jobName, withVersion(data), opts);

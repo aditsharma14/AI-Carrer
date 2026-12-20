@@ -25,7 +25,7 @@
 - [~] caching measured (80.7% hit rate on a stated-assumption workload, docs/measurements/cache-2026-12-19-stub.json); real latency + cost need a provider key (owner) - see docs/quality/phase3-ai.md
 
 ## Phase 4: backend types and structure
-- [ ] strict checkJs over backend/src to 0 errors
+- [x] strict checkJs over backend/src to 0 errors (297 of 297 files clean, ratchet baseline empty; docs/TYPECHECK.md)
 - [x] no file over 300 lines + CI size check (ADR 0027; `node ops/health/file-size.js` is its own CI step and a unit test)
 - [x] mutation floors 90+ on security-relevant files (run 50532484281: rateLimit 100, tenantScope 100, memoryStore 100, fusion 96.3; floors raised)
 

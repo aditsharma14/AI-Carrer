@@ -73,7 +73,7 @@ function createOpenAICompatibleProvider(getConfig) {
   }
 
   return {
-    complete: (/** @type {{ send: any; messages: any; schema: any; structured?: boolean | undefined; tools?: never[] | undefined; agent?: boolean | undefined; }} */ options) => runChat({ send, ...options }),
+    complete: (/** @type {{ send: any; messages: any; schema: any; structured?: boolean | undefined; tools?: never[] | undefined; agent?: boolean | undefined; }} */ options) => runChat({ send, .../** @type {any} */ (options) }),
     send,
   };
 }

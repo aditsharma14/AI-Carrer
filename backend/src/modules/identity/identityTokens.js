@@ -29,7 +29,7 @@ const SIGN_OPTIONS = { algorithm: 'HS256' };
  * @param {mongoose.Types.ObjectId} sessionId
  */
 function signAccessToken(user, sessionId) {
-  return jwt.sign({ sub: String(user._id), sid: String(sessionId) }, /** @type {any} */ (env.jwt.accessSecret), { ...SIGN_OPTIONS, expiresIn: env.jwt.accessTtl });
+  return jwt.sign({ sub: String(user._id), sid: String(sessionId) }, /** @type {any} */ (env.jwt.accessSecret), /** @type {any} */ ({ ...SIGN_OPTIONS, expiresIn: env.jwt.accessTtl }));
 }
 
 // jti makes every refresh token unique even when two are signed in the same second;
@@ -39,7 +39,7 @@ function signAccessToken(user, sessionId) {
  * @param {mongoose.Types.ObjectId} sessionId
  */
 function signRefreshToken(user, sessionId) {
-  return jwt.sign({ sub: String(user._id), sid: String(sessionId), jti: crypto.randomUUID() }, /** @type {any} */ (env.jwt.refreshSecret), { ...SIGN_OPTIONS, expiresIn: env.jwt.refreshTtl });
+  return jwt.sign({ sub: String(user._id), sid: String(sessionId), jti: crypto.randomUUID() }, /** @type {any} */ (env.jwt.refreshSecret), /** @type {any} */ ({ ...SIGN_OPTIONS, expiresIn: env.jwt.refreshTtl }));
 }
 
 const refreshExpiry = () => new Date(Date.now() + ms(/** @type {any} */ (env.jwt.refreshTtl)));

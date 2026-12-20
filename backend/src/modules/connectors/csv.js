@@ -9,6 +9,7 @@ function parseCsv(text, { maxRows = 100_000 } = {}) {
   /**
    * @type {{ cells: any[]; }[]}
    */
+  /** @type {{ line: number, cells: any[] }[]} */
   const records = [];
   let field = '';
   /**
@@ -37,7 +38,7 @@ function parseCsv(text, { maxRows = 100_000 } = {}) {
   /**
    * @param {{ line: any, cells: any }} param0
    */
-  const rows = records.slice(1).map(({ line: ln, cells }) => ({ line: ln, values: Object.fromEntries(header.map((/** @type {any} */ h, /** @type {string | number} */ i) => [h, cells[i] ?? ''])), extraCells: Math.max(0, cells.length - header.length) }));
+  const rows = records.slice(1).map(({ line: ln, cells }) => ({ line: ln, values: Object.fromEntries(header.map((/** @type {any} */ h, /** @type {number} */ i) => [h, cells[i] ?? ''])), extraCells: Math.max(0, cells.length - header.length) }));
   return { header, rows };
 }
 

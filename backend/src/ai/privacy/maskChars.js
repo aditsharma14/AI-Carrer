@@ -5,7 +5,7 @@ const URL_TOKEN = '[URL]';
 // --- character helpers (code points, not UTF-16 units; ASCII-only case folding so both languages agree) ---
 const isUpper = (/** @type {string} */ ch) => ch !== ch.toLowerCase() && ch === ch.toUpperCase();
 const isLetter = (/** @type {string} */ ch) => ch.toLowerCase() !== ch.toUpperCase();
-const isDigit = (/** @type {number} */ ch) => ch >= '0' && ch <= '9';
+const isDigit = (/** @type {string} */ ch) => ch >= '0' && ch <= '9';
 const isWordChar = (/** @type {string} */ ch) => isLetter(ch) || isDigit(/** @type {any} */ (ch)) || ch === '_';
 const foldAscii = (/** @type {string} */ s) => s.replace(/[A-Z]/g, (/** @type {string} */ c) => String.fromCharCode(c.charCodeAt(0) + 32));
 const TRIM = ' \t\r\u00a0\ufeff';

@@ -25,6 +25,9 @@ const WARN_EVERY_MS = 30 * 1000;
 class RedisRateLimitStore {
   // client: an ioredis instance, or a function returning one (resolved on first use, so
   // building a limiter does not by itself open a connection).
+  /**
+   * @param {{ client?: any, prefix?: string }} [options]
+   */
   constructor({ client, prefix = 'rl:' } = {}) {
     this.clientOrGetter = client;
     this.prefix = prefix;

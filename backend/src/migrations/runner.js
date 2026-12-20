@@ -36,7 +36,7 @@ async function status(db, migrations) {
 
 /**
  * @param {{ collection: (arg0: string) => { (): any; new (): any; updateOne: { (arg0: { _id: any; }, arg1: { $set: { checksum: string; appliedAt: Date; }; }, arg2: { upsert: boolean; }): any; new (): any; }; deleteOne: { (arg0: { _id: any; }): any; new (): any; }; }; }} db
- * @param {{ map: (arg0: (m: any) => any[]) => Iterable<readonly [any, any]> | null | undefined; }} migrations
+ * @param {any} migrations
  */
 async function migrate(db, migrations, { direction = 'up', dryRun = false, steps = 1 } = {}) {
   const rows = await status(/** @type {any} */ (db), migrations);

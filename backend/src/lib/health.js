@@ -78,11 +78,12 @@ async function checkQueue({ queue }) {
 // The AI service is OPTIONAL: every capability has a JavaScript fallback (ADR 0013), so it being down makes the API degraded,
 // never not-ready. Probes its liveness endpoint, cached for AI_PROBE_TTL_MS so a load balancer's probes do not become traffic.
 const AI_PROBE_TTL_MS = 5000;
+/** @type {{ at: number, error: string | null, url: string | null }} */
 let aiProbe = { at: 0, error: null, url: null };
 /**
  * @param {{ aiService?: any }} param0
  */
-async function checkAiService({ aiService }, { now = Date.now, fetchImpl = (/** @type {any} */ ...a) => fetch(...a) } = {}) {
+async function checkAiService({ aiService }, { now = Date.now, fetchImpl = (/** @type {Parameters<typeof fetch>} */ ...a) => fetch(...a) } = {}) {
   if (aiService.breakerState?.() === 'open') throw new Error('circuit breaker open');
   if (aiProbe.url === aiService.url && now() - aiProbe.at < AI_PROBE_TTL_MS) {
     if (aiProbe.error) throw new Error(aiProbe.error);

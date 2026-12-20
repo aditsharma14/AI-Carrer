@@ -46,7 +46,7 @@ function runAiJob(queueName, handler, { onDone, onFinalFailure } = {}) {
   };
 
   /**
-   * @param {{ data: {}; opts: { attempts: number; }; attemptsMade: any; }} job
+   * @param {{ data: any; opts: { attempts: number; }; attemptsMade: any; }} job
    */
   async function processInTenant(job) {
     const data = job.data || {};

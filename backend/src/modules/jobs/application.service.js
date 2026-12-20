@@ -11,7 +11,7 @@ function shapeApplication(application) {
     id: String(application._id),
     jobId: String(application.jobId),
     status: application.status,
-    statusHistory: (application.statusHistory || []).map((/** @type {{ from: any; to: any; by: any; at: any; }} */ entry) => ({
+    statusHistory: (application.statusHistory || []).map((/** @type {any} */ entry) => ({
       from: entry.from ?? null,
       to: entry.to,
       by: String(entry.by),

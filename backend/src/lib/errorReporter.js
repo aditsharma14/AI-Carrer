@@ -46,7 +46,7 @@ function buildEvent(err, /** @type {any} */ { requestId, tenant, route } = {}, e
 /**
  * @param {any} err
  */
-function reportError(err, context = {}, { dsn = env.errorReporting.dsn, fetchImpl = (/** @type {any} */ ...a) => fetch(...a) } = {}) {
+function reportError(err, context = {}, { dsn = env.errorReporting.dsn, fetchImpl = (/** @type {Parameters<typeof fetch>} */ ...a) => fetch(...a) } = {}) {
   if (!dsn) return false;
   if (inFlight >= MAX_IN_FLIGHT) { stats.dropped += 1; return false; }
   let target;

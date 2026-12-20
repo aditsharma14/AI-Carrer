@@ -200,7 +200,7 @@ function createServiceClient({ config = env.aiService, fetchImpl = (/** @type {[
   // `payload` may be a function, so the (possibly large) wire form is only built when the flag is on.
   /**
    * @param {any} capability
-   * @param {{ enabled: any, payload: any, requestId: any, fallback?: any, check?: any }} param1
+   * @param {{ enabled: any, payload: any, requestId?: any, fallback?: any, check?: any }} param1
    */
   async function run(capability, { enabled: flag, payload, requestId, fallback, check }) {
     if (!flag) return { source: 'local', result: await fallback() };

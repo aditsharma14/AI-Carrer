@@ -168,7 +168,7 @@ module.exports = {
   updateVersionAtsScore(orgId, versionId, atsScoreData) {
     return ResumeVersion.findOneAndUpdate(
       { _id: versionId, orgId },
-      { latestAtsScore: { ...atsScoreData, computedAt: new Date() } },
+      { latestAtsScore: { .../** @type {any} */ (atsScoreData), computedAt: new Date() } },
       { new: true }
     );
   },

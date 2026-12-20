@@ -96,6 +96,6 @@ module.exports = {
    * @param {string} status
    */
   countByOrgAndStatus(orgId, status) {
-    return Job.countDocuments({ orgId, status });
+    return Job.countDocuments(/** @type {any} */ ({ orgId, status }));
   },
 };

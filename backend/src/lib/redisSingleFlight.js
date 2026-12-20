@@ -26,7 +26,7 @@ async function redisSingleFlight(redis, key, compute, { lockMs = 10_000, resultM
     if (leader) {
       try {
         const value = await compute();
-        await redis.set(`result:${key}`, JSON.stringify({ value }), 'PX', resultMs).catch(() => {});
+        await /** @type {any} */ (redis).set(`result:${key}`, JSON.stringify({ value }), 'PX', resultMs).catch(() => {});
         return value;
       } finally {
         await redis.eval(RELEASE, 1, `lock:${key}`, owner).catch(() => {});

@@ -77,7 +77,7 @@ async function refreshTokens(refreshToken) {
 
   let payload;
   try {
-    payload = jwt.verify(refreshToken, /** @type {any} */ (env.jwt.refreshSecret), { algorithms: ['HS256'] });
+    payload = /** @type {any} */ (jwt.verify(refreshToken, /** @type {any} */ (env.jwt.refreshSecret), { algorithms: ['HS256'] }));
   } catch {
     throw ApiError.unauthorized('Invalid or expired refresh token');
   }

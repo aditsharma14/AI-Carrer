@@ -40,9 +40,9 @@ function capabilityMatches(granted, required) {
   const r = parts(required);
   if (g[g.length - 1] === '*') {
     const prefix = g.slice(0, -1);
-    return r.length >= g.length && prefix.every((/** @type {any} */ segment, /** @type {string | number} */ i) => segment === r[i]);
+    return r.length >= g.length && prefix.every((/** @type {any} */ segment, /** @type {number} */ i) => segment === r[i]);
   }
-  return g.length === r.length && g.every((/** @type {any} */ segment, /** @type {string | number} */ i) => segment === r[i]);
+  return g.length === r.length && g.every((/** @type {any} */ segment, /** @type {number} */ i) => segment === r[i]);
 }
 
 // Does this role hold this capability? The same test requirePermission makes, for code that is

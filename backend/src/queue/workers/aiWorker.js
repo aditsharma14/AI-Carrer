@@ -28,8 +28,8 @@ const AI_CONCURRENCY = require('../../config/env').queue.aiConcurrency; // 5 by 
  * @param {string} queueName
  */
 function attachLogging(worker, queueName) {
-  worker.on('completed', (/** @type {{ id: any; }} */ job) => logger.info('worker.completed', { queue: queueName, jobId: job.id }));
-  worker.on('failed', (/** @type {{ id: any; }} */ job, /** @type {{ message: any; }} */ err) => logger.error('worker.failed', { queue: queueName, jobId: job?.id, error: err.message }));
+  worker.on('completed', (/** @type {any} */ job) => logger.info('worker.completed', { queue: queueName, jobId: job.id }));
+  worker.on('failed', (/** @type {any} */ job, /** @type {any} */ err) => logger.error('worker.failed', { queue: queueName, jobId: job?.id, error: err.message }));
 }
 
 function startAiWorkers() {

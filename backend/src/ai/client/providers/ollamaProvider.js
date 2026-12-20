@@ -65,7 +65,7 @@ async function send({ messages, tools, jsonSchema }) {
  * @param {{ send: any; messages: any; schema: any; structured?: boolean | undefined; tools?: never[] | undefined; agent?: boolean | undefined; }} options
  */
 async function complete(options) {
-  return runChat({ send, ...options });
+  return runChat({ send, .../** @type {any} */ (options) });
 }
 
 // /api/embed takes a string or an array and returns { embeddings: [[...]] }.

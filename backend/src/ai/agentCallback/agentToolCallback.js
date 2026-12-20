@@ -77,7 +77,7 @@ async function handle(req, res) {
   }
   // The context (including any bindings) comes from the token and the membership, never from the request.
   const ctx = { orgId: claims.org, userId: claims.usr, role, ...(claims.bnd ? { bindings: claims.bnd } : {}) };
-  const outcome = await executeTool(/** @type {any} */ (tool), args, ctx, { timeoutMs: env.agents.toolTimeoutMs, retries: env.agents.toolRetries });
+  const outcome = await executeTool(/** @type {any} */ (tool), /** @type {any} */ (args), ctx, { timeoutMs: env.agents.toolTimeoutMs, retries: env.agents.toolRetries });
   const { validatedArgs: _omit, ...trace } = outcome.trace;
   logger.info('agent tool call', { runId: claims.rid, agent: claims.agent, tool: toolName, ok: outcome.ok });
   res.json(outcome.ok ? { ok: true, data: outcome.data, trace } : { ok: false, error: outcome.error, trace });

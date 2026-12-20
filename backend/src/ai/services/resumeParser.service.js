@@ -263,15 +263,15 @@ async function structureLocally(rawText, prompt, prior) {
  * @param {any} rawText
  */
 async function structureResume(rawText) {
-  return (await structureResumeDetailed(rawText)).structuredData;
+  return /** @type {any} */ (await structureResumeDetailed(rawText)).structuredData;
 }
 
 /**
- * @param {{ fileBuffer: any }} param0
+ * @param {{ fileBuffer: any, mimetype?: any }} param0
  */
 async function parseResume({ fileBuffer }) {
   const rawText = await extractText(fileBuffer);
-  const { structuredData, security } = await structureResumeDetailed(rawText);
+  const { structuredData, security } = /** @type {any} */ (await structureResumeDetailed(rawText));
   return { rawText, structuredData, security };
 }
 

@@ -30,7 +30,7 @@ module.exports = {
    * @param {Date} now
    */
   markSent(id, now) {
-    return Outbox.updateOne({ _id: id, status: 'pending' }, { $set: { status: 'sent', sentAt: now } }, SYSTEM);
+    return Outbox.updateOne(/** @type {any} */ ({ _id: id, status: 'pending' }), { $set: { status: 'sent', sentAt: now } }, /** @type {any} */ (SYSTEM));
   },
   /**
    * @param {import("mongoose").Types.ObjectId} id
@@ -38,14 +38,14 @@ module.exports = {
    * @param {any} error
    */
   retryLater(id, availableAt, error) {
-    return Outbox.updateOne({ _id: id, status: 'pending' }, { $set: { availableAt, lastError: String(error).slice(0, 300) } }, SYSTEM);
+    return Outbox.updateOne(/** @type {any} */ ({ _id: id, status: 'pending' }), { $set: { availableAt, lastError: String(error).slice(0, 300) } }, /** @type {any} */ (SYSTEM));
   },
   /**
    * @param {import("mongoose").Types.ObjectId} id
    * @param {any} error
    */
   markDead(id, error) {
-    return Outbox.updateOne({ _id: id, status: 'pending' }, { $set: { status: 'dead', lastError: String(error).slice(0, 300) } }, SYSTEM);
+    return Outbox.updateOne(/** @type {any} */ ({ _id: id, status: 'pending' }), { $set: { status: 'dead', lastError: String(error).slice(0, 300) } }, /** @type {any} */ (SYSTEM));
   },
   countByStatus() {
     return Outbox.aggregate([{ $group: { _id: '$status', n: { $sum: 1 } } }]).option(SYSTEM);

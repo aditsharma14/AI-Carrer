@@ -4,7 +4,7 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {any} userId
-   * @param {{ skillGapReportId: ObjectId, items: any }} param2
+   * @param {{ skillGapReportId: import("mongoose").Types.ObjectId, items: any }} param2
    */
   create(orgId, userId, { skillGapReportId, items }) {
     return LearningRec.create({ orgId, userId, skillGapReportId, items });
