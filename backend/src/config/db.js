@@ -12,7 +12,7 @@ async function connectDb() {
 
   // Mask credentials before logging — "mongodb://user:pass@host" must never
   // end up in a log aggregator in plain text.
-  const safeUri = env.mongoUri.replace(/\/\/[^@]*@/, '//***@');
+  const safeUri = /** @type {any} */ (env.mongoUri).replace(/\/\/[^@]*@/, '//***@');
   logger.info('mongodb connected', { uri: safeUri });
 
   return mongoose.connection;

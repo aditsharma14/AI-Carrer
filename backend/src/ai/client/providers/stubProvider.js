@@ -53,7 +53,7 @@ const fixtures = {
  */
 async function complete({ promptVersion, messages = [], mock, ...options }) {
   const start = Date.now();
-  const fixture = fixtures[promptVersion];
+  const fixture = /** @type {any} */ (fixtures)[promptVersion];
   if (typeof mock !== 'function' && !fixture) {
     throw new Error(`stubProvider.complete() has no fixture for ${promptVersion}`);
   }

@@ -16,7 +16,7 @@ async function listMyMemberships(userId) {
   const memberships = await membershipRepository.findActiveByUserId(userId);
   return memberships.map((m) => ({
     orgId: String(m.orgId._id),
-    orgName: m.orgId.name,
+    orgName: /** @type {any} */ (m.orgId).name,
     role: m.role,
   }));
 }
@@ -51,8 +51,8 @@ async function listMembers(orgId) {
   return memberships.map((m) => ({
     membershipId: String(m._id),
     id: String(m.userId._id),
-    name: m.userId.name,
-    email: m.userId.email,
+    name: /** @type {any} */ (m.userId).name,
+    email: /** @type {any} */ (m.userId).email,
     role: m.role,
     status: m.status,
   }));

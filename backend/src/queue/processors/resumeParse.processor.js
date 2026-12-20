@@ -75,9 +75,9 @@ module.exports = runAiJob(
       }
     }
 
-    await resumeRepository.setCurrentVersion(orgId, resumeId, version._id, 'parsed');
+    await resumeRepository.setCurrentVersion(orgId, resumeId, /** @type {any} */ (version)._id, 'parsed');
     await deleteFile(orgId, fileId); // parsed: the original is no longer needed
-    return { resumeId, versionId: String(version._id), structuredData: typeof version.toObject === 'function' ? version.toObject().structuredData : version.structuredData };
+    return { resumeId, versionId: String(/** @type {any} */ (version)._id), structuredData: typeof /** @type {any} */ (version).toObject === 'function' ? /** @type {any} */ (version).toObject().structuredData : /** @type {any} */ (version).structuredData };
   },
   {
     // A failed notification must never undo or re-run a parse that already succeeded

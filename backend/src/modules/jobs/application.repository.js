@@ -107,7 +107,7 @@ module.exports = {
    */
   listForSearch(orgId, { jobId, limit = 2000 } = {}) {
     const filter = { orgId };
-    if (jobId) filter.jobId = jobId;
+    if (jobId) /** @type {any} */ (filter).jobId = jobId;
     return Application.find(filter, 'jobId candidateUserId candidateOrgId resumeId status createdAt').sort({ createdAt: -1, _id: -1 }).limit(limit).lean();
   },
 

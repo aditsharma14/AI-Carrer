@@ -41,14 +41,14 @@ const jsonSchema = (/** @type {any} */ schema) => {
 function parametersOf(path, requestSchema) {
   const params = [];
   const shape = requestSchema?.shape || {};
-  const named = (/** @type {string} */ part) => jsonSchema(shape[part]);
-  const pathSchema = shape.params ? named('params') : null;
+  const named = (/** @type {string} */ part) => jsonSchema(/** @type {any} */ (shape)[part]);
+  const pathSchema = /** @type {any} */ (shape).params ? named('params') : null;
   for (const [, name] of path.matchAll(/:([A-Za-z]+)/g)) {
-    params.push({ name, in: 'path', required: true, schema: pathSchema?.properties?.[name] || { type: 'string' } });
+    params.push({ name, in: 'path', required: true, schema: /** @type {any} */ (pathSchema)?.properties?.[name] || { type: 'string' } });
   }
-  const query = shape.query ? named('query') : null;
-  for (const [name, schema] of Object.entries(query?.properties || {})) {
-    params.push({ name, in: 'query', required: (query.required || []).includes(name), schema });
+  const query = /** @type {any} */ (shape).query ? named('query') : null;
+  for (const [name, schema] of Object.entries(/** @type {any} */ (query)?.properties || {})) {
+    params.push({ name, in: 'query', required: (/** @type {any} */ (query).required || []).includes(name), schema });
   }
   return params;
 }
@@ -66,9 +66,9 @@ const requestBodyOf = (/** @type {{ shape: { body: any; }; }} */ requestSchema) 
 function accessOf(policy) {
   if (!policy) return null;
   const access = { type: policy.type };
-  if (policy.capability) access.capability = policy.capability;
-  if (policy.roles) access.roles = policy.roles;
-  if (policy.reason) access.reason = policy.reason;
+  if (policy.capability) /** @type {any} */ (access).capability = policy.capability;
+  if (policy.roles) /** @type {any} */ (access).roles = policy.roles;
+  if (policy.reason) /** @type {any} */ (access).reason = policy.reason;
   return access;
 }
 
@@ -90,7 +90,7 @@ function operationOf({ method, path, handlers }) {
   const idempotent = handlers.some((/** @type {{ idempotent: any; }} */ h) => h.idempotent);
   return {
     operationId: operationIdOf(method, path),
-    summary: descriptions[`${method} ${path}`] || '(undocumented)',
+    summary: /** @type {any} */ (descriptions)[`${method} ${path}`] || '(undocumented)',
     tags: [path.split('/')[1] || 'root'],
     parameters: [...parametersOf(path, requestSchema), ...(idempotent ? [{ $ref: '#/components/parameters/IdempotencyKey' }] : [])],
     ...requestBodyOf(requestSchema),
@@ -116,7 +116,7 @@ const components = () => ({
 function build(router = require('../routes')) {
   const paths = {};
   for (const route of routeTable(router)) {
-    (paths[toOpenApiPath(route.path)] ||= {})[route.method.toLowerCase()] = operationOf(route);
+    (/** @type {any} */ (paths)[toOpenApiPath(route.path)] ||= {})[route.method.toLowerCase()] = operationOf(route);
   }
   return {
     openapi: '3.1.0',

@@ -105,7 +105,7 @@ const PREAMBLE_TITLES = new Set(
  */
 function isPreamble(line) {
   const t = trim(line);
-  const folded = foldAscii(t.endsWith(':') ? t.slice(0, -1) : t).toLowerCase();
+  const folded = foldAscii(/** @type {any} */ (t).endsWith(':') ? t.slice(0, -1) : t).toLowerCase();
   if (PREAMBLE_TITLES.has(folded)) return true;
   if (t.includes('@') || folded.includes('http') || folded.includes('www.') || folded.includes('linkedin') || folded.includes('github')) return true;
   let digits = 0;

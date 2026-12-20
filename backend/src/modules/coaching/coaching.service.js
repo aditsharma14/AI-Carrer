@@ -62,7 +62,7 @@ async function sendMessage(orgId, userId, sessionId, message) {
     if (lookup) metrics.observeSemanticCache({ feature: 'coach', hit: lookup.hit });
     if (lookup?.hit) {
       const updated = await coachingRepository.appendMessage(orgId, sessionId, { role: 'assistant', text: lookup.value });
-      return { message: lookup.value, sessionId: String(updated._id), cached: true };
+      return { message: lookup.value, sessionId: String(/** @type {any} */ (updated)._id), cached: true };
     }
   }
   const run = await careerCoachAgent.converseDetailed({ orgId, userId, message, history, sessionId });
@@ -71,13 +71,13 @@ async function sendMessage(orgId, userId, sessionId, message) {
   // (POST /agent-runs/:id/decision). Nothing has been saved at this point.
   // A reply that cites background not retrieved this turn is fabricated: it is replaced by an abstention (and never cached).
   const grounded = pending ? null : flags.isEnabled('coachGrounding', { orgId }) ? groundReply(run.reply, run.retrieved || []) : { reply: run.reply, abstained: false };
-  const reply = pending ? `I can do this for you, if you approve: ${pending.description}` : grounded.reply;
+  const reply = pending ? `I can do this for you, if you approve: ${pending.description}` : /** @type {any} */ (grounded).reply;
 
   const updated = await coachingRepository.appendMessage(orgId, sessionId, { role: 'assistant', text: reply });
-  if (cacheable && !pending && run.reply && !grounded.abstained && !run.degraded && lookup?.vector) await coachCache.set(cacheScope(orgId, userId), message, reply, lookup.vector).catch(() => {});
+  if (cacheable && !pending && run.reply && !/** @type {any} */ (grounded).abstained && !run.degraded && lookup?.vector) await coachCache.set(cacheScope(orgId, userId), message, reply, lookup.vector).catch(() => {});
   return {
     message: reply,
-    sessionId: String(updated._id),
+    sessionId: String(/** @type {any} */ (updated)._id),
     ...(pending ? { pendingRun: { runId: run.runId, tool: pending.tool, description: pending.description } } : {}),
   };
 }
@@ -92,7 +92,7 @@ async function requestSkillGap(orgId, userId, targetRole) {
   if (!items[0]) throw ApiError.badRequest('Upload a resume before running a skill gap analysis');
 
   const resume = await resumeRepository.findByIdScoped(orgId, items[0]._id);
-  const resumeSkills = resume.currentVersionId?.structuredData.skills || [];
+  const resumeSkills = /** @type {any} */ (/** @type {any} */ (resume).currentVersionId)?.structuredData.skills || [];
 
   const result = await skillGapAnalyzerService.analyzeSkillGap({ resumeSkills, targetRole });
   await coachingRepository.createSkillGapReport(orgId, userId, result);

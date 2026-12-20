@@ -53,8 +53,8 @@ module.exports = {
    */
   async listByOrg(orgId, { cursor, status, search, limit = 20 } = {}) {
     const filter = { orgId, ...cursorFilter(cursor) };
-    if (status) filter.status = status;
-    if (search) filter.title = titleSearchFilter(search);
+    if (status) /** @type {any} */ (filter).status = status;
+    if (search) /** @type {any} */ (filter).title = titleSearchFilter(search);
 
     const docs = await Job.find(filter, LIST_PROJECTION).sort({ createdAt: -1, _id: -1 }).limit(limit + 1).lean();
     return buildPage(docs, limit);
@@ -71,7 +71,7 @@ module.exports = {
    */
   async listOpenAcrossOrgs({ cursor, search, limit = 20 } = {}) {
     const filter = { status: 'open', ...cursorFilter(cursor) };
-    if (search) filter.title = titleSearchFilter(search);
+    if (search) /** @type {any} */ (filter).title = titleSearchFilter(search);
 
     const docs = await Job.find(filter, null, { allowCrossTenant: true })
       .sort({ createdAt: -1, _id: -1 })

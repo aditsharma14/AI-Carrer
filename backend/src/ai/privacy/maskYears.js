@@ -23,7 +23,7 @@ const CLAUSE_BREAK = /\|\||;|\.[ \t]+(?=[A-Z])/g;
  */
 function headingOf(line) {
   let t = trim(line);
-  while (t.endsWith(':')) t = trim(t.slice(0, -1));
+  while (/** @type {any} */ (t).endsWith(':')) t = trim(t.slice(0, -1));
   return foldAscii(t);
 }
 /**

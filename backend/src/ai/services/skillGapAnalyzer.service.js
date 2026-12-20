@@ -18,7 +18,7 @@ const GENERIC_FALLBACK = ['communication', 'leadership', 'project management', '
  */
 function getRequiredSkillsForRole(targetRole) {
   const key = Object.keys(ROLE_SKILL_MAP).find((role) => targetRole.toLowerCase().includes(role));
-  return key ? ROLE_SKILL_MAP[key] : GENERIC_FALLBACK;
+  return key ? /** @type {any} */ (ROLE_SKILL_MAP)[key] : GENERIC_FALLBACK;
 }
 
 // Fuzzy match via normalization (lowercase, strip punctuation) rather than

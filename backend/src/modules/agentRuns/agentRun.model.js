@@ -46,4 +46,4 @@ agentRunSchema.index({ startedAt: 1 }, { expireAfterSeconds: RETENTION_DAYS * 24
 agentRunSchema.plugin(tenantScopePlugin);
 
 module.exports = model('AgentRun', agentRunSchema);
-module.exports.RETENTION_DAYS = RETENTION_DAYS;
+/** @type {any} */ (module.exports).RETENTION_DAYS = RETENTION_DAYS;

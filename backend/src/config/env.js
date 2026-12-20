@@ -81,11 +81,11 @@ function buildAiConfig() {
   const embeddingProvider = process.env.EMBEDDING_PROVIDER || 'stub';
 
   const modelFor = (/** @type {string} */ name) =>
-    name === provider && process.env.AI_MODEL ? process.env.AI_MODEL : DEFAULT_CHAT_MODELS[name];
+    name === provider && process.env.AI_MODEL ? process.env.AI_MODEL : /** @type {any} */ (DEFAULT_CHAT_MODELS)[name];
   const embeddingModelFor = (/** @type {string} */ name) =>
-    name === embeddingProvider && process.env.EMBEDDING_MODEL ? process.env.EMBEDDING_MODEL : DEFAULT_EMBEDDING_MODELS[name];
+    name === embeddingProvider && process.env.EMBEDDING_MODEL ? process.env.EMBEDDING_MODEL : /** @type {any} */ (DEFAULT_EMBEDDING_MODELS)[name];
   const jsonModeFor = (/** @type {string} */ name) =>
-    name === provider && process.env.AI_JSON_MODE ? process.env.AI_JSON_MODE : DEFAULT_JSON_MODES[name] || 'none';
+    name === provider && process.env.AI_JSON_MODE ? process.env.AI_JSON_MODE : /** @type {any} */ (DEFAULT_JSON_MODES)[name] || 'none';
 
   return {
     // Completions: 'stub' | 'groq' | 'huggingface' | 'ollama'

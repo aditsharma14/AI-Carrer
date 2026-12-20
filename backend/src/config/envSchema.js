@@ -143,7 +143,7 @@ function checkValue(spec, value, problems) {
   } else if (spec.kind === 'url' || spec.url) {
     try {
       // A replica-set URI lists several hosts (mongodb://a:27017,b:27017/db), which the WHATWG URL parser rejects: check the scheme only.
-      const parsed = spec.name === 'MONGODB_URI' ? { protocol: `${value.split('//')[0]}`, host: value.split('//')[1] } : new URL(value);
+      const parsed = spec.name === 'MONGODB_URI' ? { protocol: `${/** @type {any} */ (value).split('//')[0]}`, host: /** @type {any} */ (value).split('//')[1] } : new URL(value);
       if (!parsed.host) throw new Error('no host');
       if (!(spec.protocols || spec.url).includes(parsed.protocol)) problems.push(`${name} must use ${(spec.protocols || spec.url).join(' or ')}`);
     } catch { problems.push(`${name} must be a URL`); }
@@ -163,16 +163,16 @@ function validateEnv(source = process.env) {
   for (const spec of VARS) {
     const value = get(spec.name);
     if (value === undefined) {
-      if (spec.required) problems.push(`${spec.name} is required`);
-      else if (spec.prod && production) {
+      if (/** @type {any} */ (spec).required) problems.push(`${spec.name} is required`);
+      else if (/** @type {any} */ (spec).prod && production) {
         const skip = spec.name === 'REDIS_HOST' && source.RATE_LIMIT_STORE === 'memory';
         if (!skip) problems.push(`${spec.name} is required in production`);
       }
       continue;
     }
     // Scripts and tests run with placeholder URIs; the URL shape is enforced where it matters, in production.
-    if (!(spec.urlInProductionOnly && !production)) checkValue(spec, value, problems);
-    if (production && spec.secret && !spec.jwt && (PLACEHOLDER.test(value) || (spec.name !== 'REDIS_PASSWORD' && spec.name !== 'SMTP_URL' && value.length < MIN_OTHER_SECRET_LENGTH))) {
+    if (!(/** @type {any} */ (spec).urlInProductionOnly && !production)) checkValue(spec, value, problems);
+    if (production && /** @type {any} */ (spec).secret && !/** @type {any} */ (spec).jwt && (PLACEHOLDER.test(value) || (spec.name !== 'REDIS_PASSWORD' && spec.name !== 'SMTP_URL' && value.length < MIN_OTHER_SECRET_LENGTH))) {
       problems.push(`${spec.name} looks like a placeholder or is shorter than ${MIN_OTHER_SECRET_LENGTH} characters`);
     }
   }

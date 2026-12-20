@@ -107,9 +107,9 @@ async function backfillEmbeddings({ mode = 'enqueue', refresh = false, store = d
       'resumeVersion',
       batch.map((r) => ({
         orgId: r.orgId,
-        ownerId: r.currentVersionId,
-        createdBy: r.userId,
-        chunks: async () => chunkResumeVersion(await resumeRepository.findVersionByIdScoped(r.orgId, r.currentVersionId)),
+        ownerId: /** @type {any} */ (r).currentVersionId,
+        createdBy: /** @type {any} */ (r).userId,
+        chunks: async () => chunkResumeVersion(await resumeRepository.findVersionByIdScoped(r.orgId, /** @type {any} */ (r).currentVersionId)),
       }))
     );
   }
@@ -121,7 +121,7 @@ async function backfillEmbeddings({ mode = 'enqueue', refresh = false, store = d
       batch.map((j) => ({
         orgId: j.orgId,
         ownerId: j._id,
-        createdBy: j.createdBy,
+        createdBy: /** @type {any} */ (j).createdBy,
         chunks: async () => chunkJob(await jobRepository.findByIdScoped(j.orgId, j._id)),
       }))
     );

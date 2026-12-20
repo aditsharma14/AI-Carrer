@@ -16,7 +16,7 @@ const getResumeSummary = defineTool({
     const { items } = await resumeRepository.listByOrgUser(ctx.orgId, ctx.userId, { limit: 1 });
     if (!items[0]) return { message: 'No resume on file' };
     const resume = await resumeRepository.findByIdScoped(ctx.orgId, items[0]._id);
-    return resume?.currentVersionId?.structuredData?.summary || { message: 'No resume content yet' };
+    return /** @type {any} */ (resume?.currentVersionId)?.structuredData?.summary || { message: 'No resume content yet' };
   },
 });
 

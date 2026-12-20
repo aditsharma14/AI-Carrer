@@ -9,13 +9,13 @@ const interviewAgent = require('../../ai/agents/interviewAgent');
  */
 function shapeSession(session) {
   return {
-    id: String(session._id),
-    targetRole: session.targetRole,
-    status: session.status,
-    transcript: session.transcript,
-    totalQuestions: session.totalQuestions,
-    createdAt: session.createdAt,
-    feedback: session.feedback || null,
+    id: String(/** @type {any} */ (session)._id),
+    targetRole: /** @type {any} */ (session).targetRole,
+    status: /** @type {any} */ (session).status,
+    transcript: /** @type {any} */ (session).transcript,
+    totalQuestions: /** @type {any} */ (session).totalQuestions,
+    createdAt: /** @type {any} */ (session).createdAt,
+    feedback: /** @type {any} */ (session).feedback || null,
   };
 }
 

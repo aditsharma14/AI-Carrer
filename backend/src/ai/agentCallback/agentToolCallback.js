@@ -41,7 +41,7 @@ function enabled() {
  * @param {import("express-serve-static-core").Response<any, Record<string, any>, number>} res
  */
 async function handle(req, res) {
-  if (!verifyServiceAuth({ secret: env.aiService.secret, method: req.method, path: `${req.baseUrl}${req.path}`, rawBody: req.rawBody, header: req.get('X-Service-Auth') })) {
+  if (!verifyServiceAuth({ secret: env.aiService.secret, method: req.method, path: `${req.baseUrl}${req.path}`, rawBody: /** @type {any} */ (req).rawBody, header: req.get('X-Service-Auth') })) {
     throw ApiError.unauthorized('Invalid service credentials');
   }
   let claims;
@@ -87,7 +87,7 @@ const router = express.Router();
 router.use((req, res, next) => (enabled() ? next() : next(ApiError.notFound('Route'))));
 router.post(
   '/execute',
-  express.json({ limit: '64kb', verify: (req, res, buf) => (req.rawBody = buf) }),
+  express.json({ limit: '64kb', verify: (req, res, buf) => (/** @type {any} */ (req).rawBody = buf) }),
   (req, res, next) => handle(req, res).catch(next)
 );
 

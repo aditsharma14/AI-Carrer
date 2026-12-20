@@ -20,7 +20,7 @@ const ROLE_LABELS = {
   interviewer: 'an interviewer',
   seeker: 'a candidate',
 };
-const roleLabel = (/** @type {string | number} */ role) => ROLE_LABELS[role] || `a ${String(role).replace(/_/g, ' ')}`;
+const roleLabel = (/** @type {string | number} */ role) => /** @type {any} */ (ROLE_LABELS)[role] || `a ${String(role).replace(/_/g, ' ')}`;
 
 /**
  * @param {{ inviterName: any, orgName: any, role: any, loginUrl: any }} param0

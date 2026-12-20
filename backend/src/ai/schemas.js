@@ -81,14 +81,14 @@ const SCHEMAS = {
  * @param {string | number} promptVersion
  */
 function getSchema(promptVersion) {
-  return SCHEMAS[promptVersion] || TEXT;
+  return /** @type {any} */ (SCHEMAS)[promptVersion] || TEXT;
 }
 
 /**
  * @param {string | number} promptVersion
  */
 function isStructured(promptVersion) {
-  return Boolean(SCHEMAS[promptVersion]);
+  return Boolean(/** @type {any} */ (SCHEMAS)[promptVersion]);
 }
 
 module.exports = { getSchema, isStructured, SCHEMAS };

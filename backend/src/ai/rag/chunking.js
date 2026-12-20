@@ -42,7 +42,7 @@ function chunkConversation(messages) {
     const pair = messages.slice(i, i + 2);
     chunks.push({
       type: 'conversation_turn',
-      text: pair.map((/** @type {{ role: any; text: any; }} */ m) => `${m.role}: ${m.text}`).join('\n'),
+      text: /** @type {any} */ (pair).map((/** @type {{ role: any; text: any; }} */ m) => `${m.role}: ${m.text}`).join('\n'),
       createdAt: pair[0]?.createdAt,
     });
   }

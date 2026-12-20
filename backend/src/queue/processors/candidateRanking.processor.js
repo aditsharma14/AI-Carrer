@@ -28,7 +28,9 @@ module.exports = runAiJob(QUEUE_NAMES.CANDIDATE_RANKING, async ({ orgId, jobId, 
   await matchingRepository.setRanks(orgId, jobId, ranked.map((r) => r.applicationId));
 
   for (const result of ranked.slice(0, PREWARM_TOP_N)) {
+    /** @type {any} */
     const application = await applicationRepository.findByIdScoped(orgId, result.applicationId);
+    /** @type {any} */
     const candidateUser = await userRepository.findById(application.candidateUserId);
     const cacheKey = `candidate-summary:${jobId}:${application.resumeId}`;
 

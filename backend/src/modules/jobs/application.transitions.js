@@ -19,7 +19,7 @@ const TRANSITIONS = {
  * @param {string | number} from
  */
 function allowedNext(from) {
-  return TRANSITIONS[from] || [];
+  return /** @type {any} */ (TRANSITIONS)[from] || [];
 }
 
 /**

@@ -31,15 +31,15 @@ function mapRow(values, mapping) {
     const raw = values[spec.source];
     if (raw === undefined || String(raw).trim() === '') {
       if (spec.required) errors.push({ field: target, problem: `${spec.source} is required` });
-      else if (spec.default !== undefined) record[target] = spec.default;
+      else if (spec.default !== undefined) /** @type {any} */ (record)[target] = spec.default;
       continue;
     }
     try {
-      const value = TRANSFORMS[spec.transform || 'trim'](raw, spec);
+      const value = /** @type {any} */ (TRANSFORMS)[spec.transform || 'trim'](raw, spec);
       if (spec.max && typeof value === 'string' && value.length > spec.max) throw new Error(`longer than ${spec.max} characters`);
       if (spec.min && typeof value === 'string' && value.length < spec.min) throw new Error(`shorter than ${spec.min} characters`);
       if (spec.pattern && !spec.pattern.test(String(value))) throw new Error('has the wrong format');
-      record[target] = value;
+      /** @type {any} */ (record)[target] = value;
     } catch (e) { errors.push({ field: target, problem: `${spec.source}: ${errorMessage(e)}` }); }
   }
   return { record, errors };

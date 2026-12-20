@@ -67,7 +67,7 @@ const breakers = new WeakMap(); // one breaker per transport: a test's fake tran
  * @param {object} transport
  */
 function smtpCall(transport) {
-  if (!breakers.has(transport)) breakers.set(transport, resilient((/** @type {any} */ message) => transport.sendMail(message), { timeoutMs: 15_000, retries: 0, breaker: { threshold: 5, cooldownMs: 30_000 }, bulkhead: 10 }));
+  if (!breakers.has(transport)) breakers.set(transport, resilient((/** @type {any} */ message) => /** @type {any} */ (transport).sendMail(message), { timeoutMs: 15_000, retries: 0, breaker: { threshold: 5, cooldownMs: 30_000 }, bulkhead: 10 }));
   return breakers.get(transport);
 }
 

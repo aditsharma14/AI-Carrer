@@ -31,13 +31,13 @@ function createOpenAICompatibleProvider(getConfig) {
       temperature: 0.2,
     };
     if (tools.length) {
-      body.tools = tools;
-      body.tool_choice = 'auto';
+      /** @type {any} */ (body).tools = tools;
+      /** @type {any} */ (body).tool_choice = 'auto';
     }
     if (jsonSchema && config.jsonMode === 'json_schema') {
-      body.response_format = { type: 'json_schema', json_schema: { name: 'output', strict: true, schema: jsonSchema } };
+      /** @type {any} */ (body).response_format = { type: 'json_schema', json_schema: { name: 'output', strict: true, schema: jsonSchema } };
     } else if (jsonSchema && config.jsonMode === 'json_object') {
-      body.response_format = { type: 'json_object' };
+      /** @type {any} */ (body).response_format = { type: 'json_object' };
     }
 
     const json = await postJson(`${config.baseUrl}/chat/completions`, {

@@ -74,7 +74,7 @@ function recordServiceExhausted(capability, attempted) {
 /**
  * @param {string[]} chain
  */
-async function completeViaService({ promptVersion, messages, tools, agent, usage, turn }, chain) {
+async function completeViaService({ promptVersion, messages, tools, agent, usage, turn }, /** @type {any} */ chain) {
   const real = serviceChain(chain);
   if (!real.length) return { served: false, tried: [], assumed: [] };
   const coach = env.aiService.flags.coach && turn?.kind === 'careerCoach';

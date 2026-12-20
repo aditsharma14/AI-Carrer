@@ -95,7 +95,7 @@ async function converseDetailed({ orgId, userId, message, history, sessionId }) 
   let resumeChunks = [];
   if (recentResumes[0]) {
     const resume = await resumeRepository.findByIdScoped(orgId, recentResumes[0]._id);
-    if (resume?.currentVersionId) resumeChunks = chunkResume(resume.currentVersionId.structuredData);
+    if (resume?.currentVersionId) resumeChunks = chunkResume(/** @type {any} */ (resume.currentVersionId).structuredData);
   }
 
   const conversationChunks = chunkConversation(window.history);

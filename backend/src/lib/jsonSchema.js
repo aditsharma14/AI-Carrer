@@ -41,8 +41,8 @@ function validate(rawSchema, value, at = '$', root = rawSchema) {
   if (schema.enum && !schema.enum.includes(value)) add('not one of the allowed values');
   if ('const' in schema && schema.const !== value) add('not the allowed value');
   if (typeof value === 'string') {
-    if (schema.minLength !== undefined && value.length < schema.minLength) add(`shorter than ${schema.minLength}`);
-    if (schema.maxLength !== undefined && value.length > schema.maxLength) add(`longer than ${schema.maxLength}`);
+    if (schema.minLength !== undefined && /** @type {any} */ (value).length < schema.minLength) add(`shorter than ${schema.minLength}`);
+    if (schema.maxLength !== undefined && /** @type {any} */ (value).length > schema.maxLength) add(`longer than ${schema.maxLength}`);
   }
   if (typeof value === 'number') {
     if (schema.minimum !== undefined && value < schema.minimum) add(`below ${schema.minimum}`);

@@ -162,7 +162,7 @@ function interviewQuestions(messages) {
   const targetRole = /^Target role: (.*)$/m.exec(prompt)?.[1];
   if (!type || !targetRole) throw new Error('stubProvider: missing interview question prompt data');
 
-  const templates = QUESTION_TEMPLATES[type] || QUESTION_TEMPLATES.behavioral;
+  const templates = /** @type {any} */ (QUESTION_TEMPLATES)[type] || QUESTION_TEMPLATES.behavioral;
   return {
     questions: templates.map((/** @type {{ question: string; }} */ template) => ({
       ...template,
@@ -255,8 +255,8 @@ function candidateSummaryReply(messages) {
     throw new Error('stubProvider: missing candidate summary prompt data');
   }
 
-  const strengths = matchedSkills === 'none' ? 'their core skills' : matchedSkills.split(', ').slice(0, 2).join(' and ');
-  const gapsText = gapSkills === 'none' ? '' : ` They don't yet show experience with ${gapSkills.split(', ').slice(0, 2).join(' and ')}.`;
+  const strengths = matchedSkills === 'none' ? 'their core skills' : /** @type {any} */ (matchedSkills).split(', ').slice(0, 2).join(' and ');
+  const gapsText = gapSkills === 'none' ? '' : ` They don't yet show experience with ${/** @type {any} */ (gapSkills).split(', ').slice(0, 2).join(' and ')}.`;
   return {
     reply: `${name} matches ${score}% of this role's requirements, with strong alignment in ${strengths}.${gapsText}`,
     toolCall: null,
@@ -273,11 +273,11 @@ function learningRecommendations(messages, { agent, tools = [] } = {}) {
     ? []
     : rawGaps.split(', ').map((/** @type {string} */ entry) => entry.replace(/\s+\([^)]*\)$/, ''));
   const items = gaps.map((/** @type {string} */ skill) => ({
-    ...(KNOWN_RESOURCES[skill.toLowerCase()] || GENERIC_RESOURCE),
+    ...(/** @type {any} */ (KNOWN_RESOURCES)[skill.toLowerCase()] || GENERIC_RESOURCE),
     skill,
   }));
   const hasToolResult = maybeTaggedContent(messages, 'tool_result') !== null;
-  const canSave = tools.some((tool) => tool.name === 'saveLearningPlan');
+  const canSave = tools.some((/** @type {any} */ tool) => tool.name === 'saveLearningPlan');
 
   if (agent && canSave && !hasToolResult) {
     return { reply: null, toolCall: { name: 'saveLearningPlan', args: { items } } };

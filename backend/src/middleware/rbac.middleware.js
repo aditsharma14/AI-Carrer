@@ -52,7 +52,7 @@ function capabilityMatches(granted, required) {
  * @param {any} capability
  */
 function roleHasCapability(role, capability) {
-  return (PERMISSIONS[role] || []).some((/** @type {any} */ g) => capabilityMatches(g, capability));
+  return (/** @type {any} */ (PERMISSIONS)[role] || []).some((/** @type {any} */ g) => capabilityMatches(g, capability));
 }
 
 /**
@@ -61,7 +61,7 @@ function roleHasCapability(role, capability) {
 function requirePermission(capability) {
   const middleware = function (/** @type {any} */ req, /** @type {any} */ res, /** @type {import('express').NextFunction} */ next) {
     const role = req.tenant && req.tenant.role;
-    const granted = PERMISSIONS[role] || [];
+    const granted = /** @type {any} */ (PERMISSIONS)[role] || [];
     const allowed = granted.some((/** @type {any} */ g) => capabilityMatches(g, capability));
     if (!allowed) {
       return next(ApiError.forbidden(`Role '${role}' lacks capability '${capability}'`));

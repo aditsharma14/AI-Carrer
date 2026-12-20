@@ -141,7 +141,7 @@ async function enqueueAiJob({ orgId, type, queueName, jobName, createdBy, payloa
 
   try {
     const opts = { jobId: bullJobId(aiJob._id) };
-    if (reserved.priority !== undefined) opts.priority = reserved.priority;
+    if (reserved.priority !== undefined) /** @type {any} */ (opts).priority = reserved.priority;
     await addBounded(queueName, jobName, { aiJobId: String(aiJob._id), orgId, ...versioned }, opts);
   } catch (err) {
     await releaseQueueOrg({ orgId: String(orgId) });

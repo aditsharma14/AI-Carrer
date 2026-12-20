@@ -38,7 +38,7 @@ module.exports = runAiJob(
           applicationId: String(application._id),
           candidateUserId: application.candidateUserId,
           resumeText: resumeTextForMatching(resume?.currentVersionId),
-          resumeSkills: resume?.currentVersionId?.structuredData.skills || [],
+          resumeSkills: /** @type {any} */ (resume?.currentVersionId)?.structuredData.skills || [],
         };
       })
     );
@@ -46,7 +46,7 @@ module.exports = runAiJob(
     const results = await jobMatcherService.matchApplicationsToJob({
       jobTitle: targetJob.title,
       jobDescription: targetJob.description,
-      jobSkills: targetJob.requirements.skills,
+      jobSkills: /** @type {any} */ (targetJob.requirements).skills,
       applications: withResumeContent,
     });
 

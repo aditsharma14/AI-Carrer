@@ -32,7 +32,7 @@ function idempotent({ now = Date.now } = {}) {
         if (existing.requestHash !== requestHash) throw new ApiError(422, 'IDEMPOTENCY_KEY_REUSED', 'This Idempotency-Key was already used for a different request.');
         if (existing.state === 'done') {
           res.set('Idempotent-Replay', 'true');
-          return res.status(existing.response.status).json(existing.response.body);
+          return res.status(/** @type {any} */ (existing.response).status).json(/** @type {any} */ (existing.response).body);
         }
         const taken = await repo.takeOver(orgId, userId, key, new Date(now()), new Date(now() + LOCK_MS));
         if (!taken) {

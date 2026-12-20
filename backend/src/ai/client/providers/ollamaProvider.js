@@ -43,8 +43,8 @@ async function send({ messages, tools, jsonSchema }) {
     stream: false,
     options: { num_predict: env.ai.maxTokens, temperature: 0.2 },
   };
-  if (tools.length) body.tools = tools;
-  if (jsonSchema) body.format = jsonSchema;
+  if (tools.length) /** @type {any} */ (body).tools = tools;
+  if (jsonSchema) /** @type {any} */ (body).format = jsonSchema;
 
   const json = await withSetupHints(body.model, 'chat', () =>
     postJson(`${env.ai.ollama.baseUrl}/api/chat`, { body, timeoutMs: env.ai.timeoutMs, providerName: NAME })

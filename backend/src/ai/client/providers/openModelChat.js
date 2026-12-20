@@ -56,9 +56,9 @@ function toStrictJsonSchema(schema) {
 
   const tighten = (/** @type {{ [s: string]: any; } | ArrayLike<any>} */ node) => {
     if (!node || typeof node !== 'object') return;
-    if (node.type === 'object' && node.properties) {
-      node.additionalProperties = false;
-      node.required = Object.keys(node.properties);
+    if (/** @type {any} */ (node).type === 'object' && /** @type {any} */ (node).properties) {
+      /** @type {any} */ (node).additionalProperties = false;
+      /** @type {any} */ (node).required = Object.keys(/** @type {any} */ (node).properties);
     }
     for (const value of Object.values(node)) {
       if (Array.isArray(value)) value.forEach(tighten);
@@ -225,7 +225,7 @@ async function postJson(url, { headers = {}, body, timeoutMs, providerName }) {
       code: response.status === 429 ? 'rate_limited' : response.status === 401 || response.status === 403 ? 'auth' : 'http_error',
       details: detail.slice(0, 500),
     });
-    error.status = response.status;
+    /** @type {any} */ (error).status = response.status;
     throw error;
   }
 

@@ -10,8 +10,8 @@ module.exports = {
    */
   listByOrg(orgId, { cursor, actor, action, limit = 50 } = {}) {
     const filter = { orgId, ...cursorFilter(cursor) };
-    if (actor) filter.actorUserId = actor;
-    if (action) filter.action = action;
+    if (actor) /** @type {any} */ (filter).actorUserId = actor;
+    if (action) /** @type {any} */ (filter).action = action;
     return AuditLog.find(filter).sort({ createdAt: -1, _id: -1 }).limit(limit + 1).lean().then((docs) => buildPage(docs, limit));
   },
 };

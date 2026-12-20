@@ -98,7 +98,7 @@ module.exports = function tenantScopePlugin(/** @type {import('mongoose').Schema
   // be checked here and is a review rule (docs/INTEGRATION_TESTING.md).
   schema.pre('aggregate', function () {
     const [first] = this.pipeline();
-    if (!first?.$match?.orgId) {
+    if (!/** @type {any} */ (first)?.$match?.orgId) {
       throw refuseModelOp('aggregate', this.model().modelName, 'the first pipeline stage must be a $match on orgId');
     }
   });

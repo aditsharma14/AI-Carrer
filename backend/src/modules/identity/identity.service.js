@@ -60,7 +60,7 @@ async function login({ email, password }, context = {}) {
   if (!user || !passwordMatches) throw ApiError.unauthorized('Invalid email or password');
 
   const tokens = await startSession(user, context);
-  await auditService.record(null, user._id, 'auth.login', { targetType: 'User', targetId: user._id, metadata: { deviceLabel: labelOf(context.deviceLabel) } });
+  await auditService.record(null, user._id, 'auth.login', { targetType: 'User', targetId: user._id, metadata: { deviceLabel: labelOf(/** @type {any} */ (context).deviceLabel) } });
   return { user: toPublicUser(user), ...tokens };
 }
 
@@ -148,7 +148,7 @@ async function updateProfile(userId, { name, email }) {
     throw ApiError.conflict('Email already in use');
   }
   const before = await userRepository.findById(userId);
-  const emailChanged = Boolean(before) && before.email !== email.toLowerCase();
+  const emailChanged = Boolean(before) && /** @type {any} */ (before).email !== email.toLowerCase();
   // A new address is unverified until its owner opens the link sent to it.
   const user = await userRepository.updateById(userId, emailChanged ? { name, email, emailVerifiedAt: null } : { name, email });
   if (emailChanged) await accountRecoveryService.sendVerificationFor(user);
@@ -161,7 +161,7 @@ async function updateProfile(userId, { name, email }) {
  */
 async function changePassword(userId, { currentPassword, newPassword }) {
   const user = await userRepository.findById(userId);
-  const matches = await bcrypt.compare(currentPassword, user.passwordHash);
+  const matches = await bcrypt.compare(currentPassword, /** @type {any} */ (user).passwordHash);
   if (!matches) throw ApiError.badRequest('Current password is incorrect');
 
   const passwordHash = await bcrypt.hash(newPassword, BCRYPT_COST);

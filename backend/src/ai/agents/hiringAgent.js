@@ -17,7 +17,7 @@ const getFullResume = defineTool({
   handler: async (/** @type {any} */ _args, /** @type {{ bindings: { candidateOrgId: any; resumeId: any; }; }} */ ctx) => {
     const { candidateOrgId, resumeId } = ctx.bindings;
     const resume = await resumeRepository.findByIdScoped(candidateOrgId, resumeId);
-    return resume?.currentVersionId?.structuredData || { message: 'Resume not available' };
+    return /** @type {any} */ (resume?.currentVersionId)?.structuredData || { message: 'Resume not available' };
   },
 });
 

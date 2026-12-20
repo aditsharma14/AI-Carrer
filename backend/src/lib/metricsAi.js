@@ -46,7 +46,7 @@ new client.Gauge({
   collect() {
     this.reset();
     const states = require('../ai/client/aiClient').getBreakerStates();
-    for (const [provider, { state }] of Object.entries(states)) this.set({ provider }, BREAKER_STATE[state]);
+    for (const [provider, { state }] of Object.entries(states)) this.set({ provider }, /** @type {any} */ (BREAKER_STATE)[state]);
   },
 });
 
@@ -169,7 +169,7 @@ new client.Gauge({
   ...reg,
   collect() {
     const state = require('../ai/serviceClient').getBreakerState();
-    if (state) this.set(BREAKER_STATE[state] ?? 0);
+    if (state) this.set(/** @type {any} */ (BREAKER_STATE)[state] ?? 0);
   },
 });
 /**

@@ -122,9 +122,9 @@ async function readiness(deps = defaultDeps()) {
     ...(deps.queue ? [runCheck('queue', () => checkQueue(deps))] : []),
     ...(deps.aiService ? [runCheck('ai-service', () => checkAiService(deps)).then((c) => ({ ...c, required: false }))] : []),
   ]);
-  const ready = checks.filter((c) => c.required !== false).every((c) => c.ok);
+  const ready = checks.filter((c) => /** @type {any} */ (c).required !== false).every((c) => c.ok);
   // Optional dependencies that are down: the API is up and serving (200) but running on fallbacks.
-  const degraded = checks.filter((c) => c.required === false && !c.ok).map((c) => c.name);
+  const degraded = checks.filter((c) => /** @type {any} */ (c).required === false && !c.ok).map((c) => c.name);
   return { ready, status: ready ? 'ready' : 'degraded', degraded, checks };
 }
 

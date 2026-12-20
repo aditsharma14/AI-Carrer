@@ -13,8 +13,8 @@ const extractCitations = (/** @type {string} */ reply) => [...new Set([...String
 /**
  * @param {any} reply
  */
-function verifyCitations(reply, retrieved = []) {
-  const known = new Set(retrieved.map((c) => String(c.id)));
+function verifyCitations(reply, /** @type {any} */ retrieved = []) {
+  const known = new Set(retrieved.map((/** @type {any} */ c) => String(c.id)));
   const cited = extractCitations(reply);
   const invalid = cited.filter((id) => !known.has(id));
   return { ok: invalid.length === 0, cited, invalid };
@@ -60,7 +60,7 @@ function makeModelJudge(ask) {
 function groundReply(reply, retrieved, { needsGrounding = false } = {}) {
   const v = verifyCitations(reply, retrieved);
   if (!v.ok) return { reply: ABSTAIN_REPLY, abstained: true, reason: 'unretrieved_citation', invalid: v.invalid };
-  if (needsGrounding && retrieved.length === 0) return { reply: ABSTAIN_REPLY, abstained: true, reason: 'no_context' };
+  if (needsGrounding && /** @type {any} */ (retrieved).length === 0) return { reply: ABSTAIN_REPLY, abstained: true, reason: 'no_context' };
   return { reply, abstained: false, cited: v.cited };
 }
 

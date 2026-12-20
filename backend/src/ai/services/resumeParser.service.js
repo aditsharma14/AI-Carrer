@@ -62,11 +62,11 @@ function readZipEntryLimited(entry, maxBytes) {
       total += chunk.length;
       if (total > maxBytes) {
         settled = true;
-        stream.destroy(); // stops the inflater: later chunks are refused and it pauses
+        /** @type {any} */ (stream).destroy(); // stops the inflater: later chunks are refused and it pauses
         reject(ApiError.badRequest(TOO_LARGE_MESSAGE));
         return;
       }
-      chunks.push(chunk);
+      /** @type {any} */ (chunks).push(chunk);
     });
     stream.on('end', () => {
       if (!settled) {

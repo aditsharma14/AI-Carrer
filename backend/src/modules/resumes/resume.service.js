@@ -21,7 +21,7 @@ function shapeResume(resume, version) {
     source: resume.source,
     createdAt: resume.createdAt,
     updatedAt: resume.updatedAt,
-    structuredData: version ? version.structuredData : null,
+    structuredData: version ? /** @type {any} */ (version).structuredData : null,
   };
 }
 
@@ -54,7 +54,7 @@ async function createManualResume(orgId, userId, payload) {
     const resume = await resumeRepository.createResume(orgId, userId, { title: payload.title, source: 'manual', status: 'processing' }, { session });
     const created = await resumeRepository.createVersion(
       orgId,
-      resume._id,
+      /** @type {any} */ (resume)._id,
       {
         rawText: null,
         structuredData: {
@@ -66,7 +66,7 @@ async function createManualResume(orgId, userId, payload) {
       },
       { session }
     );
-    const current = await resumeRepository.setCurrentVersion(orgId, resume._id, created._id, 'parsed', { session });
+    const current = await resumeRepository.setCurrentVersion(orgId, /** @type {any} */ (resume)._id, created._id, 'parsed', { session });
     return { updated: current, version: created };
   });
   // After the commit, and never able to fail it: embeddings are created in the background.
@@ -160,7 +160,7 @@ async function reviewResume(orgId, userId, resumeId) {
   const resume = await getOwnedResume(orgId, userId, resumeId);
   if (!resume.currentVersionId) throw ApiError.badRequest('This resume has no content yet');
 
-  return resumeReviewerService.reviewResume({ structuredData: resume.currentVersionId.structuredData });
+  return resumeReviewerService.reviewResume({ structuredData: /** @type {any} */ (resume.currentVersionId).structuredData });
 }
 
 /**
@@ -207,7 +207,7 @@ async function updateResume(orgId, userId, resumeId, updates) {
    */
   let structuredData;
   if (editsContent) {
-    const current = plain(resume.currentVersionId?.structuredData) || EMPTY_CONTENT;
+    const current = plain(/** @type {any} */ (resume.currentVersionId)?.structuredData) || EMPTY_CONTENT;
     structuredData = { ...EMPTY_CONTENT, ...current };
     for (const field of CONTENT_FIELDS) if (updates[field] !== undefined) structuredData[field] = updates[field];
   }
@@ -225,11 +225,11 @@ async function updateResume(orgId, userId, resumeId, updates) {
         {
           rawText: null, // the text of an edited resume is the edit, not the original file
           structuredData,
-          security: plain(resume.currentVersionId?.security),
+          security: plain(/** @type {any} */ (resume.currentVersionId)?.security),
         },
         { session }
       );
-      doc = await resumeRepository.setCurrentVersion(orgId, resume._id, ver._id, 'parsed', { session });
+      doc = await resumeRepository.setCurrentVersion(orgId, resume._id, /** @type {any} */ (ver)._id, 'parsed', { session });
     }
     return { updated: doc, version: ver };
   });
@@ -270,7 +270,7 @@ async function getLatestAtsScore(orgId, userId) {
   const versionWithScore = await resumeRepository.findLatestAtsScoreForUser(orgId, userId);
   if (!versionWithScore) return null;
 
-  return { resumeId: String(versionWithScore.resumeId), ...versionWithScore.latestAtsScore.toObject() };
+  return { resumeId: String(versionWithScore.resumeId), .../** @type {any} */ (versionWithScore.latestAtsScore).toObject() };
 }
 
 module.exports = {

@@ -5,7 +5,7 @@ const { runWithRequestId } = require('../lib/requestContext');
 // Runs first in the chain (see app.js) so every middleware and controller
 // after it can log with the same requestId — that's what lets you grep one
 // request's entire story out of production logs.
-module.exports = function requestId(req, res, next) {
+module.exports = function requestId(/** @type {any} */ req, /** @type {any} */ res, /** @type {any} */ next) {
   req.requestId = req.headers['x-request-id'] || crypto.randomUUID();
   res.setHeader('x-request-id', req.requestId);
   req.log = makeLogger(req.requestId);

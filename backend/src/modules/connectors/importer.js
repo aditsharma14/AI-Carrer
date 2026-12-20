@@ -23,8 +23,8 @@ async function runImport({ header, rows, mapping, uniqueBy, commit = false, sink
       continue;
     }
     if (uniqueBy) {
-      const key = String(record[uniqueBy]).toLowerCase();
-      if (seen.has(key)) { report.duplicates += 1; report.invalid += 1; if (report.errors.length < maxErrorsListed) report.errors.push({ line: row.line, problems: [{ field: uniqueBy, problem: `duplicate of an earlier row (${record[uniqueBy]})` }] }); continue; }
+      const key = String(/** @type {any} */ (record)[uniqueBy]).toLowerCase();
+      if (seen.has(key)) { report.duplicates += 1; report.invalid += 1; if (report.errors.length < maxErrorsListed) report.errors.push({ line: row.line, problems: [{ field: uniqueBy, problem: `duplicate of an earlier row (${/** @type {any} */ (record)[uniqueBy]})` }] }); continue; }
       seen.add(key);
     }
     report.valid += 1;

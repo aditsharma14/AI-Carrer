@@ -22,7 +22,7 @@ function totals() {
   for (const r of rows) {
     out.tokensIn += r.tokensIn; out.tokensOut += r.tokensOut; out.latencyMs += r.latencyMs;
     if (r.costUsd === null) out.unpricedCalls += 1; else out.costUsd += r.costUsd;
-    const p = (out.byProvider[r.provider] ||= { calls: 0, errors: 0 });
+    const p = (/** @type {any} */ (out.byProvider)[r.provider] ||= { calls: 0, errors: 0 });
     p.calls += 1; if (r.outcome !== 'success') p.errors += 1;
   }
   return out;

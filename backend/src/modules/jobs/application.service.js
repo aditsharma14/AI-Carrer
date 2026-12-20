@@ -51,7 +51,7 @@ async function changeStatus(orgId, actorUserId, jobId, applicationId, toStatus) 
 
   await auditService.record(orgId, actorUserId, 'application.status_changed', {
     targetType: 'Application',
-    targetId: updated._id,
+    targetId: /** @type {any} */ (updated)._id,
     metadata: { jobId: String(jobId), from, to: toStatus },
   });
 

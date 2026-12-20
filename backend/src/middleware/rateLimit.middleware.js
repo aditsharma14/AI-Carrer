@@ -54,15 +54,15 @@ function buildStore(tierName) {
  * @param {string} tierName
  */
 function rateLimitTier(tierName, overrides = {}) {
-  const name = TIERS[tierName] ? tierName : 'general';
-  const tier = TIERS[name];
+  const name = /** @type {any} */ (TIERS)[tierName] ? tierName : 'general';
+  const tier = /** @type {any} */ (TIERS)[name];
   const limiter = rateLimit({
     windowMs: tier.windowMs,
-    limit: overrides.limit ?? tier.limit,
+    limit: /** @type {any} */ (overrides).limit ?? tier.limit,
     standardHeaders: true,
     legacyHeaders: false,
     keyGenerator,
-    store: overrides.store || buildStore(name),
+    store: /** @type {any} */ (overrides).store || buildStore(name),
     // through the error funnel (middleware/error.middleware.js), so the body has the one error shape with a requestId (R-20)
     handler: (/** @type {any} */ req, /** @type {any} */ res, /** @type {any} */ next) => next(ApiError.tooManyRequests('Too many requests, please slow down.')),
   });
@@ -72,4 +72,4 @@ function rateLimitTier(tierName, overrides = {}) {
 
 rateLimitTier.buildStore = buildStore;
 module.exports = rateLimitTier;
-module.exports.TIERS = TIERS;
+/** @type {any} */ (module.exports).TIERS = TIERS;

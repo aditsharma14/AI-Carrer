@@ -85,7 +85,7 @@ async function getSeekerMatch(candidateOrgId, candidateUserId, jobId) {
   if (!job) throw ApiError.notFound('Job');
 
   const resume = await getOwnLatestResume(candidateOrgId, candidateUserId);
-  const [scored] = await scoreJobsForResume({ resumeOrgId: candidateOrgId, resumeVersion: resume.currentVersionId, userId: candidateUserId, jobs: [job] });
+  const [scored] = await scoreJobsForResume({ resumeOrgId: candidateOrgId, resumeVersion: /** @type {any} */ (resume).currentVersionId, userId: candidateUserId, jobs: [job] });
 
   return {
     job: { title: job.title, location: job.location, description: job.description },
@@ -109,7 +109,7 @@ async function listSeekerMatches(candidateOrgId, candidateUserId, query) {
   const resume = await getOwnLatestResume(candidateOrgId, candidateUserId);
   const { items, nextCursor } = await jobRepository.listOpenAcrossOrgs(query);
 
-  const scored = await scoreJobsForResume({ resumeOrgId: candidateOrgId, resumeVersion: resume.currentVersionId, userId: candidateUserId, jobs: items });
+  const scored = await scoreJobsForResume({ resumeOrgId: candidateOrgId, resumeVersion: /** @type {any} */ (resume).currentVersionId, userId: candidateUserId, jobs: items });
   const byJob = new Map(scored.map((/** @type {{ jobId: any; }} */ s) => [s.jobId, s]));
 
   const matches = items.map((/** @type {{ _id: any; title: any; location: any; status: any; applicantCount: any; }} */ job) => {
@@ -198,8 +198,8 @@ async function getCandidateDetail(orgId, jobId, candidateUserId, actorUserId) {
     metadata: { jobId: String(jobId), candidateUserId: String(candidateUserId) },
   });
 
-  const structuredData = resume?.currentVersionId?.structuredData;
-  const security = resume?.currentVersionId?.security;
+  const structuredData = /** @type {any} */ (resume?.currentVersionId)?.structuredData;
+  const security = /** @type {any} */ (resume?.currentVersionId)?.security;
   return {
     id: String(candidateUserId),
     applicationId: String(application._id),

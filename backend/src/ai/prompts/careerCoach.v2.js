@@ -11,7 +11,7 @@ const { dataBlock, DATA_RULE } = require('./dataBlock');
  */
 module.exports = function buildCareerCoachPrompt({ message, history = [], retrievedContext = [], toolResult, earlierSummary }) {
   const contextBlock = retrievedContext.length
-    ? dataBlock('context', retrievedContext.map((c) => (c.id ? `[c:${c.id}] ${c.text}` : c.text)).join('\n---\n'))
+    ? dataBlock('context', retrievedContext.map((/** @type {any} */ c) => (c.id ? `[c:${c.id}] ${c.text}` : c.text)).join('\n---\n'))
     : '(no relevant context retrieved for this question)';
 
   const finalUserTurn = [
@@ -35,7 +35,7 @@ ${dataBlock('earlier_conversation', earlierSummary)}` : null,
         'When you rely on a labelled background item, cite it as [c:<id>] using only ids that appear in the context. ' +
         DATA_RULE,
     },
-    ...history.map((m) => ({ role: m.role, content: m.text })),
+    ...history.map((/** @type {any} */ m) => ({ role: m.role, content: m.text })),
     { role: 'user', content: finalUserTurn },
   ];
 };

@@ -32,7 +32,7 @@ function serviceChain(chain) {
 /**
  * @param {any} chain
  */
-function buildRequest({ promptVersion, messages, tools = [], agent = false }, chain) {
+function buildRequest({ promptVersion, messages, tools = [], agent = false }, /** @type {any} */ chain) {
   const structured = isStructured(promptVersion);
   return {
     promptVersion,

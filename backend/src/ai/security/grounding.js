@@ -29,7 +29,7 @@ function mentions(text, name) {
  */
 function isSupported(skill, text) {
   const canonical = canonicalSkill(skill);
-  const names = SKILLS[canonical] ? [canonical, ...SKILLS[canonical]] : [String(skill).trim()];
+  const names = /** @type {any} */ (SKILLS)[canonical] ? [canonical, .../** @type {any} */ (SKILLS)[canonical]] : [String(skill).trim()];
   return names.some((name) => name && mentions(text, name));
 }
 
