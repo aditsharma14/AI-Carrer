@@ -13,6 +13,8 @@ const API = process.env.GAMEDAY_API_URL || 'http://127.0.0.1:4000';
 const AI = process.env.GAMEDAY_AI_URL || 'http://127.0.0.1:5001';
 const REPORT = process.env.GAMEDAY_REPORT_PATH || path.join(ROOT, 'backend', 'gameday-results.json');
 const TIMELINE = process.env.GAMEDAY_TIMELINE_PATH || path.join(ROOT, 'backend', 'gameday-timeline.json');
+// Per-request client timeout of the harness (10 s in CI). Raise it with GAMEDAY_REQUEST_TIMEOUT_MS to MEASURE a slow step instead of aborting it.
+const REQUEST_TIMEOUT_MS = Number(process.env.GAMEDAY_REQUEST_TIMEOUT_MS || 10000);
 const MONGO_BLOCK_TIME_MS = 1000;
 const MONGO_READ_BURST_SIZE = REQUEST_BUDGET.mongoReadBurstRequests;
 const LOAD_WINDOW_MS = REQUEST_BUDGET.loadWindowMs;
@@ -68,7 +70,7 @@ async function request(url, { method = 'GET', token, orgId, body } = {}) {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     status = response.status;
     const text = await response.text();

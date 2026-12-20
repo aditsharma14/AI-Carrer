@@ -1,0 +1,1432 @@
+[
+  {
+    "timestamp": "2026-12-20T10:17:29.069Z",
+    "atMs": null,
+    "method": "GET",
+    "route": "/ready",
+    "status": 0,
+    "errorMessage": "fetch failed",
+    "phase": "setup",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:29.626Z",
+    "atMs": null,
+    "method": "GET",
+    "route": "/ready",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "setup",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:29.691Z",
+    "atMs": null,
+    "method": "POST",
+    "route": "/api/v1/auth/signup",
+    "status": 201,
+    "errorMessage": null,
+    "phase": "setup",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:30.232Z",
+    "atMs": null,
+    "method": "GET",
+    "route": "/api/v1/organizations/my-memberships",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "setup",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:30.259Z",
+    "atMs": null,
+    "method": "POST",
+    "route": "/api/v1/auth/signup",
+    "status": 201,
+    "errorMessage": null,
+    "phase": "setup",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:30.805Z",
+    "atMs": null,
+    "method": "GET",
+    "route": "/api/v1/organizations/my-memberships",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "setup",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:30.818Z",
+    "atMs": null,
+    "method": "POST",
+    "route": "/api/v1/auth/signup",
+    "status": 201,
+    "errorMessage": null,
+    "phase": "setup",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:31.178Z",
+    "atMs": null,
+    "method": "GET",
+    "route": "/api/v1/organizations/my-memberships",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "setup",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:31.193Z",
+    "atMs": null,
+    "method": "POST",
+    "route": "/api/v1/coaching/sessions",
+    "status": 201,
+    "errorMessage": null,
+    "phase": "setup",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:31.211Z",
+    "atMs": null,
+    "method": "POST",
+    "route": "/api/v1/resumes",
+    "status": 201,
+    "errorMessage": null,
+    "phase": "setup",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:31.244Z",
+    "atMs": null,
+    "method": "POST",
+    "route": "/api/v1/resumes",
+    "status": 201,
+    "errorMessage": null,
+    "phase": "setup",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:31.279Z",
+    "atMs": 0,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:32.498Z",
+    "atMs": 1219,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:33.715Z",
+    "atMs": 2436,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:34.937Z",
+    "atMs": 3658,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:36.156Z",
+    "atMs": 4877,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:37.377Z",
+    "atMs": 6098,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:38.597Z",
+    "atMs": 7318,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:39.823Z",
+    "atMs": 8544,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:41.041Z",
+    "atMs": 9762,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:42.110Z",
+    "atMs": 10831,
+    "method": "POST",
+    "route": "/api/v1/coaching/sessions/6b27ab3bdf27a6d8e981a26e/messages",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:ai-service-kill",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:42.267Z",
+    "atMs": 10988,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:ai-service-kill",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:43.491Z",
+    "atMs": 12212,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:ai-service-kill",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:44.708Z",
+    "atMs": 13429,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:ai-service-kill",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:45.939Z",
+    "atMs": 14660,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:ai-service-kill",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:47.155Z",
+    "atMs": 15876,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:ai-service-kill",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:48.405Z",
+    "atMs": 17126,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:ai-service-kill",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:49.622Z",
+    "atMs": 18343,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:ai-service-kill",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:50.844Z",
+    "atMs": 19565,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:ai-service-kill",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:52.062Z",
+    "atMs": 20783,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:ai-service-kill",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:53.285Z",
+    "atMs": 22006,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:ai-service-kill",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:54.512Z",
+    "atMs": 23233,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:ai-service-kill",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:54.827Z",
+    "atMs": 23548,
+    "method": "POST",
+    "route": "/api/v1/coaching/sessions/6b27ab3bdf27a6d8e981a26e/messages",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:ai-service-kill",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:55.738Z",
+    "atMs": 24459,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:ai-service-kill",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:56.961Z",
+    "atMs": 25682,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:ai-service-kill",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:58.184Z",
+    "atMs": 26905,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:ai-service-kill",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:17:59.401Z",
+    "atMs": 28122,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:ai-service-kill",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:18:00.622Z",
+    "atMs": 29343,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:ai-service-kill",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:18:01.845Z",
+    "atMs": 30566,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:ai-service-kill",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:18:03.063Z",
+    "atMs": 31784,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:ai-service-kill",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:18:03.548Z",
+    "atMs": 32269,
+    "method": "POST",
+    "route": "/api/v1/coaching/sessions/6b27ab3bdf27a6d8e981a26e/messages",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:ai-service-kill",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:18:04.282Z",
+    "atMs": 33003,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:ai-service-kill",
+    "secondsSinceLastFaultEnded": null
+  },
+  {
+    "timestamp": "2026-12-20T10:18:04.848Z",
+    "atMs": 33569,
+    "method": "GET",
+    "route": "/ready",
+    "status": 0,
+    "errorMessage": "fetch failed",
+    "phase": "recovery:ai-service-kill",
+    "secondsSinceLastFaultEnded": 0
+  },
+  {
+    "timestamp": "2026-12-20T10:18:05.368Z",
+    "atMs": 34089,
+    "method": "GET",
+    "route": "/ready",
+    "status": 0,
+    "errorMessage": "fetch failed",
+    "phase": "recovery:ai-service-kill",
+    "secondsSinceLastFaultEnded": 0.52
+  },
+  {
+    "timestamp": "2026-12-20T10:18:05.492Z",
+    "atMs": 34213,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "recovery:ai-service-kill",
+    "secondsSinceLastFaultEnded": 0.644
+  },
+  {
+    "timestamp": "2026-12-20T10:18:05.881Z",
+    "atMs": 34602,
+    "method": "GET",
+    "route": "/ready",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "recovery:ai-service-kill",
+    "secondsSinceLastFaultEnded": 1.033
+  },
+  {
+    "timestamp": "2026-12-20T10:18:07.308Z",
+    "atMs": 36029,
+    "method": "GET",
+    "route": "/ready",
+    "status": 503,
+    "errorMessage": "{\"status\":\"degraded\",\"degraded\":[\"ai-service\"],\"checks\":[{\"name\":\"mongodb\",\"ok\":true,\"latencyMs\":9},{\"name\":\"redis\",\"ok\":false,\"latencyMs\":1,\"error\":\"Stream isn't writeable and enableOfflineQueue options is false\"},{\"name\":\"queue\",\"ok\":false,\"latencyMs\":1501,\"error\":\"queue check timed out\"},{\"name\":\"ai-service\",\"ok\":false,\"latencyMs\":1,\"error\":\"circuit breaker open\",\"required\":false}]}",
+    "phase": "recovery:redis-restart",
+    "secondsSinceLastFaultEnded": 0
+  },
+  {
+    "timestamp": "2026-12-20T10:18:07.309Z",
+    "atMs": 36030,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "recovery:redis-restart",
+    "secondsSinceLastFaultEnded": 0.001
+  },
+  {
+    "timestamp": "2026-12-20T10:18:08.530Z",
+    "atMs": 37251,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "recovery:redis-restart",
+    "secondsSinceLastFaultEnded": 1.222
+  },
+  {
+    "timestamp": "2026-12-20T10:18:09.316Z",
+    "atMs": 38037,
+    "method": "GET",
+    "route": "/ready",
+    "status": 503,
+    "errorMessage": "{\"status\":\"degraded\",\"degraded\":[\"ai-service\"],\"checks\":[{\"name\":\"mongodb\",\"ok\":true,\"latencyMs\":1},{\"name\":\"redis\",\"ok\":false,\"latencyMs\":0,\"error\":\"Stream isn't writeable and enableOfflineQueue options is false\"},{\"name\":\"queue\",\"ok\":false,\"latencyMs\":1501,\"error\":\"queue check timed out\"},{\"name\":\"ai-service\",\"ok\":false,\"latencyMs\":0,\"error\":\"circuit breaker open\",\"required\":false}]}",
+    "phase": "recovery:redis-restart",
+    "secondsSinceLastFaultEnded": 2.008
+  },
+  {
+    "timestamp": "2026-12-20T10:18:09.740Z",
+    "atMs": 38461,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "recovery:redis-restart",
+    "secondsSinceLastFaultEnded": 2.432
+  },
+  {
+    "timestamp": "2026-12-20T10:18:10.958Z",
+    "atMs": 39679,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "recovery:redis-restart",
+    "secondsSinceLastFaultEnded": 3.65
+  },
+  {
+    "timestamp": "2026-12-20T10:18:11.332Z",
+    "atMs": 40053,
+    "method": "GET",
+    "route": "/ready",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "recovery:redis-restart",
+    "secondsSinceLastFaultEnded": 4.024
+  },
+  {
+    "timestamp": "2026-12-20T10:18:11.338Z",
+    "atMs": 40059,
+    "method": "POST",
+    "route": "/api/v1/auth/signup",
+    "status": 201,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 4.03
+  },
+  {
+    "timestamp": "2026-12-20T10:18:11.689Z",
+    "atMs": 40410,
+    "method": "GET",
+    "route": "/api/v1/organizations/my-memberships",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 4.381
+  },
+  {
+    "timestamp": "2026-12-20T10:18:11.702Z",
+    "atMs": 40423,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 4.394
+  },
+  {
+    "timestamp": "2026-12-20T10:18:12.623Z",
+    "atMs": 41344,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 5.315
+  },
+  {
+    "timestamp": "2026-12-20T10:18:12.624Z",
+    "atMs": 41345,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 5.316
+  },
+  {
+    "timestamp": "2026-12-20T10:18:12.624Z",
+    "atMs": 41345,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 5.316
+  },
+  {
+    "timestamp": "2026-12-20T10:18:12.624Z",
+    "atMs": 41345,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 5.316
+  },
+  {
+    "timestamp": "2026-12-20T10:18:12.624Z",
+    "atMs": 41345,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 5.316
+  },
+  {
+    "timestamp": "2026-12-20T10:18:12.624Z",
+    "atMs": 41345,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 5.316
+  },
+  {
+    "timestamp": "2026-12-20T10:18:12.625Z",
+    "atMs": 41346,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 5.317
+  },
+  {
+    "timestamp": "2026-12-20T10:18:12.625Z",
+    "atMs": 41346,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 5.317
+  },
+  {
+    "timestamp": "2026-12-20T10:18:12.625Z",
+    "atMs": 41346,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 5.317
+  },
+  {
+    "timestamp": "2026-12-20T10:18:12.625Z",
+    "atMs": 41346,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 5.317
+  },
+  {
+    "timestamp": "2026-12-20T10:18:12.625Z",
+    "atMs": 41346,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 5.317
+  },
+  {
+    "timestamp": "2026-12-20T10:18:12.625Z",
+    "atMs": 41346,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 5.317
+  },
+  {
+    "timestamp": "2026-12-20T10:18:12.625Z",
+    "atMs": 41346,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 5.317
+  },
+  {
+    "timestamp": "2026-12-20T10:18:12.625Z",
+    "atMs": 41346,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 5.317
+  },
+  {
+    "timestamp": "2026-12-20T10:18:12.626Z",
+    "atMs": 41347,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 5.318
+  },
+  {
+    "timestamp": "2026-12-20T10:18:12.626Z",
+    "atMs": 41347,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 5.318
+  },
+  {
+    "timestamp": "2026-12-20T10:18:12.626Z",
+    "atMs": 41347,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 5.318
+  },
+  {
+    "timestamp": "2026-12-20T10:18:12.626Z",
+    "atMs": 41347,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 5.318
+  },
+  {
+    "timestamp": "2026-12-20T10:18:12.626Z",
+    "atMs": 41347,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 5.318
+  },
+  {
+    "timestamp": "2026-12-20T10:18:12.626Z",
+    "atMs": 41347,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 5.318
+  },
+  {
+    "timestamp": "2026-12-20T10:18:12.626Z",
+    "atMs": 41347,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 5.318
+  },
+  {
+    "timestamp": "2026-12-20T10:18:12.632Z",
+    "atMs": 41353,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 5.324
+  },
+  {
+    "timestamp": "2026-12-20T10:18:16.876Z",
+    "atMs": 45597,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:mongo-slow",
+    "secondsSinceLastFaultEnded": 9.568
+  },
+  {
+    "timestamp": "2026-12-20T10:18:18.970Z",
+    "atMs": 47691,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "recovery:mongo-slow",
+    "secondsSinceLastFaultEnded": 0
+  },
+  {
+    "timestamp": "2026-12-20T10:18:19.265Z",
+    "atMs": 47986,
+    "method": "POST",
+    "route": "/api/v1/resumes/6b27ab3bdf27a6d8e981a274/ats-score",
+    "status": 202,
+    "errorMessage": null,
+    "phase": "fault:queue-backlog",
+    "secondsSinceLastFaultEnded": 0.295
+  },
+  {
+    "timestamp": "2026-12-20T10:18:19.282Z",
+    "atMs": 48003,
+    "method": "POST",
+    "route": "/api/v1/resumes/6b27ab3bdf27a6d8e981a274/ats-score",
+    "status": 202,
+    "errorMessage": null,
+    "phase": "fault:queue-backlog",
+    "secondsSinceLastFaultEnded": 0.312
+  },
+  {
+    "timestamp": "2026-12-20T10:18:19.296Z",
+    "atMs": 48017,
+    "method": "POST",
+    "route": "/api/v1/resumes/6b27ab3bdf27a6d8e981a274/ats-score",
+    "status": 202,
+    "errorMessage": null,
+    "phase": "fault:queue-backlog",
+    "secondsSinceLastFaultEnded": 0.326
+  },
+  {
+    "timestamp": "2026-12-20T10:18:19.318Z",
+    "atMs": 48039,
+    "method": "POST",
+    "route": "/api/v1/resumes/6b27ab3bdf27a6d8e981a274/ats-score",
+    "status": 202,
+    "errorMessage": null,
+    "phase": "fault:queue-backlog",
+    "secondsSinceLastFaultEnded": 0.348
+  },
+  {
+    "timestamp": "2026-12-20T10:18:19.338Z",
+    "atMs": 48059,
+    "method": "POST",
+    "route": "/api/v1/resumes/6b27ab3bdf27a6d8e981a274/ats-score",
+    "status": 202,
+    "errorMessage": null,
+    "phase": "fault:queue-backlog",
+    "secondsSinceLastFaultEnded": 0.368
+  },
+  {
+    "timestamp": "2026-12-20T10:18:19.355Z",
+    "atMs": 48076,
+    "method": "POST",
+    "route": "/api/v1/resumes/6b27ab3bdf27a6d8e981a274/ats-score",
+    "status": 202,
+    "errorMessage": null,
+    "phase": "fault:queue-backlog",
+    "secondsSinceLastFaultEnded": 0.385
+  },
+  {
+    "timestamp": "2026-12-20T10:18:20.179Z",
+    "atMs": 48900,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:queue-backlog",
+    "secondsSinceLastFaultEnded": 1.209
+  },
+  {
+    "timestamp": "2026-12-20T10:18:21.399Z",
+    "atMs": 50120,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:queue-backlog",
+    "secondsSinceLastFaultEnded": 2.429
+  },
+  {
+    "timestamp": "2026-12-20T10:18:22.617Z",
+    "atMs": 51338,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:queue-backlog",
+    "secondsSinceLastFaultEnded": 3.647
+  },
+  {
+    "timestamp": "2026-12-20T10:18:23.836Z",
+    "atMs": 52557,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "fault:queue-backlog",
+    "secondsSinceLastFaultEnded": 4.866
+  },
+  {
+    "timestamp": "2026-12-20T10:18:24.084Z",
+    "atMs": 52805,
+    "method": "GET",
+    "route": "/api/v1/ai-jobs/6b27ab6bdf27a6d8e981a2a6",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "recovery:queue-backlog",
+    "secondsSinceLastFaultEnded": 0
+  },
+  {
+    "timestamp": "2026-12-20T10:18:25.051Z",
+    "atMs": 53772,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "recovery:queue-backlog",
+    "secondsSinceLastFaultEnded": 0.967
+  },
+  {
+    "timestamp": "2026-12-20T10:18:26.101Z",
+    "atMs": 54822,
+    "method": "GET",
+    "route": "/api/v1/ai-jobs/6b27ab6bdf27a6d8e981a2a8",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "recovery:queue-backlog",
+    "secondsSinceLastFaultEnded": 2.017
+  },
+  {
+    "timestamp": "2026-12-20T10:18:26.273Z",
+    "atMs": 54994,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "recovery:queue-backlog",
+    "secondsSinceLastFaultEnded": 2.189
+  },
+  {
+    "timestamp": "2026-12-20T10:18:27.496Z",
+    "atMs": 56217,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "recovery:queue-backlog",
+    "secondsSinceLastFaultEnded": 3.412
+  },
+  {
+    "timestamp": "2026-12-20T10:18:28.120Z",
+    "atMs": 56841,
+    "method": "GET",
+    "route": "/api/v1/ai-jobs/6b27ab6bdf27a6d8e981a2aa",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "recovery:queue-backlog",
+    "secondsSinceLastFaultEnded": 4.036
+  },
+  {
+    "timestamp": "2026-12-20T10:18:28.712Z",
+    "atMs": 57433,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "recovery:queue-backlog",
+    "secondsSinceLastFaultEnded": 4.628
+  },
+  {
+    "timestamp": "2026-12-20T10:18:29.929Z",
+    "atMs": 58650,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "recovery:queue-backlog",
+    "secondsSinceLastFaultEnded": 5.845
+  },
+  {
+    "timestamp": "2026-12-20T10:18:30.132Z",
+    "atMs": 58853,
+    "method": "GET",
+    "route": "/api/v1/ai-jobs/6b27ab6bdf27a6d8e981a2ac",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "recovery:queue-backlog",
+    "secondsSinceLastFaultEnded": 6.048
+  },
+  {
+    "timestamp": "2026-12-20T10:18:31.145Z",
+    "atMs": 59866,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "recovery:queue-backlog",
+    "secondsSinceLastFaultEnded": 7.061
+  },
+  {
+    "timestamp": "2026-12-20T10:18:32.158Z",
+    "atMs": 60879,
+    "method": "GET",
+    "route": "/api/v1/ai-jobs/6b27ab6bdf27a6d8e981a2ae",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "recovery:queue-backlog",
+    "secondsSinceLastFaultEnded": 8.074
+  },
+  {
+    "timestamp": "2026-12-20T10:18:34.175Z",
+    "atMs": 62896,
+    "method": "GET",
+    "route": "/api/v1/ai-jobs/6b27ab6bdf27a6d8e981a2b0",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "recovery:queue-backlog",
+    "secondsSinceLastFaultEnded": 10.091
+  },
+  {
+    "timestamp": "2026-12-20T10:18:36.188Z",
+    "atMs": 64909,
+    "method": "GET",
+    "route": "/api/v1/ai-jobs/6b27ab6bdf27a6d8e981a2a6",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "recovery:queue-backlog",
+    "secondsSinceLastFaultEnded": 12.104
+  },
+  {
+    "timestamp": "2026-12-20T10:18:54.193Z",
+    "atMs": 82914,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 30.109
+  },
+  {
+    "timestamp": "2026-12-20T10:18:54.193Z",
+    "atMs": 82914,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 30.109
+  },
+  {
+    "timestamp": "2026-12-20T10:18:55.423Z",
+    "atMs": 84144,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 31.339
+  },
+  {
+    "timestamp": "2026-12-20T10:18:55.424Z",
+    "atMs": 84145,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 31.34
+  },
+  {
+    "timestamp": "2026-12-20T10:18:56.646Z",
+    "atMs": 85367,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 32.562
+  },
+  {
+    "timestamp": "2026-12-20T10:18:56.647Z",
+    "atMs": 85368,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 32.563
+  },
+  {
+    "timestamp": "2026-12-20T10:18:57.867Z",
+    "atMs": 86588,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 33.783
+  },
+  {
+    "timestamp": "2026-12-20T10:18:57.867Z",
+    "atMs": 86588,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 33.783
+  },
+  {
+    "timestamp": "2026-12-20T10:18:59.084Z",
+    "atMs": 87805,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 35
+  },
+  {
+    "timestamp": "2026-12-20T10:18:59.084Z",
+    "atMs": 87805,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 35
+  },
+  {
+    "timestamp": "2026-12-20T10:19:00.305Z",
+    "atMs": 89026,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 36.221
+  },
+  {
+    "timestamp": "2026-12-20T10:19:00.306Z",
+    "atMs": 89027,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 36.222
+  },
+  {
+    "timestamp": "2026-12-20T10:19:01.521Z",
+    "atMs": 90242,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 37.437
+  },
+  {
+    "timestamp": "2026-12-20T10:19:01.521Z",
+    "atMs": 90242,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 37.437
+  },
+  {
+    "timestamp": "2026-12-20T10:19:02.742Z",
+    "atMs": 91463,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 38.658
+  },
+  {
+    "timestamp": "2026-12-20T10:19:02.742Z",
+    "atMs": 91463,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 38.658
+  },
+  {
+    "timestamp": "2026-12-20T10:19:03.964Z",
+    "atMs": 92685,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 39.88
+  },
+  {
+    "timestamp": "2026-12-20T10:19:03.965Z",
+    "atMs": 92686,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 39.881
+  },
+  {
+    "timestamp": "2026-12-20T10:19:05.183Z",
+    "atMs": 93904,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 41.099
+  },
+  {
+    "timestamp": "2026-12-20T10:19:05.184Z",
+    "atMs": 93905,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 41.1
+  },
+  {
+    "timestamp": "2026-12-20T10:19:06.419Z",
+    "atMs": 95140,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 42.335
+  },
+  {
+    "timestamp": "2026-12-20T10:19:06.420Z",
+    "atMs": 95141,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 42.336
+  },
+  {
+    "timestamp": "2026-12-20T10:19:07.636Z",
+    "atMs": 96357,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 43.552
+  },
+  {
+    "timestamp": "2026-12-20T10:19:07.637Z",
+    "atMs": 96358,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 43.553
+  },
+  {
+    "timestamp": "2026-12-20T10:19:08.850Z",
+    "atMs": 97571,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 44.766
+  },
+  {
+    "timestamp": "2026-12-20T10:19:08.851Z",
+    "atMs": 97572,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 44.767
+  },
+  {
+    "timestamp": "2026-12-20T10:19:10.080Z",
+    "atMs": 98801,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 45.996
+  },
+  {
+    "timestamp": "2026-12-20T10:19:10.081Z",
+    "atMs": 98802,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 45.997
+  },
+  {
+    "timestamp": "2026-12-20T10:19:11.301Z",
+    "atMs": 100022,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 47.217
+  },
+  {
+    "timestamp": "2026-12-20T10:19:11.302Z",
+    "atMs": 100023,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 47.218
+  },
+  {
+    "timestamp": "2026-12-20T10:19:12.520Z",
+    "atMs": 101241,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 48.436
+  },
+  {
+    "timestamp": "2026-12-20T10:19:12.521Z",
+    "atMs": 101242,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 48.437
+  },
+  {
+    "timestamp": "2026-12-20T10:19:13.737Z",
+    "atMs": 102458,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 49.653
+  },
+  {
+    "timestamp": "2026-12-20T10:19:13.737Z",
+    "atMs": 102458,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 49.653
+  },
+  {
+    "timestamp": "2026-12-20T10:19:14.953Z",
+    "atMs": 103674,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 50.869
+  },
+  {
+    "timestamp": "2026-12-20T10:19:14.953Z",
+    "atMs": 103674,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 50.869
+  },
+  {
+    "timestamp": "2026-12-20T10:19:16.173Z",
+    "atMs": 104894,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 52.089
+  },
+  {
+    "timestamp": "2026-12-20T10:19:16.175Z",
+    "atMs": 104896,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 52.091
+  },
+  {
+    "timestamp": "2026-12-20T10:19:17.404Z",
+    "atMs": 106125,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 53.32
+  },
+  {
+    "timestamp": "2026-12-20T10:19:17.404Z",
+    "atMs": 106125,
+    "method": "GET",
+    "route": "/api/v1/resumes",
+    "status": 200,
+    "errorMessage": null,
+    "phase": "steady-load",
+    "secondsSinceLastFaultEnded": 53.32
+  }
+]

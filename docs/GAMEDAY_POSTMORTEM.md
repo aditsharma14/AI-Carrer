@@ -47,3 +47,15 @@ There was no external traffic, user data, or production service involved. The fi
 ## Evidence limits
 
 All measurements are from a single CI-runner Compose stack and synthetic data. They do not measure production traffic, multi-instance behavior, cloud MongoDB/Redis latency, or real-provider performance. The run proves the exercised fault paths and recorded outcomes only; it is not a production-readiness sign-off.
+
+## Local run on Docker Desktop (Windows), 20 Dec 2026
+
+**Classification: SIMULATED**, run by the owner's assistant on a Windows laptop with Docker Desktop (WSL2), from a clean checkout so that `backend/.env` could not leak in. Evidence: `docs/evidence/gameday-local-2026-12-20.log`, `-results.json`, `-timeline.json`.
+
+- Run 1 (default 10 s request timeout, run from the working tree): the API never became ready within 120 s. Cause: the working tree's untracked `backend/.env` (a Redis password the throwaway Redis does not have, a real `NODE_ENV`, SMTP and provider settings) is read by the compose stack through `env_file`. CI has no such file. Not an application bug; the harness must run from a clean checkout (as the workflow does).
+- Run 2 (clean checkout, default timeout): the AI-service kill step aborted at the harness's 10 s request limit. The step sends three coaching messages while the service is stopped and expects the JavaScript fallback.
+- Run 3 (clean checkout, `GAMEDAY_REQUEST_TIMEOUT_MS=90000`, a new env var of the harness whose default is unchanged): **passed, every target met**, zero 429s, zero outside-window read errors, accepted AI job loss 0, all four backlog jobs terminal (`done`). Recovery after each fault: AI service 1,679 ms, Redis 4,029 ms, Mongo-slow 11 ms, queue 2,026 ms. Mongo-slow read p95 2,095 ms over 22 reads against the 2,500 ms target.
+
+**Finding.** The AI-service kill step took 23.5 s here (10,011 ms to 33,569 ms of the run) for three probes, about 7 s per fallback response, where CI's Linux runner finishes the same step in about 2 s. The fallback is correct (all three probes returned the JavaScript fallback) but slow: on Docker Desktop a stopped container's name does not fail fast, so each call waits for the AI-service deadline (`AI_SERVICE_DEADLINE_MS`, 8,000 ms) before falling back. On a Linux host a stopped container is refused at once. This is a property of how the unreachable service fails, not of the code: a hung or black-holed AI service in production would cost a user a similar wait before the fallback answers. Not fixed: a circuit breaker already exists on the service client (`resilient`, threshold 5) and would open after repeated failures; the first requests after a kill are the slow ones. Recorded as a known issue (OBS-F4 in docs/TECHNICAL_DEBT.md), with the numbers above.
+
+What this run does NOT show: production behaviour, any load beyond 60 seconds of synthetic traffic, or the failure of a real provider.
