@@ -5,15 +5,24 @@ const MAX_SEARCH_LENGTH = 100;
 
 const REGEX_SPECIAL_CHARACTERS = /[.*+?^${}()|[\]\\]/g;
 
+// Control characters (NUL above all: MongoDB refuses a pattern with an embedded null byte, a 500) cannot be part of a title; drop them.
+const isControlCharacter = (/** @type {string} */ ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127;
+
 /** @param {string} text */
 function escapeRegex(text) {
-  return String(text).replace(REGEX_SPECIAL_CHARACTERS, '\\$&');
+  return [...String(text)]
+    .filter((ch) => !isControlCharacter(ch))
+    .join('')
+    .replace(REGEX_SPECIAL_CHARACTERS, '\\$&');
 }
 
 // A `{ $regex, $options }` filter for a case-insensitive substring match.
 /** @param {string} search */
 function titleSearchFilter(search) {
-  return { $regex: escapeRegex(String(search).slice(0, MAX_SEARCH_LENGTH)), $options: 'i' };
+  return {
+    $regex: escapeRegex(String(search).slice(0, MAX_SEARCH_LENGTH)),
+    $options: 'i',
+  };
 }
 
 module.exports = { escapeRegex, titleSearchFilter, MAX_SEARCH_LENGTH };

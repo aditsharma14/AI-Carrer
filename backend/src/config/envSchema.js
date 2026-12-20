@@ -42,6 +42,8 @@ const VARS = [
   oneOf('RATE_LIMIT_STORE', ['memory', 'redis']),
   int('RATE_LIMIT_IP_MAX', 1),
   int('RATE_LIMIT_AUTH_MAX', 1),
+  int('RATE_LIMIT_GENERAL_MAX', 1),
+  int('RATE_LIMIT_AI_MAX', 1),
   int('ORG_AI_PER_MIN', 1),
   int('ORG_AI_MAX_INFLIGHT', 1),
 

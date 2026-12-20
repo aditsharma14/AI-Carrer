@@ -34,8 +34,8 @@ function keyGenerator(req) {
 //   aiHeavy cost control on AI-calling routes.
 const TIERS = {
   auth: { windowMs: 15 * 60 * 1000, limit: Number(process.env.RATE_LIMIT_AUTH_MAX) || 20 },
-  aiHeavy: { windowMs: 60 * 1000, limit: 10 },
-  general: { windowMs: 60 * 1000, limit: 120 },
+  aiHeavy: { windowMs: 60 * 1000, limit: Number(process.env.RATE_LIMIT_AI_MAX) || 10 },
+  general: { windowMs: 60 * 1000, limit: Number(process.env.RATE_LIMIT_GENERAL_MAX) || 120 },
   ip: { windowMs: 60 * 1000, limit: Number(process.env.RATE_LIMIT_IP_MAX) || 600 },
 };
 
