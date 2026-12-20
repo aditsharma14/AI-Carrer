@@ -9,6 +9,8 @@ const MAX_DEPTH = 6;
 
 /**
  * @param {{ [s: string]: any; } | ArrayLike<any> | null | undefined} value
+ * @param {number} [depth]
+ * @returns {any}
  */
 function redactSecrets(value, depth = 0) {
   if (value === null || value === undefined) return value;
@@ -17,6 +19,7 @@ function redactSecrets(value, depth = 0) {
   if (depth >= MAX_DEPTH) return '[truncated]';
   if (Array.isArray(value)) return value.map((item) => redactSecrets(item, depth + 1));
   if (value instanceof Date) return value;
+  /** @type {Record<string, any>} */
   const out = {};
   for (const [key, item] of Object.entries(value)) out[key] = SECRET_KEY.test(key) ? MASK : redactSecrets(item, depth + 1);
   return out;

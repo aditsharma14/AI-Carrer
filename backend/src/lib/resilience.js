@@ -62,9 +62,10 @@ async function withTimeout(fn, ms) {
 const realSleep = (/** @type {number | undefined} */ ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
- * @param {{ (n: any): Promise<any>; (arg0: number): any; }} fn
+ * @param {(n: number) => Promise<any>} fn
+ * @param {{ attempts?: number, baseMs?: number, maxMs?: number, shouldRetry?: (err: any) => boolean, sleep?: (ms: number) => Promise<any>, random?: () => number }} [opts]
  */
-async function retry(fn, { attempts = 3, baseMs = 100, maxMs = 5000, shouldRetry = () => true, sleep = realSleep, random = Math.random } = {}) {
+async function retry(fn, { attempts = 3, baseMs = 100, maxMs = 5000, shouldRetry = (/** @type {any} */ _err) => true, sleep = realSleep, random = Math.random } = {}) {
   let last;
   for (let n = 0; n < attempts; n++) {
     try {
@@ -105,7 +106,8 @@ function bulkhead(max) {
 // opts: { timeoutMs, retries (extra attempts, default 0), baseMs, maxMs, shouldRetry, breaker (CircuitBreaker or options), bulkhead (max),
 //         isFailure(err) -> does this error count against the breaker (default: all), sleep, random }
 /**
- * @param {(arg0: any, arg1: { signal: any; attempt: any; }) => any} fn
+ * @param {(...args: any[]) => any} fn
+ * @param {{ timeoutMs?: number, retries?: number, baseMs?: number, maxMs?: number, shouldRetry?: (err: any) => boolean, isFailure?: (err: any) => boolean, sleep?: any, random?: any, breaker?: any, bulkhead?: number }} [opts]
  */
 function resilient(fn, opts = {}) {
   const { timeoutMs = 5000, retries = 0, baseMs, maxMs, shouldRetry, isFailure = () => true, sleep, random } = opts;
@@ -124,7 +126,7 @@ function resilient(fn, opts = {}) {
       throw err;
     }
   };
-  const call = gate ? (/** @type {any} */ ...args) => gate.run(() => attempt(...args)) : attempt;
+  const call = /** @type {((...args: any[]) => Promise<any>) & { breaker?: any, bulkhead?: any }} */ (gate ? (/** @type {any} */ ...args) => gate.run(() => attempt(...args)) : attempt);
   call.breaker = breaker;
   call.bulkhead = gate;
   return call;

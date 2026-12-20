@@ -18,9 +18,10 @@ const { summarize } = require('./redact');
 //   describe     for a write tool, a one-line description of the action shown to the approver
 //   handler      async (args, ctx) => result
 /**
- * @param {{ name: any; }} spec
+ * @param {Record<string, any>} spec
  */
 function defineTool(spec) {
+  /** @type {Record<string, any>} */
   const tool = {
     timeoutMs: undefined,
     write: false,
@@ -36,7 +37,7 @@ function defineTool(spec) {
 
 // What the provider is shown for a tool.
 /**
- * @param {{ input: any; name: any; description: any; }} tool
+ * @param {any} tool
  */
 function toolForModel(tool) {
   const parameters = z.toJSONSchema(tool.input);
@@ -74,6 +75,7 @@ const MAX_OUTPUT_CHARS = 8000;
 /**
  * @param {{ [s: string]: any; } | ArrayLike<any>} value
  * @param {{ (text: any): string; (arg0: string): any; }} fn
+ * @returns {any}
  */
 function mapStrings(value, fn) {
   if (typeof value === 'string') return fn(value);
@@ -109,9 +111,11 @@ function sanitizeOutput(value) {
  * @param {{}} rawArgs
  * @param {any} ctx
  * @param {{ timeoutMs: any, retries: any }} param3
+ * @returns {Promise<any>}
  */
 async function executeTool(tool, rawArgs, ctx, { timeoutMs, retries }) {
   const started = Date.now();
+  /** @type {Record<string, any>} */
   const trace = { tool: tool.name, args: summarize(rawArgs), attempts: 0 };
   const fail = (/** @type {string} */ code, /** @type {string} */ message, extra = {}) => ({ ok: false, error: { code, message }, trace: { ...trace, outcome: 'error', errorCode: code, latencyMs: Date.now() - started, ...extra } });
 
@@ -150,6 +154,6 @@ async function executeTool(tool, rawArgs, ctx, { timeoutMs, retries }) {
   return fail(lastCode, lastCode === 'timeout' ? 'The tool timed out.' : 'The tool failed.');
 }
 
-const permitted = (/** @type {any} */ role, /** @type {{ permission: any; }} */ tool) => roleHasCapability(role, tool.permission);
+const permitted = (/** @type {any} */ role, /** @type {any} */ tool) => roleHasCapability(role, tool.permission);
 
 module.exports = { defineTool, toolForModel, executeTool, sanitizeOutput, permitted, ToolError, MAX_OUTPUT_CHARS };

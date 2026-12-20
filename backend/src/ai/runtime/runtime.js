@@ -34,6 +34,7 @@ const { driveViaService } = require('./serviceDriver');
 
 const { fallbackReply, foldResults, handleCall, recordStep, result, safely, withDeadline } = require('./runtimeCalls');
 
+/** @param {any} ctx */
 async function resolveRole(ctx) {
   if (ctx.role) return ctx.role;
   const membershipRepository = require('../../modules/identity/membership.repository');
@@ -89,6 +90,7 @@ async function resumeRun({ agent, run: stored, decision, ctx, options = {} }) {
 
   await recordStep(run, opts, { type: 'approval', tool: pending.tool, decision, by: String(ctx.userId), at: new Date() });
 
+  /** @type {any} */
   let outcome;
   if (decision === 'approve' && tool && permitted(role, tool)) {
     outcome = await executeTool(tool, pending.args, fullCtx, { timeoutMs: budget.toolTimeoutMs, retries: budget.toolRetries });
@@ -105,7 +107,7 @@ async function resumeRun({ agent, run: stored, decision, ctx, options = {} }) {
 }
 
 /**
- * @param {{ agent: any, input: any, run: { id: any; usage: { steps: number; toolCalls: number; tokensIn: number; tokensOut: number; activeMs: number; }; stepIndex: number; ctx: any; } | { id: string; usage: any; stepIndex: any; ctx: any; }, state: { results: never[]; calls: never[]; toolErrors: {}; untrusted: boolean; }, budget: { maxSteps: number; maxTotalTokens: number; maxWallMs: number; maxToolCallsPerStep: number; toolTimeoutMs: number; toolRetries: number; maxToolErrors: number; contextMaxTokens: number; }, options: { store: any; } | { store: any; allowWrites: boolean; } }} param0
+ * @param {{ agent: any, input: any, run: any, state: any, budget: any, options: any }} p
  */
 async function drive({ agent, input, run, state, budget, options }) {
   const { store } = options;
@@ -116,7 +118,7 @@ async function drive({ agent, input, run, state, budget, options }) {
   const activeBefore = run.usage.activeMs;
   const spent = () => activeBefore + (Date.now() - startedAt);
 
-  const finish = async (/** @type {string} */ status, /** @type {string} */ reason, /** @type {null | undefined} */ reply, extra = {}) => {
+  const finish = async (/** @type {string} */ status, /** @type {string} */ reason, /** @type {any} */ reply = null, /** @type {Record<string, any>} */ extra = {}) => {
     run.usage.activeMs = spent();
     const degraded = status === 'budget_exceeded';
     const finalReply = degraded ? fallbackReply(def, state) : reply;
@@ -145,6 +147,7 @@ async function drive({ agent, input, run, state, budget, options }) {
       (/** @type {{ write: any; name: string | number; }} */ t) => (options.allowWrites || !t.write) && permitted(ctx.role, t) && (state.toolErrors[t.name] || 0) < budget.maxToolErrors
     );
     const folded = foldResults(state.results);
+    /** @type {Record<string, any>} */
     const usage = {};
     const callStarted = Date.now();
     let response;

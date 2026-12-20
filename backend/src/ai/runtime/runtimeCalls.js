@@ -41,7 +41,7 @@ function result(run, extra) {
 //   ctx      { orgId, userId, role?, bindings? } built by trusted code; role is looked up if absent
 //   options  { budget, complete, store, allowWrites }  (complete and store are injectable for tests)
 /**
- * @param {{ agent: any, input: any, ctx: any, options?: any }} param0
+ * @param {{ call: any, agent: any, ctx: any, state: any, budget: any, options?: any, run: any }} param0
  */
 async function handleCall({ call, agent, ctx, state, budget, options, run }) {
   const tool = agent.tools.find((/** @type {{ name: any; }} */ t) => t.name === call.name);
@@ -104,6 +104,7 @@ function fallbackReply(def, state) {
  * @param {{ [s: string]: any; } | ArrayLike<any> | null | undefined} step
  */
 async function recordStep(run, options, step) {
+  /** @type {Record<string, any>} */
   const stored = { index: run.stepIndex++, at: new Date(), ...stripUndefined(redactSecrets(step)) };
   delete stored.validatedArgs;
   if (run.id) await safely(() => options.store.appendStep(run.ctx.orgId, run.id, stored, run.usage));

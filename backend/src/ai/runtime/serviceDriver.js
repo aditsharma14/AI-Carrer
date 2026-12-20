@@ -43,6 +43,7 @@ const textList = (/** @type {any[]} */ v) => Array.isArray(v) && v.every(isText)
 // What each agent sends the service: ONLY the fields its prompt reads, whatever else the caller's object carries (a candidate's email,
 // ids, a whole profile). Returns null when the turn does not have the shape the contract asks for; the run then stays on the JavaScript
 // loop, so a turn the service would refuse never costs a call.
+/** @type {Record<string, (t: any) => any>} */
 const WIRE = {
   careerCoach: (/** @type {{ message: any; history: any[]; retrievedContext: any[]; earlierSummary: any; }} */ t) => (isText(t.message)
     ? {
@@ -70,7 +71,7 @@ WIRE.learningPlan = WIRE.learning;
  * @param {any} turn
  */
 function wireInput(agent, turn) {
-  const build = WIRE[agent.name];
+  const build = /** @type {((t: any) => any) | undefined} */ (WIRE[agent.name]);
   return build && turn ? build(turn) : null;
 }
 

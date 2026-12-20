@@ -76,6 +76,7 @@ const REACHED_HANDLER = new Set(['ok', 'tool_failed', 'timeout', 'invalid_output
  * @param {any} steps
  */
 function handlerQueues(steps) {
+  /** @type {Record<string, any[]>} */
   const queues = {};
   for (const step of steps) {
     if (step.type !== 'tool' || step.write) continue;
@@ -95,6 +96,7 @@ const VALIDATED = new Set([...REACHED_HANDLER, 'awaiting_approval', 'invalid_arg
  * @param {any} steps
  */
 function validityQueues(steps) {
+  /** @type {Record<string, any[]>} */
   const queues = {};
   for (const step of steps) {
     if (step.type !== 'tool') continue;
@@ -116,7 +118,7 @@ function stubTools(agent, queues, validity) {
   return agent.tools.map((/** @type {{ name: string | number; }} */ tool) => {
     let calls = 0;
     /**
-     * @type {{ attempts: number; result: string; flagged: any; } | null}
+     * @type {any}
      */
     let current = null;
     return defineTool({
@@ -166,6 +168,7 @@ async function replayRun({ agent, run, ctx }) {
   };
 
   let outcome = null;
+  /** @type {any} */
   let thrown = null;
   try {
     outcome = await runAgent({ agent: replayAgent, input: null, ctx, options: { store, complete: model.complete, allowWrites: wroteOrPaused, budget: stored.budget } });

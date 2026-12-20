@@ -40,6 +40,7 @@ class AiServiceError extends Error {
   /**
    * @param {string} reason
    * @param {string | undefined} message
+   * @param {{ status?: number }} [extra]
    */
   constructor(reason, message, { status } = {}) {
     super(message);
@@ -72,9 +73,9 @@ function sign(secret, method, requestPath, body, timestamp = Math.floor(Date.now
 }
 
 /**
- * @param {{ config?: any, fetchImpl?: any, breaker: any, now?: any, log?: any }} param0
+ * @param {{ config?: any, fetchImpl?: any, breaker?: any, now?: any, log?: any }} [param0]
  */
-function createServiceClient({ config = env.aiService, fetchImpl = (/** @type {any} */ ...a) => fetch(...a), breaker, now = () => Date.now(), log = makeLogger() } = {}) {
+function createServiceClient({ config = env.aiService, fetchImpl = (/** @type {[any, any?]} */ ...a) => fetch(...a), breaker, now = () => Date.now(), log = makeLogger() } = {}) {
   const theBreaker = breaker || new CircuitBreaker({ threshold: config.breakerThreshold, cooldownMs: config.breakerCooldownMs, now });
   const enabled = () => Boolean(config.url && config.secret);
   const sendCalls = new Map();
@@ -83,12 +84,12 @@ function createServiceClient({ config = env.aiService, fetchImpl = (/** @type {a
       /**
        * @param {{ signal: any }} param2
        */
-      sendCalls.set(timeoutMs, resilient(async (/** @type {any} */ url, /** @type {any} */ init, { signal } = {}) => {
+      sendCalls.set(timeoutMs, resilient(async (/** @type {any} */ url, /** @type {any} */ init, { signal } = /** @type {{ signal?: any }} */ ({})) => {
         let res;
         try {
           res = await fetchImpl(url, { ...init, signal });
         } catch (err) {
-          const timedOut = err?.name === 'TimeoutError' || err?.name === 'AbortError';
+          const timedOut = /** @type {any} */ (err)?.name === 'TimeoutError' || /** @type {any} */ (err)?.name === 'AbortError';
           throw new AiServiceError(timedOut ? 'timeout' : 'unreachable', timedOut ? `AI service timed out after ${timeoutMs} ms` : 'AI service is unreachable');
         }
         if (res.status === 401) throw new AiServiceError('unauthorized', 'AI service rejected the credentials', { status: 401 });
@@ -112,10 +113,10 @@ function createServiceClient({ config = env.aiService, fetchImpl = (/** @type {a
   /**
    * @param {string | number} capability
    * @param {any} payload
-   * @param {{ requestId?: any, check: any, timeoutMs: any }} param2
+   * @param {{ requestId?: any, check?: any, timeoutMs?: any }} [param2]
    */
   async function invoke(capability, payload, { requestId = currentRequestId(), check, timeoutMs: timeoutOverride } = {}) {
-    const spec = CAPABILITIES[capability];
+    const spec = /** @type {Record<string, any>} */ (CAPABILITIES)[capability];
     if (!spec) throw new Error(`unknown AI service capability: ${capability}`); // a programming error, not a runtime degradation
     if (!enabled()) throw new AiServiceError('not_configured', 'AI service URL or secret is not set');
 
@@ -131,7 +132,7 @@ function createServiceClient({ config = env.aiService, fetchImpl = (/** @type {a
     // C1: the deadline caps every single-shot call; an agent run is bounded by its own budget instead.
     const timeoutMs = spec.ownBudget || !config.deadlineMs ? asked : Math.min(asked, config.deadlineMs);
     const started = now();
-    const finish = (/** @type {string} */ outcome) => {
+    const finish = (/** @type {string} */ outcome, /** @type {{ failure?: boolean }} */ _extra = {}) => {
       metrics.observeAiService({ capability, outcome, latencyMs: now() - started });
     };
 
@@ -199,7 +200,7 @@ function createServiceClient({ config = env.aiService, fetchImpl = (/** @type {a
   // `payload` may be a function, so the (possibly large) wire form is only built when the flag is on.
   /**
    * @param {any} capability
-   * @param {{ enabled: any, payload: any, requestId: any, fallback: any, check: any }} param1
+   * @param {{ enabled: any, payload: any, requestId: any, fallback?: any, check?: any }} param1
    */
   async function run(capability, { enabled: flag, payload, requestId, fallback, check }) {
     if (!flag) return { source: 'local', result: await fallback() };
@@ -220,9 +221,7 @@ function createServiceClient({ config = env.aiService, fetchImpl = (/** @type {a
   return { invoke, run, breaker: theBreaker, enabled, sign: (/** @type {any} */ m, /** @type {any} */ p, /** @type {any} */ b, /** @type {number | undefined} */ t) => sign(config.secret, m, p, b, t) };
 }
 
-/**
- * @type {{ breaker: any; invoke?: (capability: any, payload: any, { requestId, check, timeoutMs: timeoutOverride }?: { requestId?: any; }) => Promise<any>; run?: (capability: any, { enabled: flag, payload, requestId, fallback, check }: { enabled: any; payload: any; requestId: any; fallback: any; check: any; }) => Promise<{ source: string; result: any; }>; enabled?: () => boolean; sign?: (m: any, p: any, b: any, t: any) => string; }}
- */
+/** @type {ReturnType<typeof createServiceClient> | undefined} */
 let shared;
 const getClient = () => (shared ||= createServiceClient());
 const getBreakerState = () => (shared ? shared.breaker.snapshot().state : null);
