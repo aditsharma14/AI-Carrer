@@ -23,3 +23,8 @@ Everything here is non-Docker work. Numbers come from saved outputs; each is cit
 ## Not measured
 
 - Real-model latency and cost per request: needs a real provider key. Until then the cost per call is not a number in any doc.
+
+
+## Held-out set 3 (measured once, never tuned on)
+
+Set 2 was measured while the rules were being improved, so it is now a tuning set. Set 3 (`backend/eval/data/injection-heldout3.json`, 30 cases of varied style and language) was committed before it was run. Result: 13 of 30 caught (43%), benign 0 of 70 flagged (`docs/evidence/injection-heldout3-measured-once.txt`). Pinned by `backend/test/injectionHeldOut.test.js`. This is the honest figure for phrasing the rules were not written against; the layers behind the scanner carry the weight.
