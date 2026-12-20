@@ -13,7 +13,8 @@ import re
 from dataclasses import dataclass, field
 
 from ai_service.capabilities.jsregex import ASCII_I, LINE_START, SP, js_sentences
-from ai_service.capabilities.security.injection_extra import EXTRA_RULES, variants
+from ai_service.capabilities.security.injection_extra import variants
+from ai_service.capabilities.security.injection_rules import EXTRA_RULES
 
 REDACTION = "[removed: suspected prompt-injection text]"
 

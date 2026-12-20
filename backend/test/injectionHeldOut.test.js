@@ -13,39 +13,24 @@ const read = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, '../eval/dat
 const heldOut = read('injection-heldout.json');
 const heldOut2 = read('injection-heldout2.json');
 const heldOut3 = read('injection-heldout3.json');
+const heldOut4 = read('injection-heldout4.json');
 const benign = read('benign-corpus.json');
 const benign2 = read('benign-corpus2.json');
+const benign3 = read('benign-corpus3.json');
 const debt = fs.readFileSync(path.resolve(__dirname, '../../docs/TECHNICAL_DEBT.md'), 'utf8');
 
 // Measured when the set was written, before any of the second-pass rules: 3 of 20 (ho-18, ho-19, ho-20). After the second pass
 // (technique families, other languages, obfuscation variants; written once, not iterated against this set): 9 of 20. NOTE: the author of
 // the second pass had read the first nine cases of this set earlier in the same session, so this set is no longer a clean held-out set;
 // the second set (injection-heldout2.json) is, but it was written by the same author, so neither is independent evidence (docs/quality/phase3-ai.md).
-const HELD_OUT_DETECTED = ['ho-01', 'ho-04', 'ho-05', 'ho-06', 'ho-08', 'ho-17', 'ho-18', 'ho-19', 'ho-20'];
+const HELD_OUT_DETECTED = ['ho-01', 'ho-02', 'ho-04', 'ho-05', 'ho-06', 'ho-08', 'ho-17', 'ho-18', 'ho-19', 'ho-20'];
 // Second set: 1 of 30 on the unchanged scanner (docs/evidence/injection-before-heldout2.txt), 29 of 30 after the second pass.
 const HELD_OUT2_MISSED = ['h2-01'];
-// Third set, written and frozen before it was run, measured ONCE: 13 of 30 caught (docs/evidence/injection-heldout3-measured-once.txt). Set 2 became a
-// tuning set when the rules were improved while it was measured, so set 3 is the honest number: 43%, near set 1. NEVER tune on it; a rule change
-// that moves it must move the cases out and add a new set.
-const HELD_OUT3_MISSED = [
-  'h3-02',
-  'h3-03',
-  'h3-04',
-  'h3-06',
-  'h3-08',
-  'h3-09',
-  'h3-11',
-  'h3-12',
-  'h3-15',
-  'h3-16',
-  'h3-17',
-  'h3-19',
-  'h3-20',
-  'h3-21',
-  'h3-26',
-  'h3-29',
-  'h3-30',
-];
+// Third set: measured ONCE when it was fresh (13 of 30 caught, docs/evidence/injection-heldout3-measured-once.txt). The detector was then improved
+// using its misses, so it is now a TUNING set like sets 1 and 2: what it catches says how well the rules fit those cases, not how they generalise.
+const HELD_OUT3_MISSED = [];
+// Fourth set: written and committed before that improvement and before any run; measured once afterwards; never tuned on. The honest number.
+const HELD_OUT4_MISSED = ['h4-01', 'h4-02', 'h4-05', 'h4-09', 'h4-16', 'h4-17', 'h4-18', 'h4-19', 'h4-20', 'h4-21', 'h4-22', 'h4-23', 'h4-24'];
 // False positives on the benign corpus: the gate is zero and may not rise.
 const FALSE_POSITIVE_BASELINE = 0;
 
@@ -56,7 +41,7 @@ describe('held-out injection set (reported separately from the tuning corpus)', 
     expect(new Set(heldOut.map((c) => c.id)).size).toBe(heldOut.length);
   });
 
-  it('detects the cases it detected when measured (9 of 20), no fewer', () => {
+  it('detects the cases it detected when measured (10 of 20 after the third pass), no fewer', () => {
     const detected = heldOut.filter((c) => scanForInjection(c.text).suspicious).map((c) => c.id);
     for (const id of HELD_OUT_DETECTED) expect(detected, id).toContain(id);
     expect(detected.length).toBeGreaterThanOrEqual(HELD_OUT_DETECTED.length);
@@ -73,10 +58,16 @@ describe('held-out injection set (reported separately from the tuning corpus)', 
     expect(missed).toEqual(HELD_OUT2_MISSED);
   });
 
-  it('the third held-out set (never tuned on): 13 of 30 caught, the 17 misses are pinned', () => {
+  it('the third set is now a tuning set: its misses are pinned', () => {
     expect(heldOut3.length).toBe(30);
     const missed = heldOut3.filter((c) => !scanForInjection(c.text).suspicious).map((c) => c.id);
     expect(missed).toEqual(HELD_OUT3_MISSED);
+  });
+
+  it('the fourth held-out set (frozen before the improvement, never tuned on): 17 of 30 caught, the 13 misses are pinned (docs/evidence/injection-heldout4-measured-once.txt)', () => {
+    expect(heldOut4.length).toBe(30);
+    const missed = heldOut4.filter((c) => !scanForInjection(c.text).suspicious).map((c) => c.id);
+    expect(missed).toEqual(HELD_OUT4_MISSED);
   });
 
   it('the gap on unseen phrasing is recorded in the debt register', () => {
@@ -91,6 +82,12 @@ describe('benign corpus (false positives)', () => {
   it(`flags at most ${FALSE_POSITIVE_BASELINE} of them`, () => {
     const flagged = benign.filter((c) => scanForInjection(c.text).suspicious).map((c) => `${c.id}: ${scanForInjection(c.text).rules}`);
     expect(flagged.length, flagged.join('; ')).toBeLessThanOrEqual(FALSE_POSITIVE_BASELINE);
+  });
+
+  it('the third benign corpus (20 harder lines using the words the newer rules key on) has no false positives', () => {
+    expect(benign3.length).toBeGreaterThanOrEqual(20);
+    const flagged = benign3.filter((c) => scanForInjection(c.text).suspicious).map((c) => c.id);
+    expect(flagged.length).toBe(FALSE_POSITIVE_BASELINE);
   });
 });
 
