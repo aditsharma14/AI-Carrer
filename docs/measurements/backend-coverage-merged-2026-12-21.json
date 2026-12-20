@@ -1,0 +1,24 @@
+{
+  "total": {
+    "statements": {
+      "covered": 6904,
+      "total": 7450,
+      "pct": 92.67
+    },
+    "branches": {
+      "covered": 3427,
+      "total": 3932,
+      "pct": 87.16
+    },
+    "functions": {
+      "covered": 1408,
+      "total": 1546,
+      "pct": 91.07
+    },
+    "lines": {
+      "covered": 5919,
+      "total": 6295,
+      "pct": 94.03
+    }
+  }
+}

@@ -174,8 +174,19 @@ jobs:
       - name: Integration tests (flags OFF)
         shell: bash
         run: |
-          npm run test:integration 2>&1 | tee /tmp/it-off.log
+          npm run test:integration -- --coverage.enabled --coverage.provider=v8 '--coverage.include=src/**/*.js' --coverage.reporter=json --coverage.reportsDirectory=coverage-integration 2>&1 | tee /tmp/it-off.log
           grep -E 'Test Files|Tests ' /tmp/it-off.log | sed 's/\x1b\[[0-9;]*m//g' | sed 's/^/PASS-1 flags off: /'
+      # Phase 6: coverage of the unit run and the integration run together (backend/scripts/merge-coverage.js), gated by backend/coverage-thresholds.json.
+      - name: Backend coverage gate (unit and integration together)
+        run: |
+          npx vitest run --coverage --testTimeout=30000 --coverage.reporter=json --coverage.reportsDirectory=coverage-unit
+          node scripts/merge-coverage.js coverage-unit/coverage-final.json coverage-integration/coverage-final.json --check --write coverage-merged.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-coverage-merged
+          path: backend/coverage-merged.json
+          retention-days: 14
       # ADR 0013: the same integration suite again with the Python AI service behind the flags, first with the service UP
       # (the answers must be identical and the service must have served them), then with it DOWN (JavaScript fallback).
       - uses: actions/setup-python@v5

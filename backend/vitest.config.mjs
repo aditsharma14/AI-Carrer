@@ -16,9 +16,9 @@ export default defineConfig({
       include: ['src/**/*.js'],
       reporter: ['text-summary', 'json-summary', 'lcov'],
       reportsDirectory: 'coverage',
-      // The gate: just below the numbers measured on 2026-12-07 (statements 67.75, branches 65.73, functions 53.25, lines 68.65).
+      // The gate: just below the numbers measured on 2026-12-21 (statements 75.46, branches 74.49, functions 63.51, lines 76.10; docs/measurements/backend-unit-coverage-2026-12-21.json).
       // It fails the run if coverage falls; raise it when the numbers rise, never lower it to make a change pass.
-      thresholds: { statements: 67, branches: 65, functions: 52, lines: 68 },
+      thresholds: { statements: 75, branches: 74, functions: 63, lines: 76 },
     },
   },
 });

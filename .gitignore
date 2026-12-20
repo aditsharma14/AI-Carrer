@@ -23,6 +23,9 @@ yarn-error.log*
 
 # Testing / coverage
 coverage/
+coverage-unit/
+coverage-integration/
+coverage-merged.json
 
 # Editor / OS
 .vscode/*
