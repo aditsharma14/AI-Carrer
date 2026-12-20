@@ -17,6 +17,7 @@ jobs:
   debt-ratchet:
     name: Technical debt ratchet
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
         with:
@@ -32,6 +33,7 @@ jobs:
   backend:
     name: Backend tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: backend
@@ -240,6 +242,7 @@ jobs:
   python-lab:
     name: AI service and lab (ruff, mypy, pytest, notebooks)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: ai_service
@@ -290,6 +293,7 @@ jobs:
   frontend:
     name: Frontend lint, test and build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: frontend
@@ -335,6 +339,7 @@ jobs:
   docker:
     name: Docker images build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     needs: [backend, frontend]
     steps:
       - uses: actions/checkout@v7
@@ -354,6 +359,8 @@ jobs:
       - uses: docker/setup-qemu-action@v3
       - name: Build API/worker image for arm64
         uses: docker/build-push-action@v6
+        # Emulated arm64 once hung for 4.5 hours inside `npm run build` (Vite, under QEMU); it normally takes a few minutes.
+        timeout-minutes: 15
         with:
           context: backend
           platforms: linux/arm64
@@ -362,6 +369,8 @@ jobs:
           cache-to: type=gha,scope=backend-arm64,mode=max
       - name: Build web image for arm64
         uses: docker/build-push-action@v6
+        # Emulated arm64 once hung for 4.5 hours inside `npm run build` (Vite, under QEMU); it normally takes a few minutes.
+        timeout-minutes: 15
         with:
           context: frontend
           platforms: linux/arm64
@@ -560,6 +569,7 @@ jobs:
   compose-smoke:
     name: Full stack smoke test
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: [docker]
     steps:
       - uses: actions/checkout@v7

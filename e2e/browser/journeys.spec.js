@@ -6,17 +6,23 @@ const { mockApi } = require('./support');
 // a wrong password keeps them on the form with the server's message, and a signed-in person who signs out is sent to the sign-in page.
 test.describe('journeys', () => {
   test('a visitor signs in with the form and lands on their dashboard', async ({ page }) => {
-    await mockApi(page, null);
-    await page.route('**/api/v1/auth/login', (route) =>
-      route.fulfill({
+    // Everything answers as the signed-in seeker (so no dashboard request gets a 401 that would send the page back to /login), except that
+    // there is no session until the login call succeeds.
+    await mockApi(page, 'seeker');
+    let signedIn = false;
+    await page.route('**/api/v1/auth/refresh', (route) =>
+      signedIn
+        ? route.fallback()
+        : route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ code: 'UNAUTHENTICATED', message: 'No session' }) })
+    );
+    await page.route('**/api/v1/auth/login', (route) => {
+      signedIn = true;
+      return route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({ accessToken: 'test-token', user: { id: 'u1', name: 'Sam Seeker', email: 'sam@example.test' } }),
-      })
-    );
-    await page.route('**/api/v1/organizations/my-memberships', (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ orgId: 'o1', orgName: 'Acme', role: 'seeker' }]) })
-    );
+      });
+    });
     await page.goto('/login');
     await page.getByLabel('Email').fill('sam@example.test');
     await page.getByLabel('Password').fill('a-long-password');

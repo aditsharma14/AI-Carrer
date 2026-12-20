@@ -26,7 +26,7 @@ JS_REQUIRE = re.compile(
 def _files(root: Path, patterns: tuple[str, ...]) -> list[Path]:
     found: list[Path] = []
     for pattern in patterns:
-        found += [p for p in root.rglob(pattern) if not SKIP_DIRS.intersection(p.relative_to(root).parts)]
+        found += [p for p in root.rglob(pattern) if p.is_file() and not SKIP_DIRS.intersection(p.relative_to(root).parts)]
     return sorted(set(found))
 
 

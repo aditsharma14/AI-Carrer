@@ -15,6 +15,7 @@ jobs:
   onnx:
     name: ONNX all-MiniLM-L6-v2 (download, test, evaluate)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: ai_service

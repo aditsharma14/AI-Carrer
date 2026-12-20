@@ -56,3 +56,12 @@ def test_main_exit_status(tmp_path, capsys):
     write(tmp_path, "requirements.txt", "openai\n")
     assert main(["x", str(tmp_path)]) == 1
     assert "requirements.txt:1" in capsys.readouterr().err
+
+
+def test_a_folder_named_like_a_source_file_is_not_read_as_one(tmp_path):
+    # e2e/browser/__screenshots__/visual.spec.js/ is a folder of images; the scan used to crash on it
+    (tmp_path / "shots" / "visual.spec.js").mkdir(parents=True)
+    write(tmp_path, "shots/visual.spec.js/home.png.txt", "x")
+    (tmp_path / "pkg" / "requirements.txt").mkdir(parents=True)
+    write(tmp_path, "svc/requirements.txt", "openai==1\n")
+    assert len(scan(tmp_path)) == 1
