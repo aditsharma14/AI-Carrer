@@ -43,7 +43,7 @@
 - [x] 5h performance + Lighthouse gates (Lighthouse mobile, median of 3, 4 public pages, budgets in e2e/lighthouse/budgets.json, step in CI job `browser`; measurement docs/measurements/lighthouse-2026-12-20.json. Found and fixed: landing LCP 3.6 s to 0.96 s (hero faded in from opacity 0), CLS 0.16 to 0 (metric-matched fallback font), render-blocking Google Fonts replaced by self-hosted Inter and CSP tightened, no meta description, no robots.txt, heading order)
 - [x] 5i coverage 90/85, MSW, e2e journeys (frontend coverage 93.81 / 87.93 / 91.67 / 94.69 in docs/measurements/frontend-coverage-2026-12-20.json; gate raised to 93 / 87 / 91 / 94; 9 MSW page-level test files; browser journeys spec)
 - [x] 5j public pages (invented figures removed: no user, company or speed-up numbers, no "trusted by"; remaining counts come from the page's own lists; example scores labelled sample data; pricing says there is no billing yet and the cancel-anytime answer is gone; tests in honestContent.test.jsx and landmarks.test.jsx)
-- [ ] 5k FRONTEND.md + ADRs
+- [x] 5k FRONTEND.md + ADRs 0030, 0031, 0032 (each names its code, tests and measurement)
 
 ## Phase 6-10
 - [ ] 6 gates (coverage, property, fuzz, mutation in CI)

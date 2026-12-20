@@ -35,6 +35,9 @@ our minds**. The code shows what was built; these show what was rejected and why
 | [0027](0027-file-size-gate.md) | No source file over 300 lines in backend/src or ai_service/src, enforced by a test | Accepted |
 | [0028](0028-injection-scanner-families-and-variants.md) | The injection scanner matches technique families and normalised variants; the Python port is generated from the JavaScript patterns | Accepted |
 | [0029](0029-design-tokens-dark-theme-and-radix-kit.md) | Design tokens with a generated dark theme; Radix for dialog, menu and tooltip; forms on zod/mini | Accepted |
+| [0030](0030-real-browser-gates-and-linux-screenshot-baselines.md) | Layout, axe, keyboard and visual checks in a real browser; baselines made in the CI Linux image; Lighthouse budgets | Accepted |
+| [0031](0031-fonts-from-our-own-origin-and-public-pages-that-make-no-claims.md) | Self-hosted font with a metric-matched fallback; public pages state only what is true | Accepted |
+| [0032](0032-page-level-tests-against-a-fake-api-and-a-coverage-gate-near-the-measured-level.md) | Page-level tests against a fake API (MSW); coverage gate just under the measured level | Accepted |
 
 ## Template
 
