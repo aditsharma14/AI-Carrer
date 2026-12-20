@@ -24,7 +24,7 @@ export function SignupPage() {
 function SignupClosed() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-10">
-      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-7 text-center shadow-sm">
+      <main className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-7 text-center shadow-sm">
         <h1 className="text-lg font-semibold text-slate-900">Sign-ups are closed</h1>
         <p className="mt-2 text-sm text-slate-500">
           New accounts are by invitation for now. You can still try the product with sample data.
@@ -35,7 +35,7 @@ function SignupClosed() {
         >
           Log in or try the demo
         </Link>
-      </div>
+      </main>
     </div>
   );
 }
@@ -69,7 +69,7 @@ function SignupForm() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-10">
-      <div className="w-full max-w-sm">
+      <main className="w-full max-w-sm">
         <Link to="/" className="flex items-center justify-center gap-2 mb-8">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
             <Sparkles size={17} />
@@ -144,7 +144,7 @@ function SignupForm() {
             Log in
           </Link>
         </p>
-      </div>
+      </main>
     </div>
   );
 }

@@ -2,12 +2,20 @@ import { cn } from '../lib/cn';
 
 // One heading pattern reused at the top of every landing-page section —
 // eyebrow pill, headline, optional centered subtext — so sections read as
-// one connected page instead of independently designed blocks.
+// one connected page instead of independently designed blocks. The first section of a page passes as="h1" so the page has its one
+// top-level heading; the rest stay h2.
 /**
- * @param {{ eyebrow: any; title: any; description?: any; align?: string; className?: string }} props
+ * @param {{ eyebrow: any; title: any; as?: 'h1' | 'h2'; description?: any; align?: string; className?: string }} props
  */
 export function SectionTitle(
-  /** @type {any} */ { eyebrow, title, description, align = 'center', className }
+  /** @type {any} */ {
+    eyebrow,
+    title,
+    description,
+    align = 'center',
+    className,
+    as: Heading = 'h2',
+  }
 ) {
   return (
     <div
@@ -21,9 +29,9 @@ export function SectionTitle(
           {eyebrow}
         </span>
       )}
-      <h2 className="mt-4 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+      <Heading className="mt-4 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
         {title}
-      </h2>
+      </Heading>
       {description && <p className="mt-4 text-lg text-slate-600">{description}</p>}
     </div>
   );

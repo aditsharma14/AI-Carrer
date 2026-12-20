@@ -1,16 +1,47 @@
 // 5b: the dark theme, generated. The app's colors are Tailwind's stock scales (slate, indigo, ...) used directly in class names, so dark
 // mode re-points each scale's CSS variables at the mirrored step (50 <-> 950, 100 <-> 900, ... 500 stays) when <html data-theme="dark">:
 // every existing `bg-slate-50`, `text-indigo-700`, `border-slate-200` flips without touching a component. white becomes slate-900.
-// Contrast of the result is checked by the axe tests in a real browser (5f), not assumed here.
+// Mirroring alone left the middle greys (text-slate-500 and -400, the colored -500/-600 text) at 2.3 to 4.2 : 1 on the dark surfaces, which
+// axe found in a real browser (5f). So the text steps 400, 500 and 600 are lifted to the first lighter step of the same scale that
+// reaches MIN_CONTRAST against the lightest dark surface in use (slate-800, the mirror of the slate-200 borders and chips).
 //   node scripts/gen-dark-tokens.mjs           print
 //   node scripts/gen-dark-tokens.mjs --write   write src/shared/styles/dark.generated.css (a test fails when it is stale)
 import fs from 'node:fs';
 import path from 'node:path';
 
 export const SCALES = ['slate', 'indigo', 'violet', 'emerald', 'amber', 'rose', 'sky', 'red'];
+export const MIN_CONTRAST = 4.5;
+export const TEXT_STEPS = [400, 500, 600];
+export const LIGHTEST_SURFACE = 'slate-800';
 const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
 export const OUT = path.resolve(import.meta.dirname, '../src/shared/styles/dark.generated.css');
 const THEME = path.resolve(import.meta.dirname, '../node_modules/tailwindcss/theme.css');
+
+// Tailwind 4 writes its palette in oklch(L C H); this turns one into sRGB (0..1 per channel) to measure contrast.
+export function oklchToRgb(/** @type {string} */ text) {
+  const m = text.match(/oklch\(\s*([\d.]+)%?\s+([\d.]+)\s+([\d.]+)/);
+  if (!m) throw new Error(`not an oklch color: ${text}`);
+  const L = text.includes('%') ? Number(m[1]) / 100 : Number(m[1]);
+  const a = Number(m[2]) * Math.cos((Number(m[3]) * Math.PI) / 180);
+  const b = Number(m[2]) * Math.sin((Number(m[3]) * Math.PI) / 180);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const mm = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * mm + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * mm - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * mm + 1.707614701 * s,
+  ].map((c) => Math.min(1, Math.max(0, c))); // linear-light sRGB
+}
+
+export function contrast(/** @type {string} */ fg, /** @type {string} */ bg) {
+  const lum = (/** @type {string} */ c) => {
+    const [r, g, b] = oklchToRgb(c);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [hi, lo] = [lum(fg), lum(bg)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
 
 export function generate() {
   const css = fs.readFileSync(THEME, 'utf8');
@@ -27,13 +58,26 @@ export function generate() {
     `  --color-surface: ${value('slate-900')};`,
   ];
   for (const scale of SCALES) {
-    for (const [i, step] of STEPS.entries()) lines.push(`  --color-${scale}-${step}: ${value(`${scale}-${STEPS[STEPS.length - 1 - i]}`)};`);
+    for (const [i, step] of STEPS.entries()) {
+      let from = STEPS.length - 1 - i; // the mirrored step
+      if (TEXT_STEPS.includes(step)) {
+        while (
+          from > 0 &&
+          contrast(value(`${scale}-${STEPS[from]}`), value(LIGHTEST_SURFACE)) < MIN_CONTRAST
+        )
+          from--;
+      }
+      lines.push(`  --color-${scale}-${step}: ${value(`${scale}-${STEPS[from]}`)};`);
+    }
   }
   lines.push('}', '');
   return lines.join('\n');
 }
 
-if (import.meta.url === `file://${process.argv[1].replace(/\\/g, '/')}` || process.argv[1]?.endsWith('gen-dark-tokens.mjs')) {
+if (
+  import.meta.url === `file://${process.argv[1].replace(/\\/g, '/')}` ||
+  process.argv[1]?.endsWith('gen-dark-tokens.mjs')
+) {
   const text = generate();
   if (process.argv.includes('--write')) {
     fs.writeFileSync(OUT, text);

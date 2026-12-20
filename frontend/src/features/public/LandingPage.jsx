@@ -180,7 +180,7 @@ function HeroWidgetCluster() {
         >
           <Card variant="glass" className="w-36 p-3">
             <p className="text-xs font-medium text-slate-500">Interview Score</p>
-            <p className="mt-1 text-xl font-semibold text-emerald-600">92%</p>
+            <p className="mt-1 text-xl font-semibold text-emerald-700">92%</p>
           </Card>
         </motion.div>
       </div>
@@ -315,233 +315,233 @@ export function LandingPage() {
   return (
     <div className="bg-canvas">
       <PublicHeader />
-
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-50 via-white to-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-16 pt-16 lg:grid-cols-2 lg:pt-24">
-          <motion.div initial="hidden" animate="show" variants={staggerContainer}>
-            <motion.div variants={fadeUp}>
-              <Badge variant="gradient" className="mb-5">
-                <Sparkles size={12} /> AI Career Copilot
-              </Badge>
-            </motion.div>
-            <motion.h1
-              variants={fadeUp}
-              className="text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl"
-            >
-              One AI for your career.
-              <br />
-              <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
-                One copilot for hiring.
-              </span>
-            </motion.h1>
-            <motion.p variants={fadeUp} className="mt-5 max-w-md text-lg text-slate-600">
-              CareerCoach AI scores resumes, closes skill gaps, and runs mock interviews for job
-              seekers — and ranks, screens, and summarizes candidates for recruiters. Same AI, two
-              sides of the table.
-            </motion.p>
-            <motion.div variants={fadeUp} className="mt-8 flex flex-wrap gap-3">
-              <Button as={Link} to="/signup" size="lg">
-                Get started free <ArrowRight size={16} />
-              </Button>
-              <Button as={Link} to="/features" variant="secondary" size="lg">
-                See how it works
-              </Button>
-            </motion.div>
-            <motion.p variants={fadeUp} className="mt-5 text-sm text-slate-500">
-              Free to start · No credit card required
-            </motion.p>
-          </motion.div>
-
-          <HeroWidgetCluster />
-        </div>
-      </section>
-
-      {/* Trusted by / stats */}
-      <section className="border-y border-slate-200 bg-white py-12">
-        <div className="mx-auto max-w-4xl px-6">
-          <p className="text-center text-xs font-semibold uppercase tracking-wide text-slate-400">
-            Trusted by job seekers and hiring teams
-          </p>
-          <div className="mt-8 grid grid-cols-3 gap-6">
-            {STATS.map((s) => (
-              <StatCard key={s.label} {...s} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section className="mx-auto max-w-6xl px-6 py-20">
-        <SectionTitle
-          eyebrow="Features"
-          title="Built for both sides of hiring"
-          description="One AI core, orchestrated differently for job seekers and recruiters."
-        />
-        <div className="mt-14 grid gap-10 md:grid-cols-2">
-          <div>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-indigo-600">
-              For job seekers
-            </p>
-            <div className="space-y-4">
-              {SEEKER_FEATURES.map((f) => (
-                <FeatureCard
-                  key={f.title}
-                  icon={f.icon}
-                  title={f.title}
-                  description={f.description}
-                  tone="indigo"
-                />
-              ))}
-            </div>
-          </div>
-          <div>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-violet-600">
-              For recruiters
-            </p>
-            <div className="space-y-4">
-              {HIRING_FEATURES.map((f) => (
-                <FeatureCard
-                  key={f.title}
-                  icon={f.icon}
-                  title={f.title}
-                  description={f.description}
-                  tone="violet"
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* AI Workflow */}
-      <section className="bg-white py-20">
-        <div className="mx-auto max-w-6xl px-6">
-          <SectionTitle
-            eyebrow="How it works"
-            title="From resume to offer, one workflow"
-            description="Every step runs on the same AI core — no separate tools to juggle."
-          />
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.3 }}
-            className="relative mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            <div className="absolute left-0 right-0 top-6 hidden h-px bg-slate-200 lg:block" />
-            {WORKFLOW_STEPS.map((s) => (
-              <motion.div
-                key={s.step}
-                variants={fadeUp}
-                className="relative text-center lg:text-left"
-              >
-                <div className="relative z-10 mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-sm font-semibold text-white lg:mx-0">
-                  {s.step}
-                </div>
-                <h3 className="mt-4 text-sm font-semibold text-slate-900">{s.title}</h3>
-                <p className="mt-1.5 text-sm text-slate-500">{s.description}</p>
+      <main>
+        {/* Hero */}
+        <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-50 via-white to-white">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-16 pt-16 lg:grid-cols-2 lg:pt-24">
+            <motion.div initial="hidden" animate="show" variants={staggerContainer}>
+              <motion.div variants={fadeUp}>
+                <Badge variant="gradient" className="mb-5">
+                  <Sparkles size={12} /> AI Career Copilot
+                </Badge>
               </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
+              <motion.h1
+                variants={fadeUp}
+                className="text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl"
+              >
+                One AI for your career.
+                <br />
+                <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
+                  One copilot for hiring.
+                </span>
+              </motion.h1>
+              <motion.p variants={fadeUp} className="mt-5 max-w-md text-lg text-slate-600">
+                CareerCoach AI scores resumes, closes skill gaps, and runs mock interviews for job
+                seekers — and ranks, screens, and summarizes candidates for recruiters. Same AI, two
+                sides of the table.
+              </motion.p>
+              <motion.div variants={fadeUp} className="mt-8 flex flex-wrap gap-3">
+                <Button as={Link} to="/signup" size="lg">
+                  Get started free <ArrowRight size={16} />
+                </Button>
+                <Button as={Link} to="/features" variant="secondary" size="lg">
+                  See how it works
+                </Button>
+              </motion.div>
+              <motion.p variants={fadeUp} className="mt-5 text-sm text-slate-500">
+                Free to start · No credit card required
+              </motion.p>
+            </motion.div>
 
-      {/* Product previews */}
-      <section className="mx-auto max-w-6xl px-6 py-20">
-        <SectionTitle
-          eyebrow="Product"
-          title="See it before you sign up"
-          description="A quick look at the AI doing the actual work."
-        />
-        <div className="mt-10 flex flex-wrap justify-center gap-2">
-          {PREVIEWS.map((p) => (
-            <button
-              key={p.id}
-              onClick={() => setActivePreview(p.id)}
-              className={cn(
-                'inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors',
-                activePreview === p.id
-                  ? 'bg-indigo-600 text-white'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-              )}
-            >
-              <p.icon size={15} /> {p.label}
-            </button>
-          ))}
-        </div>
+            <HeroWidgetCluster />
+          </div>
+        </section>
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activePreview}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            className="mt-8"
-          >
-            <Card variant="elevated" className="mx-auto max-w-2xl py-10">
-              <ProductPreviewPanel activePreview={activePreview} />
-            </Card>
-          </motion.div>
-        </AnimatePresence>
-      </section>
+        {/* Trusted by / stats */}
+        <section className="border-y border-slate-200 bg-white py-12">
+          <div className="mx-auto max-w-4xl px-6">
+            <p className="text-center text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Trusted by job seekers and hiring teams
+            </p>
+            <div className="mt-8 grid grid-cols-3 gap-6">
+              {STATS.map((s) => (
+                <StatCard key={s.label} {...s} />
+              ))}
+            </div>
+          </div>
+        </section>
 
-      {/* Pricing */}
-      <section className="bg-white py-20">
-        <div className="mx-auto max-w-6xl px-6">
+        {/* Features */}
+        <section className="mx-auto max-w-6xl px-6 py-20">
           <SectionTitle
-            eyebrow="Pricing"
-            title="Simple, transparent pricing"
-            description="Free for job seekers. Pay only once you're hiring."
+            eyebrow="Features"
+            title="Built for both sides of hiring"
+            description="One AI core, orchestrated differently for job seekers and recruiters."
           />
-          <div className="mt-14 grid gap-5 text-left sm:grid-cols-2 lg:grid-cols-4">
-            {PRICING_PLANS.map((plan) => (
-              <PricingCard key={plan.id} plan={plan} />
+          <div className="mt-14 grid gap-10 md:grid-cols-2">
+            <div>
+              <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-indigo-600">
+                For job seekers
+              </p>
+              <div className="space-y-4">
+                {SEEKER_FEATURES.map((f) => (
+                  <FeatureCard
+                    key={f.title}
+                    icon={f.icon}
+                    title={f.title}
+                    description={f.description}
+                    tone="indigo"
+                  />
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-violet-600">
+                For recruiters
+              </p>
+              <div className="space-y-4">
+                {HIRING_FEATURES.map((f) => (
+                  <FeatureCard
+                    key={f.title}
+                    icon={f.icon}
+                    title={f.title}
+                    description={f.description}
+                    tone="violet"
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* AI Workflow */}
+        <section className="bg-white py-20">
+          <div className="mx-auto max-w-6xl px-6">
+            <SectionTitle
+              eyebrow="How it works"
+              title="From resume to offer, one workflow"
+              description="Every step runs on the same AI core — no separate tools to juggle."
+            />
+            <motion.div
+              variants={staggerContainer}
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, amount: 0.3 }}
+              className="relative mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4"
+            >
+              <div className="absolute left-0 right-0 top-6 hidden h-px bg-slate-200 lg:block" />
+              {WORKFLOW_STEPS.map((s) => (
+                <motion.div
+                  key={s.step}
+                  variants={fadeUp}
+                  className="relative text-center lg:text-left"
+                >
+                  <div className="relative z-10 mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-sm font-semibold text-white lg:mx-0">
+                    {s.step}
+                  </div>
+                  <h3 className="mt-4 text-sm font-semibold text-slate-900">{s.title}</h3>
+                  <p className="mt-1.5 text-sm text-slate-500">{s.description}</p>
+                </motion.div>
+              ))}
+            </motion.div>
+          </div>
+        </section>
+
+        {/* Product previews */}
+        <section className="mx-auto max-w-6xl px-6 py-20">
+          <SectionTitle
+            eyebrow="Product"
+            title="See it before you sign up"
+            description="A quick look at the AI doing the actual work."
+          />
+          <div className="mt-10 flex flex-wrap justify-center gap-2">
+            {PREVIEWS.map((p) => (
+              <button
+                key={p.id}
+                onClick={() => setActivePreview(p.id)}
+                className={cn(
+                  'inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors',
+                  activePreview === p.id
+                    ? 'bg-indigo-600 text-white'
+                    : 'border border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                )}
+              >
+                <p.icon size={15} /> {p.label}
+              </button>
             ))}
           </div>
-        </div>
-      </section>
 
-      {/* FAQ */}
-      <section className="bg-white py-20">
-        <div className="mx-auto max-w-2xl px-6">
-          <SectionTitle eyebrow="FAQ" title="Frequently asked questions" />
-          <div className="mt-10">
-            {FAQS.map((faq, i) => (
-              <FaqItem
-                key={faq.q}
-                faq={faq}
-                isOpen={openFaq === i}
-                onToggle={() => setOpenFaq(openFaq === i ? -1 : i)}
-              />
-            ))}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activePreview}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+              className="mt-8"
+            >
+              <Card variant="elevated" className="mx-auto max-w-2xl py-10">
+                <ProductPreviewPanel activePreview={activePreview} />
+              </Card>
+            </motion.div>
+          </AnimatePresence>
+        </section>
+
+        {/* Pricing */}
+        <section className="bg-white py-20">
+          <div className="mx-auto max-w-6xl px-6">
+            <SectionTitle
+              eyebrow="Pricing"
+              title="Simple, transparent pricing"
+              description="Free for job seekers. Pay only once you're hiring."
+            />
+            <div className="mt-14 grid gap-5 text-left sm:grid-cols-2 lg:grid-cols-4">
+              {PRICING_PLANS.map((plan) => (
+                <PricingCard key={plan.id} plan={plan} />
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Final CTA */}
-      <section className="mx-auto max-w-6xl px-6 py-20">
-        <motion.div
-          {...viewportFadeUp}
-          className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 px-8 py-16 text-center"
-        >
-          <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-            Ready to see it in action?
-          </h2>
-          <p className="mt-3 text-indigo-100">Free to start. No credit card required.</p>
-          <Button
-            as={Link}
-            to="/signup"
-            size="lg"
-            variant="secondary"
-            className="mt-8 border-transparent bg-white text-indigo-700 hover:bg-indigo-50 hover:text-indigo-800"
+        {/* FAQ */}
+        <section className="bg-white py-20">
+          <div className="mx-auto max-w-2xl px-6">
+            <SectionTitle eyebrow="FAQ" title="Frequently asked questions" />
+            <div className="mt-10">
+              {FAQS.map((faq, i) => (
+                <FaqItem
+                  key={faq.q}
+                  faq={faq}
+                  isOpen={openFaq === i}
+                  onToggle={() => setOpenFaq(openFaq === i ? -1 : i)}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Final CTA */}
+        <section className="mx-auto max-w-6xl px-6 py-20">
+          <motion.div
+            {...viewportFadeUp}
+            className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 px-8 py-16 text-center"
           >
-            Create your account <ArrowRight size={16} />
-          </Button>
-        </motion.div>
-      </section>
-
+            <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+              Ready to see it in action?
+            </h2>
+            <p className="mt-3 text-indigo-100">Free to start. No credit card required.</p>
+            <Button
+              as={Link}
+              to="/signup"
+              size="lg"
+              variant="secondary"
+              className="mt-8 border-transparent bg-white text-indigo-700 hover:bg-indigo-50 hover:text-indigo-800"
+            >
+              Create your account <ArrowRight size={16} />
+            </Button>
+          </motion.div>
+        </section>
+      </main>
       <PublicFooter />
     </div>
   );

@@ -103,29 +103,30 @@ export function FeaturesPage() {
   return (
     <div className="bg-canvas">
       <PublicHeader />
+      <main>
+        <section className="mx-auto max-w-5xl px-6 pt-20 pb-12">
+          <SectionTitle
+            as="h1"
+            eyebrow="Features"
+            title="Everything runs on the same AI core"
+            description="Resume parsing, scoring, and matching are the same underlying services on both sides of the platform — just orchestrated differently for job seekers and recruiters."
+          />
+        </section>
 
-      <section className="mx-auto max-w-5xl px-6 pt-20 pb-12">
-        <SectionTitle
-          eyebrow="Features"
-          title="Everything runs on the same AI core"
-          description="Resume parsing, scoring, and matching are the same underlying services on both sides of the platform — just orchestrated differently for job seekers and recruiters."
-        />
-      </section>
+        <section className="mx-auto max-w-5xl px-6 pb-12">
+          <div className="mb-4 flex items-center gap-2">
+            <Badge variant="info">Job seekers</Badge>
+          </div>
+          <FeatureGrid items={SEEKER} tone="indigo" />
+        </section>
 
-      <section className="mx-auto max-w-5xl px-6 pb-12">
-        <div className="mb-4 flex items-center gap-2">
-          <Badge variant="info">Job seekers</Badge>
-        </div>
-        <FeatureGrid items={SEEKER} tone="indigo" />
-      </section>
-
-      <section className="mx-auto max-w-5xl px-6 pb-20">
-        <div className="mb-4 flex items-center gap-2">
-          <Badge variant="ai">Recruiters</Badge>
-        </div>
-        <FeatureGrid items={RECRUITER} tone="violet" />
-      </section>
-
+        <section className="mx-auto max-w-5xl px-6 pb-20">
+          <div className="mb-4 flex items-center gap-2">
+            <Badge variant="ai">Recruiters</Badge>
+          </div>
+          <FeatureGrid items={RECRUITER} tone="violet" />
+        </section>
+      </main>
       <PublicFooter />
     </div>
   );

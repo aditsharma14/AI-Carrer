@@ -5,6 +5,7 @@
   "description": "End-to-end tests (Playwright) against the full docker compose stack on the stub AI provider",
   "scripts": {
     "test": "playwright test",
+    "test:browser": "playwright test -c playwright.browser.config.js",
     "test:ui": "playwright test --ui",
     "report": "playwright show-report"
   },

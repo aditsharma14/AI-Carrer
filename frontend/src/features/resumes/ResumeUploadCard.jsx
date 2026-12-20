@@ -22,7 +22,6 @@ export function ResumeUploadCard() {
       <div
         role="button"
         tabIndex={0}
-        aria-label="Upload resume — drop a file here or press Enter to browse"
         onDragOver={(e) => {
           e.preventDefault();
           setDragging(true);

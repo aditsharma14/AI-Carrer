@@ -34,7 +34,7 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-canvas px-4">
-      <div className="w-full max-w-sm">
+      <main className="w-full max-w-sm">
         <Link to="/" className="flex items-center justify-center gap-2 mb-8">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
             <Sparkles size={17} />
@@ -83,7 +83,7 @@ export function LoginPage() {
             Sign up
           </Link>
         </p>
-      </div>
+      </main>
     </div>
   );
 }

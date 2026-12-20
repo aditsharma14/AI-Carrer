@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Sparkles, X } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -37,6 +38,7 @@ function SidebarNav(/** @type {any} */ { items, onNavigate }) {
  * @param {{ mobileOpen?: boolean; onClose: () => void }} props
  */
 export function Sidebar(/** @type {any} */ { mobileOpen = false, onClose }) {
+  const returnFocusTo = useRef(/** @type {Element | null} */ (null));
   const { role } = useOrg();
   const items = /** @type {any} */ (NAV_BY_ROLE)[role] || [];
 
@@ -58,6 +60,14 @@ export function Sidebar(/** @type {any} */ { mobileOpen = false, onClose }) {
           <Dialog.Content
             aria-label="Navigation menu"
             aria-describedby={undefined}
+            onOpenAutoFocus={() => {
+              returnFocusTo.current = document.activeElement;
+            }}
+            onCloseAutoFocus={(event) => {
+              // There is no Dialog.Trigger (the menu button is in the navbar), so Radix has nothing to return focus to.
+              event.preventDefault();
+              /** @type {any} */ (returnFocusTo.current)?.focus?.();
+            }}
             className="drawer-panel fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-white px-3 py-4 shadow-xl outline-none md:hidden"
           >
             <Dialog.Title className="sr-only">Navigation menu</Dialog.Title>

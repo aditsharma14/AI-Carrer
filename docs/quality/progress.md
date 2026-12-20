@@ -37,8 +37,8 @@
 - [x] 5b tokens + light/dark + kit (tokens.css, generated dark theme + toggle + no-flash init, Radix dialog/menu/tooltip, zod/mini; entry 126.8 to 105.8 kB gzip, budget lowered 135 to 110; ADR 0029)
 - [x] 5c workshop (Ladle: `npm run workshop`, `workshop:build` in CI; stories for Button, Badge, Card, Input, states, dialog, menu, tooltip, theme switch; every story rendered and axe-checked by `src/stories.test.jsx`)
 - [x] 5d UX states, palette, shortcuts, reduced motion (command palette Ctrl+K, ? shortcuts and g-then-number jumps; skip link and focus on page change; mobile menu as Radix dialog; MotionConfig reducedMotion; tests for each)
-- [ ] 5e responsive checks
-- [ ] 5f axe + keyboard journeys
+- [x] 5e responsive checks (Playwright against vite preview, API answered by the test: 8 public and 11 signed-in pages at 360, 768 and 1280 px do not scroll sideways; menu is a drawer on a phone; found and fixed missing main landmarks and h1s, a name mismatch on the upload zone; evidence docs/evidence/browser-checks-2026-12-20.txt)
+- [x] 5f axe + keyboard journeys (axe WCAG 2 A/AA in light and dark on every page, no allow-list: found dark-mode contrast failures on every page, fixed in the token generator with a contrast floor; 6 keyboard-only journeys; CI job `browser`)
 - [ ] 5g visual regression
 - [ ] 5h performance + Lighthouse gates
 - [ ] 5i coverage 90/85, MSW, e2e journeys
