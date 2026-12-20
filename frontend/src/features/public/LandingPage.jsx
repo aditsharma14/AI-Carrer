@@ -29,12 +29,6 @@ import { PRICING_PLANS } from './pricingPlans';
 import { fadeUp, staggerContainer, viewportFadeUp } from '../../shared/lib/motion';
 import { cn } from '../../shared/lib/cn';
 
-const STATS = [
-  { value: 10000, suffix: '+', label: 'Resumes scored' },
-  { value: 3, suffix: 'x', label: 'Faster job search' },
-  { value: 500, suffix: '+', label: 'Companies hiring' },
-];
-
 const SEEKER_FEATURES = [
   {
     icon: FileText,
@@ -121,13 +115,21 @@ const FAQS = [
     a: 'Yes — the same resume parsing, scoring, and matching engine powers both products, just pointed at different problems.',
   },
   {
-    q: 'Can I cancel my recruiter plan anytime?',
-    a: 'Yes, monthly plans can be cancelled anytime from your organization settings — no lock-in contracts.',
+    q: 'Do I have to pay?',
+    a: 'No. There is no billing yet, so every account is free. The plans on this page show how the product could be packaged.',
   },
   {
     q: 'Is my resume data kept private?',
     a: 'Your resume and interview data are scoped to your account and never shared across organizations.',
   },
+];
+
+// Counts of things in the product itself, taken from the lists on this page so they cannot drift. The product has no customers yet, so there
+// are no user, company or speed-up figures (honestContent.test.jsx fails if one comes back).
+const STATS = [
+  { value: SEEKER_FEATURES.length, label: 'Tools for job seekers' },
+  { value: HIRING_FEATURES.length, label: 'Tools for hiring teams' },
+  { value: 1, label: 'AI core behind both' },
 ];
 
 function HeroWidgetCluster() {
@@ -184,6 +186,9 @@ function HeroWidgetCluster() {
           </Card>
         </motion.div>
       </div>
+      <p className="absolute inset-x-0 bottom-0 text-center text-xs text-slate-500 lg:-bottom-8">
+        Illustration with sample data
+      </p>
     </div>
   );
 }
@@ -357,11 +362,11 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Trusted by / stats */}
+        {/* What is in the product */}
         <section className="border-y border-slate-200 bg-white py-12">
           <div className="mx-auto max-w-4xl px-6">
             <p className="text-center text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Trusted by job seekers and hiring teams
+              What is in the product
             </p>
             <div className="mt-8 grid grid-cols-3 gap-6">
               {STATS.map((s) => (
@@ -482,6 +487,9 @@ export function LandingPage() {
             >
               <Card variant="elevated" className="mx-auto max-w-2xl py-10">
                 <ProductPreviewPanel activePreview={activePreview} />
+                <p className="mt-6 text-center text-xs text-slate-500">
+                  Illustration with sample data
+                </p>
               </Card>
             </motion.div>
           </AnimatePresence>
@@ -492,9 +500,13 @@ export function LandingPage() {
           <div className="mx-auto max-w-6xl px-6">
             <SectionTitle
               eyebrow="Pricing"
-              title="Simple, transparent pricing"
-              description="Free for job seekers. Pay only once you're hiring."
+              title="Plans"
+              description="Free for job seekers; hiring teams get more on the paid plans."
             />
+            <p className="mx-auto mt-4 max-w-2xl text-center text-sm text-slate-600">
+              There is no billing yet: every account is free today, and these plans show how the
+              product could be packaged.
+            </p>
             <div className="mt-14 grid gap-5 text-left sm:grid-cols-2 lg:grid-cols-4">
               {PRICING_PLANS.map((plan) => (
                 <PricingCard key={plan.id} plan={plan} />

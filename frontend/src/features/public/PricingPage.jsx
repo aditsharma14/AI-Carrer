@@ -13,9 +13,13 @@ export function PricingPage() {
           <SectionTitle
             as="h1"
             eyebrow="Pricing"
-            title="Simple, transparent pricing"
-            description="Free for job seekers. Pay only once you're hiring."
+            title="Plans"
+            description="Free for job seekers; hiring teams get more on the paid plans."
           />
+          <p className="mx-auto mt-4 max-w-2xl text-center text-sm text-slate-600">
+            There is no billing yet: every account is free today, and these plans show how the
+            product could be packaged.
+          </p>
 
           <div className="mt-14 grid gap-5 text-left sm:grid-cols-2 lg:grid-cols-4">
             {PRICING_PLANS.map((plan) => (

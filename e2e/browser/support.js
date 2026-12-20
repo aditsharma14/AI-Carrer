@@ -41,6 +41,19 @@ async function mockApi(page, role) {
  * @param {import('@playwright/test').Page} page
  */
 async function axeViolations(page) {
+  // Elements fade in (framer-motion sets an inline opacity and animates it to 1). Axe measures the colour it sees, so a text caught at 40%
+  // opacity fails contrast on a slow machine (it did on the CI runner). Wait until every animated element has finished.
+  await page.waitForFunction(
+    // Only elements with text that are on screen matter: the decorative blobs pulse forever, and sections below the fold stay at opacity 0
+    // until they are scrolled into view (axe does not measure those).
+    () =>
+      [...document.querySelectorAll('[style*="opacity"]')]
+        .filter((e) => /** @type {HTMLElement} */ (e).innerText?.trim())
+        .filter((e) => e.getBoundingClientRect().top < window.innerHeight && e.getBoundingClientRect().bottom > 0)
+        .every((e) => getComputedStyle(e).opacity === '1'),
+    undefined,
+    { timeout: 10_000 }
+  );
   await page.evaluate(AXE_SOURCE);
   return page.evaluate(async () => {
     const r = await /** @type {any} */ (window).axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });

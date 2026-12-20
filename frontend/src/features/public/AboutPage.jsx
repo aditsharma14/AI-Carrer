@@ -3,10 +3,10 @@ import { StatCard } from '../../shared/components/StatCard';
 import { PublicHeader } from './components/PublicHeader';
 import { PublicFooter } from './components/PublicFooter';
 
+// Facts about how the product is built, not about customers (it has none yet; honestContent.test.jsx guards this).
 const STATS = [
-  { value: 10000, suffix: '+', label: 'Resumes scored' },
-  { value: 500, suffix: '+', label: 'Companies hiring' },
-  { value: 1, label: 'AI core, two products' },
+  { value: 2, label: 'Products: one for job seekers, one for hiring' },
+  { value: 1, label: 'AI core behind both' },
 ];
 
 export function AboutPage() {
@@ -35,12 +35,12 @@ export function AboutPage() {
               requirements, with a ranked, explainable shortlist instead of a folder of unsorted
               PDFs.
             </p>
-            <p>One AI core. Two products. Built to be trusted by both sides.</p>
+            <p>One AI core. Two products. Built for both sides of the table.</p>
           </div>
         </section>
 
         <section className="mx-auto max-w-2xl px-6 pb-24">
-          <div className="grid grid-cols-3 gap-4 rounded-2xl border border-slate-200 bg-white py-8 shadow-sm">
+          <div className="grid grid-cols-2 gap-4 rounded-2xl border border-slate-200 bg-white py-8 shadow-sm">
             {STATS.map((s) => (
               <StatCard key={s.label} {...s} />
             ))}

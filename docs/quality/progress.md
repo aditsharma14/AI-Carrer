@@ -42,7 +42,7 @@
 - [ ] 5g visual regression
 - [ ] 5h performance + Lighthouse gates
 - [ ] 5i coverage 90/85, MSW, e2e journeys
-- [ ] 5j public pages
+- [x] 5j public pages (invented figures removed: no user, company or speed-up numbers, no "trusted by"; remaining counts come from the page's own lists; example scores labelled sample data; pricing says there is no billing yet and the cancel-anytime answer is gone; tests in honestContent.test.jsx and landmarks.test.jsx)
 - [ ] 5k FRONTEND.md + ADRs
 
 ## Phase 6-10
