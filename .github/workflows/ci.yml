@@ -179,7 +179,9 @@ jobs:
       # Phase 6: coverage of the unit run and the integration run together (backend/scripts/merge-coverage.js), gated by backend/coverage-thresholds.json.
       - name: Backend coverage gate (unit and integration together)
         run: |
-          npx vitest run --coverage --testTimeout=30000 --coverage.reporter=json --coverage.reportsDirectory=coverage-unit
+          # The unit suite must not see this job's integration settings (the cost-model test reads ORG_AI_PER_MIN, for one).
+          env -u ORG_AI_PER_MIN -u ORG_AI_MAX_INFLIGHT -u CONCURRENCY_REPEAT -u INTEGRATION_MONGODB_URI -u REDIS_HOST -u REDIS_PORT \
+            npx vitest run --coverage --testTimeout=30000 --coverage.reporter=json --coverage.reportsDirectory=coverage-unit
           node scripts/merge-coverage.js coverage-unit/coverage-final.json coverage-integration/coverage-final.json --check --write coverage-merged.json
       - uses: actions/upload-artifact@v4
         if: always()

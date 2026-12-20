@@ -4300,7 +4300,8 @@
                   "targetRole": {
                     "type": "string",
                     "minLength": 2,
-                    "maxLength": 120
+                    "maxLength": 120,
+                    "pattern": "^[^\\p{Cc}\\p{Cs}]*$"
                   },
                   "jobId": {
                     "type": "string"
