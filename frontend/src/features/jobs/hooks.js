@@ -40,7 +40,8 @@ export function useCreateJob() {
 export function useUpdateJob(/** @type {any} */ jobId) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload) => jobsApi.update(jobId, payload),
+    mutationFn: (/** @type {import('../../shared/api/apiTypes').PatchJobsJobIdBody} */ payload) =>
+      jobsApi.update(jobId, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['job', jobId] });
       toast.success('Job posting updated');

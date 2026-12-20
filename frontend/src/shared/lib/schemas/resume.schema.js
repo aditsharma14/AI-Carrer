@@ -18,7 +18,7 @@ export const educationEntrySchema = z.object({
 });
 
 export const resumeBuilderSchema = z.object({
-  title: z.string().min(1, 'Give this resume a name'),
+  title: z.string().min(1, 'Give this resume a name').max(160, 'At most 160 characters'),
   summary: z.string().max(600).optional(),
   skills: z.string().optional(), // comma-separated in the form, split on submit
   experience: z.array(experienceEntrySchema).default([]),

@@ -30,9 +30,9 @@
 - [x] mutation floors 90+ on security-relevant files (run 50532484281: rateLimit 100, tenantScope 100, memoryStore 100, fusion 96.3; floors raised)
 
 ## Phase 5: frontend (5a-5k)
-- [~] 5a (owner: JS/JSX only, no .ts/.tsx) `// @ts-check`-style strict tsc over all of frontend/src, folder by folder to 0 errors (CI step `npm run typecheck`, ratchet `frontend/typecheck-baseline.json`); PLUS openapi.json -> JSDoc typedefs; PLUS Zod parity + OpenAPI contract tests.
+- [x] 5a (owner: JS/JSX only, no .ts/.tsx) `// @ts-check`-style strict tsc over all of frontend/src, folder by folder to 0 errors (CI step `npm run typecheck`, ratchet `frontend/typecheck-baseline.json`); PLUS openapi.json -> JSDoc typedefs; PLUS Zod parity + OpenAPI contract tests.
   - [x] 5a part 1: strict checkJs over all of frontend/src at 0 errors (175 of 175 files, ratchet baseline empty, CI step `npm run typecheck`, `format:check` CI step added; counts by folder in docs/evidence/frontend-typecheck-5a-2026-12-20.txt)
-  - [ ] 5a part 2: JSDoc typedefs generated from docs/openapi.json, Zod parity test, OpenAPI contract tests
+  - [x] 5a part 2: JSDoc typedefs generated from docs/openapi.json (`backend/scripts/gen-api-types.js` -> `frontend/src/shared/api/apiTypes.js`, drift test `backend/test/apiTypes.test.js`, used in the auth and jobs api modules); Zod parity test `frontend/src/shared/lib/schemas/openapiParity.test.js` (10 form schemas against the request bodies; it found 4 real gaps, fixed: signup organization name max 160, job title 2 to 120, job description 20 to 8000, resume title max 160); OpenAPI contract tests are `backend/test/apiContract.test.js` (breaking-change detector, a valid sample accepted and a missing required field refused for every operation) and `backend/test/uiApiContract.test.js` (every frontend API call has a backend route). Limit: the spec describes request bodies only, response bodies are not in it.
   - Ratchet wired (frontend script, ops/dev/verify.js, ci.yml). Baseline 930 errors in 175 files; 628 after component prop typing; 0 at the end of part 1.
 - [ ] 5b tokens + light/dark + kit
 - [ ] 5c workshop

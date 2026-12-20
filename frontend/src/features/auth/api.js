@@ -1,9 +1,9 @@
 import { axiosClient } from '../../shared/api/axiosClient';
 
 export const authApi = {
-  signup: (/** @type {any} */ payload) =>
+  signup: (/** @type {import('../../shared/api/apiTypes').PostAuthSignupBody} */ payload) =>
     axiosClient.post('/auth/signup', payload).then((r) => r.data),
-  login: (/** @type {any} */ payload) =>
+  login: (/** @type {import('../../shared/api/apiTypes').PostAuthLoginBody} */ payload) =>
     axiosClient.post('/auth/login', payload).then((r) => r.data),
   // Public demo (server answers 404 unless DEMO_MODE=true).
   demoAccounts: () => axiosClient.get('/demo/accounts').then((r) => r.data),
@@ -14,11 +14,14 @@ export const authApi = {
   logout: () => axiosClient.post('/auth/logout').then((r) => r.data),
   logoutEverywhere: () => axiosClient.post('/auth/logout-all').then((r) => r.data),
   // Password reset and email verification (AUTH-01). The token comes from the link in the email.
-  forgotPassword: (/** @type {any} */ email) =>
-    axiosClient.post('/auth/forgot-password', { email }).then((r) => r.data),
-  resetPassword: (/** @type {any} */ { token, password }) =>
-    axiosClient.post('/auth/reset-password', { token, password }).then((r) => r.data),
-  verifyEmail: (/** @type {any} */ token) =>
-    axiosClient.post('/auth/verify-email', { token }).then((r) => r.data),
+  forgotPassword: (
+    /** @type {import('../../shared/api/apiTypes').PostAuthForgotPasswordBody['email']} */ email
+  ) => axiosClient.post('/auth/forgot-password', { email }).then((r) => r.data),
+  resetPassword: (
+    /** @type {import('../../shared/api/apiTypes').PostAuthResetPasswordBody} */ { token, password }
+  ) => axiosClient.post('/auth/reset-password', { token, password }).then((r) => r.data),
+  verifyEmail: (
+    /** @type {import('../../shared/api/apiTypes').PostAuthVerifyEmailBody['token']} */ token
+  ) => axiosClient.post('/auth/verify-email', { token }).then((r) => r.data),
   resendVerification: () => axiosClient.post('/auth/verify-email/resend').then((r) => r.data),
 };

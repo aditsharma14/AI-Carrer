@@ -11,7 +11,10 @@ export const signupSchema = z.object({
   name: z.string().min(1, 'Name is required').max(120),
   email: z.string().email('Enter a valid email'),
   password: z.string().min(8, 'At least 8 characters'),
-  organizationName: z.string().min(1, 'Organization name is required'),
+  organizationName: z
+    .string()
+    .min(1, 'Organization name is required')
+    .max(160, 'At most 160 characters'),
   role: z.enum(['org_admin', 'seeker']),
 });
 
