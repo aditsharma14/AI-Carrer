@@ -1,0 +1,8 @@
+Production overlay booted locally on 20 Dec 2026 (project aicc-prodtest, stub AI, secrets generated for the test, never printed)
+command: docker compose -p aicc-prodtest -f docker-compose.yml -f docker-compose.prod.yml --env-file <generated> up -d --build
+services: ai-service healthy, api healthy, caddy up, mongo healthy, redis healthy, web healthy, worker up
+published ports: only caddy 80, 443, 443/udp (api, web, ai-service, mongo, redis publish nothing)
+through caddy on :80: /ready 200 {"status":"ready"} (mongodb, redis, queue, ai-service ok), /health 200, /api/v1/openapi.json 200, / 200, /login 200 (SPA fallback)
+POST /api/v1/auth/login with an unknown account -> 401 through the proxy
+direct http://localhost:4000 -> connection refused (not published)
+first attempt: api and worker refused to start (production config requires a GROQ key when groq is the provider); fixed by the overlay's AI_PROVIDER / EMBEDDING_PROVIDER variables, which default to the stub

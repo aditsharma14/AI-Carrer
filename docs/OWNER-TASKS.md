@@ -33,3 +33,17 @@ The code is done and tested; turning it on is configuration. In the environment 
 7. Analytics stay off. To turn them on, host a cookie-less analytics script yourself and build the frontend with `VITE_ANALYTICS_SRC` (https only) and `VITE_ANALYTICS_DOMAIN`.
 8. A real waitlist (collecting visitors' email addresses) needs a decision from you about where those addresses are stored and for how long; until then `VITE_SIGNUP_CLOSED=true` shows a closed-sign-ups notice and collects nothing.
 
+
+## Put the demo on a server (free Oracle Cloud Always Free VM, or any Linux machine with Docker)
+
+The stack is tested here (docs/evidence/phase2-prod-overlay-boot.txt): Caddy in front, TLS by itself, only ports 80 and 443 open, secrets required. What only you can do:
+
+1. Create an Always Free "VM.Standard.A1.Flex" (Ampere, arm64) instance with Ubuntu, 2 OCPU and 12 GB memory is enough. The images build for arm64 in CI.
+2. In the instance's network settings (VCN, security list), allow inbound TCP 22 (your IP only), 80 and 443 (anywhere). On the VM also run `sudo ufw allow 80,443/tcp` if ufw is on.
+3. Install Docker: `curl -fsSL https://get.docker.com | sudo sh`, then `sudo usermod -aG docker $USER` and log in again.
+4. Buy or choose a domain (a free subdomain from a DNS provider works) and add an `A` record (or `AAAA`) pointing to the VM's public IP. Wait until `nslookup your.domain` shows it.
+5. On the VM: `git clone <this repository>` and `cd` into it, `cp .env.prod.example .env.prod`, then fill it in: `SITE_ADDRESS` and `PUBLIC_URL` (your domain, `https://`), and each secret with `openssl rand -hex 32`. Add the demo variables from the section above to `backend/.env` (`DEMO_MODE=true`, `DEMO_PASSWORD=...`).
+6. Start it: `docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod up -d --build`. The first start downloads and builds for a few minutes; Caddy asks Let's Encrypt for the certificate once the domain resolves.
+7. Open `https://your.domain/ready`: it should answer `"status":"ready"`. Then run `docker compose -f docker-compose.yml -f docker-compose.prod.yml exec api node -e "console.log('ok')"` only if you need a shell; the demo accounts are created by the nightly reset or by `npm run demo:seed`.
+8. Uptime monitor (free): create a free account at UptimeRobot (or similar), add an HTTPS monitor for `https://your.domain/ready` every 5 minutes, and send alerts to your email.
+9. Invite your 20 testers by sending them the link; the sign-in buttons need no password.

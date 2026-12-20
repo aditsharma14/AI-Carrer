@@ -13,7 +13,7 @@
 - [x] Security workflow green on main: run 50528284568 (gitleaks, npm-audit, trivy, pip-audit all success); CodeQL 50528284645 success; CI 50526723302 success on the image change (ci: pip-audit job runs from ai_service on Python 3.13)
 
 ## Phase 2: deploy-ready and live demo (parts marked 'needs Docker' wait for the owner's go-ahead)
-- [ ] prod compose overlay + Caddy + arm64 CI build
+- [x] prod compose overlay + Caddy booted locally (docs/evidence/phase2-prod-overlay-boot.txt); arm64 build + overlay validity added to the CI docker job (result pending CI)
 - [ ] backup + restore drill run locally
 - [x] DEMO_MODE (seed, guard, nightly reset via account erasure, login buttons; docs/DEMO.md; unit + HTTP tests pass here, integration test runs in CI because it needs MongoDB = Docker)
 - [x] privacy/terms pages, analytics off + Do Not Track, feedback widget + API (stored, exported, erased), export/delete already existed and covers resume files, closed-sign-ups notice (a real waitlist needs an owner decision, see OWNER-TASKS)

@@ -1,0 +1,86 @@
+# Production overlay. Use it together with the base file:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod up -d --build
+#
+# What it changes against the laptop stack:
+#   * Caddy is the only thing that listens publicly (80, 443) and gets the TLS certificate; api, web and ai-service publish no port.
+#   * Secrets have no default: compose refuses to start while a value is missing (the base file's public fallbacks are not used).
+#   * The web image is built for the real domain; one origin serves the app and the API.
+#   * Every service has a memory limit and rotated logs.
+# Copy .env.prod.example to .env.prod and fill it in. Nothing in this file is a secret.
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env.prod (your domain, or :80 for a plain-http trial)}
+    volumes:
+      - ./ops/deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [api, web]
+    mem_limit: 128m
+    logging: &logging
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  api:
+    ports: !reset []
+    environment:
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET (32+ random characters)}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?set JWT_REFRESH_SECRET (32+ random characters)}
+      AI_SERVICE_SECRET: ${AI_SERVICE_SECRET:?set AI_SERVICE_SECRET}
+      CLIENT_ORIGIN: ${PUBLIC_URL:?set PUBLIC_URL, e.g. https://demo.example.com}
+      TRUST_PROXY: "1"
+      AI_PROVIDER: ${AI_PROVIDER:-stub}
+      AI_FALLBACK_PROVIDERS: ${AI_FALLBACK_PROVIDERS:-}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-stub}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      HF_TOKEN: ${HF_TOKEN:-}
+    mem_limit: 512m
+    logging: *logging
+
+  worker:
+    environment:
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?set JWT_REFRESH_SECRET}
+      AI_SERVICE_SECRET: ${AI_SERVICE_SECRET:?set AI_SERVICE_SECRET}
+      CLIENT_ORIGIN: ${PUBLIC_URL:?set PUBLIC_URL}
+      AI_PROVIDER: ${AI_PROVIDER:-stub}
+      AI_FALLBACK_PROVIDERS: ${AI_FALLBACK_PROVIDERS:-}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-stub}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      HF_TOKEN: ${HF_TOKEN:-}
+    mem_limit: 512m
+    logging: *logging
+
+  ai-service:
+    ports: !reset []
+    environment:
+      AI_SERVICE_SECRET: ${AI_SERVICE_SECRET:?set AI_SERVICE_SECRET}
+    mem_limit: 512m
+    logging: *logging
+
+  web:
+    ports: !reset []
+    build:
+      args:
+        VITE_API_URL: ${PUBLIC_URL:?set PUBLIC_URL}/api/v1
+    mem_limit: 128m
+    logging: *logging
+
+  mongo:
+    mem_limit: 1g
+    logging: *logging
+
+  redis:
+    mem_limit: 256m
+    logging: *logging
+
+volumes:
+  caddy-data:
+  caddy-config:

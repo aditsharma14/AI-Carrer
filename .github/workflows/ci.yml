@@ -331,6 +331,32 @@ jobs:
       # R-19: the README's one-command stack (`npm run dev:stack` = compose with the seed profile) must be a valid compose file.
       - name: Compose file is valid, including the seed profile
         run: docker compose --profile seed config --quiet
+      # Phase 2: the production overlay (Caddy, no published app ports, required secrets) is valid, and refuses to start without them.
+      - name: Production overlay is valid, and a missing secret is refused
+        run: |
+          printf 'SITE_ADDRESS=example.test\nPUBLIC_URL=https://example.test\nJWT_ACCESS_SECRET=a\nJWT_REFRESH_SECRET=b\nAI_SERVICE_SECRET=c\n' > /tmp/env.prod
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file /tmp/env.prod config --quiet
+          printf 'SITE_ADDRESS=example.test\nPUBLIC_URL=https://example.test\n' > /tmp/env.missing
+          if docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file /tmp/env.missing config --quiet 2>/tmp/err; then echo "overlay accepted missing secrets"; exit 1; fi
+          grep -q "required variable" /tmp/err
+      # Phase 2: the images also build for arm64 (a free-tier Ampere VM), emulated here; nothing is pushed.
+      - uses: docker/setup-qemu-action@v3
+      - name: Build API/worker image for arm64
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          platforms: linux/arm64
+          push: false
+          cache-from: type=gha,scope=backend-arm64
+          cache-to: type=gha,scope=backend-arm64,mode=max
+      - name: Build web image for arm64
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          platforms: linux/arm64
+          push: false
+          cache-from: type=gha,scope=frontend-arm64
+          cache-to: type=gha,scope=frontend-arm64,mode=max
       - name: Build API/worker image
         uses: docker/build-push-action@v6
         with:

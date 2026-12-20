@@ -1,0 +1,27 @@
+# Reverse proxy for the production overlay (docker-compose.prod.yml). Caddy obtains and renews the TLS certificate itself
+# (Let's Encrypt), so the only thing it needs is a domain whose DNS points at this machine and ports 80 and 443 open.
+# One origin for the web app and the API: no CORS surface, and the refresh cookie is first-party.
+{$SITE_ADDRESS:localhost} {
+	encode zstd gzip
+
+	# The API (and its health endpoints).
+	@api path /api/* /health /ready /live
+	handle @api {
+		reverse_proxy api:4000
+	}
+
+	# Everything else is the static web app (nginx, SPA fallback).
+	handle {
+		reverse_proxy web:8080
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}
