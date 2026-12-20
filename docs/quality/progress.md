@@ -14,7 +14,7 @@
 
 ## Phase 2: deploy-ready and live demo (parts marked 'needs Docker' wait for the owner's go-ahead)
 - [x] prod compose overlay + Caddy booted locally (docs/evidence/phase2-prod-overlay-boot.txt); arm64 build + overlay validity added to the CI docker job (result pending CI)
-- [ ] backup + restore drill run locally
+- [x] backup + restore drill run on real MongoDB (docs/evidence/backup-restore-drill-2026-12-20.txt: 26 collections, 16 documents, integrity ok, 30 smoke checks passed)
 - [x] DEMO_MODE (seed, guard, nightly reset via account erasure, login buttons; docs/DEMO.md; unit + HTTP tests pass here, integration test runs in CI because it needs MongoDB = Docker)
 - [x] privacy/terms pages, analytics off + Do Not Track, feedback widget + API (stored, exported, erased), export/delete already existed and covers resume files, closed-sign-ups notice (a real waitlist needs an owner decision, see OWNER-TASKS)
 - [~] OWNER-TASKS for Phase 2 (demo configuration written; VM/domain/uptime steps wait for the Docker items)

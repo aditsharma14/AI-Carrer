@@ -1,0 +1,134 @@
+Schemathesis v4.36.4
+━━━━━━━━━━━━━━━━━━━━
+
+ ✅  Loaded specification from
+ http://host.docker.internal:4000/api/v1/openapi.json (in 2.51s)
+
+     Base URL:         http://host.docker.internal:4000/api/v1
+     Specification:    Open API 3.1.0
+     Operations:       65 selected / 67 total
+
+ ✅  API capabilities:
+
+     Supports NULL byte in headers:                            ✘
+     Accepts backslash and control characters in URL paths:    ✓
+
+ ⏭   Examples (in 0.08s)
+
+     ⏭  65 skipped
+
+ ✅  Coverage (in 26.96s)
+
+     ✅ 65 passed
+
+ ✅  Fuzzing (in 36.09s)
+
+     ✅ 65 passed
+
+=================================== WARNINGS ===================================
+
+Authentication failed: 5 operations returned only 401/403 responses
+
+403 Forbidden (4 operations):
+  - POST /auth/logout
+  - POST /auth/logout-all
+  - POST /auth/refresh
+  - POST /users/me/export
+401 Unauthorized (1 operation):
+  - POST /auth/login
+
+💡 Ensure valid authentication credentials are set via `--auth` or `-H`
+
+Rate limited: 10 operations mostly returned 429 Too Many Requests, leaving the logic behind them untested
+
+  - GET /coaching/skill-gap
+  - GET /learning/recommendations
+  - POST /auth/verify-email/resend
+  - POST /interviews/generate
+  - POST /interviews/mock-sessions/{sessionId}/respond
+  - POST /jobs/{jobId}/candidates/{candidateId}/summary
+  - POST /learning/plans
+  - POST /resumes/upload
+  - POST /resumes/{resumeId}/ats-score
+  - POST /resumes/{resumeId}/review
+
+💡 Send requests no faster than the API allows with `--rate-limit`, e.g. `--rate-limit=100/m`
+
+Missing test data: 4 operations repeatedly returned 404 Not Found, preventing tests from reaching your API's core logic
+
+No links point to this operation:
+  - POST /demo/login
+
+💡 Provide realistic parameter values in your config file so tests can access existing resources
+
+No links point to these operations - nothing in the schema appears to provide the data they need (2 operations):
+  - GET /agent-runs/{runId}
+  - POST /agent-runs/{runId}/decision
+
+💡 Schemathesis found no operation that creates this data - create it outside the test run and provide the identifiers in your config file
+
+This operation declares no parameters, so an empty request was all there was to send:
+  - GET /demo/accounts
+
+💡 Check `--url`, and whether the schema describes everything these operations need
+
+Schema validation mismatch: 20 operations mostly rejected generated data due to validation errors, indicating schema constraints don't match API validation
+
+  - DELETE /organizations/members/{membershipId}
+  - DELETE /resumes/{resumeId}
+  - GET /ai-jobs/{jobId}
+  - GET /candidates/{candidateId}
+  - GET /interviews/mock-sessions/{sessionId}
+  - GET /jobs/{jobId}
+  - GET /jobs/{jobId}/candidates
+  - GET /jobs/{jobId}/match
+  - GET /resumes/{resumeId}
+  - PATCH /jobs/{jobId}
+  - PATCH /jobs/{jobId}/applications/{applicationId}/status
+  - PATCH /resumes/{resumeId}
+  - POST /auth/reset-password
+  - POST /auth/signup
+  - POST /auth/verify-email
+  - POST /coaching/sessions/{sessionId}/messages
+  - POST /interviews/mock-sessions
+  - POST /jobs/{jobId}/apply
+  - POST /jobs/{jobId}/match
+  - POST /users/me/password
+
+💡 Check your schema constraints - API validation may be stricter than documented
+
+=================================== SUMMARY ====================================
+
+API Operations:
+  Selected: 65/67
+  Tested: 65
+
+Test Phases:
+  ⏭  Examples
+  ✅ Coverage
+  ✅ Fuzzing
+  ⏭  Stateful (not applicable)
+
+Warnings:
+  ⚠️ Authentication failed: 5 operations returned only 401/403 responses
+  ⚠️ Rate limited: 10 operations mostly returned 429 responses
+  ⚠️ Missing test data: 4 operations repeatedly returned 404 responses
+  ⚠️ Schema validation mismatch: 20 operations mostly rejected generated data
+
+_______________________________ Schema Coverage ________________________________
+
+Operations            65/67     97.0%
+Parameters            61/63     96.8%
+Keywords             280/296    94.5%
+Examples               5/5     100.0%
+Responses            107/270    39.6%
+Response Keywords    474/1218   38.9%
+
+HTML report         ./schema-coverage.html
+
+Test cases:
+  3087 generated, 3087 passed
+
+Seed: 194604905541992843267166263365043753427
+
+============================= 4 warnings in 63.51s =============================
