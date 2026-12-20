@@ -52,6 +52,7 @@ function OrgSettingsForm(/** @type {any} */ { data }) {
         <CardHeader title="General" action={<Badge variant="info">{data.plan} plan</Badge>} />
         <div className="space-y-5">
           <Input
+            id="orgName"
             label="Organization name"
             value={name}
             onChange={(/** @type {any} */ e) => setName(e.target.value)}

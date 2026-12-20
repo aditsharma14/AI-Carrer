@@ -143,6 +143,7 @@ export function ResumeBuilderPage() {
                 <button
                   type="button"
                   onClick={() => experience.remove(index)}
+                  aria-label={`Remove experience ${index + 1}`}
                   className="rounded-md p-1 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
                 >
                   <Trash2 size={15} />
@@ -204,6 +205,7 @@ export function ResumeBuilderPage() {
                 <button
                   type="button"
                   onClick={() => education.remove(index)}
+                  aria-label={`Remove education ${index + 1}`}
                   className="rounded-md p-1 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
                 >
                   <Trash2 size={15} />

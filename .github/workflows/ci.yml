@@ -505,7 +505,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
         working-directory: e2e
       - name: Run the browser checks against vite preview
-        run: npx playwright test -c playwright.browser.config.js responsive a11y keyboard
+        run: npx playwright test -c playwright.browser.config.js responsive a11y keyboard journeys
         working-directory: e2e
         env:
           CI: 'true'
