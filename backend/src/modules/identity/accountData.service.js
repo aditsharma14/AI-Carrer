@@ -1,3 +1,4 @@
+const { errorMessage } = require('../../lib/errorMessage');
 const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
 const ApiError = require('../../lib/ApiError');
@@ -42,10 +43,13 @@ const { OWNED } = require('./accountData.inventory');
 // Queries on tenant-scoped models here filter by the PERSON's id and say allowCrossTenant, the same
 // documented opt-out as membershipRepository.findActiveByUserId: a person's data spans every
 // organization they belong to, and every one of these filters names that one person.
-const X = (/** @type {undefined} */ session) => ({ allowCrossTenant: true, session });
+const X = (/** @type {import('mongoose').ClientSession | undefined} */ session = undefined) => ({ allowCrossTenant: true, session });
 const EXPORT_LIMIT = 2000;
 
-const model = (/** @type {string} */ name) => mongoose.model(name);
+// Looked up by name, so no document types: rows are plain objects read by field name.
+/** @typedef {Promise<Record<string, any>[]> & { sort: (...a: any[]) => Chain, limit: (...a: any[]) => Chain, lean: () => Chain, select: (...a: any[]) => Chain }} Chain */
+/** @typedef {{ find: (...a: any[]) => Chain, findById: (...a: any[]) => Promise<Record<string, any> | null>, countDocuments: (...a: any[]) => Promise<number>, deleteMany: (...a: any[]) => Promise<any>, deleteOne: (...a: any[]) => Promise<any>, updateMany: (...a: any[]) => Promise<any>, updateOne: (...a: any[]) => Promise<any>, schema: any }} NamedModel */
+const model = (/** @type {string} */ name) => /** @type {NamedModel} */ (/** @type {unknown} */ (mongoose.model(name)));
 
 /**
  * @param {any} userId
@@ -55,7 +59,7 @@ async function reauthenticate(userId, password) {
   const user = await userRepository.findById(userId);
   // One message whether the user is gone or the password is wrong.
   const ok = user ? await bcrypt.compare(password, user.passwordHash) : false;
-  if (!ok) throw new ApiError(403, 'REAUTH_FAILED', 'That password is not correct.');
+  if (!user || !ok) throw new ApiError(403, 'REAUTH_FAILED', 'That password is not correct.');
   return user;
 }
 
@@ -63,7 +67,6 @@ const idStrings = (/** @type {any[]} */ docs) => docs.map((/** @type {{ _id: any
 const oids = (/** @type {any[]} */ ids) => ids.map((/** @type {string} */ id) => new mongoose.Types.ObjectId(id));
 
 // ---- export -----------------------------------------------------------------------------------------------
-
 // The person's own data as one JSON document. Never included: the password hash, token hashes, other
 // people's records (an application's status history names the employer's staff, so it is left out), or
 // the vector embeddings (derived numbers; only their count is given).
@@ -130,7 +133,6 @@ async function exportAccount(userId, password) {
 }
 
 // ---- deletion ---------------------------------------------------------------------------------------------
-
 // Every model that carries an orgId (so belongs to exactly one organization), except the audit trail,
 // which is kept. Found from the registered models so a new tenant-scoped model is covered the day it exists.
 function orgScopedModelNames() {
@@ -143,14 +145,15 @@ const escapeRegex = (/** @type {string} */ s) => s.replace(/[.*+?^${}()|[\]\\]/g
 // (the work still queued in Redis). Throws 409 LAST_ADMIN, changing nothing, if the person is the only
 // administrator of an organization that has other members.
 /**
- * @param {(mongoose.Document<unknown, {}, { name: string; email: string; passwordHash: string; emailVerifiedAt?: NativeDate | null | undefined; } & mongoose.DefaultTimestampProps, { id: string; }, { timestamps: true; }> & Omit<{ name: string; email: string; passwordHash: string; emailVerifiedAt?: NativeDate | null | undefined; } & mongoose.DefaultTimestampProps & { _id: mongoose.Types.ObjectId; } & { __v: number; }, "id"> & mongoose.HydratedDocumentOverrides<{ id: string; }>) | null} user
- * @param {mongoose.mongo.ClientSession} session
+ * @param {Record<string, any>} user
+ * @param {import('mongoose').ClientSession} session
  */
 async function eraseInTransaction(user, session) {
   const userId = user._id;
   const pseudonym = new mongoose.Types.ObjectId();
+  /** @type {Record<string, number>} */
   const counts = {};
-  const tally = (/** @type {string} */ key, /** @type {mongoose.UpdateWriteOpResult | mongoose.mongo.DeleteResult} */ result) => { counts[key] = (counts[key] || 0) + (result?.deletedCount ?? result?.modifiedCount ?? 0); };
+  const tally = (/** @type {string} */ key, /** @type {any} */ result) => { counts[key] = (counts[key] || 0) + (result?.deletedCount ?? result?.modifiedCount ?? 0); };
 
   // 1. Which organizations: erased with the person (they are the only member), or only left.
   const memberships = await model('Membership').find({ userId }, null, X(session)).lean();
@@ -160,7 +163,7 @@ async function eraseInTransaction(user, session) {
     const others = await model('Membership').find({ orgId: m.orgId, userId: { $ne: userId } }, 'role status', { session }).lean();
     if (others.length === 0) erasedOrgIds.push(m.orgId);
     else if (m.role === 'org_admin' && m.status === 'active' && !others.some((o) => o.role === 'org_admin' && o.status === 'active')) {
-      const org = await model('Organization').findById(m.orgId, 'name', { session }).lean();
+      const org = await model('Organization').findById(m.orgId, 'name', { session });
       blockers.push({ orgId: String(m.orgId), name: org?.name || null, otherMembers: others.length });
     }
   }
@@ -241,7 +244,7 @@ async function purgeQueuedWork({ aiJobIds, notificationIds, erasedOrgIds, userId
   const ai = new Set(aiJobIds);
   const notifications = new Set(notificationIds);
   const orgs = new Set(erasedOrgIds);
-  const mine = (data = {}) =>
+  const mine = (/** @type {Record<string, any>} */ data = {}) =>
     ai.has(String(data.aiJobId)) || notifications.has(String(data.notificationId)) || orgs.has(String(data.orgId)) || String(data.userId) === String(userId) || String(data.createdBy) === String(userId) || String(data.to || '').toLowerCase() === email.toLowerCase();
   const result = { removed: 0, running: 0, scanned: 0, failed: 0 };
   for (const queue of Object.values(queues)) {
@@ -250,7 +253,7 @@ async function purgeQueuedWork({ aiJobIds, notificationIds, erasedOrgIds, userId
       jobs = await queue.getJobs(['waiting', 'delayed', 'prioritized', 'paused', 'active', 'failed'], 0, PER_QUEUE_LIMIT - 1);
     } catch (err) {
       result.failed += 1;
-      logger.error('could not read a queue while deleting an account', { queue: queue.name, error: err.message });
+      logger.error('could not read a queue while deleting an account', { queue: queue.name, error: err instanceof Error ? err.message : String(err) });
       continue;
     }
     for (const job of jobs) {
@@ -262,7 +265,7 @@ async function purgeQueuedWork({ aiJobIds, notificationIds, erasedOrgIds, userId
       } catch (err) {
         // BullMQ refuses to remove a job a worker holds.
         result.running += 1;
-        logger.warn('a queued job of a deleted account is running and was left', { queue: queue.name, error: err.message });
+        logger.warn('a queued job of a deleted account is running and was left', { queue: queue.name, error: errorMessage(err) });
       }
     }
   }
@@ -283,7 +286,7 @@ async function deleteAccount(userId, password) {
   try {
     queue = await purgeQueuedWork({ ...outcome, userId, email: user.email });
   } catch (err) {
-    logger.error('queued work of a deleted account could not be purged', { error: err.message });
+    logger.error('queued work of a deleted account could not be purged', { error: errorMessage(err) });
   }
   // The only trace of the deletion: a pseudonymous actor and counts, no address, no name.
   await auditService.record(null, new mongoose.Types.ObjectId(outcome.pseudonym), 'account.deleted', {

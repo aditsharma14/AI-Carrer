@@ -1,3 +1,4 @@
+const { errorMessage } = require('../lib/errorMessage');
 const { UnrecoverableError } = require('bullmq');
 const env = require('../config/env');
 const logger = require('../config/logger');
@@ -80,16 +81,16 @@ function runAiJob(queueName, handler, { onDone, onFinalFailure } = {}) {
     } catch (err) {
       const attempts = job.opts?.attempts ?? 1; // a bare job object (no queue) counts as one attempt
       const isFinal = (job.attemptsMade ?? 0) + 1 >= attempts || err instanceof UnrecoverableError;
-      logger.error('ai job attempt failed', { ...log, attempt: (job.attemptsMade ?? 0) + 1, of: attempts, final: isFinal, error: err.message });
+      logger.error('ai job attempt failed', { ...log, attempt: (job.attemptsMade ?? 0) + 1, of: attempts, final: isFinal, error: errorMessage(err) });
       try {
         if (isFinal) {
-          await aiJobRepository.markFailed(orgId, aiJobId, err.message);
+          await aiJobRepository.markFailed(orgId, aiJobId, errorMessage(err));
           if (onFinalFailure) await onFinalFailure(data, err);
         } else {
-          await aiJobRepository.release(orgId, aiJobId, err.message);
+          await aiJobRepository.release(orgId, aiJobId, errorMessage(err));
         }
       } catch (bookkeepingErr) {
-        logger.error('ai job bookkeeping failed after an error', { ...log, error: bookkeepingErr.message });
+        logger.error('ai job bookkeeping failed after an error', { ...log, error: errorMessage(bookkeepingErr) });
       }
       throw err; // BullMQ's own retry and backoff (queue/queues.js) take it from here
     }
@@ -105,7 +106,7 @@ function runAiJob(queueName, handler, { onDone, onFinalFailure } = {}) {
       try {
         await onDone(data, result);
       } catch (err) {
-        logger.error('ai job follow-up failed (the job itself succeeded)', { ...log, error: err.message });
+        logger.error('ai job follow-up failed (the job itself succeeded)', { ...log, error: errorMessage(err) });
       }
     }
   }

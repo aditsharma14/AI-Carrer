@@ -1,3 +1,4 @@
+const { errorMessage } = require('../../lib/errorMessage');
 const env = require('../../config/env');
 const logger = require('../../config/logger');
 const { orgInvite } = require('../../lib/emailTemplates');
@@ -25,7 +26,7 @@ async function sendInviteEmail({ to, inviterName, orgName, role }, { enqueue = d
     await enqueue({ to, ...message });
     return true;
   } catch (err) {
-    logger.error('invite email could not be queued', { error: err.message });
+    logger.error('invite email could not be queued', { error: errorMessage(err) });
     return false;
   }
 }

@@ -18,7 +18,7 @@ async function notify(orgId, userId, { type, message, link = null, dedupeKey }) 
   try {
     notification = await Notification.create({ orgId, userId, type, message, link, dedupeKey });
   } catch (err) {
-    if (err.code === 11000 && dedupeKey) return Notification.findOne({ orgId, userId, dedupeKey });
+    if (/** @type {any} */ (err).code === 11000 && dedupeKey) return Notification.findOne({ orgId, userId, dedupeKey });
     throw err;
   }
 

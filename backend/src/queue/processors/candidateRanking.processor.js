@@ -1,3 +1,4 @@
+const { errorMessage } = require('../../lib/errorMessage');
 const matchingRepository = require('../../modules/matching/matching.repository');
 const applicationRepository = require('../../modules/jobs/application.repository');
 const userRepository = require('../../modules/identity/user.repository');
@@ -46,7 +47,7 @@ module.exports = runAiJob(QUEUE_NAMES.CANDIDATE_RANKING, async ({ orgId, jobId, 
         })
       );
     } catch (err) {
-      logger.error('candidate-summary pre-warm failed', { jobId, applicationId: result.applicationId, error: err.message });
+      logger.error('candidate-summary pre-warm failed', { jobId, applicationId: result.applicationId, error: errorMessage(err) });
     }
   }
 

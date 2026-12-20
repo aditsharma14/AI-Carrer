@@ -1,3 +1,4 @@
+const { errorMessage } = require('../lib/errorMessage');
 const env = require('../config/env');
 const logger = require('../config/logger');
 const aiJobRepository = require('../modules/aiJobs/aiJob.repository');
@@ -34,7 +35,7 @@ async function sweepOnce({ olderThanMs = env.queue.sweepAgeMs, limit = 100, now 
       logger.warn('sweeper: re-enqueued a stranded AiJob', { aiJobId: String(aiJob._id), type: aiJob.type });
     } catch (err) {
       summary.failed += 1;
-      logger.error('sweeper: could not re-enqueue', { aiJobId: String(aiJob._id), error: err.message });
+      logger.error('sweeper: could not re-enqueue', { aiJobId: String(aiJob._id), error: errorMessage(err) });
     }
   }
   return summary;
@@ -51,7 +52,7 @@ function startSweeper({ intervalMs = env.queue.sweepIntervalMs } = {}) {
     try {
       await sweepOnce();
     } catch (err) {
-      logger.error('sweeper run failed', { error: err.message });
+      logger.error('sweeper run failed', { error: errorMessage(err) });
     } finally {
       running = false;
     }

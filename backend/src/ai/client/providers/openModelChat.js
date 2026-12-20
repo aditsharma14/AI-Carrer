@@ -1,3 +1,4 @@
+const { errorMessage } = require('../../../lib/errorMessage');
 const { z } = require('zod');
 const { AiProviderError } = require('./errors');
 
@@ -177,7 +178,7 @@ async function runChat({ send, messages, schema, structured = false, tools = [],
         .map((/** @type {{ path: any[]; message: any; }} */ issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
         .join('; ');
     } catch (err) {
-      problem = err.message;
+      problem = errorMessage(err);
     }
 
     if (attempt === MAX_JSON_ATTEMPTS) {
@@ -210,10 +211,10 @@ async function postJson(url, { headers = {}, body, timeoutMs, providerName }) {
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (err) {
-    if (err.name === 'TimeoutError') {
+    if (/** @type {any} */ (err).name === 'TimeoutError') {
       throw new AiProviderError(`${providerName} did not respond within ${timeoutMs}ms`, { code: 'timeout' });
     }
-    throw new AiProviderError(`Could not reach ${providerName} at ${url}: ${err.cause?.code || err.message}`, {
+    throw new AiProviderError(`Could not reach ${providerName} at ${url}: ${/** @type {any} */ (err).cause?.code || errorMessage(err)}`, {
       code: 'unreachable',
     });
   }

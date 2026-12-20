@@ -1,3 +1,4 @@
+const { errorMessage } = require('./errorMessage');
 const logger = require('../config/logger');
 
 // One shutdown routine for the API and the worker, so both behave the same
@@ -35,7 +36,7 @@ function registerShutdown({ steps, timeoutMs = 25000, onStart = () => {} }) {
         logger.info('shutdown step done', { step: step.name });
       } catch (err) {
         failed = true;
-        logger.error('shutdown step failed', { step: step.name, error: err.message });
+        logger.error('shutdown step failed', { step: step.name, error: errorMessage(err) });
       }
     }
 

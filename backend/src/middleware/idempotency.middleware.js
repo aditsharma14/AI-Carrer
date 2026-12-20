@@ -24,7 +24,7 @@ function idempotent({ now = Date.now } = {}) {
         await repo.claim(orgId, userId, key, requestHash, new Date(now() + LOCK_MS));
         owned = true;
       } catch (err) {
-        if (err.code !== 11000) throw err;
+        if (/** @type {any} */ (err).code !== 11000) throw err;
       }
       if (!owned) {
         const existing = await repo.find(orgId, userId, key);

@@ -32,12 +32,13 @@ function createReplay({ repository, queues, routes, addBounded, bullJobId, markF
         summary.replayed += 1;
       } catch (err) {
         summary.failed += 1;
-        logger.error('replay: could not add the job again; marking it failed again', { aiJobId: String(row._id), error: err.message });
-        await markFailed(orgId, row._id, `replay failed: ${err.message}`);
+        logger.error('replay: could not add the job again; marking it failed again', { aiJobId: String(row._id), error: errorMessage(err) });
+        await markFailed(orgId, row._id, `replay failed: ${errorMessage(err)}`);
       }
     }
     return summary;
   };
 }
 
-module.exports = { createReplay };
+module.exports = { createReplay };const { errorMessage } = require('../lib/errorMessage');
+

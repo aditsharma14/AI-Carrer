@@ -1,3 +1,4 @@
+const { errorMessage } = require('../../lib/errorMessage');
 const logger = require('../../config/logger');
 const { enqueueAiJob, QUEUE_NAMES } = require('../../queue/queues');
 const vectorStore = require('./vectorStore.instance');
@@ -22,7 +23,7 @@ async function requestResumeVersionEmbedding(orgId, resumeVersionId, createdBy) 
       payload: { resumeVersionId: String(resumeVersionId) },
     });
   } catch (err) {
-    logger.warn('could not queue the resume embedding (the backfill will cover it)', { resumeVersionId: String(resumeVersionId), error: err.message });
+    logger.warn('could not queue the resume embedding (the backfill will cover it)', { resumeVersionId: String(resumeVersionId), error: errorMessage(err) });
   }
 }
 
@@ -42,7 +43,7 @@ async function requestJobEmbedding(orgId, jobId, createdBy) {
       payload: { jobId: String(jobId) },
     });
   } catch (err) {
-    logger.warn('could not queue the job embedding (the backfill will cover it)', { jobId: String(jobId), error: err.message });
+    logger.warn('could not queue the job embedding (the backfill will cover it)', { jobId: String(jobId), error: errorMessage(err) });
   }
 }
 
@@ -57,7 +58,7 @@ async function deleteOwnerVectors(orgId, ownerType, ownerIds) {
     try {
       await vectorStore.deleteByOwner({ orgId, ownerType, ownerId });
     } catch (err) {
-      logger.warn('could not delete the vectors of a deleted owner', { ownerType, ownerId: String(ownerId), error: err.message });
+      logger.warn('could not delete the vectors of a deleted owner', { ownerType, ownerId: String(ownerId), error: errorMessage(err) });
     }
   }
 }

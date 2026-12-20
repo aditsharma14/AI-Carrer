@@ -1,3 +1,4 @@
+const { errorMessage } = require('../lib/errorMessage');
 const { Queue } = require('bullmq');
 const { queueConnection } = require('./connection');
 const env = require('../config/env');
@@ -110,7 +111,7 @@ async function addBounded(queueName, jobName, data, opts) {
     await Promise.race([queues[queueName].add(jobName, data, opts), timeout]);
   } catch (err) {
     if (err instanceof ApiError) throw err;
-    logger.error('enqueue failed', { queue: queueName, error: err.message });
+    logger.error('enqueue failed', { queue: queueName, error: errorMessage(err) });
     throw ApiError.serviceUnavailable(QUEUE_UNAVAILABLE);
   } finally {
     clearTimeout(timer);

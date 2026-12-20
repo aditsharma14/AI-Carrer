@@ -1,3 +1,4 @@
+const { errorMessage } = require('../../lib/errorMessage');
 const bcrypt = require('bcryptjs');
 const env = require('../../config/env');
 const logger = require('../../config/logger');
@@ -40,7 +41,7 @@ async function requestPasswordReset(email, { mail = accountMail } = {}) {
       await auditService.record(null, user._id, 'auth.password_reset_requested', { targetType: 'User', targetId: user._id });
     } catch (err) {
       // The caller is told the same thing whatever happened here.
-      logger.error('password reset request failed', { error: err.message });
+      logger.error('password reset request failed', { error: errorMessage(err) });
     }
   });
 }
@@ -93,7 +94,7 @@ async function sendVerificationFor(user, { mail = accountMail } = {}) {
     const token = await accountTokenService.issue({ userId: user._id, purpose: 'verify_email', email: user.email });
     await mail.sendVerificationEmail({ to: user.email, name: user.name, token });
   } catch (err) {
-    logger.error('verification email not sent', { userId: String(user._id), error: err.message });
+    logger.error('verification email not sent', { userId: String(user._id), error: errorMessage(err) });
   }
 }
 

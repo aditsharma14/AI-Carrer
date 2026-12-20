@@ -1,3 +1,4 @@
+const { errorMessage } = require('../../lib/errorMessage');
 const applicationRepository = require('../jobs/application.repository');
 const jobRepository = require('../jobs/job.repository');
 const resumeRepository = require('../resumes/resume.repository');
@@ -111,7 +112,7 @@ async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
     }
   } catch (err) {
     // Never an error to the caller: lexical results, flagged.
-    logger.warn('candidate search: semantic ranking unavailable, answering lexically', { error: err.message });
+    logger.warn('candidate search: semantic ranking unavailable, answering lexically', { error: errorMessage(err) });
     response.degraded = { semantic: false, reason: 'embedding_unavailable' };
   }
 

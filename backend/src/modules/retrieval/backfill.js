@@ -1,3 +1,4 @@
+const { errorMessage } = require('../../lib/errorMessage');
 const Resume = require('../resumes/resume.model');
 const Job = require('../jobs/job.model');
 const resumeRepository = require('../resumes/resume.repository');
@@ -94,7 +95,7 @@ async function backfillEmbeddings({ mode = 'enqueue', refresh = false, store = d
         summary.embedded += 1;
       } catch (err) {
         summary.failed += 1;
-        log(`failed ${ownerType} ${owner.ownerId}: ${err.message}`);
+        log(`failed ${ownerType} ${owner.ownerId}: ${errorMessage(err)}`);
       }
     }
   }

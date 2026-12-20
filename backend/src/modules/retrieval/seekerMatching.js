@@ -1,3 +1,4 @@
+const { errorMessage } = require('../../lib/errorMessage');
 const vectorStore = require('./vectorStore.instance');
 const embeddingJobs = require('./embeddingJobs');
 const { withCache } = require('../../ai/cache/aiCache');
@@ -41,7 +42,7 @@ async function scoreJobsForResume({ resumeOrgId, resumeVersion, userId, jobs }) 
       for (const row of rows) jobChunksByOwner.set(row.ownerId, [...(jobChunksByOwner.get(row.ownerId) || []), row]);
     }
   } catch (err) {
-    logger.warn('seeker matching: vector store unavailable, scoring by keywords', { error: err.message });
+    logger.warn('seeker matching: vector store unavailable, scoring by keywords', { error: errorMessage(err) });
     metrics.observeRetrievalDegraded('seeker_matching', 'vector_store_unavailable');
     resumeChunks = [];
     jobChunksByOwner = new Map();

@@ -1,3 +1,4 @@
+const { errorMessage } = require('../../lib/errorMessage');
 const jobRepository = require('../../modules/jobs/job.repository');
 const applicationRepository = require('../../modules/jobs/application.repository');
 const resumeRepository = require('../../modules/resumes/resume.repository');
@@ -79,7 +80,7 @@ module.exports = runAiJob(
           dedupeKey: `matching-complete:${aiJobId}`,
         });
       } catch (notifyErr) {
-        logger.error('matching-complete notification failed (matching itself succeeded)', { aiJobId, jobId, error: notifyErr.message });
+        logger.error('matching-complete notification failed (matching itself succeeded)', { aiJobId, jobId, error: errorMessage(notifyErr) });
       }
 
       // Deliberate, narrow exception to this codebase's usual "one user action, one
@@ -101,7 +102,7 @@ module.exports = runAiJob(
       } catch (chainErr) {
         // Matching results are already saved; failing to kick off ranking is a
         // recoverable gap (an operator can re-trigger it), not a reason to retry.
-        logger.error('failed to enqueue candidate-ranking after job-matching succeeded', { aiJobId, jobId, error: chainErr.message });
+        logger.error('failed to enqueue candidate-ranking after job-matching succeeded', { aiJobId, jobId, error: errorMessage(chainErr) });
       }
     },
   }

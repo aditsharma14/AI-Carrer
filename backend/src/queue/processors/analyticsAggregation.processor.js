@@ -1,3 +1,4 @@
+const { errorMessage } = require('../../lib/errorMessage');
 const analyticsRepository = require('../../modules/analytics/analytics.repository');
 const analyticsService = require('../../modules/analytics/analytics.service');
 const logger = require('../../config/logger');
@@ -26,7 +27,7 @@ module.exports = async function processAnalyticsAggregationJob(/** @type {{ data
     const stats = await analyticsService.computeOrgStats(orgId);
     await analyticsRepository.upsert(orgId, stats);
   } catch (err) {
-    logger.error('analytics-aggregation job failed', { orgId, error: err.message });
+    logger.error('analytics-aggregation job failed', { orgId, error: errorMessage(err) });
     throw err;
   }
 };

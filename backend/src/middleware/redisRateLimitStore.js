@@ -1,3 +1,4 @@
+const { errorMessage } = require('../lib/errorMessage');
 const logger = require('../config/logger');
 
 // A rate-limit store for express-rate-limit that keeps its counters in Redis, so the limit
@@ -59,7 +60,7 @@ class RedisRateLimitStore {
     const now = Date.now();
     if (now - this.lastWarnAt < WARN_EVERY_MS) return;
     this.lastWarnAt = now;
-    logger.warn('rate limit store unavailable; letting requests through until Redis is back', { error: err.message });
+    logger.warn('rate limit store unavailable; letting requests through until Redis is back', { error: errorMessage(err) });
   }
 
   /**

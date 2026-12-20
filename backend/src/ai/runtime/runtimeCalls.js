@@ -1,3 +1,4 @@
+const { errorMessage } = require('../../lib/errorMessage');
 const logger = require('../../config/logger');
 const metrics = require('../../lib/metrics');
 const { executeTool, permitted } = require('./tool');
@@ -90,7 +91,7 @@ function fallbackReply(def, state) {
     try {
       return def.fallback(foldResults(state.results));
     } catch (err) {
-      logger.warn('agent fallback failed', { error: err.message });
+      logger.warn('agent fallback failed', { error: errorMessage(err) });
     }
   }
   const found = state.results.filter((/** @type {{ ok: any; }} */ r) => r.ok).map((/** @type {{ tool: any; data: any; }} */ r) => `${r.tool}: ${summarize(r.data, MAX_FALLBACK_CHARS)}`);
@@ -118,7 +119,7 @@ async function safely(fn) {
   try {
     return await fn();
   } catch (err) {
-    logger.warn('agent run record failed', { error: err.message });
+    logger.warn('agent run record failed', { error: errorMessage(err) });
     return null;
   }
 }

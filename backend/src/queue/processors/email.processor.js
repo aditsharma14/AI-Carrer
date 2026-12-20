@@ -1,3 +1,4 @@
+const { errorMessage } = require('../../lib/errorMessage');
 const { UnrecoverableError } = require('bullmq');
 const { z } = require('zod');
 const { sendEmail } = require('../../lib/mailer');
@@ -16,7 +17,7 @@ const emailJobSchema = z.object({
 
 // SMTP says whether a failure is worth retrying: 4xx is temporary (greylisting,
 // rate limit, mailbox busy), 5xx is permanent (bad address, rejected content).
-const isPermanent = (/** @type {unknown} */ err) => typeof err.responseCode === 'number' && err.responseCode >= 500;
+const isPermanent = (/** @type {unknown} */ err) => typeof /** @type {any} */ (err).responseCode === 'number' && /** @type {any} */ (err).responseCode >= 500;
 
 // Invoked by queue/workers/notificationWorker.js for each 'email' job.
 module.exports = async function processEmailJob(/** @type {{ data: unknown; }} */ job) {
@@ -32,7 +33,7 @@ module.exports = async function processEmailJob(/** @type {{ data: unknown; }} *
   try {
     return await sendEmail(parsed.data);
   } catch (err) {
-    if (isPermanent(err)) throw new UnrecoverableError(`email rejected (${err.responseCode}): ${err.message}`);
+    if (isPermanent(err)) throw new UnrecoverableError(`email rejected (${/** @type {any} */ (err).responseCode}): ${errorMessage(err)}`);
     throw err; // temporary or unknown: BullMQ retries with backoff (see queue/queues.js)
   }
 };

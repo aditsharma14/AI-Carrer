@@ -104,7 +104,7 @@ async function completeViaService({ promptVersion, messages, tools, agent, usage
     // The service's JSON Schema check passed but Zod refused it: unusable output from that provider, so continue without it.
     stats.errors += 1;
     stats.outputErrors += 1;
-    logger.warn('ai.provider_failed', { provider: res.provider, code: err.code || err.name, promptVersion, willTryNext: true });
+    logger.warn('ai.provider_failed', { provider: res.provider, code: /** @type {any} */ (err).code || /** @type {any} */ (err).name, promptVersion, willTryNext: true });
     return { served: false, tried: attempted, assumed: [], error: err };
   }
   recordServiceSuccess(res, { promptVersion, chain, usage, started });

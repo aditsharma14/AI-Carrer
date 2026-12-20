@@ -1,3 +1,4 @@
+const { errorMessage } = require('../../lib/errorMessage');
 const fs = require('node:fs');
 const path = require('node:path');
 const env = require('../../config/env');
@@ -55,7 +56,7 @@ function load(file) {
     if (validate(parsed)) doc = parsed;
     else logger.warn('calibration file is not valid; scores are not calibrated', { file: path.basename(file) });
   } catch (err) {
-    if (err.code !== 'ENOENT') logger.warn('calibration file unreadable; scores are not calibrated', { file: path.basename(file), error: err.message });
+    if (/** @type {any} */ (err).code !== 'ENOENT') logger.warn('calibration file unreadable; scores are not calibrated', { file: path.basename(file), error: errorMessage(err) });
   }
   cache.set(file, doc);
   return doc;

@@ -1,3 +1,4 @@
+const { errorMessage } = require('../../lib/errorMessage');
 const logger = require('../../config/logger');
 const ApiError = require('../../lib/ApiError');
 const userRepository = require('./user.repository');
@@ -90,7 +91,7 @@ async function inviteMember(orgId, invitedByUserId, { email, role }) {
     const [org, inviter] = await Promise.all([organizationRepository.findById(orgId), userRepository.findById(invitedByUserId)]);
     await sendInviteEmail({ to: email, inviterName: inviter?.name, orgName: org?.name, role });
   } catch (err) {
-    logger.error('invite email skipped', { orgId: String(orgId), error: err.message });
+    logger.error('invite email skipped', { orgId: String(orgId), error: errorMessage(err) });
   }
 }
 

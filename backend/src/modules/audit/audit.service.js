@@ -1,3 +1,4 @@
+const { errorMessage } = require('../../lib/errorMessage');
 const AuditLog = require('./auditLog.model');
 const logger = require('../../config/logger');
 const auditRepository = require('./audit.repository');
@@ -17,12 +18,12 @@ const { markAudited } = require('../../lib/requestContext');
  * @param {any} actorUserId
  * @param {any} action
  */
-async function record(orgId, actorUserId, action, { targetType = null, targetId = null, metadata = null } = {}) {
+async function record(orgId, actorUserId, action, { targetType = null, targetId = null, metadata = null } = /** @type {{ targetType?: string | null, targetId?: any, metadata?: Record<string, any> | null }} */ ({})) {
   markAudited(); // a service wrote a specific event for this request: the generic request audit (middleware/auditMutations.js) stands down
   try {
     await AuditLog.create({ orgId, actorUserId, action, targetType, targetId, metadata });
   } catch (err) {
-    logger.error('audit.record failed', { orgId, action, error: err.message });
+    logger.error('audit.record failed', { orgId, action, error: errorMessage(err) });
   }
 }
 

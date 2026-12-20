@@ -144,7 +144,7 @@ async function executeTool(tool, rawArgs, ctx, { timeoutMs, retries }) {
         trace: { ...trace, outcome: 'ok', latencyMs: Date.now() - started, resultSummary: summarize(data), flagged: clean.suspicious, flagRules: clean.rules },
       };
     } catch (err) {
-      lastCode = err.code === 'timeout' ? 'timeout' : 'tool_failed';
+      lastCode = /** @type {any} */ (err).code === 'timeout' ? 'timeout' : 'tool_failed';
     }
   }
   return fail(lastCode, lastCode === 'timeout' ? 'The tool timed out.' : 'The tool failed.');

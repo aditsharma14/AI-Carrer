@@ -65,14 +65,14 @@ async function complete({ promptVersion, messages, mock, tools = [], agent = fal
         breakerOpen = true;
         continue;
       }
-      const outage = OUTAGE_CODES.has(err.code);
+      const outage = OUTAGE_CODES.has(/** @type {any} */ (err).code);
       // An output-validation failure (AiOutputError) is also a content failure.
-      const content = CONTENT_CODES.has(err.code) || err instanceof AiOutputError;
+      const content = CONTENT_CODES.has(/** @type {any} */ (err).code) || err instanceof AiOutputError;
       if (!outage && !content) throw err;
 
       logger.warn('ai.provider_failed', {
         provider: name,
-        code: err.code || err.name,
+        code: /** @type {any} */ (err).code || /** @type {any} */ (err).name,
         promptVersion,
         willTryNext: index < chain.length - 1,
       });

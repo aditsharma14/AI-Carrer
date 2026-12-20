@@ -40,9 +40,10 @@ function mapRow(values, mapping) {
       if (spec.min && typeof value === 'string' && value.length < spec.min) throw new Error(`shorter than ${spec.min} characters`);
       if (spec.pattern && !spec.pattern.test(String(value))) throw new Error('has the wrong format');
       record[target] = value;
-    } catch (e) { errors.push({ field: target, problem: `${spec.source}: ${e.message}` }); }
+    } catch (e) { errors.push({ field: target, problem: `${spec.source}: ${errorMessage(e)}` }); }
   }
   return { record, errors };
 }
 
-module.exports = { mapRow, missingColumns, TRANSFORMS };
+module.exports = { mapRow, missingColumns, TRANSFORMS };const { errorMessage } = require('../../lib/errorMessage');
+

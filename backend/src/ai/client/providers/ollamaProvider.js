@@ -22,12 +22,12 @@ async function withSetupHints(model, kind, request) {
   try {
     return await request();
   } catch (err) {
-    if (err.status === 404) {
-      err.message = `Ollama model '${model}' is not installed — run: ollama pull ${model}`;
-      err.code = 'model_missing';
-    } else if (err.status === 501 && kind === 'embed') {
-      err.message = `Ollama model '${model}' can't produce embeddings — run: ollama pull nomic-embed-text (and set EMBEDDING_MODEL=nomic-embed-text)`;
-      err.code = 'model_missing';
+    if (/** @type {any} */ (err).status === 404) {
+      /** @type {any} */ (err).message = `Ollama model '${model}' is not installed — run: ollama pull ${model}`;
+      /** @type {any} */ (err).code = 'model_missing';
+    } else if (/** @type {any} */ (err).status === 501 && kind === 'embed') {
+      /** @type {any} */ (err).message = `Ollama model '${model}' can't produce embeddings — run: ollama pull nomic-embed-text (and set EMBEDDING_MODEL=nomic-embed-text)`;
+      /** @type {any} */ (err).code = 'model_missing';
     }
     throw err;
   }

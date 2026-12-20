@@ -1,3 +1,4 @@
+const { errorMessage } = require('../../lib/errorMessage');
 const { cacheConnection } = require('../../config/redis');
 const logger = require('../../config/logger');
 const env = require('../../config/env');
@@ -50,7 +51,7 @@ async function withCacheOnce(rawKey, ttlSeconds, computeFn, { negativeTtlSeconds
   try {
     cached = await cacheConnection.get(cacheKey);
   } catch (err) {
-    logger.warn('ai.cache unavailable, computing without it', { cacheKey, error: err.message });
+    logger.warn('ai.cache unavailable, computing without it', { cacheKey, error: errorMessage(err) });
   }
   if (cached) {
     try {
@@ -67,7 +68,7 @@ async function withCacheOnce(rawKey, ttlSeconds, computeFn, { negativeTtlSeconds
     const negative = negativeTtlSeconds && typeof isNegative === 'function' && isNegative(result);
     await cacheConnection.set(cacheKey, JSON.stringify(result), 'EX', negative ? negativeTtlSeconds : ttlSeconds);
   } catch (err) {
-    logger.warn('ai.cache write failed, result not cached', { cacheKey, error: err.message });
+    logger.warn('ai.cache write failed, result not cached', { cacheKey, error: errorMessage(err) });
   }
   logger.info('ai.cache', { cacheKey, hit: false });
   return result;
@@ -80,7 +81,7 @@ async function invalidate(rawKey) {
   try {
     await cacheConnection.del(namespaced(rawKey));
   } catch (err) {
-    logger.warn('ai.cache invalidate failed', { error: err.message });
+    logger.warn('ai.cache invalidate failed', { error: errorMessage(err) });
   }
 }
 

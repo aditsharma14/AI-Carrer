@@ -93,7 +93,7 @@ async function checkAiService({ aiService }, { now = Date.now, fetchImpl = (/** 
     if (!res.ok) throw new Error(`status ${res.status}`);
     aiProbe = { at: now(), error: null, url: aiService.url };
   } catch (err) {
-    aiProbe = { at: now(), error: err.message, url: aiService.url };
+    aiProbe = { at: now(), error: errorMessage(err), url: aiService.url };
     throw err;
   }
 }
@@ -109,7 +109,7 @@ async function runCheck(name, fn) {
     await withTimeout(fn(), name);
     return { name, ok: true, latencyMs: Date.now() - start };
   } catch (err) {
-    return { name, ok: false, latencyMs: Date.now() - start, error: err.message };
+    return { name, ok: false, latencyMs: Date.now() - start, error: errorMessage(err) };
   }
 }
 
@@ -128,4 +128,5 @@ async function readiness(deps = defaultDeps()) {
   return { ready, status: ready ? 'ready' : 'degraded', degraded, checks };
 }
 
-module.exports = { readiness, checkAiService, resetAiProbe, markShuttingDown, resetShuttingDown, isShuttingDown };
+module.exports = { readiness, checkAiService, resetAiProbe, markShuttingDown, resetShuttingDown, isShuttingDown };const { errorMessage } = require('./errorMessage');
+

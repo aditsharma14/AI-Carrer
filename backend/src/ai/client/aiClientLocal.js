@@ -102,7 +102,7 @@ async function completeWith(name, { promptVersion, messages, mock, tools, agent,
   } catch (err) {
     stats.calls += 1;
     stats.errors += 1;
-    if (err.code === 'bad_output') stats.outputErrors += 1;
+    if (/** @type {any} */ (err).code === 'bad_output') stats.outputErrors += 1;
     metrics.observeAiCall({ provider: name, outcome: 'error', latencyMs: Date.now() - start });
     ledger.record({ provider: name, model: name === 'stub' ? undefined : env.ai.modelFor(name), outcome: 'error', latencyMs: Date.now() - start, promptVersion });
     throw err;

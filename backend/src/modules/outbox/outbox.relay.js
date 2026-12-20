@@ -1,3 +1,4 @@
+const { errorMessage } = require('../../lib/errorMessage');
 const logger = require('../../config/logger');
 const env = require('../../config/env');
 const repo = require('./outbox.repository');
@@ -26,11 +27,11 @@ async function relayOnce(handlers, { now = () => new Date(), limit = 50, reposit
     } catch (err) {
       if (!handler) summary.unknownType += 1;
       if (row.attempts >= MAX_ATTEMPTS) {
-        await repository.markDead(row._id, err.message);
+        await repository.markDead(row._id, errorMessage(err));
         summary.dead += 1;
-        logger.error('outbox: row parked as dead', { rowId: String(row._id), type: row.type, error: err.message });
+        logger.error('outbox: row parked as dead', { rowId: String(row._id), type: row.type, error: errorMessage(err) });
       } else {
-        await repository.retryLater(row._id, new Date(now().getTime() + backoffMs(row.attempts)), err.message);
+        await repository.retryLater(row._id, new Date(now().getTime() + backoffMs(row.attempts)), errorMessage(err));
         summary.retried += 1;
       }
     }
@@ -49,7 +50,7 @@ function startOutboxRelay(handlers, { intervalMs = env.queue.sweepIntervalMs } =
     try {
       await relayOnce(handlers);
     } catch (err) {
-      logger.error('outbox relay failed', { error: err.message });
+      logger.error('outbox relay failed', { error: errorMessage(err) });
     } finally {
       running = false;
     }

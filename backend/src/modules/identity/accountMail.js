@@ -1,3 +1,4 @@
+const { errorMessage } = require('../../lib/errorMessage');
 const env = require('../../config/env');
 const logger = require('../../config/logger');
 const emailTemplates = require('../../lib/emailTemplates');
@@ -31,7 +32,7 @@ async function deliver(to, message, enqueue) {
     await enqueue({ to, ...message });
     return true;
   } catch (err) {
-    logger.error('account email could not be queued', { error: err.message });
+    logger.error('account email could not be queued', { error: errorMessage(err) });
     return false;
   }
 }

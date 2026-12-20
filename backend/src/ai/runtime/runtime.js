@@ -162,8 +162,8 @@ async function drive({ agent, input, run, state, budget, options }) {
         remainingMs
       );
     } catch (err) {
-      if (err.code === 'run_time_budget') return finish('budget_exceeded', 'max_time');
-      await recordStep(run, options, { type: 'model', promptVersion: def.promptVersion, outcome: 'error', errorCode: err.code || err.name, latencyMs: Date.now() - callStarted });
+      if (/** @type {any} */ (err).code === 'run_time_budget') return finish('budget_exceeded', 'max_time');
+      await recordStep(run, options, { type: 'model', promptVersion: def.promptVersion, outcome: 'error', errorCode: /** @type {any} */ (err).code || /** @type {any} */ (err).name, latencyMs: Date.now() - callStarted });
       await finish('failed', 'model_error', null);
       throw err;
     }

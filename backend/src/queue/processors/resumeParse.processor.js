@@ -1,3 +1,4 @@
+const { errorMessage } = require('../../lib/errorMessage');
 const { UnrecoverableError } = require('bullmq');
 const resumeRepository = require('../../modules/resumes/resume.repository');
 const uploadedFileRepository = require('../../modules/resumes/uploadedFile.repository');
@@ -50,7 +51,7 @@ async function deleteFile(orgId, fileId) {
   try {
     await uploadedFileRepository.deleteById(orgId, fileId);
   } catch (err) {
-    logger.error('could not delete the uploaded file after parsing (its TTL will remove it)', { fileId, error: err.message });
+    logger.error('could not delete the uploaded file after parsing (its TTL will remove it)', { fileId, error: errorMessage(err) });
   }
 }
 
@@ -69,7 +70,7 @@ module.exports = runAiJob(
         version = await resumeRepository.createVersion(orgId, resumeId, { rawText, structuredData, security, sourceAiJobId: aiJobId });
       } catch (err) {
         // Two deliveries raced past the check above; the unique index let one win.
-        if (err.code !== 11000) throw err;
+        if (/** @type {any} */ (err).code !== 11000) throw err;
         version = await resumeRepository.findVersionBySourceAiJob(orgId, resumeId, aiJobId);
       }
     }
