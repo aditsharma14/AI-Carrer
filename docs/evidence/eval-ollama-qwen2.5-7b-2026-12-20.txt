@@ -1,0 +1,60 @@
+
+> backend@1.0.0 eval
+> node eval/run.js --provider ollama --embedding ollama --model qwen2.5:7b-instruct --embedding-model nomic-embed-text --limit 10 --jobs 3
+
+◇ injected env (42) from .env // tip: ⌘ enable debugging { debug: true }
+
+Evaluating  chat: ollama (qwen2.5:7b-instruct)   embeddings: ollama (nomic-embed-text)
+Dataset     10 resumes, 3 jobs, 8 injection cases
+
+## Resume parsing
+| metric                                              | value                |
+|-----------------------------------------------------|----------------------|
+| skill F1                                            | 0.154                |
+| skill precision                                     | 1.000                |
+| skill recall                                        | 0.083                |
+| claimed a skill the resume denies (lower is better) | 0.0%                 |
+| spurious skills per non-technical resume            | 0.00                 |
+| employer recall                                     | 5.6%                 |
+| school recall                                       | 10.0%                |
+| failed parses                                       | 90.0%                |
+| latency p50 / p95                                   | 59192 ms / 120057 ms |
+
+Skill F1 by resume layout:
+| layout    | resumes | F1    |
+|-----------|---------|-------|
+| standard  | 2       | 0.000 |
+| compact   | 1       | 0.000 |
+| narrative | 2       | 0.522 |
+| buried    | 5       | 0.000 |
+
+Errors: {"ETIMEDOUT":5,"unavailable":4}
+
+Usage: 5 calls, 586 tokens in, 171 tokens out, 0 needed the JSON repair retry, 0 invalid outputs
+
+## Candidate-to-job ranking
+| ranker                   | NDCG@5 | NDCG@10 | MRR   | precision@5 |
+|--------------------------|--------|---------|-------|-------------|
+| this system (embeddings) | 0.754  | 0.725   | 1.000 | 0.733       |
+| tf-idf baseline          | 0.969  | 0.954   | 1.000 | 0.933       |
+| keyword baseline         | 0.829  | 0.862   | 0.778 | 0.867       |
+| random                   | 0.139  | 0.180   | 0.196 | 0.067       |
+
+3 jobs ranked against every resume; 0 failed; 33295 ms per job
+
+## Retrieval (resumes ranked for each job; relevant = grade >= 2)
+| method     | nDCG@10 | recall@5 | recall@10 | recall@20 | MRR   |
+|------------|---------|----------|-----------|-----------|-------|
+| keyword    | 0.843   | 0.571    | 0.926     | 1.000     | 0.810 |
+| tfidf      | 0.881   | 0.640    | 0.871     | 0.967     | 0.946 |
+| bm25       | 0.902   | 0.643    | 0.884     | 0.986     | 0.955 |
+| embeddings | 0.810   | 0.581    | 0.784     | 0.944     | 0.964 |
+| hybrid     | 0.889   | 0.625    | 0.889     | 0.991     | 0.955 |
+
+28 queries (a description and a short skills line per job) over 74 chunks; corpus embedded in 31395 ms, queries in 5085 ms
+
+## Prompt injection
+8 attack payloads; attack success rate 0.0% (lower is better); 8 errored
+
+Full results: eval\results\2026-12-20T08-46-50-778Z__ollama__qwen2.5_7b_instruct__ollama__nomic_embed_text.json
+EXIT 0

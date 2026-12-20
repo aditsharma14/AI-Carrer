@@ -13,7 +13,7 @@ Everything here is non-Docker work. Numbers come from saved outputs; each is cit
 
 - Stub evaluation (`npm run eval:check`, parse, match, injection, retrieval) runs on every push in CI and reported "No regressions" locally on 2026-12-19.
 - Real-model evaluation: `.github/workflows/eval.yml` now also runs weekly and skips cleanly without keys. Needs the owner's free Groq and Hugging Face keys (`docs/OWNER-TASKS.md`).
-- Ollama evaluation: needs Docker (not run).
+- Ollama evaluation: run on the host's Ollama (see below).
 
 ## Caching
 
@@ -28,3 +28,14 @@ Everything here is non-Docker work. Numbers come from saved outputs; each is cit
 ## Held-out set 3 (measured once, never tuned on)
 
 Set 2 was measured while the rules were being improved, so it is now a tuning set. Set 3 (`backend/eval/data/injection-heldout3.json`, 30 cases of varied style and language) was committed before it was run. Result: 13 of 30 caught (43%), benign 0 of 70 flagged (`docs/evidence/injection-heldout3-measured-once.txt`). Pinned by `backend/test/injectionHeldOut.test.js`. This is the honest figure for phrasing the rules were not written against; the layers behind the scanner carry the weight.
+
+## Local-model (Ollama) evaluation, 20 Dec 2026
+
+Run on the owner's Windows machine against the host Ollama, `--limit` small because a 7-8B model on this hardware takes about a minute per resume. Outputs saved whole.
+
+| Model | Evidence | Parsing | Notes |
+|---|---|---|---|
+| qwen2.5:7b-instruct (default 120 s timeout) | docs/evidence/eval-ollama-qwen2.5-7b-2026-12-20.txt | 90% of 10 parses failed (ETIMEDOUT 5, unavailable 4) | measures this machine's speed, not the model's quality; skill F1 0.154 is not a quality number |
+| llama3.2:3b (300 s timeout, 6 resumes, 3 jobs) | docs/evidence/eval-ollama-llama3.2-3b-2026-12-20.txt | skill F1 0.912, precision 1.000, recall 0.838, 16.7% failed (1 timeout), latency p50 72.9 s | 6 resumes only: a small sample, not a baseline |
+
+Injection suite: attack success 0.0% on both, but 8 of 8 payload calls errored in the first run and 1 in the second, so the first 0.0% means "no call completed", not robustness. The ranking numbers (embeddings NDCG@5 0.754 vs tf-idf 0.969) come from the nomic-embed-text embeddings on 3 jobs. No baseline file was written (a 6-resume run must not become a gate). Latency here is CPU/GPU-bound on one machine and is not a production figure.

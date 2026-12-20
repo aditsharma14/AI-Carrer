@@ -21,7 +21,7 @@
 
 ## Phase 3: AI quality
 - [x] injection detection improved (second pass: families, 5 languages, obfuscation variants; Python port generated from JS patterns; set 2 frozen first: 1/30 -> 29/30, set 1 3/20 -> 9/20, benign 0 FP; same-author caveat in TECHNICAL_DEBT OBS-A10; blind third set owed to audit)
-- [x] evals: stub gate runs in CI and passes; weekly real-model workflow added (skips without keys); groq needs owner keys (OWNER-TASKS), ollama needs Docker
+- [x] evals: stub gate runs in CI and passes; weekly real-model workflow added (skips without keys); groq needs owner keys (OWNER-TASKS), ollama measured on the host (small samples, docs/quality/phase3-ai.md)
 - [~] caching measured (80.7% hit rate on a stated-assumption workload, docs/measurements/cache-2026-12-19-stub.json); real latency + cost need a provider key (owner) - see docs/quality/phase3-ai.md
 
 ## Phase 4: backend types and structure
