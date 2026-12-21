@@ -22,6 +22,23 @@ module.exports = {
       .lean();
   },
 
+  // CROSS-TENANT on purpose, like findStaleQueued: rows still 'processing' whose lease ran out, so the worker that held them is gone.
+  /** @param {Date} cutoff */
+  findExpiredProcessing(cutoff, limit = 100) {
+    return AiJob.find({ status: 'processing', updatedAt: { $lt: cutoff } }, null, { allowCrossTenant: true }).sort({ updatedAt: 1 }).limit(limit).lean();
+  },
+
+  // processing -> queued for a row whose lease ran out (the sweeper, after a worker died). Compare-and-set on the status AND the lease, so a
+  // row that finished, or that another sweeper already took, matches nothing.
+  /** @param {any} orgId @param {any} jobId @param {Date} cutoff */
+  reclaimExpired(orgId, jobId, cutoff) {
+    return AiJob.findOneAndUpdate(
+      { _id: jobId, orgId, status: 'processing', updatedAt: { $lt: cutoff } },
+      { $set: { status: 'queued', lastError: 'the worker holding this job was lost (its lease ran out); queued again' } },
+      { new: true }
+    );
+  },
+
   /**
    * @param {any} orgId
    * @param {any} jobId

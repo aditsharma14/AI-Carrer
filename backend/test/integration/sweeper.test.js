@@ -83,4 +83,44 @@ describe('the sweeper re-enqueues stranded AiJobs', () => {
 
     expect(await bullJobsFor(stranded)).toHaveLength(1);
   });
+
+  // Found by the worker-kill drill (docs/DRILLS.md): a worker killed while it held jobs left their rows 'processing'. BullMQ gave up on
+  // them (the redelivery found the lease still running and failed), nothing set them back, and the user's poll never ended.
+  describe('a job whose worker died while holding it', () => {
+    const LEASE_MS = 10 * 60_000;
+    const processingAiJob = (updatedAt) => queuedAiJob({ status: 'processing', attempts: 1, createdAt: updatedAt, updatedAt });
+    const rowOf = (aiJob) => harness.mongoose.connection.db.collection('aijobs').findOne({ _id: aiJob._id });
+
+    it('is put back to queued and onto the queue once its lease has run out', async () => {
+      const dead = await processingAiJob(hoursAgo(1));
+      added.push(dead);
+
+      const run = await sweepOnce({ olderThanMs: 5 * 60_000, leaseMs: LEASE_MS });
+
+      expect(run).toMatchObject({ reclaimed: 1, failed: 0 });
+      expect((await rowOf(dead)).status).toBe('queued');
+      expect(await bullJobsFor(dead)).toHaveLength(1);
+    });
+
+    it('is left alone while its lease is still running (a slow job is not a dead one)', async () => {
+      const slow = await processingAiJob(new Date(Date.now() - 60_000));
+      added.push(slow);
+
+      const run = await sweepOnce({ olderThanMs: 5 * 60_000, leaseMs: LEASE_MS });
+
+      expect(run.reclaimed).toBe(0);
+      expect((await rowOf(slow)).status).toBe('processing');
+      expect(await bullJobsFor(slow)).toHaveLength(0);
+    });
+
+    it('two sweepers at the same moment reclaim it once', async () => {
+      const dead = await processingAiJob(hoursAgo(2));
+      added.push(dead);
+
+      const runs = await Promise.all([sweepOnce({ olderThanMs: 5 * 60_000, leaseMs: LEASE_MS }), sweepOnce({ olderThanMs: 5 * 60_000, leaseMs: LEASE_MS })]);
+
+      expect(runs.reduce((n, r) => n + r.reclaimed, 0)).toBe(1);
+      expect(await bullJobsFor(dead)).toHaveLength(1);
+    });
+  });
 });

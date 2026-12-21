@@ -41,7 +41,7 @@ describe('repositories take the tenant first', () => {
   // (the seeker flow, sweepers, the outbox) that must not know a tenant ahead of time.
   const IDENTITY = /^modules\/identity\//;
   const KNOWN = [
-    'aiJobs/aiJob.repository.js: create', 'aiJobs/aiJob.repository.js: findStaleQueued',
+    'aiJobs/aiJob.repository.js: create', 'aiJobs/aiJob.repository.js: findExpiredProcessing', 'aiJobs/aiJob.repository.js: findStaleQueued',
     'jobs/application.repository.js: findByJobAndCandidate', 'jobs/application.repository.js: existsForResume',
     'jobs/job.repository.js: findOpenByIdAnyOrg', 'jobs/job.repository.js: listOpenAcrossOrgs',
     'outbox/outbox.repository.js: claimDue', 'outbox/outbox.repository.js: markSent', 'outbox/outbox.repository.js: retryLater', 'outbox/outbox.repository.js: markDead', 'outbox/outbox.repository.js: countByStatus',

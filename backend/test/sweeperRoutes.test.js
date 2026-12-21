@@ -40,8 +40,20 @@ describe('sweepOnce', () => {
       { _id: 'a1', orgId: 'o1', type: 'nonsense', payload: {} },
       { _id: 'a2', orgId: 'o1', type: 'ats-score', payload: {} },
     ]);
+    vi.spyOn(aiJobRepository, 'findExpiredProcessing').mockResolvedValue([]);
     vi.spyOn(queuesModule.queues['ats-score'], 'getJob').mockRejectedValue(new Error('redis down'));
 
-    await expect(sweepOnce()).resolves.toEqual({ found: 2, requeued: 0, alreadyQueued: 0, failed: 2 });
+    await expect(sweepOnce()).resolves.toEqual({ found: 2, requeued: 0, alreadyQueued: 0, failed: 2, reclaimed: 0 });
+  });
+
+  it('counts a lost job of an unknown type, or one whose queue is down, as failed and keeps going', async () => {
+    vi.spyOn(aiJobRepository, 'findStaleQueued').mockResolvedValue([]);
+    vi.spyOn(aiJobRepository, 'findExpiredProcessing').mockResolvedValue([
+      { _id: 'a1', orgId: 'o1', type: 'nonsense', payload: {} },
+      { _id: 'a2', orgId: 'o1', type: 'ats-score', payload: {} },
+    ]);
+    vi.spyOn(aiJobRepository, 'reclaimExpired').mockRejectedValue(new Error('mongo down'));
+
+    await expect(sweepOnce()).resolves.toEqual({ found: 0, requeued: 0, alreadyQueued: 0, failed: 2, reclaimed: 0 });
   });
 });

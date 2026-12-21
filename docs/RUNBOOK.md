@@ -132,6 +132,14 @@ A resume that contained text aimed at AI tools is marked: the candidate detail r
 The offending sentences were removed before parsing, so nothing was obeyed, but treat the candidate's
 original text with care.
 
+### A worker died and jobs stay "processing"
+
+A job a worker held when it died stays `processing` until its lease runs out (`AI_JOB_LEASE_MS`, default 10 minutes). The sweeper then sets it back to `queued` and puts it on the queue again (it runs every `QUEUE_SWEEP_INTERVAL_MS`, default 60 s), so a lost job is recovered by itself after about the lease plus one sweep. Check the worker log for `sweeper: re-queued a job whose worker was lost`. If you cannot wait, replay it from the dead-letter view (`queue/replay.js`). Measured on one machine with the lease at 20 s: docs/DRILLS.md, drill 4.
+
+### Rotate the JWT secrets
+
+`JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` are single values (no overlap period), so rotating them **signs everyone out**: every access token and every refresh cookie stops working at the moment the new API starts. Do it when a secret may have leaked, at a quiet time. 1) Generate two new random values (at least 32 characters each). 2) Set both in the host's environment for the API **and** the worker. 3) Restart both. 4) Check that an old token gets 401, and that sign-in works. Measured: docs/DRILLS.md, drill 3.
+
 ## Data
 
 ### Restore from a backup

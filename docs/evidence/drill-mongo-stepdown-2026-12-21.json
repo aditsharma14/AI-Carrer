@@ -1,0 +1,22 @@
+{
+  "drill": "mongo-stepdown",
+  "ranAt": "2026-12-21T02:56:36.950Z",
+  "host": "one Windows machine, Docker Desktop, API and worker as local node processes",
+  "result": {
+    "stepdownAtMs": 10071,
+    "stepdownOutput": "{\n  ok: 1,\n  '$clusterTime': {\n    clusterTime: Timestamp({ t: 1797821759, i: 8 }),\n    signature: {\n      hash: Binary.createFromBase64('AAAAAAAAAAAAAAAAAAAAAAAAAAA=', 0),\n      keyId: Long('0')\n    ",
+    "requests": 195,
+    "failed": 0,
+    "failedByOp": {
+      "read": 0,
+      "write": 0
+    },
+    "firstFailureMs": null,
+    "lastFailureMs": null,
+    "outageWindowMs": 0,
+    "firstSuccessAfterOutageMs": null,
+    "slowestRequestMsBeforeStepdown": 85,
+    "slowestRequestMsAfterStepdown": 8135,
+    "failedStatuses": {}
+  }
+}

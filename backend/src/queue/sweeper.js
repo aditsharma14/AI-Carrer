@@ -13,9 +13,9 @@ const { queues, AI_JOB_ROUTES, addBounded, bullJobId } = require('./queues');
 //     already on the queue (waiting, delayed, active, or kept after completion) is
 //     ignored by BullMQ, and we do not even try (`getJob` first);
 //   - it never changes an AiJob row.
-async function sweepOnce({ olderThanMs = env.queue.sweepAgeMs, limit = 100, now = Date.now() } = {}) {
+async function sweepOnce({ olderThanMs = env.queue.sweepAgeMs, leaseMs = env.queue.leaseMs, limit = 100, now = Date.now() } = {}) {
   const stale = await aiJobRepository.findStaleQueued(new Date(now - olderThanMs), limit);
-  const summary = { found: stale.length, requeued: 0, alreadyQueued: 0, failed: 0 };
+  const summary = { found: stale.length, requeued: 0, alreadyQueued: 0, failed: 0, reclaimed: 0 };
 
   for (const aiJob of stale) {
     const route = AI_JOB_ROUTES[aiJob.type];
@@ -38,7 +38,44 @@ async function sweepOnce({ olderThanMs = env.queue.sweepAgeMs, limit = 100, now 
       logger.error('sweeper: could not re-enqueue', { aiJobId: String(aiJob._id), error: errorMessage(err) });
     }
   }
+  await reclaimLostJobs({ leaseMs, limit, now, summary });
   return summary;
+}
+
+// A worker that dies while it holds a job leaves the row 'processing'. BullMQ redelivers the job, but the redelivery finds the lease still
+// running and gives up (queue/runAiJob.js), and the sweeper above only looks at 'queued' rows, so the user's poll would never end (found by
+// the worker-kill drill, docs/DRILLS.md). Once the lease has run out the row is set back to 'queued' (a compare-and-set, so two sweepers
+// cannot both do it) and put back on the queue; a BullMQ job left behind in a finished state is removed first, because BullMQ ignores an add
+// with the id of a job it still keeps.
+/** @param {{ leaseMs: number, limit: number, now: number, summary: any }} param0 */
+async function reclaimLostJobs({ leaseMs, limit, now, summary }) {
+  const cutoff = new Date(now - leaseMs);
+  const lost = await aiJobRepository.findExpiredProcessing(cutoff, limit);
+  for (const aiJob of lost) {
+    const route = AI_JOB_ROUTES[aiJob.type];
+    if (!route) {
+      logger.error('sweeper: unknown AiJob type', { aiJobId: String(aiJob._id), type: aiJob.type });
+      summary.failed += 1;
+      continue;
+    }
+    try {
+      const won = await aiJobRepository.reclaimExpired(aiJob.orgId, aiJob._id, cutoff);
+      if (!won) continue; // finished, or another sweeper took it
+      const id = bullJobId(aiJob._id);
+      const old = await queues[route.queueName].getJob(id);
+      if (old) {
+        const state = await old.getState();
+        if (state === 'failed' || state === 'completed') await old.remove();
+        else continue; // still waiting, delayed or active: it will run and find the row queued
+      }
+      await addBounded(route.queueName, route.jobName, { aiJobId: String(aiJob._id), orgId: String(aiJob.orgId), ...aiJob.payload }, { jobId: id });
+      summary.reclaimed += 1;
+      logger.warn('sweeper: re-queued a job whose worker was lost', { aiJobId: String(aiJob._id), type: aiJob.type });
+    } catch (err) {
+      summary.failed += 1;
+      logger.error('sweeper: could not re-queue a lost job', { aiJobId: String(aiJob._id), error: errorMessage(err) });
+    }
+  }
 }
 
 // Runs sweepOnce on an interval inside the worker process. A run that is still
