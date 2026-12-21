@@ -108,3 +108,18 @@ E2 Architecture decision log: back-fill ADRs for the 10 biggest decisions, each 
 E3 docs/EVIDENCE.md: claim, number, script, CI run, NOT measured. Every README claim must link to a row, and a CI test fails on a README number that isn't in the table.
 
 Run rules (summary): commit as aditsharma14, no trailers or AI mentions; push only when the previous push is green on all jobs and PASS-1/2/3 (33 files / 596 tests each, never fewer); red CI: fix forward once, else revert and mark blocked; never weaken a gate; label CI-runner results SIMULATED; at most 4 lines of notes per task; a task over about 20 tool calls becomes partial. Known local-only flakes: ragEval timeout (TD-51), debtRatchet.test.js on Windows.
+
+## Quality plan 97/98 (docs/quality/plan.md), 2026-12-21
+
+| phase | status | where |
+|---|---|---|
+| 1 security | done | docs/quality/progress.md |
+| 2 deploy-ready and demo | done (owner steps in docs/OWNER-TASKS.md) | docs/quality/progress.md |
+| 3 AI quality | done | docs/quality/phase3-ai.md |
+| 4 backend types and structure | done (297 of 297 files strict) | docs/TYPECHECK.md |
+| 5 frontend (5a to 5k) | done | docs/FRONTEND.md, ADRs 0029 to 0032 |
+| 6 gates | done: merged backend coverage gate, mutation break 90, Schemathesis job (found and fixed a 500), frontend property tests | docs/PROPERTY_TESTS.md, docs/MUTATION_TESTING.md |
+| 7 operations | done: five drills with postmortems; the worker-kill drill found lost jobs, fixed | docs/DRILLS.md |
+| 8 docs and story | done: docs index, link check as a test, after.md drafted | docs/README.md, docs/quality/after.md |
+| 9 audit | prompt written; waiting for the owner to run it in a fresh session | docs/quality/audit-prompt.md |
+| 10 final report | after the audit rounds | |
