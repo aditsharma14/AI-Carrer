@@ -23,8 +23,11 @@ describe('search and loading basics', () => {
   });
 
   it('fonts are self-hosted: no third-party font stylesheet or host', () => {
-    expect(css).not.toMatch(/fonts\.googleapis\.com|fonts\.gstatic\.com/);
-    expect(html).not.toMatch(/fonts\.googleapis\.com|fonts\.gstatic\.com/);
+    // every absolute URL in the stylesheet and the page: none may point at a font host (compared on the parsed host, not as a substring)
+    const hosts = (/** @type {string} */ text) =>
+      [...text.matchAll(/https?:\/\/[^\s"')<>]+/g)].map((m) => new URL(m[0]).hostname);
+    for (const host of [...hosts(css), ...hosts(html)])
+      expect(['fonts.googleapis.com', 'fonts.gstatic.com']).not.toContain(host);
     expect(css).toContain('@fontsource-variable/inter');
   });
 });

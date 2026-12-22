@@ -38,6 +38,7 @@ our minds**. The code shows what was built; these show what was rejected and why
 | [0030](0030-real-browser-gates-and-linux-screenshot-baselines.md) | Layout, axe, keyboard and visual checks in a real browser; baselines made in the CI Linux image; Lighthouse budgets | Accepted |
 | [0031](0031-fonts-from-our-own-origin-and-public-pages-that-make-no-claims.md) | Self-hosted font with a metric-matched fallback; public pages state only what is true | Accepted |
 | [0032](0032-page-level-tests-against-a-fake-api-and-a-coverage-gate-near-the-measured-level.md) | Page-level tests against a fake API (MSW); coverage gate just under the measured level | Accepted |
+| [0033](0033-start-serving-only-after-the-unique-indexes-are-built.md) | Start serving only after the unique indexes are built; fail the start if a build fails | Accepted |
 
 ## Template
 

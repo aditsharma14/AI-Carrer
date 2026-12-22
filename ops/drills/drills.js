@@ -27,8 +27,11 @@ const ENV = (extra = {}) => ({
   ...extra,
 });
 
+// A fresh private folder per run (mkdtemp creates it 0700), not a predictable file name in the shared temp directory.
+const logDir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'drill-logs-'));
 function start(script, extra) {
-  const child = spawn(process.execPath, [path.join(backend, 'src', script)], { cwd: backend, env: ENV(extra), stdio: ['ignore', fs.openSync(path.join(require('node:os').tmpdir(), `drill-${script}.log`), 'a'), fs.openSync(path.join(require('node:os').tmpdir(), `drill-${script}.log`), 'a')] });
+  const log = fs.openSync(path.join(logDir, `${script}.log`), 'a');
+  const child = spawn(process.execPath, [path.join(backend, 'src', script)], { cwd: backend, env: ENV(extra), stdio: ['ignore', log, log] });
   children.push(child);
   return child;
 }

@@ -26,7 +26,14 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
-      - run: npx stryker run
+      - name: Mutate (the log names a failing initial test in the job summary)
+        run: |
+          set -o pipefail
+          npx stryker run 2>&1 | tee stryker.log
+      - name: Name the failing test
+        if: failure()
+        run: |
+          { echo '### Stryker: tests that failed in the initial run'; echo '```'; sed 's/\x1b\[[0-9;]*m//g' stryker.log | sed -n '/One or more tests failed in the initial test run/,/There were failed tests/p'; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

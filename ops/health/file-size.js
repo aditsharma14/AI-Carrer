@@ -21,12 +21,20 @@ function lineCount(file) {
   return text === '' ? 0 : text.replace(/\r\n/g, '\n').replace(/\n$/, '').split('\n').length;
 }
 
+// Stryker (inPlace) rewrites the mutated files with its switch code, so their line count is not the source's. The gate runs on the real
+// source in every other job, so an instrumented file is skipped here rather than the limit being raised.
+const STRYKER_MARKER = '__STRYKER_ACTIVE_MUTANT__';
+function isInstrumented(file) {
+  return fs.readFileSync(file, 'utf8').includes(STRYKER_MARKER);
+}
+
 function oversized(root = ROOT, max = MAX_LINES, dirs = DIRS) {
   const found = [];
   for (const [dir, pattern] of dirs) {
     const base = path.join(root, dir);
     if (!fs.existsSync(base)) continue;
     for (const file of walk(base, pattern)) {
+      if (isInstrumented(file)) continue;
       const lines = lineCount(file);
       if (lines > max) found.push({ file: path.relative(root, file).replace(/\\/g, '/'), lines });
     }

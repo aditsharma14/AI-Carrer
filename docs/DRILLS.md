@@ -48,6 +48,8 @@ Drills 3 to 5 are run by `node ops/drills/drills.js <secret-rotation | mongo-ste
 
 ## Findings that stay open
 
+Each is written up with its reason, risk and workaround in [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
+
 - JWT rotation has no overlap (drill 3).
 - A long election makes requests hang before they fail (drill 5).
 - The default lease makes crash recovery slow, about 10 minutes (drill 4).

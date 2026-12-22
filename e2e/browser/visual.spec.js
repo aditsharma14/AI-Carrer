@@ -25,7 +25,7 @@ for (const size of SIZES) {
       test.use({ viewport: { width: size.width, height: size.height }, reducedMotion: 'reduce' });
       for (const screen of SCREENS) {
         test(screen.name, async ({ page }) => {
-          await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort()); // system font fallback, same everywhere
+          await page.route((url) => ['fonts.googleapis.com', 'fonts.gstatic.com'].includes(url.hostname), (route) => route.abort()); // system font fallback, same everywhere
           await setTheme(page, theme);
           await mockApi(page, /** @type {any} */ (screen.role));
           await page.goto(screen.url);

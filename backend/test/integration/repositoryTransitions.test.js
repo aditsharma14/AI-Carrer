@@ -132,4 +132,86 @@ describe('job and agent-run repositories: every transition, on a real database',
     expect(finished).toMatchObject({ status: 'completed', reason: 'answered', replyPreview: 'hi' });
     expect(finished.finishedAt).toBeInstanceOf(Date);
   });
+
+  // The sweeper after a worker died: findExpiredProcessing lists rows whose lease ran out (all tenants), reclaimExpired puts one back to queued.
+  describe('jobs: expired leases (findExpiredProcessing, reclaimExpired)', () => {
+    const ago = (ms) => new Date(Date.now() - ms);
+    const setUpdated = (id, at) => coll('aijobs').updateOne({ _id: id }, { $set: { updatedAt: at } });
+
+    it('lists an expired processing row, not a live lease, not a queued, done or failed row', async () => {
+      await harness.reset();
+      const u = await createUserWithOrg(harness.mongoose, { role: 'seeker' });
+      const expired = await newJob(u, { status: 'processing' });
+      const live = await newJob(u, { status: 'processing' });
+      const queued = await newJob(u, { status: 'queued' });
+      const done = await newJob(u, { status: 'done' });
+      const failed = await newJob(u, { status: 'failed' });
+      for (const j of [expired, live, queued, done, failed]) await setUpdated(j._id, ago(20 * 60_000));
+      await setUpdated(live._id, ago(1_000));
+      const found = await jobs().findExpiredProcessing(ago(10 * 60_000));
+      expect(found.map((j) => String(j._id))).toEqual([String(expired._id)]);
+      // the cutoff is exclusive: a row last touched exactly at the cutoff is not yet expired
+      const edge = ago(5 * 60_000);
+      await setUpdated(live._id, edge);
+      expect((await jobs().findExpiredProcessing(edge)).map((j) => String(j._id))).toEqual([String(expired._id)]);
+      expect((await jobs().findExpiredProcessing(new Date(edge.getTime() + 1))).map((j) => String(j._id)).sort()).toEqual([String(expired._id), String(live._id)].sort());
+    });
+
+    it('lists rows of every organisation, oldest first, and stops at the limit', async () => {
+      await harness.reset();
+      const a = await createUserWithOrg(harness.mongoose, { role: 'seeker' });
+      const b = await createUserWithOrg(harness.mongoose, { role: 'seeker' });
+      const newest = await newJob(a, { status: 'processing' });
+      const oldest = await newJob(b, { status: 'processing' });
+      const middle = await newJob(a, { status: 'processing' });
+      await setUpdated(newest._id, ago(30 * 60_000));
+      await setUpdated(oldest._id, ago(90 * 60_000));
+      await setUpdated(middle._id, ago(60 * 60_000));
+      const all = await jobs().findExpiredProcessing(ago(10 * 60_000));
+      expect(all.map((j) => String(j._id))).toEqual([String(oldest._id), String(middle._id), String(newest._id)]);
+      expect((await jobs().findExpiredProcessing(ago(10 * 60_000), 2)).map((j) => String(j._id))).toEqual([String(oldest._id), String(middle._id)]);
+      expect(await jobs().findExpiredProcessing(ago(10 * 60_000), 1)).toHaveLength(1);
+      expect(await jobs().findExpiredProcessing(ago(100 * 60_000))).toEqual([]);
+    });
+
+    it('reclaims an expired row to queued with a reason, and leaves finished, live, queued and other-organisation rows alone', async () => {
+      await harness.reset();
+      const u = await createUserWithOrg(harness.mongoose, { role: 'seeker' });
+      const other = await createUserWithOrg(harness.mongoose, { role: 'seeker' });
+      const cutoff = ago(10 * 60_000);
+      const expired = await newJob(u, { status: 'processing', attempts: 1 });
+      await setUpdated(expired._id, ago(20 * 60_000));
+
+      // another tenant cannot reclaim it, and the row is unchanged
+      expect(await jobs().reclaimExpired(other.organization.id, expired._id, cutoff)).toBeNull();
+      expect(await coll('aijobs').findOne({ _id: expired._id })).toMatchObject({ status: 'processing' });
+
+      const reclaimed = await jobs().reclaimExpired(u.organization.id, expired._id, cutoff);
+      expect(reclaimed).toMatchObject({ status: 'queued', attempts: 1 });
+      expect(reclaimed.lastError).toMatch(/lost.*lease ran out/);
+      expect(await coll('aijobs').findOne({ _id: expired._id })).toMatchObject({ status: 'queued', lastError: reclaimed.lastError });
+
+      for (const status of ['done', 'failed', 'queued']) {
+        const row = await newJob(u, { status, result: status === 'done' ? { ok: true } : null });
+        await setUpdated(row._id, ago(20 * 60_000));
+        expect(await jobs().reclaimExpired(u.organization.id, row._id, cutoff)).toBeNull();
+        expect(await coll('aijobs').findOne({ _id: row._id })).toMatchObject({ status });
+      }
+      const live = await newJob(u, { status: 'processing' });
+      await setUpdated(live._id, ago(1_000));
+      expect(await jobs().reclaimExpired(u.organization.id, live._id, cutoff)).toBeNull();
+      expect(await coll('aijobs').findOne({ _id: live._id })).toMatchObject({ status: 'processing' });
+    });
+
+    it('two sweepers racing for the same row: exactly one reclaims it', async () => {
+      await harness.reset();
+      const u = await createUserWithOrg(harness.mongoose, { role: 'seeker' });
+      const row = await newJob(u, { status: 'processing' });
+      await setUpdated(row._id, ago(20 * 60_000));
+      const cutoff = ago(10 * 60_000);
+      const results = await Promise.all(Array.from({ length: 8 }, () => jobs().reclaimExpired(u.organization.id, row._id, cutoff)));
+      expect(results.filter(Boolean)).toHaveLength(1);
+      expect(await coll('aijobs').findOne({ _id: row._id })).toMatchObject({ status: 'queued' });
+    });
+  });
 });

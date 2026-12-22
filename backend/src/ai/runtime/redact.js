@@ -21,7 +21,10 @@ function redactSecrets(value, depth = 0) {
   if (value instanceof Date) return value;
   /** @type {Record<string, any>} */
   const out = {};
-  for (const [key, item] of Object.entries(value)) out[key] = SECRET_KEY.test(key) ? MASK : redactSecrets(item, depth + 1);
+  for (const [key, item] of Object.entries(value)) {
+    // defineProperty, not out[key] =: a parsed-JSON key named __proto__ must stay data, never set the copy's prototype.
+    Object.defineProperty(out, key, { value: SECRET_KEY.test(key) ? MASK : redactSecrets(item, depth + 1), enumerable: true, writable: true, configurable: true });
+  }
   return out;
 }
 

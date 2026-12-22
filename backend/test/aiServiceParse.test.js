@@ -65,7 +65,7 @@ const llmRoute = route(`${SERVICE}/v1/llm/complete`);
 const groq = (...r) => route(env.ai.groq.baseUrl)(...r);
 const hf = (...r) => route(env.ai.huggingface.baseUrl)(...r);
 const toService = (path) => requests.filter((r) => r.url === `${SERVICE}${path}`);
-const toProviders = () => requests.filter((r) => !r.url.startsWith(SERVICE));
+const toProviders = () => requests.filter((r) => new URL(r.url).origin !== SERVICE);
 
 describe('AI_SERVICE_PARSE: resume structuring in the service', () => {
   it('flag off: nothing goes to the service and the local pipeline (redaction, prompt, chain, grounding) serves', async () => {
@@ -73,7 +73,7 @@ describe('AI_SERVICE_PARSE: resume structuring in the service', () => {
     env.aiService.flags.llm = false;
     groq(chatOk({ ...STRUCT, skills: ['Node.js', 'MongoDB', 'Quantum Computing'] }));
     const out = await structureResumeDetailed(TEXT);
-    expect(requests.filter((r) => r.url.startsWith(SERVICE))).toHaveLength(0);
+    expect(requests.filter((r) => new URL(r.url).origin === SERVICE)).toHaveLength(0);
     expect(out.structuredData.skills).toEqual(['Node.js', 'MongoDB']);
     expect(out.security).toMatchObject({ suspicious: true, droppedSkills: ['Quantum Computing'] });
   });
@@ -114,7 +114,7 @@ describe('AI_SERVICE_PARSE: resume structuring in the service', () => {
     groq(chatOk(STRUCT));
     const out = await structureResumeDetailed('Node.js and MongoDB developer');
     expect(out.structuredData.skills).toEqual(['Node.js', 'MongoDB']);
-    expect(requests.filter((r) => r.url.startsWith(SERVICE))).toHaveLength(1);
+    expect(requests.filter((r) => new URL(r.url).origin === SERVICE)).toHaveLength(1);
     expect(toProviders()).toHaveLength(1);
   });
 
@@ -136,7 +136,7 @@ describe('AI_SERVICE_PARSE: resume structuring in the service', () => {
     env.aiService.flags.llm = false;
     groq(chatOk(STRUCT));
     await structureResumeDetailed('Node.js developer', { prompt: { version: 'resumeParser.v2', build: buildResumeParserPrompt } });
-    expect(requests.filter((r) => r.url.startsWith(SERVICE))).toHaveLength(0);
+    expect(requests.filter((r) => new URL(r.url).origin === SERVICE)).toHaveLength(0);
   });
 
   it('a chain that starts at the stub never leaves Node', async () => {
@@ -182,7 +182,7 @@ describe('AI_SERVICE_COACH: one coach model turn in the service', () => {
     env.aiService.flags.llm = false;
     groq(chatOk('local reply'));
     expect(await call()).toEqual({ reply: 'local reply', toolCall: null });
-    expect(requests.filter((r) => r.url.startsWith(SERVICE))).toHaveLength(0);
+    expect(requests.filter((r) => new URL(r.url).origin === SERVICE)).toHaveLength(0);
   });
 
   it('providers exhausted in the service: the stub finishes it without asking the providers again', async () => {
@@ -196,7 +196,7 @@ describe('AI_SERVICE_COACH: one coach model turn in the service', () => {
     coachRoute({ throw: 'down' });
     groq(chatOk('local reply'));
     expect(await call()).toEqual({ reply: 'local reply', toolCall: null });
-    expect(requests.filter((r) => r.url.startsWith(SERVICE))).toHaveLength(1);
+    expect(requests.filter((r) => new URL(r.url).origin === SERVICE)).toHaveLength(1);
   });
 
   it('the career coach agent describes its turn with the same inputs it builds the prompt from', () => {

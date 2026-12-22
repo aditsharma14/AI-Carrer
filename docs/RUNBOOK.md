@@ -132,6 +132,10 @@ A resume that contained text aimed at AI tools is marked: the candidate detail r
 The offending sentences were removed before parsing, so nothing was obeyed, but treat the candidate's
 original text with care.
 
+### The API or worker exits at start with "index build failed"
+
+`failed to start server` (or `failed to start worker process`) with `index build failed for model <Model> (collection <name>): ...` means a unique index could not be built, almost always because rows that break it already exist (for example two users with one email). The process refuses to serve without its constraint (ADR 0033). Find the duplicates the message names (`db.<collection>.aggregate([{ $group: { _id: "$<field>", n: { $sum: 1 } } }, { $match: { n: { $gt: 1 } } }])`), merge or remove them, and restart. Do not disable the check.
+
 ### A worker died and jobs stay "processing"
 
 A job a worker held when it died stays `processing` until its lease runs out (`AI_JOB_LEASE_MS`, default 10 minutes). The sweeper then sets it back to `queued` and puts it on the queue again (it runs every `QUEUE_SWEEP_INTERVAL_MS`, default 60 s), so a lost job is recovered by itself after about the lease plus one sweep. Check the worker log for `sweeper: re-queued a job whose worker was lost`. If you cannot wait, replay it from the dead-letter view (`queue/replay.js`). Measured on one machine with the lease at 20 s: docs/DRILLS.md, drill 4.

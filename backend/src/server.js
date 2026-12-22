@@ -1,6 +1,6 @@
 const env = require('./config/env');
 const logger = require('./config/logger');
-const { connectDb, disconnectDb } = require('./config/db');
+const { connectDb, waitForIndexes, disconnectDb } = require('./config/db');
 const { cacheConnection } = require('./config/redis');
 const { queueConnection } = require('./queue/connection');
 const { markShuttingDown } = require('./lib/health');
@@ -14,6 +14,7 @@ const { applyServerLimits } = require('./lib/serverLimits');
 
 async function start() {
   await connectDb();
+  await waitForIndexes(); // unique indexes exist before the first request; a failed build stops the start (see config/db.js)
 
   // Queue backlog per state on /metrics. Registered here, not at import, so the
   // metrics module never needs Redis just to be loaded.

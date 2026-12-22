@@ -3,7 +3,7 @@
 // that has no business sharing a process with the thing answering HTTP requests.
 // (A host with no free background worker can run the same code inside the API
 // instead: RUN_WORKER_IN_API=true, see queue/background.js and docs/DEPLOYMENT.md.)
-const { connectDb, disconnectDb } = require('./config/db');
+const { connectDb, waitForIndexes, disconnectDb } = require('./config/db');
 const logger = require('./config/logger');
 const { cacheConnection } = require('./config/redis');
 const { queueConnection } = require('./queue/connection');
@@ -12,6 +12,7 @@ const { startBackgroundWorkers } = require('./queue/background');
 
 async function start() {
   await connectDb();
+  await waitForIndexes(); // and before the first job is taken
 
   const background = startBackgroundWorkers();
   logger.info('worker process started', { queues: background.queues });

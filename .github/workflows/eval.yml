@@ -52,6 +52,8 @@ jobs:
     steps:
       - name: Skip the scheduled run when the keys are not configured
         id: keys
+        # Runs before checkout, so the job default (backend/) does not exist yet.
+        working-directory: .
         run: |
           if [ "${{ github.event_name }}" = "schedule" ] && { [ -z "$GROQ_API_KEY" ] || [ -z "$HF_TOKEN" ]; }; then
             echo "skip=true" >> "$GITHUB_OUTPUT"

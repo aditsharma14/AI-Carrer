@@ -1,3 +1,5 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const mongoose = require('mongoose');
 const env = require('./env');
 const logger = require('./logger');
@@ -18,8 +20,34 @@ async function connectDb() {
   return mongoose.connection;
 }
 
+// Every *.model.js under src/modules, so the whole schema (and every index) is registered even in a process that has not imported a model yet.
+function loadModels(dir = path.join(__dirname, '..', 'modules')) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) loadModels(full);
+    else if (entry.name.endsWith('.model.js')) require(full);
+  }
+}
+
+// Mongoose builds indexes in the background after connecting. On a database that is new or empty, the unique ones (one email per user, one
+// application per job and candidate ...) may not exist yet when the first requests or jobs arrive, and a duplicate would be stored. Entry
+// points call this after connectDb(): it resolves when every build has finished, and rejects naming the model when one fails (typically
+// a unique index over rows that already hold duplicates), so a process never serves traffic without its constraints.
+async function waitForIndexes() {
+  loadModels();
+  const models = Object.values(mongoose.models);
+  await Promise.all(
+    models.map((model) =>
+      model.init().catch((err) => {
+        throw new Error(`index build failed for model ${model.modelName} (collection ${model.collection.name}): ${err.message}`);
+      })
+    )
+  );
+  logger.info('mongodb indexes ready', { models: models.length });
+}
+
 async function disconnectDb() {
   await mongoose.disconnect();
 }
 
-module.exports = { connectDb, disconnectDb, mongoose };
+module.exports = { connectDb, waitForIndexes, disconnectDb, mongoose };

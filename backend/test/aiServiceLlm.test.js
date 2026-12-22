@@ -79,8 +79,8 @@ afterEach(() => {
 const service = (...responses) => (routes[`${SERVICE}/v1/llm/complete`] = responses);
 const groq = (...responses) => (routes[env.ai.groq.baseUrl] = responses);
 const hf = (...responses) => (routes[env.ai.huggingface.baseUrl] = responses);
-const serviceCalls = () => requests.filter((r) => r.url.startsWith(SERVICE));
-const providerCalls = () => requests.filter((r) => !r.url.startsWith(SERVICE)).map((r) => r.url);
+const serviceCalls = () => requests.filter((r) => new URL(r.url).origin === SERVICE);
+const providerCalls = () => requests.filter((r) => new URL(r.url).origin !== SERVICE).map((r) => r.url);
 const counter = async (name, labels) => {
   const metric = (await register.getMetricsAsJSON()).find((m) => m.name === name);
   return (metric?.values || []).filter((v) => Object.entries(labels).every(([k, val]) => v.labels[k] === val)).reduce((n, v) => n + v.value, 0);
