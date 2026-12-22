@@ -19,7 +19,7 @@ const attemptJob = (attemptsMade, attempts = 3, overrides = {}) => ({ data, atte
 function repo(values = {}) {
   const stub = (name, fallback) => vi.spyOn(aiJobRepository, name).mockResolvedValue(name in values ? values[name] : fallback);
   return {
-    claim: stub('claim', { _id: 'aj1' }),
+    claim: stub('claim', { _id: 'aj1', claimToken: 'tok1' }),
     complete: stub('complete', { _id: 'aj1' }),
     release: stub('release', { _id: 'aj1' }),
     markFailed: stub('markFailed', { _id: 'aj1' }),
@@ -34,9 +34,9 @@ describe('runAiJob: success', () => {
 
     await runAiJob('q', handler)(attemptJob(0));
 
-    expect(r.claim).toHaveBeenCalledWith('org1', 'aj1', { leaseMs: expect.any(Number) });
+    expect(r.claim).toHaveBeenCalledWith('org1', 'aj1', { leaseMs: expect.any(Number), maxReclaims: expect.any(Number) });
     expect(handler).toHaveBeenCalledWith(data, expect.objectContaining({ aiJobId: 'aj1', orgId: 'org1' }));
-    expect(r.complete).toHaveBeenCalledWith('org1', 'aj1', { ok: 1 });
+    expect(r.complete).toHaveBeenCalledWith('org1', 'aj1', { ok: 1 }, 'tok1'); // the token of THIS claim
     expect(r.markFailed).not.toHaveBeenCalled();
   });
 
@@ -97,7 +97,7 @@ describe('runAiJob: failure is recorded only on the final attempt', () => {
 
     await expect(runAiJob('q', async () => { throw new Error('llm down'); }, { onFinalFailure })(attemptJob(attemptsMade))).rejects.toThrow('llm down');
 
-    expect(r.release).toHaveBeenCalledWith('org1', 'aj1', 'llm down');
+    expect(r.release).toHaveBeenCalledWith('org1', 'aj1', 'llm down', 'tok1');
     expect(r.markFailed).not.toHaveBeenCalled();
     expect(onFinalFailure).not.toHaveBeenCalled();
   });
@@ -109,7 +109,7 @@ describe('runAiJob: failure is recorded only on the final attempt', () => {
 
     await expect(runAiJob('q', async () => { throw boom; }, { onFinalFailure })(attemptJob(2))).rejects.toBe(boom);
 
-    expect(r.markFailed).toHaveBeenCalledWith('org1', 'aj1', 'llm down');
+    expect(r.markFailed).toHaveBeenCalledWith('org1', 'aj1', 'llm down', 'tok1');
     expect(r.release).not.toHaveBeenCalled();
     expect(onFinalFailure).toHaveBeenCalledWith(data, boom);
   });
@@ -161,5 +161,51 @@ describe('payload helpers', () => {
     expect(payloadVersionProblem({})).toBeNull();
     expect(payloadVersionProblem({ v: 'x' })).toMatch(/Unsupported/);
     expect(payloadVersionProblem({ v: 0 })).toMatch(/Unsupported/);
+  });
+});
+
+describe('runAiJob: the lease heartbeat', () => {
+  const environment = require('../src/config/env');
+  const saved = { ...environment.queue };
+  afterEach(() => { Object.assign(environment.queue, saved); vi.useRealTimers(); });
+
+  it('renews the lease with the claim token while the handler runs, and stops when it ends', async () => {
+    vi.useFakeTimers();
+    environment.queue.heartbeatMs = 1000;
+    const r = repo();
+    const beat = vi.spyOn(aiJobRepository, 'heartbeat').mockResolvedValue({ _id: 'aj1' });
+    const running = runAiJob('q', () => new Promise((resolve) => setTimeout(() => resolve({ ok: 1 }), 3500)))(attemptJob(0));
+    await vi.advanceTimersByTimeAsync(3600);
+    await running;
+    expect(beat).toHaveBeenCalledTimes(3);
+    expect(beat).toHaveBeenCalledWith('org1', 'aj1', 'tok1');
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(beat).toHaveBeenCalledTimes(3); // none after the job ended
+    expect(r.complete).toHaveBeenCalledWith('org1', 'aj1', { ok: 1 }, 'tok1');
+  });
+
+  it('stops renewing once a renewal finds the claim gone, and keeps going after a renewal that only failed', async () => {
+    vi.useFakeTimers();
+    environment.queue.heartbeatMs = 1000;
+    repo();
+    const beat = vi.spyOn(aiJobRepository, 'heartbeat').mockRejectedValueOnce(new Error('mongo blip')).mockResolvedValueOnce({ _id: 'aj1' }).mockResolvedValue(null);
+    const running = runAiJob('q', () => new Promise((resolve) => setTimeout(() => resolve({}), 8000)))(attemptJob(0));
+    await vi.advanceTimersByTimeAsync(8100);
+    await running;
+    expect(beat).toHaveBeenCalledTimes(3); // blip, ok, then "gone": no fourth
+  });
+
+  it('a heartbeat for the final failure is also stopped, and the failure carries the claim token', async () => {
+    vi.useFakeTimers();
+    environment.queue.heartbeatMs = 1000;
+    const r = repo();
+    const beat = vi.spyOn(aiJobRepository, 'heartbeat').mockResolvedValue({ _id: 'aj1' });
+    const running = runAiJob('q', () => new Promise((_, reject) => setTimeout(() => reject(new Error('late')), 1500)))(attemptJob(2));
+    const settled = running.catch((e) => e);
+    await vi.advanceTimersByTimeAsync(1600);
+    expect((await settled).message).toBe('late');
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(beat).toHaveBeenCalledTimes(1);
+    expect(r.markFailed).toHaveBeenCalledWith('org1', 'aj1', 'late', 'tok1');
   });
 });

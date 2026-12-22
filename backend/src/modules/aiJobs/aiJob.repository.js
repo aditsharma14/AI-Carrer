@@ -1,4 +1,8 @@
+const { randomUUID } = require('node:crypto');
 const AiJob = require('./aiJob.model');
+
+// A reclaim limit that is never reached, for callers that do not pass one.
+const NO_LIMIT = Number.MAX_SAFE_INTEGER;
 
 module.exports = {
   /**
@@ -29,12 +33,25 @@ module.exports = {
   },
 
   // processing -> queued for a row whose lease ran out (the sweeper, after a worker died). Compare-and-set on the status AND the lease, so a
-  // row that finished, or that another sweeper already took, matches nothing.
-  /** @param {any} orgId @param {any} jobId @param {Date} cutoff */
-  reclaimExpired(orgId, jobId, cutoff) {
+  // row that finished, or that another sweeper already took, matches nothing. It counts the reclaim and drops the claim token, so the lost
+  // holder (if it was only slow) is refused from now on. A row already reclaimed `maxReclaims` times matches nothing: see failExhausted.
+  /** @param {any} orgId @param {any} jobId @param {Date} cutoff @param {{ maxReclaims?: number }} [options] */
+  reclaimExpired(orgId, jobId, cutoff, { maxReclaims = NO_LIMIT } = {}) {
     return AiJob.findOneAndUpdate(
-      { _id: jobId, orgId, status: 'processing', updatedAt: { $lt: cutoff } },
-      { $set: { status: 'queued', lastError: 'the worker holding this job was lost (its lease ran out); queued again' } },
+      { _id: jobId, orgId, status: 'processing', updatedAt: { $lt: cutoff }, reclaims: { $not: { $gte: maxReclaims } } },
+      { $set: { status: 'queued', claimToken: null, lastError: 'the worker holding this job was lost (its lease ran out); queued again' }, $inc: { reclaims: 1 } },
+      { new: true }
+    );
+  },
+
+  // processing -> failed_needs_review for a row whose lease ran out for the maxReclaims-th time: a job that takes its worker down on every
+  // delivery. Same compare-and-set as reclaimExpired, with the opposite test on the counter.
+  /** @param {any} orgId @param {any} jobId @param {Date} cutoff @param {number} maxReclaims */
+  failExhausted(orgId, jobId, cutoff, maxReclaims) {
+    const message = `the worker running this job was lost ${maxReclaims} times in a row (its lease ran out each time), so it was stopped and needs review; it may crash the worker`;
+    return AiJob.findOneAndUpdate(
+      { _id: jobId, orgId, status: 'processing', updatedAt: { $lt: cutoff }, reclaims: { $gte: maxReclaims } },
+      { $set: { status: 'failed_needs_review', claimToken: null, error: message } },
       { new: true }
     );
   },
@@ -52,42 +69,68 @@ module.exports = {
   // matches nothing and gets null back instead of overwriting the winner. orgId is
   // mandatory (the tenant plugin refuses an update without it).
 
-  // queued -> processing, counting the attempt. Also takes over a 'processing' row
-  // whose lease has run out (the worker holding it crashed). Null when another
-  // delivery holds it, or it is already finished.
+  // queued -> processing, counting the attempt, under a new claim token (the holder presents it from then on). Also takes over a 'processing'
+  // row whose lease has run out (the worker holding it crashed); that takeover counts as a reclaim, and is refused once the row has been
+  // reclaimed `maxReclaims` times (the sweeper then stops the job: failExhausted). Null when another delivery holds it, or it is finished.
   /**
    * @param {any} orgId
    * @param {any} jobId
-   * @param {{ leaseMs: number }} param2
+   * @param {{ leaseMs: number, maxReclaims?: number }} param2
    */
-  claim(orgId, jobId, { leaseMs }) {
+  async claim(orgId, jobId, { leaseMs, maxReclaims = NO_LIMIT }) {
+    const claimed = await AiJob.findOneAndUpdate(
+      { _id: jobId, orgId, status: 'queued' },
+      { $set: { status: 'processing', claimToken: randomUUID() }, $inc: { attempts: 1 } },
+      { new: true }
+    );
+    if (claimed) return claimed;
     const expired = new Date(Date.now() - leaseMs);
     return AiJob.findOneAndUpdate(
-      { _id: jobId, orgId, $or: [{ status: 'queued' }, { status: 'processing', updatedAt: { $lt: expired } }] },
-      { $set: { status: 'processing' }, $inc: { attempts: 1 } },
+      { _id: jobId, orgId, status: 'processing', updatedAt: { $lt: expired }, reclaims: { $not: { $gte: maxReclaims } } },
+      { $set: { claimToken: randomUUID() }, $inc: { attempts: 1, reclaims: 1 } },
       { new: true }
     );
   },
 
-  // processing -> done.
+  // Renews the lease of the claim that holds it: updatedAt moves to now. Null when the token is not the current holder's (the lease was
+  // taken over, or the job finished), which tells the worker it has been replaced.
+  /** @param {any} orgId @param {any} jobId @param {any} claimToken */
+  heartbeat(orgId, jobId, claimToken) {
+    if (!claimToken) return Promise.resolve(null);
+    return AiJob.findOneAndUpdate({ _id: jobId, orgId, status: 'processing', claimToken }, { $set: { heartbeatAt: new Date() } }, { new: true });
+  },
+
+  // processing -> done, by the claim that holds the lease only.
   /**
    * @param {any} orgId
    * @param {any} jobId
    * @param {any} result
+   * @param {any} claimToken
    */
-  complete(orgId, jobId, result) {
-    return AiJob.findOneAndUpdate({ _id: jobId, orgId, status: 'processing' }, { $set: { status: 'done', result, error: null, lastError: null } }, { new: true });
+  complete(orgId, jobId, result, claimToken) {
+    if (!claimToken) return Promise.resolve(null);
+    return AiJob.findOneAndUpdate(
+      { _id: jobId, orgId, status: 'processing', claimToken },
+      { $set: { status: 'done', result, error: null, lastError: null, claimToken: null } },
+      { new: true }
+    );
   },
 
-  // processing -> queued, after a failed attempt that BullMQ will retry. The message
+  // processing -> queued, after a failed attempt that BullMQ will retry, by the claim that holds the lease only. The message
   // is kept in lastError, not `error`, which the API only reports for a final failure.
   /**
    * @param {any} orgId
    * @param {any} jobId
    * @param {any} errorMessage
+   * @param {any} claimToken
    */
-  release(orgId, jobId, errorMessage) {
-    return AiJob.findOneAndUpdate({ _id: jobId, orgId, status: 'processing' }, { $set: { status: 'queued', lastError: errorMessage } }, { new: true });
+  release(orgId, jobId, errorMessage, claimToken) {
+    if (!claimToken) return Promise.resolve(null);
+    return AiJob.findOneAndUpdate(
+      { _id: jobId, orgId, status: 'processing', claimToken },
+      { $set: { status: 'queued', lastError: errorMessage, claimToken: null } },
+      { new: true }
+    );
   },
 
   // The dead-letter view (D2): this organization's final-failed rows, oldest first, optionally of one type.
@@ -106,14 +149,18 @@ module.exports = {
     return AiJob.findOneAndUpdate({ _id: jobId, orgId, status: 'failed_needs_review' }, { $set: { status: 'queued', attempts: 0, error: null } }, { new: true });
   },
 
-  // queued | processing -> failed_needs_review. A row that is already done (or already
-  // failed) is left alone: a late failure must never overwrite a result.
+  // -> failed_needs_review. With a claim token: the processing row that claim holds. Without one (the job was refused before it was
+  // claimed, or could not be enqueued): a row that is still 'queued'. A row that is done or already failed is left alone, and so is a
+  // processing row held by another claim: a late failure must never overwrite a result or a newer worker.
   /**
    * @param {any} orgId
    * @param {import("mongoose").Types.ObjectId} jobId
    * @param {string} errorMessage
+   * @param {any} [claimToken]
    */
-  markFailed(orgId, jobId, errorMessage) {
-    return AiJob.findOneAndUpdate({ _id: jobId, orgId, status: { $in: ['queued', 'processing'] } }, { $set: { status: 'failed_needs_review', error: errorMessage } }, { new: true });
+  markFailed(orgId, jobId, errorMessage, claimToken) {
+    /** @type {Record<string, any>} */
+    const filter = claimToken ? { _id: jobId, orgId, status: 'processing', claimToken } : { _id: jobId, orgId, status: 'queued' };
+    return AiJob.findOneAndUpdate(filter, { $set: { status: 'failed_needs_review', error: errorMessage, claimToken: null } }, { new: true });
   },
 };

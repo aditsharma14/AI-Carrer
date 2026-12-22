@@ -60,7 +60,7 @@ function runAiJob(queueName, handler, { onDone, onFinalFailure } = {}) {
       return; // not rethrown: a retry cannot make an unknown version understood
     }
 
-    const claimed = await aiJobRepository.claim(orgId, aiJobId, { leaseMs: env.queue.leaseMs });
+    const claimed = await aiJobRepository.claim(orgId, aiJobId, { leaseMs: env.queue.leaseMs, maxReclaims: env.queue.maxReclaims });
     if (!claimed) {
       const current = await aiJobRepository.findByIdScoped(orgId, aiJobId);
       if (!current) {
@@ -71,23 +71,26 @@ function runAiJob(queueName, handler, { onDone, onFinalFailure } = {}) {
         logger.info('ai job skipped: already finished (duplicate delivery)', { ...log, status: current.status });
         return;
       }
-      // 'processing' with a live lease: someone else is on it.
+      // 'processing' with a live lease: someone else is on it. (Or reclaimed too often: the sweeper stops it, see queue/sweeper.js.)
       throw new Error(`AiJob ${aiJobId} is being processed by another delivery`);
     }
 
+    const claimToken = String(claimed.claimToken);
+    const stopHeartbeat = startHeartbeat(orgId, aiJobId, claimToken, log);
     let result;
     try {
       result = await handler(data, { aiJobId, orgId, job });
     } catch (err) {
+      stopHeartbeat();
       const attempts = job.opts?.attempts ?? 1; // a bare job object (no queue) counts as one attempt
       const isFinal = (job.attemptsMade ?? 0) + 1 >= attempts || err instanceof UnrecoverableError;
       logger.error('ai job attempt failed', { ...log, attempt: (job.attemptsMade ?? 0) + 1, of: attempts, final: isFinal, error: errorMessage(err) });
       try {
         if (isFinal) {
-          await aiJobRepository.markFailed(orgId, aiJobId, errorMessage(err));
+          await aiJobRepository.markFailed(orgId, aiJobId, errorMessage(err), claimToken);
           if (onFinalFailure) await onFinalFailure(data, err);
         } else {
-          await aiJobRepository.release(orgId, aiJobId, errorMessage(err));
+          await aiJobRepository.release(orgId, aiJobId, errorMessage(err), claimToken);
         }
       } catch (bookkeepingErr) {
         logger.error('ai job bookkeeping failed after an error', { ...log, error: errorMessage(bookkeepingErr) });
@@ -95,10 +98,11 @@ function runAiJob(queueName, handler, { onDone, onFinalFailure } = {}) {
       throw err; // BullMQ's own retry and backoff (queue/queues.js) take it from here
     }
 
-    const recorded = await aiJobRepository.complete(orgId, aiJobId, result ?? null);
+    stopHeartbeat();
+    const recorded = await aiJobRepository.complete(orgId, aiJobId, result ?? null, claimToken);
     if (!recorded) {
-      // Not 'processing' any more: our lease ran out and another delivery took over.
-      logger.warn('ai job finished but its state had moved on; result not recorded', log);
+      // Not our claim any more: the lease ran out and the row was reclaimed or taken over. The newer claim, not this result, decides.
+      logger.warn('ai job finished but its claim was no longer the current one; result not recorded', log);
       return;
     }
 
@@ -109,6 +113,32 @@ function runAiJob(queueName, handler, { onDone, onFinalFailure } = {}) {
         logger.error('ai job follow-up failed (the job itself succeeded)', { ...log, error: errorMessage(err) });
       }
     }
+  }
+
+  // Renews the lease while the handler runs, so a slow job is not mistaken for a lost worker. Stops by itself when a renewal finds the claim
+  // gone (the row was reclaimed or taken over): the handler cannot be cancelled, but its result will be refused. A failed renewal (Mongo
+  // briefly down) is logged and tried again at the next beat; the lease is three beats long.
+  /** @param {any} orgId @param {any} aiJobId @param {string} claimToken @param {Record<string, any>} log */
+  function startHeartbeat(orgId, aiJobId, claimToken, log) {
+    const every = env.queue.heartbeatMs || Math.floor(env.queue.leaseMs / 3);
+    let beating = false;
+    const timer = setInterval(async () => {
+      if (beating) return;
+      beating = true;
+      try {
+        const still = await aiJobRepository.heartbeat(orgId, aiJobId, claimToken);
+        if (!still) {
+          clearInterval(timer);
+          logger.warn('ai job lost its claim while running (the lease was taken over); its result will not be recorded', log);
+        }
+      } catch (err) {
+        logger.error('ai job heartbeat failed', { ...log, error: errorMessage(err) });
+      } finally {
+        beating = false;
+      }
+    }, every);
+    timer.unref?.();
+    return () => clearInterval(timer);
   }
 }
 

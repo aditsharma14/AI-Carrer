@@ -24,6 +24,12 @@ const aiJobSchema = new Schema(
     error: { type: String, default: null }, // why it failed, once status === 'failed_needs_review'
     lastError: { type: String, default: null }, // the most recent failed attempt that is still being retried
     attempts: { type: Number, default: 0 },
+    // The holder of the lease: a random token made at every claim. heartbeat, complete, release and markFailed must present it, so a worker
+    // whose lease was taken over (it was slow, or cut off) cannot overwrite the newer one. Null while the row is not processing.
+    claimToken: { type: String, default: null },
+    // How many times the sweeper (or a takeover) had to reclaim this row because its worker was lost. At the limit the job is stopped for review.
+    reclaims: { type: Number, default: 0 },
+    heartbeatAt: { type: Date, default: null }, // when the holder last renewed the lease (updatedAt moves with it)
     // Retention (roadmap decision D3): payloads and results are kept 30 days. The TTL
     // index below removes the row at this time. Rows created before this field existed
     // have none and are not expired.

@@ -244,6 +244,11 @@ module.exports = {
     // How long a worker may hold an AiJob 'processing' before another delivery may
     // take it over (queue/runAiJob.js). Longer than any job should take.
     leaseMs: Number(process.env.AI_JOB_LEASE_MS) || 10 * 60_000,
+    // A worker running a job renews that lease this often (a third of it by default), so only a worker that is really gone lets it run out.
+    heartbeatMs: Number(process.env.AI_JOB_HEARTBEAT_MS) || Math.floor((Number(process.env.AI_JOB_LEASE_MS) || 10 * 60_000) / 3),
+    // How many times a job whose worker was lost is put back on the queue before it is stopped (failed_needs_review) so it cannot take workers
+    // down forever.
+    maxReclaims: Number(process.env.AI_JOB_MAX_RECLAIMS) || 3,
   },
 
   redis: {

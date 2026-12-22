@@ -12,10 +12,13 @@ const { queues, AI_JOB_ROUTES, addBounded, bullJobId } = require('./queues');
 //   - the BullMQ job id is derived from the AiJob id, so adding a job that is
 //     already on the queue (waiting, delayed, active, or kept after completion) is
 //     ignored by BullMQ, and we do not even try (`getJob` first);
-//   - it never changes an AiJob row.
-async function sweepOnce({ olderThanMs = env.queue.sweepAgeMs, leaseMs = env.queue.leaseMs, limit = 100, now = Date.now() } = {}) {
+//   - for a stranded 'queued' row it changes nothing in Mongo. A row can also be 'queued' behind a BullMQ job that already FINISHED (the worker
+//     holding it was cut off, reclaimLostJobs put the row back, then that worker's job ended): BullMQ ignores an add with the id of a job it
+//     keeps, so the finished job is removed first, or the row would wait for an hour and then for nothing;
+//   - reclaimLostJobs below does change rows: processing -> queued, or -> failed_needs_review once a job has been lost too often.
+async function sweepOnce({ olderThanMs = env.queue.sweepAgeMs, leaseMs = env.queue.leaseMs, limit = 100, now = Date.now(), maxReclaims = env.queue.maxReclaims } = {}) {
   const stale = await aiJobRepository.findStaleQueued(new Date(now - olderThanMs), limit);
-  const summary = { found: stale.length, requeued: 0, alreadyQueued: 0, failed: 0, reclaimed: 0 };
+  const summary = { found: stale.length, requeued: 0, alreadyQueued: 0, failed: 0, reclaimed: 0, stopped: 0 };
 
   for (const aiJob of stale) {
     const route = AI_JOB_ROUTES[aiJob.type];
@@ -26,9 +29,14 @@ async function sweepOnce({ olderThanMs = env.queue.sweepAgeMs, leaseMs = env.que
     }
     try {
       const id = bullJobId(aiJob._id);
-      if (await queues[route.queueName].getJob(id)) {
-        summary.alreadyQueued += 1;
-        continue;
+      const existing = await queues[route.queueName].getJob(id);
+      if (existing) {
+        const state = await existing.getState();
+        if (state === 'completed' || state === 'failed') await existing.remove();
+        else {
+          summary.alreadyQueued += 1;
+          continue;
+        }
       }
       await addBounded(route.queueName, route.jobName, { aiJobId: String(aiJob._id), orgId: String(aiJob.orgId), ...aiJob.payload }, { jobId: id });
       summary.requeued += 1;
@@ -38,7 +46,7 @@ async function sweepOnce({ olderThanMs = env.queue.sweepAgeMs, leaseMs = env.que
       logger.error('sweeper: could not re-enqueue', { aiJobId: String(aiJob._id), error: errorMessage(err) });
     }
   }
-  await reclaimLostJobs({ leaseMs, limit, now, summary });
+  await reclaimLostJobs({ leaseMs, limit, now, summary, maxReclaims });
   return summary;
 }
 
@@ -46,9 +54,11 @@ async function sweepOnce({ olderThanMs = env.queue.sweepAgeMs, leaseMs = env.que
 // running and gives up (queue/runAiJob.js), and the sweeper above only looks at 'queued' rows, so the user's poll would never end (found by
 // the worker-kill drill, docs/DRILLS.md). Once the lease has run out the row is set back to 'queued' (a compare-and-set, so two sweepers
 // cannot both do it) and put back on the queue; a BullMQ job left behind in a finished state is removed first, because BullMQ ignores an add
-// with the id of a job it still keeps.
-/** @param {{ leaseMs: number, limit: number, now: number, summary: any }} param0 */
-async function reclaimLostJobs({ leaseMs, limit, now, summary }) {
+// with the id of a job it still keeps. A worker that is slow but alive is not reclaimed: it renews the lease (queue/runAiJob.js), and if it
+// is cut off anyway its result is refused because its claim token is no longer the current one. A row reclaimed `maxReclaims` times already
+// (a job that takes its worker down every time it runs) is stopped instead, as failed_needs_review with a message that says so.
+/** @param {{ leaseMs: number, limit: number, now: number, summary: any, maxReclaims: number }} param0 */
+async function reclaimLostJobs({ leaseMs, limit, now, summary, maxReclaims }) {
   const cutoff = new Date(now - leaseMs);
   const lost = await aiJobRepository.findExpiredProcessing(cutoff, limit);
   for (const aiJob of lost) {
@@ -59,9 +69,18 @@ async function reclaimLostJobs({ leaseMs, limit, now, summary }) {
       continue;
     }
     try {
-      const won = await aiJobRepository.reclaimExpired(aiJob.orgId, aiJob._id, cutoff);
-      if (!won) continue; // finished, or another sweeper took it
       const id = bullJobId(aiJob._id);
+      const won = await aiJobRepository.reclaimExpired(aiJob.orgId, aiJob._id, cutoff, { maxReclaims });
+      if (!won) {
+        // finished, or another sweeper took it, or it has been lost too often
+        const stopped = await aiJobRepository.failExhausted(aiJob.orgId, aiJob._id, cutoff, maxReclaims);
+        if (stopped) {
+          summary.stopped += 1;
+          logger.error('sweeper: stopped a job whose worker was lost every time it ran', { aiJobId: String(aiJob._id), type: aiJob.type, reclaims: stopped.reclaims });
+          await queues[route.queueName].getJob(id).then((j) => j?.remove()).catch(() => {}); // best effort: an active job stays locked until BullMQ's lock expires
+        }
+        continue;
+      }
       const old = await queues[route.queueName].getJob(id);
       if (old) {
         const state = await old.getState();

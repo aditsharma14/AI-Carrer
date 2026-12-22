@@ -105,7 +105,7 @@ describe('a poisoned job does not block the ones behind it', () => {
   // The handler-level guarantee (the BullMQ worker runs jobs independently; a real-Redis version of this belongs to the CI integration run).
   it('an unsupported payload is failed once, never retried, and the next job still completes', async () => {
     const repo = {
-      claim: vi.spyOn(aiJobRepository, 'claim').mockResolvedValue({ _id: 'x' }),
+      claim: vi.spyOn(aiJobRepository, 'claim').mockResolvedValue({ _id: 'x', claimToken: 'tk' }),
       complete: vi.spyOn(aiJobRepository, 'complete').mockResolvedValue({ _id: 'x' }),
       markFailed: vi.spyOn(aiJobRepository, 'markFailed').mockResolvedValue({ _id: 'x' }),
     };
@@ -115,6 +115,6 @@ describe('a poisoned job does not block the ones behind it', () => {
     await expect(run(poison)).rejects.toThrow(UnrecoverableError);
     expect(repo.markFailed).toHaveBeenCalledTimes(1); // final on the first attempt: no retry loop
     await run({ data: { aiJobId: 'good', orgId: 'o1', v: 1 }, attemptsMade: 0, opts: { attempts: 3 } });
-    expect(repo.complete).toHaveBeenCalledWith('o1', 'good', { ok: 'good' });
+    expect(repo.complete).toHaveBeenCalledWith('o1', 'good', { ok: 'good' }, 'tk');
   });
 });

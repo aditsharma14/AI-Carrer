@@ -31,28 +31,28 @@ describe('job and agent-run repositories: every transition, on a real database',
     expect(await jobs().findByIdScoped(other.organization.id, created._id)).toBeNull();
 
     // complete needs a processing row: a queued one is left alone
-    expect(await jobs().complete(u.organization.id, created._id, { ok: true })).toBeNull();
+    expect(await jobs().complete(u.organization.id, created._id, { ok: true }, 'any')).toBeNull();
     const claimed = await jobs().claim(u.organization.id, created._id, { leaseMs: 60000 });
     expect(claimed).toMatchObject({ status: 'processing', attempts: 1 });
-    expect(await jobs().complete(other.organization.id, created._id, { ok: true })).toBeNull();
-    const done = await jobs().complete(u.organization.id, created._id, { ok: true });
+    expect(await jobs().complete(other.organization.id, created._id, { ok: true }, claimed.claimToken)).toBeNull();
+    const done = await jobs().complete(u.organization.id, created._id, { ok: true }, claimed.claimToken);
     expect(done).toMatchObject({ status: 'done', result: { ok: true }, error: null, lastError: null });
-    expect(await jobs().complete(u.organization.id, created._id, { ok: false })).toBeNull(); // a second completion changes nothing
-    expect(await jobs().markFailed(u.organization.id, created._id, 'late failure')).toBeNull(); // a late failure never overwrites a result
+    expect(await jobs().complete(u.organization.id, created._id, { ok: false }, claimed.claimToken)).toBeNull(); // a second completion changes nothing
+    expect(await jobs().markFailed(u.organization.id, created._id, 'late failure', claimed.claimToken)).toBeNull(); // a late failure never overwrites a result
     expect(await coll('aijobs').findOne({ _id: created._id })).toMatchObject({ status: 'done', result: { ok: true } });
 
-    const retry = await newJob(u, { status: 'processing', attempts: 1 });
-    expect(await jobs().release(other.organization.id, retry._id, 'x')).toBeNull();
-    const released = await jobs().release(u.organization.id, retry._id, 'transient');
+    const retry = await newJob(u, { status: 'processing', attempts: 1, claimToken: 'tok-retry' });
+    expect(await jobs().release(other.organization.id, retry._id, 'x', 'tok-retry')).toBeNull();
+    const released = await jobs().release(u.organization.id, retry._id, 'transient', 'tok-retry');
     expect(released).toMatchObject({ status: 'queued', lastError: 'transient' });
-    expect(await jobs().release(u.organization.id, retry._id, 'again')).toBeNull(); // not processing any more
+    expect(await jobs().release(u.organization.id, retry._id, 'again', 'tok-retry')).toBeNull(); // not processing any more
 
-    const failing = await newJob(u, { status: 'processing' });
-    expect(await jobs().markFailed(other.organization.id, failing._id, 'x')).toBeNull();
-    expect(await jobs().markFailed(u.organization.id, failing._id, 'boom')).toMatchObject({ status: 'failed_needs_review', error: 'boom' });
-    expect(await jobs().markFailed(u.organization.id, failing._id, 'again')).toBeNull(); // already failed
+    const failing = await newJob(u, { status: 'processing', claimToken: 'tok-fail' });
+    expect(await jobs().markFailed(other.organization.id, failing._id, 'x', 'tok-fail')).toBeNull();
+    expect(await jobs().markFailed(u.organization.id, failing._id, 'boom', 'tok-fail')).toMatchObject({ status: 'failed_needs_review', error: 'boom' });
+    expect(await jobs().markFailed(u.organization.id, failing._id, 'again', 'tok-fail')).toBeNull(); // already failed
     expect(await coll('aijobs').findOne({ _id: failing._id })).toMatchObject({ error: 'boom' });
-    // a row that is still queued can be failed too (the guard names both statuses)
+    // a row that is still queued can be failed too, without a token (it was never claimed); a processing row needs its claim's token
     const waiting = await newJob(u, { status: 'queued' });
     expect(await jobs().markFailed(u.organization.id, waiting._id, 'never ran')).toMatchObject({ status: 'failed_needs_review', error: 'never ran' });
   });
@@ -179,7 +179,7 @@ describe('job and agent-run repositories: every transition, on a real database',
       const u = await createUserWithOrg(harness.mongoose, { role: 'seeker' });
       const other = await createUserWithOrg(harness.mongoose, { role: 'seeker' });
       const cutoff = ago(10 * 60_000);
-      const expired = await newJob(u, { status: 'processing', attempts: 1 });
+      const expired = await newJob(u, { status: 'processing', attempts: 1, claimToken: 'tok-retry' });
       await setUpdated(expired._id, ago(20 * 60_000));
 
       // another tenant cannot reclaim it, and the row is unchanged

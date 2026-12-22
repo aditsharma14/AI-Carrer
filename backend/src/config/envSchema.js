@@ -79,6 +79,8 @@ const VARS = [
   { name: 'AI_PRICING', kind: 'json' },
   int('AI_QUEUE_CONCURRENCY', 1),
   int('AI_JOB_LEASE_MS', 1),
+  int('AI_JOB_HEARTBEAT_MS', 1),
+  int('AI_JOB_MAX_RECLAIMS', 1),
   int('QUEUE_ENQUEUE_TIMEOUT_MS', 1),
   int('QUEUE_SWEEP_INTERVAL_MS', 1),
   int('QUEUE_SWEEP_AGE_MS', 1),

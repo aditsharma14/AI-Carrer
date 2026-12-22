@@ -43,7 +43,7 @@ describe('sweepOnce', () => {
     vi.spyOn(aiJobRepository, 'findExpiredProcessing').mockResolvedValue([]);
     vi.spyOn(queuesModule.queues['ats-score'], 'getJob').mockRejectedValue(new Error('redis down'));
 
-    await expect(sweepOnce()).resolves.toEqual({ found: 2, requeued: 0, alreadyQueued: 0, failed: 2, reclaimed: 0 });
+    await expect(sweepOnce()).resolves.toEqual({ found: 2, requeued: 0, alreadyQueued: 0, failed: 2, reclaimed: 0, stopped: 0 });
   });
 
   it('counts a lost job of an unknown type, or one whose queue is down, as failed and keeps going', async () => {
@@ -54,6 +54,25 @@ describe('sweepOnce', () => {
     ]);
     vi.spyOn(aiJobRepository, 'reclaimExpired').mockRejectedValue(new Error('mongo down'));
 
-    await expect(sweepOnce()).resolves.toEqual({ found: 0, requeued: 0, alreadyQueued: 0, failed: 2, reclaimed: 0 });
+    await expect(sweepOnce()).resolves.toEqual({ found: 0, requeued: 0, alreadyQueued: 0, failed: 2, reclaimed: 0, stopped: 0 });
+  });
+
+  it('a lost job that was lost too often is stopped, not queued again', async () => {
+    vi.spyOn(aiJobRepository, 'findStaleQueued').mockResolvedValue([]);
+    vi.spyOn(aiJobRepository, 'findExpiredProcessing').mockResolvedValue([{ _id: 'a3', orgId: 'o1', type: 'ats-score', payload: {} }]);
+    vi.spyOn(aiJobRepository, 'reclaimExpired').mockResolvedValue(null);
+    const stop = vi.spyOn(aiJobRepository, 'failExhausted').mockResolvedValue({ reclaims: 3 });
+    vi.spyOn(queuesModule.queues['ats-score'], 'getJob').mockResolvedValue(null);
+
+    await expect(sweepOnce({ maxReclaims: 3 })).resolves.toMatchObject({ reclaimed: 0, stopped: 1 });
+    expect(stop).toHaveBeenCalledWith('o1', 'a3', expect.any(Date), 3);
+  });
+
+  it('a lost job another sweeper already took is left alone', async () => {
+    vi.spyOn(aiJobRepository, 'findStaleQueued').mockResolvedValue([]);
+    vi.spyOn(aiJobRepository, 'findExpiredProcessing').mockResolvedValue([{ _id: 'a4', orgId: 'o1', type: 'ats-score', payload: {} }]);
+    vi.spyOn(aiJobRepository, 'reclaimExpired').mockResolvedValue(null);
+    vi.spyOn(aiJobRepository, 'failExhausted').mockResolvedValue(null);
+    await expect(sweepOnce({ maxReclaims: 3 })).resolves.toMatchObject({ reclaimed: 0, stopped: 0, failed: 0 });
   });
 });
