@@ -1,0 +1,74 @@
+== maskResumeText: 62 texts
+phone: 16/37 survived
+email: 0/2 survived
+address: 12/19 survived
+false positives: 0/34 keep-strings changed
+survivors:
+  phone: 09876543210
+  phone: 9988776655
+  phone: 7001234567
+  phone: 8123456780
+  phone: 07911 123456
+  phone: 0151 12345678
+  phone: 01 23 45 67 89
+  phone: 082 123 4567
+  phone: 0300 1234567
+  phone: 0917 123 4567
+  phone: 0532 123 45 67
+  phone: 081 234 5678
+  phone: ९८७६५४३२१०
+  phone: ০১৭১২৩৪৫৬৭৮
+  phone: ٠٥٠١٢٣٤٥٦٧
+  phone: ０９０１２３４５６７８
+  address: Flat 302
+  address: MG Road
+  address: 12/B, Gandhi Road
+  address: Plot 12
+  address: House No. 7
+  address: 742 Evergreen Terrace
+  address: 1 Infinite Loop
+  address: PO Box 4821
+  address: 9 Mill Road
+  address: 66 Cedar Drive
+  address: Calle de Alcalá 120
+  address: Sector 5
+false positives:
+  (none)
+
+== maskForProvider: 62 texts
+phone: 16/37 survived
+email: 0/2 survived
+address: 12/19 survived
+false positives: 0/34 keep-strings changed
+survivors:
+  phone: 09876543210
+  phone: 9988776655
+  phone: 7001234567
+  phone: 8123456780
+  phone: 07911 123456
+  phone: 0151 12345678
+  phone: 01 23 45 67 89
+  phone: 082 123 4567
+  phone: 0300 1234567
+  phone: 0917 123 4567
+  phone: 0532 123 45 67
+  phone: 081 234 5678
+  phone: ९८७६५४३२१०
+  phone: ০১৭১২৩৪৫৬৭৮
+  phone: ٠٥٠١٢٣٤٥٦٧
+  phone: ０９０１２３４５６７８
+  address: Flat 302
+  address: MG Road
+  address: 12/B, Gandhi Road
+  address: Plot 12
+  address: House No. 7
+  address: 742 Evergreen Terrace
+  address: 1 Infinite Loop
+  address: PO Box 4821
+  address: 9 Mill Road
+  address: 66 Cedar Drive
+  address: Calle de Alcalá 120
+  address: Sector 5
+false positives:
+  (none)
+
