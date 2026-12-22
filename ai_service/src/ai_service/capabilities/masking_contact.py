@@ -7,6 +7,7 @@ as words, and numbers separated by spaces only. No \\b, \\w or \\d: the two rege
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 
 from ai_service.capabilities.masking_chars import _fold, _is_letter, _is_upper, _trim
 
@@ -23,28 +24,31 @@ def _is_alnum(ch: str) -> bool:
     return _is_letter(ch) or "0" <= ch <= "9"
 
 
+def _is_year_group(g: str) -> bool:
+    return len(g) == 4 and (g.startswith("19") or g.startswith("20"))
+
+
+# (groups, plus, paren, dash, dot) -> True when the shape is NOT a phone number, despite enough digits
+_NOT_A_PHONE: list[Callable[[list[str], bool, bool, bool, bool], bool]] = [
+    lambda g, plus, paren, dash, dot: not plus and not paren and not dash and not dot,
+    lambda g, plus, paren, dash, dot: len(g) < 2 and not plus,
+    lambda g, plus, paren, dash, dot: dot and not plus and not paren and not dash and len(g) > 4,
+    lambda g, plus, paren, dash, dot: not plus and not paren and len(g[0]) <= 3 and all(len(x) == 3 for x in g[1:]),
+    lambda g, plus, paren, dash, dot: not plus and not paren and all(_is_year_group(x) for x in g),
+]
+
+
 def _looks_like_phone(m: str) -> bool:
     groups = _DIGITS.findall(m)
     digits = sum(len(g) for g in groups)
-    plus = m[0] == "+"
-    paren = "(" in m
-    dash = "-" in m
-    dot = "." in m
+    plus, paren, dash, dot = m[0] == "+", "(" in m, "-" in m, "." in m
     if digits < 7 or digits > 15:
         return False
     if len(groups) == 2 and len(groups[0]) == 3 and len(groups[1]) == 4 and (dash or dot):
         return True
     if digits < 9:
         return False
-    if not plus and not paren and not dash and not dot:
-        return False
-    if len(groups) < 2 and not plus:
-        return False
-    if dot and not plus and not paren and not dash and len(groups) > 4:
-        return False
-    if not plus and not paren and len(groups[0]) <= 3 and all(len(g) == 3 for g in groups[1:]):
-        return False
-    return not (not plus and not paren and all(len(g) == 4 and (g.startswith("19") or g.startswith("20")) for g in groups))
+    return not any(rule(groups, plus, paren, dash, dot) for rule in _NOT_A_PHONE)
 
 
 def mask_phones(text: str) -> str:

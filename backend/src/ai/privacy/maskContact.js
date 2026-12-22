@@ -24,24 +24,31 @@ const INSIDE_WORD_AFTER = '@/_%';
 const isAlnum = (ch) => isLetter(ch) || isDigit(ch);
 
 /**
+ * @typedef {{ groups: string[], digits: number, plus: boolean, paren: boolean, dash: boolean, dot: boolean }} PhoneShape
+ */
+const isYearGroup = (/** @type {string} */ g) => g.length === 4 && (g.startsWith('19') || g.startsWith('20'));
+// Shapes that have enough digits but are not a phone number. Each is a predicate on the shape of the match.
+/** @type {Array<(f: PhoneShape) => boolean>} */
+const NOT_A_PHONE = [
+  (f) => !f.plus && !f.paren && !f.dash && !f.dot, // spaces only: a list of years or quantities
+  (f) => f.groups.length < 2 && !f.plus,
+  (f) => f.dot && !f.plus && !f.paren && !f.dash && f.groups.length > 4, // 1.2.3.4.5.6.7.8.9, a version
+  (f) => !f.plus && !f.paren && Boolean(f.groups[0]) && f.groups[0].length <= 3 && f.groups.slice(1).every((g) => g.length === 3), // 1.234.567.890
+  (f) => !f.plus && !f.paren && f.groups.every(isYearGroup), // 2015-2019-2021
+];
+
+/**
  * @param {string} m
  */
 function looksLikePhone(m) {
   const groups = m.match(/[0-9]+/g) || [];
   const digits = groups.reduce((n, g) => n + g.length, 0);
-  const plus = m[0] === '+';
-  const paren = m.includes('(');
-  const dash = m.includes('-');
-  const dot = m.includes('.');
+  /** @type {PhoneShape} */
+  const shape = { groups, digits, plus: m[0] === '+', paren: m.includes('('), dash: m.includes('-'), dot: m.includes('.') };
   if (digits < 7 || digits > 15) return false;
-  if (groups.length === 2 && groups[0].length === 3 && groups[1].length === 4 && (dash || dot)) return true; // 555-0143
+  if (groups.length === 2 && groups[0].length === 3 && groups[1].length === 4 && (shape.dash || shape.dot)) return true; // 555-0143
   if (digits < 9) return false;
-  if (!plus && !paren && !dash && !dot) return false; // spaces only: a list of years or quantities
-  if (groups.length < 2 && !plus) return false;
-  if (dot && !plus && !paren && !dash && groups.length > 4) return false; // 1.2.3.4.5.6.7.8.9, a version, not a number
-  if (!plus && !paren && groups[0] && groups[0].length <= 3 && groups.slice(1).every((g) => g.length === 3)) return false; // 1.234.567.890
-  if (!plus && !paren && groups.every((g) => g.length === 4 && (g.startsWith('19') || g.startsWith('20')))) return false; // 2015-2019-2021
-  return true;
+  return !NOT_A_PHONE.some((rule) => rule(shape));
 }
 
 /**
