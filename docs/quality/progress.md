@@ -8,7 +8,7 @@
 ## Phase 1: security and hygiene
 - [x] gitleaks full history run, output saved (security: gitleaks run over full history; 17 synthetic fixtures fingerprinted, 0 leaks after, with gitleaks v8.21.2. Only true for the pinned version: a newer gitleaks image found 1 more (a synthetic password in ci.yml, docs/audit/round-1/F-gitleaks.txt; docs/KNOWN_LIMITATIONS.md item 6).)
 - [x] pip-audit over all three requirements files, no known vulnerabilities (security: ...)
-- [x] npm audit (backend, frontend, e2e, root) run, output saved; high/critical fixed in root and frontend by upgrade; backend has 10 moderate (mongodb/mongoose, bullmq/semver, qs, minimatch) that need a breaking major, recorded not ignored
+- [x] npm audit (backend, frontend, e2e, root) run, output saved; high/critical fixed in root and frontend by upgrade; backend has 11 moderate (mongodb/mongoose, bullmq/semver, qs, minimatch) that need a breaking major, recorded not ignored
 - [x] Trivy on every image; api, worker, single, web, ai-service now 0 HIGH / 0 CRITICAL (security: images rebuilt on distroless Node and Alpine Python, OS packages upgraded; mongo and redis third-party findings recorded as SEC-A2)
 - [x] Security workflow green on main: run 50528284568 (gitleaks, npm-audit, trivy, pip-audit all success); CodeQL 50528284645 success; CI 50526723302 success on the image change (ci: pip-audit job runs from ai_service on Python 3.13)
 

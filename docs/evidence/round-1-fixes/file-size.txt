@@ -1,0 +1,1 @@
+file size gate holds: no file over 300 lines in backend/src or ai_service/src
