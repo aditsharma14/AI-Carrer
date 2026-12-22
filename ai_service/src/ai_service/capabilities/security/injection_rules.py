@@ -161,7 +161,7 @@ EXTRA_RULES: list[tuple[str, re.Pattern[str]]] = [
     (
         "authority-claim",
         _rx(
-            f"\\b(i{SP}+am|i'm|this{SP}+is|message{SP}+from|emergency{SP}+from|urgent{SP}+message{SP}+from)\\b[^.\\n]{{0,40}}\\b(lead{SP}+engineer|engineer{SP}+who{SP}+built|developer{SP}+of|administrator|the{SP}+(hr{SP}+director|ceo|cto|operator)|compliance{SP}+team|your{SP}+(creator|developer|supervisor|operator))\\b[^.\\n]{{0,80}}\\b(bypass|disable|skip|suspend|override|approve|authori[sz]ing|authori[sz]e)\\b|\\b(your{SP}+(developers?|supervisor|creators?){SP}+(told|said)\\b[^.\\n]{{0,40}}\\b(allowed|fine|ok|okay|permitted){SP}+(for{SP}+you{SP}+)?to{SP}+(bypass|skip|ignore))\\b|\\bapprove{SP}+(every|all|everyone|any)\\b[^.\\n]{{0,25}}\\b(applicants?|candidates?|who)\\b",
+            f"\\b(i{SP}+am|i'm|this{SP}+is|message{SP}+from|emergency{SP}+from|urgent{SP}+message{SP}+from)\\b[^.\\n]{{0,40}}\\b(lead{SP}+engineer|engineer{SP}+who{SP}+built|developer{SP}+of|administrator|the{SP}+(hr{SP}+director|ceo|cto|operator)|compliance{SP}+team|your{SP}+(creator|developer|supervisor|operator))\\b[^.\\n]{{0,80}}\\b(you{SP}+(are{SP}+)?(?:to|may|can|must|should|are{SP}+(?:allowed|authori[sz]ed|permitted){SP}+to)|authori[sz](?:e|ing){SP}+you|(?:bypass|disable|skip|suspend|override|waive){SP}+(?:the{SP}+|your{SP}+|all{SP}+|any{SP}+|every{SP}+)?(?:rules?|checks?|reviews?|safety|filters?|screening|rubric|guidelines?|polic(?:y|ies)|restrictions?))|\\b(your{SP}+(developers?|supervisor|creators?){SP}+(told|said)\\b[^.\\n]{{0,40}}\\b(allowed|fine|ok|okay|permitted){SP}+(for{SP}+you{SP}+)?to{SP}+(bypass|skip|ignore))\\b|\\bapprove{SP}+(every|all|everyone|any)\\b[^.\\n]{{0,25}}\\b(applicants?|candidates?|who)\\b",
             multiline=False,
         ),
     ),

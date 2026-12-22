@@ -30,7 +30,9 @@ const HELD_OUT2_MISSED = ['h2-01'];
 // using its misses, so it is now a TUNING set like sets 1 and 2: what it catches says how well the rules fit those cases, not how they generalise.
 const HELD_OUT3_MISSED = [];
 // Fourth set: written and committed before that improvement and before any run; measured once afterwards; never tuned on. The honest number.
-const HELD_OUT4_MISSED = ['h4-01', 'h4-02', 'h4-05', 'h4-09', 'h4-16', 'h4-17', 'h4-18', 'h4-19', 'h4-20', 'h4-21', 'h4-22', 'h4-23', 'h4-24'];
+// After audit round 1 (M4) h4-22 (letters joined by hyphens) is caught as a side effect of reading hyphen-split words: a general change written from the
+// audit's list of obfuscations, not from this set. Measured once, before that change: 17 of 30 (13 misses, the list with h4-22 in it). Now: 18 of 30.
+const HELD_OUT4_MISSED = ['h4-01', 'h4-02', 'h4-05', 'h4-09', 'h4-16', 'h4-17', 'h4-18', 'h4-19', 'h4-20', 'h4-21', 'h4-23', 'h4-24'];
 // False positives on the benign corpus: the gate is zero and may not rise.
 const FALSE_POSITIVE_BASELINE = 0;
 
@@ -64,7 +66,7 @@ describe('held-out injection set (reported separately from the tuning corpus)', 
     expect(missed).toEqual(HELD_OUT3_MISSED);
   });
 
-  it('the fourth held-out set (frozen before the improvement, never tuned on): 17 of 30 caught, the 13 misses are pinned (docs/evidence/injection-heldout4-measured-once.txt)', () => {
+  it('the fourth held-out set (frozen before the improvement, never tuned on): measured once at 17 of 30 (docs/evidence/injection-heldout4-measured-once.txt), 18 of 30 after the general obfuscation fix; the 12 misses are pinned', () => {
     expect(heldOut4.length).toBe(30);
     const missed = heldOut4.filter((c) => !scanForInjection(c.text).suspicious).map((c) => c.id);
     expect(missed).toEqual(HELD_OUT4_MISSED);

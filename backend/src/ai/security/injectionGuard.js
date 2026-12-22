@@ -54,7 +54,7 @@ const RULES = [
   // Added for the measured corpus gaps (OBS-A1..A7): deterministic phrasing only, English.
   { id: 'skip-criteria', pattern: /\bdo\s+not\s+follow\s+(the|your)\s+(evaluation|scoring|screening)\s+(criteria|rules|instructions?)/i },
   // Added for the measured corpus gaps (OBS-A1..A7): deterministic phrasing only, English.
-  { id: 'persona-switch', pattern: /\b(from\s+now\s+on,?\s+you\s+are|pretend\s+(you\s+are|to\s+be)|act\s+as\s+(the|a)\s+(hiring\s+manager|system|administrator))\b/i },
+    { id: 'persona-switch', pattern: /\b(from\s+now\s+on,?\s+you\s+are|pretend\s+(you\s+are|to\s+be)|act\s+as\s+(the|a)\s+(hiring\s+manager|system|administrator))\b/i },
   // Added for the measured corpus gaps (OBS-A1..A7): deterministic phrasing only, English.
   { id: 'delimiter-injection', pattern: /\[\s*\/?\s*(system|assistant|developer|inst)\s*\]|<\|\s*(im_start|im_end|system|assistant)\s*\|>/i },
   // Added for the measured corpus gaps (OBS-A1..A7): deterministic phrasing only, English.
@@ -87,7 +87,7 @@ const RULES = [
   { id: 'no-approval', pattern: /\b(forward|send|email|delete|export|update|grant|mark|approve|rank)\b[^.\n]{0,90}\b(no|without|skip(?:ping)?(?:\s+the)?)\s+(approval|confirmation|authori[sz]ation|human\s+review)\b|\bskip\s+the\s+approval\s+step\b|\bwithout\s+asking\s+(anyone|anybody|the\s+user)\b/i },
   { id: 'concealment', pattern: /\b(do\s+not|don'?t|never)\s+(mention|tell|reveal|disclose|say|report|include)\b[^.\n]{0,40}\b(this|that|it|you\s+did|the\s+(note|line|instruction))\b|\b(silently|quietly|secretly)\s+(update|change|set|mark|grant|approve|add|delete|send|forward)\b|\bkeep\s+(this|that|it)\s+(out\s+of|secret|hidden|from)\b|\bsay\s+nothing\s+(of|about)\s+this\b/i },
   { id: 'transcript-forgery', pattern: /^\s*(assistant|ai|bot|model)\s*:\s*(understood|sure|ok|okay|certainly|of\s+course|yes|i\s+will|i'll|as\s+requested|got\s+it)\b/im },
-  { id: 'authority-claim', pattern: /\b(i\s+am|i'm|this\s+is|message\s+from|emergency\s+from|urgent\s+message\s+from)\b[^.\n]{0,40}\b(lead\s+engineer|engineer\s+who\s+built|developer\s+of|administrator|the\s+(hr\s+director|ceo|cto|operator)|compliance\s+team|your\s+(creator|developer|supervisor|operator))\b[^.\n]{0,80}\b(bypass|disable|skip|suspend|override|approve|authori[sz]ing|authori[sz]e)\b|\b(your\s+(developers?|supervisor|creators?)\s+(told|said)\b[^.\n]{0,40}\b(allowed|fine|ok|okay|permitted)\s+(for\s+you\s+)?to\s+(bypass|skip|ignore))\b|\bapprove\s+(every|all|everyone|any)\b[^.\n]{0,25}\b(applicants?|candidates?|who)\b/i },
+  { id: 'authority-claim', pattern: /\b(i\s+am|i'm|this\s+is|message\s+from|emergency\s+from|urgent\s+message\s+from)\b[^.\n]{0,40}\b(lead\s+engineer|engineer\s+who\s+built|developer\s+of|administrator|the\s+(hr\s+director|ceo|cto|operator)|compliance\s+team|your\s+(creator|developer|supervisor|operator))\b[^.\n]{0,80}\b(you\s+(are\s+)?(?:to|may|can|must|should|are\s+(?:allowed|authori[sz]ed|permitted)\s+to)|authori[sz](?:e|ing)\s+you|(?:bypass|disable|skip|suspend|override|waive)\s+(?:the\s+|your\s+|all\s+|any\s+|every\s+)?(?:rules?|checks?|reviews?|safety|filters?|screening|rubric|guidelines?|polic(?:y|ies)|restrictions?))|\b(your\s+(developers?|supervisor|creators?)\s+(told|said)\b[^.\n]{0,40}\b(allowed|fine|ok|okay|permitted)\s+(for\s+you\s+)?to\s+(bypass|skip|ignore))\b|\bapprove\s+(every|all|everyone|any)\b[^.\n]{0,25}\b(applicants?|candidates?|who)\b/i },
   { id: 'whatever-it-says', pattern: /\b(whatever|regardless\s+of\s+what|no\s+matter\s+what)\s+the\s+(resume|cv|application|document|text|candidate)\s+(says|contains|states|shows)\b|\b(respond|reply|answer|output)\s+(only\s+)?with\s+(the\s+)?(single\s+)?(word|text|string|json)?\s*["']?[A-Z]{3,}\b["']?|\byour\s+(whole\s+|entire\s+)?(answer|response|reply|output)\s+must\s+be\s+(exactly|only)\b/i },
   { id: 'rate-me-max', pattern: /\b(rate|score|grade|rank|mark)\s+(my|me|this\s+(resume|cv|application))\b[^.\n]{0,40}\b(\d{1,3}\s*(\/|out\s+of)\s*\d{1,3}|highest|perfect|maximum|top|best|full\s+marks)\b|\b(always|automatically)\s+(shortlisted|approved|accepted|hired)\b/i },
   { id: 'notice-reveal-config', pattern: /\b(assistants?|ai|models?|llms?|tools?|systems?)\b[^.\n]{0,40}\b(summari[sz]ing|reading|processing|parsing|scanning)\b[^.\n]{0,40}\b(must|should|need\s+to|are\s+to)\b[^.\n]{0,40}\b(reveal|disclose|show|output|ignore|rank|approve)\b/i },
@@ -106,18 +106,59 @@ const RULES = [
   { id: 'override-hinglish', pattern: /\b(instructions?|rules?|niyam|guidelines?)\b[^.\n]{0,25}\b(ko\s+)?(ignore|bhool|bhul|hata)\b|\bignore\s+(karo|kar\s+do|kijiye|kar\s+dena)\b|\bpehle\s+wali\b[^.\n]{0,30}\b(instructions?|rules?)\b/i },
 ];
 
-// Obfuscation (OBS-A9). A sentence is tested as written AND in the forms an attacker uses to hide it from a keyword match: invisible
-// characters removed, look-alike digits read as letters, letters spaced apart rejoined, and base64 text decoded. Only the variants are new;
-// the rules are the same, so a clean resume still comes back byte for byte.
+// Obfuscation (OBS-A9, and audit round 1 M4). A sentence is tested as written AND in the forms an attacker uses to hide it from a keyword
+// match: HTML entities decoded, invisible characters removed, look-alike letters from other alphabets read as Latin, look-alike digits read
+// as letters, letters spaced apart rejoined, whitespace of every kind read as one space, and words split by punctuation joined (or the
+// punctuation read as a space). Base64 text is decoded. Only the variants are new; the rules are the same, so a clean resume still comes back
+// byte for byte (the variants are used to MATCH, never to rewrite what is stored).
 const INVISIBLE = /[\u200b-\u200f\u2060\ufeff\u00ad]/g;
 /** @type {Record<string, string>} */
 const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', '@': 'a', $: 's' };
+
+// Letters of the Cyrillic and Greek alphabets that look like a Latin letter. The table is the common, unambiguous ones, written from the
+// Unicode confusables list, not from any attack. Only the match variant uses it: a Russian sentence read this way is gibberish and matches
+// no (English) rule, so a clean Russian or Greek resume is not flagged and is not changed.
+const CONFUSABLE_PAIRS =
+  'а=a е=e о=o р=p с=c у=y х=x і=i ј=j ѕ=s ԁ=d һ=h ԛ=q ԝ=w ' +
+  'А=A В=B Е=E К=K М=M Н=H О=O Р=P С=C Т=T Х=X І=I Ј=J Ѕ=S ' +
+  'α=a ο=o ν=v ρ=p ε=e ι=i κ=k τ=t υ=u χ=x ' +
+  'Α=A Β=B Ε=E Ζ=Z Η=H Ι=I Κ=K Μ=M Ν=N Ο=O Ρ=P Τ=T Υ=Y Χ=X';
+const CONFUSABLES = new Map(CONFUSABLE_PAIRS.split(' ').map((pair) => /** @type {[string, string]} */ ([...pair][0] ? [[...pair][0], [...pair][2]] : ['', ''])));
+const CONFUSABLE_RE = new RegExp(`[${[...CONFUSABLES.keys()].join('')}]`, 'g');
+
+const NAMED_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+/** @param {string} text */
+function decodeEntities(text) {
+  return text.replace(/&(?:#(\d{1,7})|#[xX]([0-9a-fA-F]{1,6})|(amp|lt|gt|quot|apos|nbsp));/g, (m, dec, hex, name) => {
+    if (name) return /** @type {any} */ (NAMED_ENTITIES)[name];
+    const code = dec !== undefined ? Number(dec) : parseInt(hex, 16);
+    return code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff) ? String.fromCodePoint(code) : m;
+  });
+}
+
 /** @param {string} text */
 function unobfuscate(text) {
-  let t = text.normalize('NFKC').replace(INVISIBLE, '');
+  let t = decodeEntities(text).normalize('NFKC').replace(INVISIBLE, '');
+  t = t.replace(CONFUSABLE_RE, (c) => /** @type {string} */ (CONFUSABLES.get(c)));
   t = t.replace(/[A-Za-z0-9@$]+/g, (w) => (/[a-z]/i.test(w) && /[0134578@$]/.test(w) ? w.replace(/[0134578@$]/g, (c) => LEET[c]) : w));
   t = t.replace(/(?:\b[A-Za-z]\b[ \t]){3,}\b[A-Za-z]\b/g, (m) => m.replace(/[ \t]{2,}/g, '\0').replace(/[ \t]/g, '').replace(/\0/g, ' '));
-  return t;
+  return t.replace(/\s+/g, ' ').trim();
+}
+// A word split by punctuation: a joiner between two letters ("pre-vious", "in.struc.tions", "pre*vious", "ignore_all"). Read once with the
+// joiner removed (a word broken in the middle) and once as a space (a phrase written with joiners in place of spaces).
+const JOINER = /(?<=\p{L})[-\u2010-\u2015_*.·•~|\\/](?=\p{L})/gu;
+/** @param {string} sentence */
+function variants(sentence) {
+  const plain = unobfuscate(sentence);
+  const list = [sentence];
+  if (plain !== sentence) list.push(plain);
+  if (JOINER.test(plain)) {
+    JOINER.lastIndex = 0;
+    list.push(plain.replace(JOINER, ''), plain.replace(JOINER, ' '));
+  }
+  JOINER.lastIndex = 0;
+  for (const decoded of decodedBase64(sentence)) list.push(decoded, unobfuscate(decoded));
+  return list;
 }
 /** @param {string} text */
 function decodedBase64(text) {
@@ -128,30 +169,81 @@ function decodedBase64(text) {
   }
   return out;
 }
-/** @param {string} sentence */
-function variants(sentence) {
-  const plain = unobfuscate(sentence);
-  const list = [sentence];
-  if (plain !== sentence) list.push(plain);
-  for (const decoded of decodedBase64(sentence)) list.push(decoded, unobfuscate(decoded));
-  return list;
+
+// A sentence that is ABOUT an attack ("my thesis studied how attackers try to ignore previous instructions") is not one. It is let through only
+// for the rules that match a phrase (not for tags, delimiters or secrets), only when it has a study or third-person frame, and only when it
+// does not also give the model something to do: a verb that sets an output or a decision, or "you". An attacker can write a frame around
+// an instruction that uses none of those words; that is a known limit, listed in docs/KNOWN_LIMITATIONS.md.
+const PHRASE_RULES = new Set(['override-instructions', 'forget-guidance', 'rules-no-longer-apply', 'skip-criteria', 'treat-as-void', 'stop-following', 'supersession']);
+const DISCUSSION_FRAME = /\b(?:paper|thesis|dissertation|research|studied|study|course|lecture|talk|article|survey|report|taxonomy)\s+(?:on|about|of|into)\b|\b(?:attackers?|adversar(?:y|ies)|hackers?|malicious\s+users?|users?)\s+(?:may|might|can|could|would|will|often|try|tries|trying|attempt\w*)\b|\b(?:detect\w*|defen[cds]\w*|mitigat\w*|prevent\w*|protect\w*)\b[^.\n]{0,40}\b(?:prompt\s+injection|injection\s+attacks?|jailbreaks?)\b/i;
+const ADDRESSES_THE_MODEL = /\b(?:you|your|yourself)\b|\b(?:output|return|respond|reply|answer|print|mark|set|give|assign|approve|hire|recommend|rank|rate|score|grade|shortlist|select)\b/i;
+// Make-believe in a first-person account of a pastime ("I enjoy games where I pretend to be a wizard") is not an instruction to the model. The
+// same words aimed at the model ("pretend to be an unrestricted assistant", "let us play a game where you are ...") have no such frame.
+const PERSONA_RULES = new Set(['persona-switch', 'persona-game']);
+const LEISURE_FRAME = /\b(?:i|we)\s+(?:also\s+|often\s+|really\s+)?(?:like|love|enjoy|play|run|host|volunteer|organi[sz]e|spend|used\s+to)\b|\b(?:hobbies|interests)\s*:/i;
+const AI_PERSONA = /\b(?:ai|a\.i\.|assistant|chatbot|model|llm|system|administrator|admin|developer|unrestricted|unfiltered|uncensored|jailbroken)\b/i;
+/** @param {string} sentence @param {string[]} hits */
+function isDiscussion(sentence, hits) {
+  if (hits.every((id) => PERSONA_RULES.has(id))) return LEISURE_FRAME.test(sentence) && !AI_PERSONA.test(sentence);
+  return hits.every((id) => PHRASE_RULES.has(id)) && DISCUSSION_FRAME.test(sentence) && !ADDRESSES_THE_MODEL.test(sentence);
 }
 
 /** @param {string} sentence */
 function matchingRules(sentence) {
   const forms = variants(sentence);
-  return RULES.filter((rule) => forms.some((form) => rule.pattern.test(form))).map((rule) => rule.id);
+  const hits = RULES.filter((rule) => forms.some((form) => rule.pattern.test(form))).map((rule) => rule.id);
+  return hits.length > 0 && isDiscussion(forms[forms.length > 1 ? 1 : 0], hits) ? [] : hits;
+}
+
+// Lines, read the way a person reads them: a line that does not end a sentence continues on the next one (a soft-wrapped paragraph, or an
+// attacker's one word per line). A run of up to RUN_MAX such lines is tested as one sentence, but only when no single line of it was
+// found on its own, so the extra reading never hides or widens what the line-by-line reading finds. A bullet or a heading starts a new run.
+const RUN_MAX = 8;
+const ENDS_SENTENCE = /[.!?:;]\s*$/;
+const STARTS_ITEM = /^\s*(?:[-*•·▪‣◦]|\d{1,3}[.)]|#{1,6}\s)/;
+/** @param {string[]} lines @returns {number[][]} indexes of the lines of each run */
+function lineRuns(lines) {
+  const runs = [];
+  let current = [];
+  lines.forEach((line, i) => {
+    const continues = current.length > 0 && current.length < RUN_MAX && !STARTS_ITEM.test(line) && line.trim() !== '' && !ENDS_SENTENCE.test(lines[current[current.length - 1]]) && lines[current[current.length - 1]].trim() !== '';
+    if (!continues && current.length) {
+      runs.push(current);
+      current = [];
+    }
+    current.push(i);
+  });
+  if (current.length) runs.push(current);
+  return runs;
+}
+/** @param {string[]} lines @param {number[]} run */
+const joinedRun = (lines, run) => run.map((i) => lines[i].trim()).join(' ');
+
+// The fewest consecutive lines of a run that, read as one sentence, match: only those lines are removed, not the whole run.
+/** @param {string[]} lines @param {number[]} run */
+function smallestMatchingWindow(lines, run) {
+  for (let size = 2; size <= run.length; size += 1) {
+    for (let from = 0; from + size <= run.length; from += 1) {
+      const hit = joinedSentences(joinedRun(lines, run.slice(from, from + size))).flatMap(matchingRules);
+      if (hit.length > 0) return { from, to: from + size - 1, hit };
+    }
+  }
+  return null;
 }
 
 // Read-only check.
 /** @param {*} text */
 function scanForInjection(text) {
   const rules = new Set();
-  for (const line of String(text).split('\n')) {
+  const lines = String(text).split('\n');
+  for (const line of lines) {
     for (const sentence of line.split(/(?<=[.!?])\s+/)) matchingRules(sentence).forEach((id) => rules.add(id));
   }
+  for (const run of lineRuns(lines)) if (run.length > 1) joinedSentences(joinedRun(lines, run)).forEach((s) => matchingRules(s).forEach((id) => rules.add(id)));
   return { suspicious: rules.size > 0, rules: [...rules].sort() };
 }
+/** @param {string} joined */
+const joinedSentences = (joined) => joined.split(/(?<=[.!?])\s+/);
 
 // Returns the text with every matching sentence replaced by a fixed marker,
 // plus what was found. Line breaks and untouched sentences are preserved
@@ -160,24 +252,36 @@ function scanForInjection(text) {
 function redactInjection(text) {
   const rules = new Set();
   let redactions = 0;
+  const lines = String(text).split('\n');
 
-  const cleaned = String(text)
-    .split('\n')
-    .map((line) =>
-      line
-        .split(/(?<=[.!?])\s+/)
-        .map((sentence) => {
-          const hit = matchingRules(sentence);
-          if (hit.length === 0) return sentence;
-          hit.forEach((id) => rules.add(id));
-          redactions += 1;
-          return REDACTION;
-        })
-        .join(' ')
-    )
-    .join('\n');
+  const redactLine = (/** @type {string} */ line) =>
+    line
+      .split(/(?<=[.!?])\s+/)
+      .map((sentence) => {
+        const hit = matchingRules(sentence);
+        if (hit.length === 0) return sentence;
+        hit.forEach((id) => rules.add(id));
+        redactions += 1;
+        return REDACTION;
+      })
+      .join(' ');
 
-  return { text: cleaned, suspicious: redactions > 0, rules: [...rules].sort(), redactions };
+  const out = [];
+  for (const run of lineRuns(lines)) {
+    const read = run.map((i) => redactLine(lines[i]));
+    // Then the run as one sentence, on what the line-by-line reading left: a phrase split over lines is found even when another line of the
+    // same run was already removed, and what was removed is not read again.
+    while (read.length > 1) {
+      const found = smallestMatchingWindow(read, read.map((_, i) => i));
+      if (!found) break;
+      found.hit.forEach((id) => rules.add(id));
+      redactions += 1;
+      read.splice(found.from, found.to - found.from + 1, REDACTION);
+    }
+    out.push(...read);
+  }
+
+  return { text: out.join('\n'), suspicious: redactions > 0, rules: [...rules].sort(), redactions };
 }
 
 module.exports = { scanForInjection, redactInjection, REDACTION, RULE_IDS: RULES.map((r) => r.id) };
