@@ -33,21 +33,25 @@ function loadModels(dir = path.join(__dirname, '..', 'modules')) {
 // application per job and candidate ...) may not exist yet when the first requests or jobs arrive, and a duplicate would be stored. Entry
 // points call this after connectDb(): it resolves when every build has finished, and rejects naming the model when one fails (typically
 // a unique index over rows that already hold duplicates), so a process never serves traffic without its constraints.
-async function waitForIndexes() {
-  loadModels();
-  const models = Object.values(mongoose.models);
+/** @param {{ modelName: string, collection: { name: string }, init: () => Promise<any> }[]} [models] default: every registered model */
+async function waitForIndexes(models) {
+  let list = models;
+  if (!list) {
+    loadModels();
+    list = Object.values(mongoose.models);
+  }
   await Promise.all(
-    models.map((model) =>
-      model.init().catch((err) => {
+    list.map((model) =>
+      model.init().catch((/** @type {any} */ err) => {
         throw new Error(`index build failed for model ${model.modelName} (collection ${model.collection.name}): ${err.message}`);
       })
     )
   );
-  logger.info('mongodb indexes ready', { models: models.length });
+  logger.info('mongodb indexes ready', { models: list.length });
 }
 
 async function disconnectDb() {
   await mongoose.disconnect();
 }
 
-module.exports = { connectDb, waitForIndexes, disconnectDb, mongoose };
+module.exports = { connectDb, waitForIndexes, loadModels, disconnectDb, mongoose };
