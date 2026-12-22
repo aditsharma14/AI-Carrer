@@ -32,7 +32,7 @@ First window: 11:04 to about 15:04 UTC (14 Dec 2026). Second window (the continu
 - Frontend coverage, local: 59.92 / 59.59 / 44.77 / 63.68 (statements / branches / functions / lines); floors 58 / 58 / 43 / 62. Before: 57.71 / 54.74 / 42.45 / 61.51.
 - Tokenize speedup in CI: 1.21, 1.19, 1.22, 1.21, 1.21x (run 49365774872); gate 1.05x (lowest CI ratio seen 1.11x minus 0.06). Locally on Windows 1.6x to 1.9x.
 - Claims-path mutation score (real MongoDB in CI, run 49372121119): agentRun.repository 96.55, aiJob.repository 95.71 (were 27.59 and 20.00); floors 93 and 92.
-- Injection scanner: tuning corpus 27 of 34 (was 8). **Held-out set (20 fresh cases, not tuned on): 3 of 20 (15%).** Benign corpus: 0 false positives of 30. The 27 of 34 overstates the scanner: it was measured on the cases the rules were written against (OBS-A10).
+- Injection scanner: tuning corpus 27 of 34 (was 8). **Held-out set (20 fresh cases, not tuned on): 3 of 20 (15%).** Benign corpus: 0 false positives of 30. The 27 of 34 overstates the scanner: it was measured on the cases the rules were written against (OBS-A10). Blind result (independent audit, 30 attacks written without reading the rules): **5 of 30** detected, 3 of 30 benign falsely flagged (docs/audit/round-1/D-injection.txt, docs/PROMPT_INJECTION_MEASUREMENT.md); not re-measured after the later fixes.
 - Backend lockfile entries without integrity or URL: 0 of 543 (was 125).
 - OpenAPI `build()` split: every function at complexity 13 or less; generated document byte-identical.
 

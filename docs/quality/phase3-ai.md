@@ -4,6 +4,8 @@ Everything here is non-Docker work. Numbers come from saved outputs; each is cit
 
 ## Prompt-injection detection
 
+> Blind result (independent audit, 30 attacks written without reading the rules): **5 of 30** detected, 3 of 30 benign falsely flagged (docs/audit/round-1/D-injection.txt, docs/PROMPT_INJECTION_MEASUREMENT.md); not re-measured after the later fixes. Every number below was measured on sets the rule author also wrote.
+
 - Baseline on the unchanged scanner: held-out set 2 caught 1 of 30, 0 of 40 false positives (`docs/evidence/injection-before-heldout2.txt`). Set 2 and the second benign corpus were written and committed before any scanner change.
 - After the second pass: set 2 29 of 30, set 1 9 of 20 (3 before), tuning corpus 34 of 34, benign 0 of 30 and 0 of 40 flagged (`docs/evidence/injection-after-first-pass.txt`).
 - Caveat, stated where the numbers are used (`docs/TECHNICAL_DEBT.md` OBS-A10, `docs/EVIDENCE.md` E-12): the author of the rules also wrote both sets, and had read nine cases of set 1, so these numbers are optimistic; the better estimate on genuinely unseen phrasing is set 1 (9 of 20). A blind third set from someone who has not seen the rules is owed to the fresh audit session.
