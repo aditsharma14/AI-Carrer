@@ -1,0 +1,25 @@
+$ node docs/audit/round-1/B/sweeper-slow-worker-probe.js
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+(node:39864) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    42 handler START #1
+  1025 sweep {"found":0,"requeued":0,"alreadyQueued":0,"failed":0,"reclaimed":0} | row.status=processing attempts=1 | bull=active | handler started=1 finished=0
+  2048 sweep {"found":0,"requeued":0,"alreadyQueued":0,"failed":0,"reclaimed":0} | row.status=processing attempts=1 | bull=active | handler started=1 finished=0
+(node:39864) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+  3082 sweep {"found":0,"requeued":0,"alreadyQueued":0,"failed":0,"reclaimed":0} | row.status=queued attempts=1 | bull=active | handler started=1 finished=0
+  4118 sweep {"found":1,"requeued":0,"alreadyQueued":1,"failed":0,"reclaimed":0} | row.status=queued attempts=1 | bull=active | handler started=1 finished=0
+  5130 sweep {"found":1,"requeued":0,"alreadyQueued":1,"failed":0,"reclaimed":0} | row.status=queued attempts=1 | bull=active | handler started=1 finished=0
+  6145 sweep {"found":1,"requeued":0,"alreadyQueued":1,"failed":0,"reclaimed":0} | row.status=queued attempts=1 | bull=active | handler started=1 finished=0
+  7157 sweep {"found":1,"requeued":0,"alreadyQueued":1,"failed":0,"reclaimed":0} | row.status=queued attempts=1 | bull=active | handler started=1 finished=0
+  8049 handler END   #1
+(node:39864) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+  8171 sweep {"found":1,"requeued":0,"alreadyQueued":1,"failed":0,"reclaimed":0} | row.status=queued attempts=1 | bull=completed | handler started=1 finished=1
+  9192 sweep {"found":1,"requeued":0,"alreadyQueued":1,"failed":0,"reclaimed":0} | row.status=queued attempts=1 | bull=completed | handler started=1 finished=1
+ 10209 sweep {"found":1,"requeued":0,"alreadyQueued":1,"failed":0,"reclaimed":0} | row.status=queued attempts=1 | bull=completed | handler started=1 finished=1
+ 11234 sweep {"found":1,"requeued":0,"alreadyQueued":1,"failed":0,"reclaimed":0} | row.status=queued attempts=1 | bull=completed | handler started=1 finished=1
+ 12250 sweep {"found":1,"requeued":0,"alreadyQueued":1,"failed":0,"reclaimed":0} | row.status=queued attempts=1 | bull=completed | handler started=1 finished=1
+ 13269 sweep {"found":1,"requeued":0,"alreadyQueued":1,"failed":0,"reclaimed":0} | row.status=queued attempts=1 | bull=completed | handler started=1 finished=1
+ 14284 sweep {"found":1,"requeued":0,"alreadyQueued":1,"failed":0,"reclaimed":0} | row.status=queued attempts=1 | bull=completed | handler started=1 finished=1
+
+FINAL row: {"status":"queued","attempts":1,"lastError":"the worker holding this job was lost (its lease ran out); queued again"}
+handler executions: started 1, finished 1

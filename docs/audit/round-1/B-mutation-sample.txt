@@ -1,0 +1,43 @@
+$ node docs/audit/round-1/B/mutation-sample.js
+ok    backend/test/inviteEmail.test.js  [src backend/src/config/env.js]  KILLED by mutant 1 of 6 tried
+        line 25: if ((process.env.NODE_ENV || 'development') === 'production') {  ->  if ((process.env.NODE_ENV || 'development') !== 'production') {  => test FAILED (good)
+SKIP  backend/test/evalMatch.test.js: no source module found
+ok    backend/test/apiSurface.test.js  [src backend/src/middleware/deprecation.middleware.js]  KILLED by mutant 1 of 1 tried
+        line 10: if (Number.isNaN(sunsetDate.getTime())) throw new Error('deprecated():  ->  if (!Number.isNaN(sunsetDate.getTime())) throw new Error('deprecated()  => test FAILED (good)
+ok    backend/test/health.test.js  [src backend/src/lib/health.js]  KILLED by mutant 5 of 5 tried
+        line 87: if (aiService.breakerState?.() === 'open') throw new Error('circuit br  ->  if (aiService.breakerState?.() !== 'open') throw new Error('circuit br  => test still passed
+        line 88: if (aiProbe.url === aiService.url && now() - aiProbe.at < AI_PROBE_TTL  ->  if (aiProbe.url === aiService.url || now() - aiProbe.at < AI_PROBE_TTL  => test still passed
+        line 88: if (aiProbe.url === aiService.url && now() - aiProbe.at < AI_PROBE_TTL  ->  if (aiProbe.url === aiService.url && now() - aiProbe.at <= AI_PROBE_TT  => test still passed
+        line 94: if (!res.ok) throw new Error(`status ${res.status}`);  ->  if (res.ok) throw new Error(`status ${res.status}`);  => test still passed
+        line 58: if (mongoose.connection.readyState !== 1) throw new Error('not connect  ->  if (!mongoose.connection.readyState !== 1) throw new Error('not connec  => test FAILED (good)
+ok    backend/test/calibration.test.js  [src backend/src/config/env.js]  KILLED by mutant 1 of 6 tried
+        line 25: if ((process.env.NODE_ENV || 'development') === 'production') {  ->  if ((process.env.NODE_ENV || 'development') !== 'production') {  => test FAILED (good)
+ok    frontend/src/shared/api/axiosClient.test.js  [src frontend/src/shared/api/axiosClient.js]  KILLED by mutant 1 of 3 tried
+        line 61: error.response?.status === 401 &&  ->  error.response?.status !== 401 &&  => test FAILED (good)
+WEAK  frontend/src/features/public/LandingPage.test.jsx  [src frontend/src/features/public/LandingPage.jsx]  ALL 4 MUTANTS SURVIVED
+        line 200: if (activePreview === 'ats') {  ->  if (activePreview !== 'ats') {  => test still passed
+        line 266: {i < ROADMAP_PREVIEW.length - 1 && <div className="w-px flex-1 bg-slat  ->  {i < ROADMAP_PREVIEW.length - 1 || <div className="w-px flex-1 bg-slat  => test still passed
+        line 266: {i < ROADMAP_PREVIEW.length - 1 && <div className="w-px flex-1 bg-slat  ->  {i <= ROADMAP_PREVIEW.length - 1 && <div className="w-px flex-1 bg-sla  => test still passed
+        line 200: if (activePreview === 'ats') {  ->  if (!activePreview === 'ats') {  => test still passed
+ok    frontend/src/features/candidate-ranking/ApplicationStatusControl.test.jsx  [src frontend/src/features/candidate-ranking/ApplicationStatusControl.jsx]  KILLED by mutant 1 of 2 tried
+        line 32: {options.length === 0 ? (  ->  {options.length !== 0 ? (  => test FAILED (good)
+ok    frontend/src/shared/theme/theme.test.js  [src frontend/src/shared/theme/theme.js]  KILLED by mutant 1 of 4 tried
+        line 9: if (preference === 'light' || preference === 'dark') return preference  ->  if (preference !== 'light' || preference === 'dark') return preference  => test FAILED (good)
+ok    frontend/src/features/job-matching/ApplyButton.test.jsx  [src frontend/src/features/job-matching/ApplyButton.jsx]  KILLED by mutant 1 of 3 tried
+        line 34: if (status === 409) {  ->  if (status !== 409) {  => test FAILED (good)
+WEAK  ai_service/tests/test_no_javascript_in_the_lab.py  [src ai_service/src/ai_service/lab/data.py]  ALL 3 MUTANTS SURVIVED
+        line 70: if real_embeddings and result["meta"].get("embedding") == "stub":  ->  if real_embeddings and result["meta"].get("embedding") != "stub":  => test still passed
+        line 22: """The labeled data: resumes, jobs, and relevance grades {job_id: {res  ->  """The labeled data: resumes, jobs, or relevance grades {job_id: {resu  => test still passed
+        line 68: if "retrieval" not in result:  ->  if not "retrieval" not in result:  => test still passed
+ok    ai_service/tests/parity/test_llm_parity.py  [src ai_service/src/ai_service/capabilities/llm/chat.py]  KILLED by mutant 1 of 6 tried
+        line 38: if message["role"] == "system" and not out:  ->  if message["role"] != "system" and not out:  => test FAILED (good)
+WEAK  ai_service/tests/parity/test_agent_loop.py  [src ai_service/src/ai_service/capabilities/agent/coach_agent.py]  ALL 2 MUTANTS SURVIVED
+        line 44: if not result.ok:  ->  if result.ok:  => test still passed
+        line 55: return ModelReply(reply=content.get("reply"), tool_calls=[call] if cal  ->  return ModelReply(reply=content.get("reply"), tool_calls=[call] if not  => test still passed
+ok    ai_service/tests/parity/test_differential.py  [src ai_service/src/ai_service/capabilities/chunking.py]  KILLED by mutant 1 of 5 tried
+        line 47: if current and _length(current) + _length(trimmed) + 1 > MAX_CHUNK_CHA  ->  if current or _length(current) + _length(trimmed) + 1 > MAX_CHUNK_CHAR  => test FAILED (good)
+ok    ai_service/tests/service/test_resume_coach.py  [src ai_service/src/ai_service/capabilities/llm/config.py]  KILLED by mutant 2 of 2 tried
+        line 51: return (e.get("AI_MODEL") or DEFAULT_CHAT_MODELS[name]) if name == pri  ->  return (e.get("AI_MODEL") or DEFAULT_CHAT_MODELS[name]) if name != pri  => test still passed
+        line 45: e = os.environ if env is None else env  ->  e = os.environ if not env is None else env  => test FAILED (good)
+(node:39140) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

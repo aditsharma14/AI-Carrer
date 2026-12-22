@@ -1,0 +1,9 @@
+$ cd frontend && npm run check:bundle
+
+> frontend@0.0.0 check:bundle
+> node scripts/check-bundle.mjs
+
+JS files: 105
+entry: 106.4 kB gzip (budget 110 kB)
+largestOtherChunk: 105.2 kB gzip (budget 112 kB)  [HiringAnalyticsPage-Dt8Qnk3e.js]
+totalJs: 392.6 kB gzip (budget 400 kB)

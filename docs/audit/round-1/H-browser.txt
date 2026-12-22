@@ -1,0 +1,61 @@
+$ cd e2e && npm run test:browser
+    Usage:
+
+        npx playwright show-trace test-results-browser\visual-phone-dark-seeker-resumes-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  22) [chromium] › browser\visual.spec.js:27:9 › phone dark › recruiter-jobs ───────────────────────
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:4173/app/jobs
+    Call log:
+      - navigating to "http://localhost:4173/app/jobs", waiting until "load"
+
+
+      29 |           await setTheme(page, theme);
+      30 |           await mockApi(page, /** @type {any} */ (screen.role));
+    > 31 |           await page.goto(screen.url);
+         |                      ^
+      32 |           await expect(page.locator('main h1, main').first()).toBeVisible();
+      33 |           await page.waitForLoadState('networkidle');
+      34 |           await page.evaluate(() => document.fonts.ready);
+        at C:\MyCode\AI-Carrer\e2e\browser\visual.spec.js:31:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results-browser\visual-phone-dark-recruiter-jobs-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results-browser\visual-phone-dark-recruiter-jobs-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results-browser\visual-phone-dark-recruiter-jobs-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results-browser\visual-phone-dark-recruiter-jobs-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  22 failed
+    [chromium] › browser\visual.spec.js:27:9 › laptop light › landing ──────────────────────────────
+    [chromium] › browser\visual.spec.js:27:9 › laptop light › pricing ──────────────────────────────
+    [chromium] › browser\visual.spec.js:27:9 › laptop light › seeker-dashboard ─────────────────────
+    [chromium] › browser\visual.spec.js:27:9 › laptop light › seeker-resumes ───────────────────────
+    [chromium] › browser\visual.spec.js:27:9 › laptop light › recruiter-jobs ───────────────────────
+    [chromium] › browser\visual.spec.js:27:9 › laptop dark › landing ───────────────────────────────
+    [chromium] › browser\visual.spec.js:27:9 › laptop dark › pricing ───────────────────────────────
+    [chromium] › browser\visual.spec.js:27:9 › laptop dark › seeker-dashboard ──────────────────────
+    [chromium] › browser\visual.spec.js:27:9 › laptop dark › seeker-resumes ────────────────────────
+    [chromium] › browser\visual.spec.js:27:9 › laptop dark › recruiter-jobs ────────────────────────
+    [chromium] › browser\visual.spec.js:27:9 › phone light › landing ───────────────────────────────
+    [chromium] › browser\visual.spec.js:27:9 › phone light › pricing ───────────────────────────────
+    [chromium] › browser\visual.spec.js:27:9 › phone light › login ─────────────────────────────────
+    [chromium] › browser\visual.spec.js:27:9 › phone light › seeker-dashboard ──────────────────────
+    [chromium] › browser\visual.spec.js:27:9 › phone light › seeker-resumes ────────────────────────
+    [chromium] › browser\visual.spec.js:27:9 › phone light › recruiter-jobs ────────────────────────
+    [chromium] › browser\visual.spec.js:27:9 › phone dark › landing ────────────────────────────────
+    [chromium] › browser\visual.spec.js:27:9 › phone dark › pricing ────────────────────────────────
+    [chromium] › browser\visual.spec.js:27:9 › phone dark › login ──────────────────────────────────
+    [chromium] › browser\visual.spec.js:27:9 › phone dark › seeker-dashboard ───────────────────────
+    [chromium] › browser\visual.spec.js:27:9 › phone dark › seeker-resumes ─────────────────────────
+    [chromium] › browser\visual.spec.js:27:9 › phone dark › recruiter-jobs ─────────────────────────
+  110 passed (3.1m)

@@ -1,0 +1,2 @@
+$ cd e2e && npm audit
+found 0 vulnerabilities

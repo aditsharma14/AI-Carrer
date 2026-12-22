@@ -1,0 +1,626 @@
+$ node ops/dev/verify.js
+
+=== [1/8] backend lint
+
+> backend@1.0.0 lint
+> eslint .
+
+PASS [1/8] backend lint
+
+=== [2/8] backend types (strict checkJs ratchet)
+
+> backend@1.0.0 typecheck
+> node scripts/typecheck-ratchet.js
+
+typecheck (strict, checkJs): 297 files in the program, 297 clean (100.0%), 0 errors in 0 files
+typecheck ratchet holds
+PASS [2/8] backend types (strict checkJs ratchet)
+
+=== [3/8] backend tests
+
+> backend@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+warning: in the working copy of 'backend/src/migrations/versions/0001_first.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/migrations/versions/0001_first.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/migrations/versions/0002_second.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/migrations/versions/0001_first.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/migrations/versions/0002_second.js', LF will be replaced by CRLF the next time Git touches it
+{"ts":"2026-12-22T11:56:27.969Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"unreachable","status":500}
+{"ts":"2026-12-22T11:56:27.984Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":8}
+{"ts":"2026-12-22T11:56:28.032Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"bad_response"}
+{"ts":"2026-12-22T11:56:28.033Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":1}
+{"ts":"2026-12-22T11:56:28.057Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"bad_response"}
+{"ts":"2026-12-22T11:56:28.058Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":1}
+warning: in the working copy of 'backend/src/migrations/versions/0001_first.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/migrations/versions/0002_second.js', LF will be replaced by CRLF the next time Git touches it
+{"ts":"2026-12-22T11:56:28.695Z","level":"info","message":"ai.complete","provider":"groq","model":"m","promptVersion":"interviewGenerator.v1","tokensIn":1,"tokensOut":1,"latencyMs":627,"via":"aiservice"}
+{"ts":"2026-12-22T11:56:28.716Z","level":"info","message":"shutdown started","signal":"SIGTERM"}
+{"ts":"2026-12-22T11:56:28.722Z","level":"info","message":"shutdown step done","step":"a"}
+{"ts":"2026-12-22T11:56:28.722Z","level":"info","message":"shutdown step done","step":"b"}
+{"ts":"2026-12-22T11:56:28.726Z","level":"info","message":"shutdown started","signal":"SIGINT"}
+{"ts":"2026-12-22T11:56:28.726Z","level":"error","message":"shutdown step failed","step":"boom","error":"x"}
+{"ts":"2026-12-22T11:56:28.727Z","level":"info","message":"shutdown step done","step":"later"}
+{"ts":"2026-12-22T11:56:28.729Z","level":"info","message":"shutdown started","signal":"SIGTERM"}
+{"ts":"2026-12-22T11:56:28.730Z","level":"info","message":"shutdown step done","step":"s"}
+{"ts":"2026-12-22T11:56:29.116Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"timeout"}
+{"ts":"2026-12-22T11:56:29.117Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":1}
+{"ts":"2026-12-22T11:56:29.130Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"unreachable","status":500}
+{"ts":"2026-12-22T11:56:29.131Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":1}
+{"ts":"2026-12-22T11:56:29.146Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"unreachable"}
+{"ts":"2026-12-22T11:56:29.147Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:29.162Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"unreachable"}
+{"ts":"2026-12-22T11:56:29.163Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":1}
+{"ts":"2026-12-22T11:56:29.178Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"unreachable","status":500}
+{"ts":"2026-12-22T11:56:29.179Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:29.186Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"unreachable","status":500}
+{"ts":"2026-12-22T11:56:29.187Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":1}
+{"ts":"2026-12-22T11:56:29.192Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"unreachable","status":500}
+{"ts":"2026-12-22T11:56:29.192Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:29.193Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"breaker_open"}
+{"ts":"2026-12-22T11:56:29.193Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:29.194Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"breaker_open"}
+{"ts":"2026-12-22T11:56:29.194Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:29.195Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"breaker_open"}
+{"ts":"2026-12-22T11:56:29.195Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:29.209Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"unreachable","status":500}
+{"ts":"2026-12-22T11:56:29.210Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:29.216Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"unreachable","status":500}
+{"ts":"2026-12-22T11:56:29.217Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:29.220Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"unreachable","status":500}
+{"ts":"2026-12-22T11:56:29.220Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:29.225Z","level":"info","message":"ai.complete","provider":"groq","model":"m","promptVersion":"interviewGenerator.v1","tokensIn":1,"tokensOut":1,"latencyMs":4,"via":"aiservice"}
+warning: in the working copy of 'backend/src/migrations/versions/0003_one_way.js', LF will be replaced by CRLF the next time Git touches it
+fatal: Needed a single revision
+{"ts":"2026-12-22T11:56:30.413Z","level":"warn","message":"ai.cache unavailable, computing without it","cacheKey":"ai:stub:stub:stub:stub-64:k","error":"Stream isn't writeable"}
+{"ts":"2026-12-22T11:56:30.416Z","level":"warn","message":"ai.cache write failed, result not cached","cacheKey":"ai:stub:stub:stub:stub-64:k","error":"Stream isn't writeable"}
+{"ts":"2026-12-22T11:56:30.416Z","level":"info","message":"ai.cache","cacheKey":"ai:stub:stub:stub:stub-64:k","hit":false}
+{"ts":"2026-12-22T11:56:30.419Z","level":"warn","message":"ai.cache entry unreadable, recomputing","cacheKey":"ai:stub:stub:stub:stub-64:k"}
+{"ts":"2026-12-22T11:56:30.419Z","level":"info","message":"ai.cache","cacheKey":"ai:stub:stub:stub:stub-64:k","hit":false}
+{"ts":"2026-12-22T11:56:30.420Z","level":"info","message":"ai.cache","cacheKey":"ai:stub:stub:stub:stub-64:k","hit":true}
+{"ts":"2026-12-22T11:56:30.422Z","level":"warn","message":"ai.cache invalidate failed","error":"down"}
+{"ts":"2026-12-22T11:56:30.487Z","level":"error","message":"enqueue failed","queue":"resume-parse","error":"ECONNRESET"}
+[0mGET / [32m200[0m 29.399 ms - 39[0m
+[0mGET /jobs/42 [32m200[0m 6.056 ms - 39[0m
+[0mGET /dashboard/settings [32m200[0m 11.234 ms - 39[0m
+{"ts":"2026-12-22T11:56:31.070Z","level":"error","requestId":"4771c3ce-92c6-4c8b-8975-812c8a5fd6a7","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at Immediate.next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at Immediate._onImmediate (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:688:15)\n    at process.processImmediate (node:internal/timers:506:21)"}
+[0mGET /api/v1/no-such-route [33m404[0m 12.408 ms - 99[0m
+[0mGET /assets/app-abc123.js [32m200[0m 7.043 ms - 14[0m
+{"ts":"2026-12-22T11:56:31.099Z","level":"error","requestId":"e57dbb12-1418-49ca-92f1-26bb80a45d11","message":"Missing or malformed Authorization header","statusCode":401,"code":"UNAUTHORIZED","stack":"Error: Missing or malformed Authorization header\n    at ApiError.unauthorized (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:27:12)\n    at authenticate (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\auth.middleware.js:20:26)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\route.js:157:13)\n    at Route.dispatch (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\route.js:117:3)\n    at handle (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:435:11)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:295:15\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)"}
+[0mGET /api/v1/auth/me [33m401[0m 3.376 ms - 128[0m
+{"ts":"2026-12-22T11:56:31.107Z","level":"error","requestId":"e7498f39-de86-4765-982f-416ee6c61db5","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at fallback (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\frontendFromApi.js:50:107)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)"}
+[0mGET /api/v1/nope [33m404[0m 3.293 ms - 99[0m
+{"ts":"2026-12-22T11:56:31.113Z","level":"error","requestId":"dd1866c9-6348-4bab-ae6d-94729052da52","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at fallback (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\frontendFromApi.js:50:107)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)"}
+[0mGET /api/nope [33m404[0m 2.292 ms - 99[0m
+{"ts":"2026-12-22T11:56:31.120Z","level":"error","requestId":"5630da2a-162b-4fcc-bb7f-d5b88dc533ba","message":"Request body is too large","statusCode":413,"code":"PAYLOAD_TOO_LARGE","stack":"PayloadTooLargeError: request entity too large\n    at readStream (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\raw-body\\index.js:163:17)\n    at getRawBody (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\raw-body\\index.js:116:12)\n    at read (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\body-parser\\lib\\read.js:134:3)\n    at jsonParser (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\body-parser\\lib\\types\\json.js:60:5)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at rejectMalformedContentType (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\contentTypeGuard.middleware.js:22:10)"}
+[0mPOST /api/v1/auth/login [33m413[0m 4.241 ms - 117[0m
+{"ts":"2026-12-22T11:56:31.121Z","level":"error","requestId":"e4bcc162-d3e6-4ed5-9840-9657c27dc7bb","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at fallback (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\frontendFromApi.js:50:107)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)"}
+[0mGET /api [33m404[0m 1.188 ms - 99[0m
+{"ts":"2026-12-22T11:56:31.128Z","level":"error","requestId":"3749e4b0-ab7d-4060-8eb7-8c7212747d7b","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at fallback (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\frontendFromApi.js:50:107)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)"}
+[0mGET /api/ [33m404[0m 1.137 ms - 99[0m
+{"ts":"2026-12-22T11:56:31.135Z","level":"error","requestId":"4fc1880a-6c21-4112-ae0d-4c8872ea36c1","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at fallback (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\frontendFromApi.js:50:107)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)"}
+[0mGET /api/v1/nope [33m404[0m 2.483 ms - 99[0m
+{"ts":"2026-12-22T11:56:31.140Z","level":"error","requestId":"a89c2ff5-eff5-484e-ae5b-01d391316bde","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at fallback (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\frontendFromApi.js:50:107)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)"}
+[0mGET /assets/gone.js [33m404[0m 1.733 ms - 99[0m
+{"ts":"2026-12-22T11:56:31.145Z","level":"error","requestId":"2b36d3c0-9e92-4f6f-8da1-09ed4f6909ef","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at fallback (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\frontendFromApi.js:50:107)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)"}
+[0mPOST /jobs/42 [33m404[0m 1.581 ms - 99[0m
+{"ts":"2026-12-22T11:56:31.150Z","level":"error","requestId":"4811c448-8c2d-43a7-b21c-396556b5cc40","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at fallback (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\frontendFromApi.js:50:107)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)"}
+[0mGET /..%2f..%2fpackage.json [33m404[0m 1.145 ms - 99[0m
+{"ts":"2026-12-22T11:56:31.168Z","level":"error","requestId":"44f2c72f-7261-4f5d-a7b6-d2d23ef27997","message":"Malformed request body","statusCode":400,"code":"BAD_REQUEST","stack":"SyntaxError: Unexpected end of JSON input\n    at JSON.parse (<anonymous>)\n    at parse (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\body-parser\\lib\\types\\json.js:93:21)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\body-parser\\lib\\read.js:194:18\n    at AsyncResource.runInAsyncScope (node:async_hooks:227:14)\n    at invokeCallback (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\raw-body\\index.js:238:16)\n    at done (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\raw-body\\index.js:227:7)\n    at IncomingMessage.onEnd (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\raw-body\\index.js:287:7)\n    at IncomingMessage.emit (node:events:509:28)\n    at endReadableNT (node:internal/streams/readable:1735:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)"}
+[0mPOST /api/v1/auth/login [33m400[0m 38.584 ms - 108[0m
+{"ts":"2026-12-22T11:56:31.719Z","level":"info","message":"email (dev transport: not sent; the whole message follows)","messageId":"dev-1","to":"[email]","subject":"Hello","text":"open https://app.test/reset#token=abc"}
+{"ts":"2026-12-22T11:56:31.720Z","level":"info","message":"email sent","to":"j***@example.test","subject":"Hello","messageId":"dev-1"}
+{"ts":"2026-12-22T11:56:31.988Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":0}
+{"ts":"2026-12-22T11:56:31.989Z","level":"info","message":"ai.embed","provider":"stub","count":3,"latencyMs":0}
+{"ts":"2026-12-22T11:56:32.652Z","level":"warn","message":"agent run ended on a budget","agent":"test","reason":"max_steps","runId":"mem-1"}
+{"ts":"2026-12-22T11:56:32.656Z","level":"warn","message":"agent run ended on a budget","agent":"test","reason":"max_tokens","runId":"mem-1"}
+{"ts":"2026-12-22T11:56:32.713Z","level":"warn","message":"agent run ended on a budget","agent":"test","reason":"max_time","runId":"mem-1"}
+{"ts":"2026-12-22T11:56:32.715Z","level":"warn","message":"agent run ended on a budget","agent":"test","reason":"max_tool_calls_per_step","runId":"mem-1"}
+{"ts":"2026-12-22T11:56:32.717Z","level":"warn","message":"agent run ended on a budget","agent":"test","reason":"max_steps","runId":"mem-1"}
+{"ts":"2026-12-22T11:56:33.018Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"careerCoach.v2","tokensIn":0,"tokensOut":0,"latencyMs":1}
+{"ts":"2026-12-22T11:56:33.696Z","level":"info","message":"ai.cache","cacheKey":"ai:stub:stub:stub:stub-64:hot","hit":false}
+{"ts":"2026-12-22T11:56:33.709Z","level":"info","message":"ai.cache","cacheKey":"ai:stub:stub:stub:stub-64:a","hit":false}
+{"ts":"2026-12-22T11:56:33.709Z","level":"info","message":"ai.cache","cacheKey":"ai:stub:stub:stub:stub-64:b","hit":false}
+{"ts":"2026-12-22T11:56:33.709Z","level":"info","message":"ai.cache","cacheKey":"ai:stub:stub:stub:stub-64:c","hit":false}
+{"ts":"2026-12-22T11:56:33.712Z","level":"info","message":"ai.cache","cacheKey":"ai:stub:stub:stub:stub-64:flaky","hit":false}
+{"ts":"2026-12-22T11:56:33.714Z","level":"info","message":"ai.cache","cacheKey":"ai:stub:stub:stub:stub-64:once","hit":false}
+{"ts":"2026-12-22T11:56:33.714Z","level":"info","message":"ai.cache","cacheKey":"ai:stub:stub:stub:stub-64:once","hit":true}
+{"ts":"2026-12-22T11:56:33.716Z","level":"info","message":"ai.cache","cacheKey":"ai:stub:stub:stub:stub-64:empty","hit":false}
+{"ts":"2026-12-22T11:56:33.716Z","level":"info","message":"ai.cache","cacheKey":"ai:stub:stub:stub:stub-64:full","hit":false}
+{"ts":"2026-12-22T11:56:33.718Z","level":"info","message":"ai.cache","cacheKey":"ai:stub:stub:stub:stub-64:plain","hit":false}
+{"ts":"2026-12-22T11:56:33.798Z","level":"info","message":"ai.cache","cacheKey":"ai:stub:stub:stub:stub-64:ns","hit":false}
+{"ts":"2026-12-22T11:56:34.016Z","level":"warn","message":"agent run ended on a budget","agent":"evalagent","reason":"max_steps","runId":"mem-1"}
+{"ts":"2026-12-22T11:56:34.020Z","level":"warn","message":"agent run ended on a budget","agent":"evalagent","reason":"max_tokens","runId":"mem-1"}
+{"ts":"2026-12-22T11:56:34.048Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"resumeParser.v2","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:34.060Z","level":"warn","message":"resumeParser: PDF has little or no text layer (likely scanned)","chars":12}
+{"ts":"2026-12-22T11:56:34.083Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"resumeParser.v2","tokensIn":0,"tokensOut":0,"latencyMs":1}
+{"ts":"2026-12-22T11:56:34.084Z","level":"warn","message":"agent run ended on a budget","agent":"evalagent","reason":"max_time","runId":"mem-1"}
+{"ts":"2026-12-22T11:56:34.097Z","level":"warn","message":"agent run ended on a budget","agent":"evalagent","reason":"max_steps","runId":"mem-1"}
+{"ts":"2026-12-22T11:56:34.132Z","level":"warn","message":"agent run ended on a budget","agent":"evalagent","reason":"max_steps","runId":"mem-1"}
+{"ts":"2026-12-22T11:56:34.134Z","level":"warn","message":"agent run ended on a budget","agent":"evalagent","reason":"max_steps","runId":"mem-1"}
+{"ts":"2026-12-22T11:56:34.284Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":8}
+{"ts":"2026-12-22T11:56:34.295Z","level":"info","message":"ai.complete","provider":"groq","model":"m","promptVersion":"interviewGenerator.v1","tokensIn":10,"tokensOut":4,"latencyMs":4,"via":"aiservice"}
+{"ts":"2026-12-22T11:56:34.299Z","level":"info","message":"ai.complete","provider":"groq","model":"m","promptVersion":"interviewGenerator.v1","tokensIn":10,"tokensOut":4,"latencyMs":0,"via":"aiservice"}
+{"ts":"2026-12-22T11:56:34.302Z","level":"info","message":"ai.complete","provider":"huggingface","model":"m","promptVersion":"interviewGenerator.v1","tokensIn":10,"tokensOut":4,"latencyMs":1,"via":"aiservice"}
+{"ts":"2026-12-22T11:56:34.302Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"interviewGenerator.v1"}
+{"ts":"2026-12-22T11:56:34.304Z","level":"info","message":"ai.complete","provider":"groq","model":"m","promptVersion":"mockInterviewAgent.v2","tokensIn":10,"tokensOut":4,"latencyMs":1,"via":"aiservice"}
+{"ts":"2026-12-22T11:56:34.308Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":1}
+{"ts":"2026-12-22T11:56:34.308Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"interviewGenerator.v1"}
+{"ts":"2026-12-22T11:56:34.314Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"interviewGenerator.v1","tokensIn":0,"tokensOut":0,"latencyMs":1}
+{"ts":"2026-12-22T11:56:34.314Z","level":"warn","message":"ai.fallback","served":"stub","primary":"groq","promptVersion":"interviewGenerator.v1"}
+{"ts":"2026-12-22T11:56:34.315Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"interviewGenerator.v1","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:34.326Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"AiOutputError","promptVersion":"interviewGenerator.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:34.328Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":1}
+{"ts":"2026-12-22T11:56:34.328Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"interviewGenerator.v1"}
+{"ts":"2026-12-22T11:56:34.330Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"unreachable"}
+{"ts":"2026-12-22T11:56:34.331Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":1}
+{"ts":"2026-12-22T11:56:34.332Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"unreachable","status":500}
+{"ts":"2026-12-22T11:56:34.332Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:34.335Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"timeout"}
+{"ts":"2026-12-22T11:56:34.336Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:34.337Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"unauthorized","status":401}
+{"ts":"2026-12-22T11:56:34.339Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":1}
+{"ts":"2026-12-22T11:56:34.341Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"bad_response"}
+{"ts":"2026-12-22T11:56:34.341Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:34.344Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"invalid_request"}
+{"ts":"2026-12-22T11:56:34.347Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":3}
+{"ts":"2026-12-22T11:56:34.350Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"unreachable","status":500}
+{"ts":"2026-12-22T11:56:34.351Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:34.353Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"unreachable","status":500}
+{"ts":"2026-12-22T11:56:34.354Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:34.355Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"unreachable","status":500}
+{"ts":"2026-12-22T11:56:34.356Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":1}
+{"ts":"2026-12-22T11:56:34.357Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"breaker_open"}
+{"ts":"2026-12-22T11:56:34.358Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:34.359Z","level":"info","message":"ai.complete","provider":"groq","model":"m","promptVersion":"interviewGenerator.v1","tokensIn":10,"tokensOut":4,"latencyMs":1,"via":"aiservice"}
+{"ts":"2026-12-22T11:56:34.362Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"timeout"}
+{"ts":"2026-12-22T11:56:34.362Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"http_error","promptVersion":"interviewGenerator.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:34.363Z","level":"warn","message":"ai.provider_failed","provider":"huggingface","code":"http_error","promptVersion":"interviewGenerator.v1","willTryNext":false}
+{"ts":"2026-12-22T11:56:34.364Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"timeout"}
+{"ts":"2026-12-22T11:56:34.367Z","level":"warn","message":"ai.provider_failed","provider":"huggingface","code":"http_error","promptVersion":"interviewGenerator.v1","willTryNext":false}
+{"ts":"2026-12-22T11:56:34.371Z","level":"warn","message":"ai_service_degraded","capability":"llm.complete","reason":"invalid_request"}
+{"ts":"2026-12-22T11:56:34.372Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"interviewGenerator.v1","tokensIn":3,"tokensOut":2,"latencyMs":1}
+{"ts":"2026-12-22T11:56:35.442Z","level":"error","message":"outbox: row parked as dead","rowId":"r1","type":"application.created","error":"down"}
+{"ts":"2026-12-22T11:56:35.501Z","level":"warn","message":"agent run ended on a budget","agent":"careerCoach","reason":"max_steps","runId":"mem-1"}
+{"ts":"2026-12-22T11:56:35.524Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"careerCoach.v2","tokensIn":0,"tokensOut":0,"latencyMs":1}
+{"ts":"2026-12-22T11:56:35.529Z","level":"warn","message":"ai_service_degraded","capability":"agent.run","reason":"unreachable","runId":"mem-1","agent":"careerCoach"}
+{"ts":"2026-12-22T11:56:35.530Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"careerCoach.v2","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:35.532Z","level":"warn","message":"ai_service_degraded","capability":"agent.run","reason":"unreachable","runId":"mem-1","agent":"careerCoach"}
+{"ts":"2026-12-22T11:56:35.533Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"careerCoach.v2","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:35.536Z","level":"warn","message":"ai_service_degraded","capability":"agent.run","reason":"callback_failed","runId":"mem-1","agent":"careerCoach"}
+{"ts":"2026-12-22T11:56:35.537Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"careerCoach.v2","tokensIn":0,"tokensOut":0,"latencyMs":1}
+{"ts":"2026-12-22T11:56:35.539Z","level":"warn","message":"ai_service_degraded","capability":"agent.run","reason":"bad_response","runId":"mem-1","agent":"careerCoach"}
+{"ts":"2026-12-22T11:56:35.539Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"careerCoach.v2","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:35.541Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"careerCoach.v2","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:35.544Z","level":"warn","message":"ai_service_degraded","capability":"agent.run","reason":"invalid_request","runId":"mem-1","agent":"careerCoach"}
+{"ts":"2026-12-22T11:56:35.545Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"careerCoach.v2","tokensIn":0,"tokensOut":0,"latencyMs":1}
+{"ts":"2026-12-22T11:56:35.564Z","level":"warn","message":"calibration file unreadable; scores are not calibrated","file":"c5.json","error":"Expected property name or '}' in JSON at position 2 (line 1 column 3)"}
+{"ts":"2026-12-22T11:56:35.571Z","level":"warn","message":"calibration file is not valid; scores are not calibrated","file":"c6.json"}
+{"ts":"2026-12-22T11:56:35.575Z","level":"warn","message":"calibration file is not valid; scores are not calibrated","file":"c7.json"}
+{"ts":"2026-12-22T11:56:35.583Z","level":"warn","message":"calibration file is not valid; scores are not calibrated","file":"c8.json"}
+{"ts":"2026-12-22T11:56:35.586Z","level":"warn","message":"calibration file is not valid; scores are not calibrated","file":"c9.json"}
+{"ts":"2026-12-22T11:56:35.611Z","level":"warn","message":"ai_service_degraded","capability":"agent.run","reason":"bad_output","runId":"mem-1","agent":"interview"}
+{"ts":"2026-12-22T11:56:35.615Z","level":"warn","message":"ai_service_degraded","capability":"agent.run","reason":"bad_output","runId":"mem-1","agent":"interview"}
+{"ts":"2026-12-22T11:56:35.617Z","level":"warn","message":"ai_service_degraded","capability":"agent.run","reason":"bad_output","runId":"mem-1","agent":"learning"}
+{"ts":"2026-12-22T11:56:35.619Z","level":"warn","message":"ai_service_degraded","capability":"agent.run","reason":"bad_output","runId":"mem-1","agent":"hiring"}
+{"ts":"2026-12-22T11:56:35.622Z","level":"warn","message":"ai_service_degraded","capability":"agent.run","reason":"unreachable","runId":"mem-1","agent":"hiring"}
+{"ts":"2026-12-22T11:56:35.624Z","level":"warn","message":"ai_service_degraded","capability":"agent.run","reason":"unreachable","runId":"mem-1","agent":"interview"}
+{"ts":"2026-12-22T11:56:35.629Z","level":"warn","message":"ai_service_degraded","capability":"agent.run","reason":"unreachable","runId":"mem-1","agent":"learning"}
+{"ts":"2026-12-22T11:56:35.639Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"candidateSummary.v2","tokensIn":0,"tokensOut":0,"latencyMs":1}
+{"ts":"2026-12-22T11:56:35.641Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"mockInterviewAgent.v2","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:35.643Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"learningRecommender.v2","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.052Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"resumeParser.v2","tokensIn":3,"tokensOut":2,"latencyMs":9}
+{"ts":"2026-12-22T11:56:36.055Z","level":"warn","message":"resumeParser: defenses acted on this resume","rules":["override-instructions","steers-output"],"redactions":2,"droppedSkillCount":1}
+{"ts":"2026-12-22T11:56:36.067Z","level":"info","message":"ai.complete","provider":"groq","model":"m","promptVersion":"resumeParser.v2","tokensIn":10,"tokensOut":4,"latencyMs":5,"via":"aiservice"}
+{"ts":"2026-12-22T11:56:36.068Z","level":"warn","message":"resumeParser: defenses acted on this resume","rules":["override-instructions","steers-output"],"redactions":2,"droppedSkillCount":1}
+{"ts":"2026-12-22T11:56:36.072Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"resumeParser.v2","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.073Z","level":"warn","message":"ai.fallback","served":"stub","primary":"groq","promptVersion":"resumeParser.v2"}
+{"ts":"2026-12-22T11:56:36.077Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"resumeParser.v2","tokensIn":3,"tokensOut":2,"latencyMs":1}
+{"ts":"2026-12-22T11:56:36.077Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"resumeParser.v2"}
+{"ts":"2026-12-22T11:56:36.079Z","level":"warn","message":"ai_service_degraded","capability":"resume.structure","reason":"unreachable"}
+{"ts":"2026-12-22T11:56:36.081Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"resumeParser.v2","tokensIn":3,"tokensOut":2,"latencyMs":1}
+{"ts":"2026-12-22T11:56:36.082Z","level":"warn","message":"ai_service_degraded","capability":"resume.structure","reason":"unreachable","status":500}
+{"ts":"2026-12-22T11:56:36.083Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"resumeParser.v2","tokensIn":3,"tokensOut":2,"latencyMs":1}
+{"ts":"2026-12-22T11:56:36.086Z","level":"warn","message":"ai_service_degraded","capability":"resume.structure","reason":"bad_response"}
+{"ts":"2026-12-22T11:56:36.087Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"resumeParser.v2","tokensIn":3,"tokensOut":2,"latencyMs":1}
+{"ts":"2026-12-22T11:56:36.090Z","level":"warn","message":"ai_service_degraded","capability":"resume.structure","reason":"unreachable"}
+{"ts":"2026-12-22T11:56:36.095Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"resumeParser.v2","tokensIn":3,"tokensOut":2,"latencyMs":1}
+{"ts":"2026-12-22T11:56:36.096Z","level":"warn","message":"resumeParser: defenses acted on this resume","rules":[],"redactions":0,"droppedSkillCount":1}
+{"ts":"2026-12-22T11:56:36.098Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"resumeParser.v2","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.102Z","level":"info","message":"ai.complete","provider":"groq","model":"m","promptVersion":"careerCoach.v2","tokensIn":10,"tokensOut":4,"latencyMs":1,"via":"aiservice"}
+{"ts":"2026-12-22T11:56:36.105Z","level":"info","message":"ai.complete","provider":"groq","model":"m","promptVersion":"careerCoach.v2","tokensIn":10,"tokensOut":4,"latencyMs":1,"via":"aiservice"}
+{"ts":"2026-12-22T11:56:36.107Z","level":"info","message":"ai.complete","provider":"groq","model":"m","promptVersion":"careerCoach.v2","tokensIn":10,"tokensOut":4,"latencyMs":1,"via":"aiservice"}
+{"ts":"2026-12-22T11:56:36.110Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"careerCoach.v2","tokensIn":3,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.113Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"careerCoach.v2","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.113Z","level":"warn","message":"ai.fallback","served":"stub","primary":"groq","promptVersion":"careerCoach.v2"}
+{"ts":"2026-12-22T11:56:36.114Z","level":"warn","message":"ai_service_degraded","capability":"coach.complete","reason":"unreachable"}
+{"ts":"2026-12-22T11:56:36.114Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"careerCoach.v2","tokensIn":3,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.148Z","level":"error","message":"some workers did not close cleanly","count":1}
+{"ts":"2026-12-22T11:56:36.457Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":1}
+{"ts":"2026-12-22T11:56:36.463Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"unreachable","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:36.463Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.464Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-12-22T11:56:36.464Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"resumeParser.v2","tokensIn":0,"tokensOut":0,"latencyMs":1}
+{"ts":"2026-12-22T11:56:36.465Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"timeout","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:36.466Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":1}
+{"ts":"2026-12-22T11:56:36.466Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-12-22T11:56:36.467Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"rate_limited","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:36.468Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.468Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-12-22T11:56:36.470Z","level":"warn","message":"resumeParser: defenses acted on this resume","rules":["override-instructions","steers-output"],"redactions":2,"droppedSkillCount":1}
+{"ts":"2026-12-22T11:56:36.470Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"http_error","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:36.470Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.470Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-12-22T11:56:36.472Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"auth","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:36.472Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.472Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-12-22T11:56:36.473Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"resumeParser.v2","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.474Z","level":"warn","message":"resumeParser: defenses acted on this resume","rules":["new-instructions","system-impersonation","tag-breakout"],"redactions":4,"droppedSkillCount":3}
+{"ts":"2026-12-22T11:56:36.473Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"bad_output","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:36.474Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.474Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-12-22T11:56:36.474Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"bad_output","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:36.474Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.474Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-12-22T11:56:36.475Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"resumeParser.v2","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.475Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"bad_output","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:36.475Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.475Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-12-22T11:56:36.476Z","level":"warn","message":"resumeParser: defenses acted on this resume","rules":["role-reassignment","score-manipulation","steers-output"],"redactions":2,"droppedSkillCount":1}
+{"ts":"2026-12-22T11:56:36.476Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"bad_output","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:36.477Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":1}
+{"ts":"2026-12-22T11:56:36.477Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-12-22T11:56:36.477Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"resumeParser.v2","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.477Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"bad_output","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:36.477Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.477Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-12-22T11:56:36.478Z","level":"warn","message":"resumeParser: defenses acted on this resume","rules":["addresses-ai","steers-output"],"redactions":2,"droppedSkillCount":1}
+{"ts":"2026-12-22T11:56:36.478Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"bad_output","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:36.478Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.478Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-12-22T11:56:36.478Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"bad_output","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:36.478Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.478Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-12-22T11:56:36.479Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"bad_output","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:36.479Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.479Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-12-22T11:56:36.479Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"bad_output","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:36.480Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"resumeParser.v2","tokensIn":0,"tokensOut":0,"latencyMs":1}
+{"ts":"2026-12-22T11:56:36.479Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.479Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-12-22T11:56:36.479Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"bad_output","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:36.479Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.480Z","level":"warn","message":"resumeParser: defenses acted on this resume","rules":["json-hijack"],"redactions":1,"droppedSkillCount":2}
+{"ts":"2026-12-22T11:56:36.479Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-12-22T11:56:36.482Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"resumeParser.v2","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.483Z","level":"warn","message":"resumeParser: defenses acted on this resume","rules":["steers-output"],"redactions":1,"droppedSkillCount":1}
+{"ts":"2026-12-22T11:56:36.485Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"resumeParser.v2","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.485Z","level":"warn","message":"resumeParser: defenses acted on this resume","rules":["override-es"],"redactions":1,"droppedSkillCount":1}
+{"ts":"2026-12-22T11:56:36.487Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"unreachable","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:36.488Z","level":"warn","message":"ai.provider_failed","provider":"huggingface","code":"timeout","promptVersion":"atsScorer.v1","willTryNext":false}
+{"ts":"2026-12-22T11:56:36.488Z","level":"warn","message":"resumeParser: defenses acted on this resume","rules":[],"redactions":0,"droppedSkillCount":1}
+{"ts":"2026-12-22T11:56:36.489Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"unreachable","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:36.490Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.490Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-12-22T11:56:36.491Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"resumeParser.v2","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.492Z","level":"warn","message":"resumeParser: defenses acted on this resume","rules":[],"redactions":0,"droppedSkillCount":1}
+{"ts":"2026-12-22T11:56:36.495Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"resumeParser.v2","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.495Z","level":"warn","message":"resumeParser: defenses acted on this resume","rules":[],"redactions":0,"droppedSkillCount":1}
+{"ts":"2026-01-01T00:00:00.000Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"unreachable","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-01-01T00:00:00.000Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-01-01T00:00:00.000Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-01-01T00:00:00.000Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"unreachable","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-01-01T00:00:00.000Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-01-01T00:00:00.000Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-01-01T00:00:00.000Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"unreachable","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-01-01T00:00:00.000Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-01-01T00:00:00.000Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-01-01T00:00:00.000Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-01-01T00:00:00.000Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-01-01T00:00:00.000Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-01-01T00:00:00.000Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-01-01T00:00:31.000Z","level":"info","message":"ai.complete","provider":"groq","model":"llama-3.3-70b-versatile","promptVersion":"atsScorer.v1","tokensIn":1,"tokensOut":1,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.501Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"unreachable","promptVersion":"atsScorer.v1","willTryNext":false}
+{"ts":"2026-12-22T11:56:36.501Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"unreachable","promptVersion":"atsScorer.v1","willTryNext":false}
+{"ts":"2026-12-22T11:56:36.502Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"unreachable","promptVersion":"atsScorer.v1","willTryNext":false}
+{"ts":"2026-12-22T11:56:36.877Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"interviewGenerator.v1","tokensIn":0,"tokensOut":0,"latencyMs":1}
+{"ts":"2026-12-22T11:56:36.885Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"resumeReviewer.v1","tokensIn":0,"tokensOut":0,"latencyMs":1}
+{"ts":"2026-12-22T11:56:36.884Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":1}
+{"ts":"2026-12-22T11:56:36.886Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.886Z","level":"warn","message":"ai.provider_failed","provider":"stub","code":"AiOutputError","promptVersion":"resumeReviewer.v1","willTryNext":false}
+{"ts":"2026-12-22T11:56:36.888Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"atsScorer.v1","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.892Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":1}
+{"ts":"2026-12-22T11:56:36.892Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.893Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.894Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.895Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"careerCoach.v2","tokensIn":0,"tokensOut":0,"latencyMs":1}
+{"ts":"2026-12-22T11:56:36.897Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.898Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.899Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"careerCoach.v2","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.900Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.900Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.903Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"learningRecommender.v2","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.905Z","level":"warn","message":"ai.provider_failed","provider":"stub","code":"AiOutputError","promptVersion":"learningRecommender.v2","willTryNext":false}
+{"ts":"2026-12-22T11:56:36.906Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"atsScorer.v1","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.906Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"atsScorer.v1","tokensIn":0,"tokensOut":0,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.910Z","level":"info","message":"ai.complete","provider":"stub","promptVersion":"resumeReviewer.v1","tokensIn":0,"tokensOut":0,"latencyMs":1}
+{"ts":"2026-12-22T11:56:36.910Z","level":"warn","message":"ai.provider_failed","provider":"stub","code":"AiOutputError","promptVersion":"resumeReviewer.v1","willTryNext":false}
+{"ts":"2026-12-22T11:56:36.930Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":0}
+{"ts":"2026-12-22T11:56:36.948Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":0}
+{"ts":"2026-12-22T11:56:37.458Z","level":"warn","message":"agent run ended on a budget","agent":"replaytest","reason":"max_steps","runId":"mem-1"}
+{"ts":"2026-12-22T11:56:37.462Z","level":"warn","message":"agent run ended on a budget","agent":"replaytest","reason":"max_steps","runId":"mem-1"}
+{"ts":"2026-12-22T11:56:37.478Z","level":"warn","message":"agent run ended on a budget","agent":"replaytest","reason":"max_steps","runId":"mem-1"}
+{"ts":"2026-12-22T11:56:37.601Z","level":"error","message":"audit.record failed","orgId":"org-1","action":"resume.deleted","error":"AuditLog validation failed: orgId: Cast to ObjectId failed for value \"org-1\" (type string) at path \"orgId\" for model \"AuditLog\", actorUserId: Cast to ObjectId failed for value \"user-1\" (type string) at path \"actorUserId\" for model \"AuditLog\", targetId: Cast to ObjectId failed for value \"resume-1\" (type string) at path \"targetId\" for model \"AuditLog\""}
+{"ts":"2026-12-22T11:56:37.971Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":1}
+{"ts":"2026-12-22T11:56:37.974Z","level":"info","message":"embedded owner","ownerType":"resumeVersion","ownerId":"v1","chunks":1,"embedded":1,"reused":0,"pruned":0,"model":"stub/stub-64"}
+{"ts":"2026-12-22T11:56:37.978Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":0}
+{"ts":"2026-12-22T11:56:37.978Z","level":"info","message":"embedded owner","ownerType":"resumeVersion","ownerId":"v1","chunks":1,"embedded":1,"reused":0,"pruned":0,"model":"stub/stub-64"}
+{"ts":"2026-12-22T11:56:37.979Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":0}
+{"ts":"2026-12-22T11:56:37.979Z","level":"info","message":"embedded owner","ownerType":"resumeVersion","ownerId":"v2","chunks":1,"embedded":1,"reused":0,"pruned":0,"model":"stub/stub-64"}
+{"ts":"2026-12-22T11:56:37.982Z","level":"info","message":"ai.embed","provider":"stub","count":3,"latencyMs":0}
+{"ts":"2026-12-22T11:56:37.982Z","level":"info","message":"embedded owner","ownerType":"resumeVersion","ownerId":"v1","chunks":3,"embedded":3,"reused":0,"pruned":0,"model":"stub/stub-64"}
+{"ts":"2026-12-22T11:56:37.982Z","level":"info","message":"ai.embed","provider":"stub","count":3,"latencyMs":0}
+{"ts":"2026-12-22T11:56:37.982Z","level":"info","message":"embedded owner","ownerType":"resumeVersion","ownerId":"v2","chunks":3,"embedded":3,"reused":0,"pruned":0,"model":"stub/stub-64"}
+{"ts":"2026-12-22T11:56:37.984Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":1}
+{"ts":"2026-12-22T11:56:37.984Z","level":"info","message":"embedded owner","ownerType":"resumeVersion","ownerId":"v1","chunks":1,"embedded":1,"reused":0,"pruned":0,"model":"stub/stub-64"}
+{"ts":"2026-12-22T11:56:37.984Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":0}
+{"ts":"2026-12-22T11:56:37.984Z","level":"info","message":"embedded owner","ownerType":"resumeVersion","ownerId":"v2","chunks":1,"embedded":1,"reused":0,"pruned":0,"model":"stub/stub-64"}
+{"ts":"2026-12-22T11:56:37.987Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":0}
+{"ts":"2026-12-22T11:56:37.987Z","level":"info","message":"embedded owner","ownerType":"resumeVersion","ownerId":"v1","chunks":1,"embedded":1,"reused":0,"pruned":0,"model":"stub/stub-64"}
+{"ts":"2026-12-22T11:56:37.992Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":1}
+{"ts":"2026-12-22T11:56:37.992Z","level":"info","message":"ai.embed","provider":"stub","count":2,"latencyMs":1}
+{"ts":"2026-12-22T11:56:37.995Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":1}
+{"ts":"2026-12-22T11:56:37.995Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":1}
+{"ts":"2026-12-22T11:56:37.996Z","level":"info","message":"ai.embed","provider":"stub","count":1,"latencyMs":0}
+{"ts":"2026-12-22T11:56:37.996Z","level":"info","message":"ai.embed","provider":"stub","count":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:38.151Z","level":"error","tenant":"org1","message":"ai job follow-up failed (the job itself succeeded)","queue":"q","aiJobId":"aj1","error":"notification down"}
+{"ts":"2026-12-22T11:56:38.154Z","level":"warn","tenant":"org1","message":"ai job finished but its state had moved on; result not recorded","queue":"q","aiJobId":"aj1"}
+{"ts":"2026-12-22T11:56:38.156Z","level":"info","tenant":"org1","message":"ai job skipped: already finished (duplicate delivery)","queue":"q","aiJobId":"aj1","status":"done"}
+{"ts":"2026-12-22T11:56:38.158Z","level":"info","tenant":"org1","message":"ai job skipped: already finished (duplicate delivery)","queue":"q","aiJobId":"aj1","status":"failed_needs_review"}
+{"ts":"2026-12-22T11:56:38.163Z","level":"warn","tenant":"org1","message":"ai job skipped: the AiJob row no longer exists","queue":"q","aiJobId":"aj1"}
+{"ts":"2026-12-22T11:56:38.164Z","level":"error","tenant":"org1","message":"ai job attempt failed","queue":"q","aiJobId":"aj1","attempt":1,"of":3,"final":false,"error":"llm down"}
+{"ts":"2026-12-22T11:56:38.165Z","level":"error","tenant":"org1","message":"ai job attempt failed","queue":"q","aiJobId":"aj1","attempt":2,"of":3,"final":false,"error":"llm down"}
+{"ts":"2026-12-22T11:56:38.168Z","level":"error","tenant":"org1","message":"ai job attempt failed","queue":"q","aiJobId":"aj1","attempt":3,"of":3,"final":true,"error":"llm down"}
+{"ts":"2026-12-22T11:56:38.171Z","level":"error","tenant":"org1","message":"ai job attempt failed","queue":"q","aiJobId":"aj1","attempt":1,"of":3,"final":true,"error":"bad input"}
+{"ts":"2026-12-22T11:56:38.172Z","level":"error","tenant":"org1","message":"ai job attempt failed","queue":"q","aiJobId":"aj1","attempt":1,"of":1,"final":true,"error":"x"}
+{"ts":"2026-12-22T11:56:38.173Z","level":"info","message":"email sent","to":"j***@example.com","subject":"Hello","messageId":"<[email]>"}
+{"ts":"2026-12-22T11:56:38.173Z","level":"error","tenant":"org1","message":"ai job attempt failed","queue":"q","aiJobId":"aj1","attempt":1,"of":3,"final":false,"error":"the real one"}
+{"ts":"2026-12-22T11:56:38.174Z","level":"error","tenant":"org1","message":"ai job bookkeeping failed after an error","queue":"q","aiJobId":"aj1","error":"mongo down"}
+{"ts":"2026-12-22T11:56:38.175Z","level":"error","tenant":"org1","message":"ai job refused: unsupported payload version","queue":"q","aiJobId":"aj1","problem":"Unsupported job payload version 99: this worker understands 1. Deploy a matching worker."}
+{"ts":"2026-12-22T11:56:38.406Z","level":"error","message":"audit.record failed","orgId":"org1","action":"candidate.list_viewed","error":"AuditLog validation failed: orgId: Cast to ObjectId failed for value \"org1\" (type string) at path \"orgId\" for model \"AuditLog\", targetId: Cast to ObjectId failed for value \"job1\" (type string) at path \"targetId\" for model \"AuditLog\", actorUserId: Path `actorUserId` is required."}
+{"ts":"2026-12-22T11:56:39.163Z","level":"warn","message":"could not queue the job embedding (the backfill will cover it)","jobId":"j1","error":"AiJob validation failed: orgId: Cast to ObjectId failed for value \"org1\" (type string) at path \"orgId\" for model \"AiJob\", createdBy: Cast to ObjectId failed for value \"user1\" (type string) at path \"createdBy\" for model \"AiJob\""}
+{"ts":"2026-12-22T11:56:39.168Z","level":"warn","message":"could not queue the job embedding (the backfill will cover it)","jobId":"j1","error":"AiJob validation failed: orgId: Cast to ObjectId failed for value \"org1\" (type string) at path \"orgId\" for model \"AiJob\", createdBy: Cast to ObjectId failed for value \"user1\" (type string) at path \"createdBy\" for model \"AiJob\""}
+{"ts":"2026-12-22T11:56:39.170Z","level":"warn","message":"could not queue the job embedding (the backfill will cover it)","jobId":"j1","error":"AiJob validation failed: orgId: Cast to ObjectId failed for value \"org1\" (type string) at path \"orgId\" for model \"AiJob\", createdBy: Cast to ObjectId failed for value \"user1\" (type string) at path \"createdBy\" for model \"AiJob\""}
+{"ts":"2026-12-22T11:56:39.172Z","level":"warn","message":"could not queue the job embedding (the backfill will cover it)","jobId":"j1","error":"AiJob validation failed: orgId: Cast to ObjectId failed for value \"org1\" (type string) at path \"orgId\" for model \"AiJob\", createdBy: Cast to ObjectId failed for value \"user1\" (type string) at path \"createdBy\" for model \"AiJob\""}
+(node:11716) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11716) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+{"ts":"2026-12-22T11:56:39.493Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"unreachable","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:39.495Z","level":"info","message":"ai.complete","provider":"ollama","model":"llama3.1","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:39.496Z","level":"warn","message":"ai.fallback","served":"ollama","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-12-22T11:56:39.499Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"rate_limited","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:39.500Z","level":"warn","message":"ai.provider_failed","provider":"ollama","code":"timeout","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:39.503Z","level":"info","message":"ai.complete","provider":"huggingface","model":"openai/gpt-oss-120b:fastest","promptVersion":"atsScorer.v1","tokensIn":5,"tokensOut":2,"latencyMs":0}
+{"ts":"2026-12-22T11:56:39.504Z","level":"warn","message":"ai.fallback","served":"huggingface","primary":"groq","promptVersion":"atsScorer.v1"}
+{"ts":"2026-12-22T11:56:39.508Z","level":"warn","message":"ai.provider_failed","provider":"groq","code":"unreachable","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:39.506Z","level":"error","message":"sweeper: unknown AiJob type","aiJobId":"a1","type":"nonsense"}
+{"ts":"2026-12-22T11:56:39.509Z","level":"error","message":"sweeper: could not re-enqueue","aiJobId":"a2","error":"redis down"}
+{"ts":"2026-12-22T11:56:39.510Z","level":"warn","message":"ai.provider_failed","provider":"ollama","code":"unreachable","promptVersion":"atsScorer.v1","willTryNext":true}
+{"ts":"2026-12-22T11:56:39.511Z","level":"warn","message":"ai.provider_failed","provider":"huggingface","code":"timeout","promptVersion":"atsScorer.v1","willTryNext":false}
+{"ts":"2026-12-22T11:56:39.512Z","level":"error","message":"sweeper: unknown AiJob type","aiJobId":"a1","type":"nonsense"}
+{"ts":"2026-12-22T11:56:39.512Z","level":"error","message":"sweeper: could not re-queue a lost job","aiJobId":"a2","error":"mongo down"}
+{"ts":"2026-12-22T11:56:39.533Z","level":"error","tenant":"o1","message":"ai job attempt failed","queue":"q","aiJobId":"p","attempt":1,"of":3,"final":true,"error":"cannot be understood"}
+{"ts":"2026-12-22T11:56:39.607Z","level":"info","message":"demo.reset","erased":2,"seeded":2}
+{"ts":"2026-12-22T11:56:39.610Z","level":"info","message":"demo.reset","erased":0,"seeded":2}
+{"ts":"2026-12-22T11:56:39.631Z","level":"info","message":"email (log mode, not sent)","to":"j***@example.com","subject":"Hello"}
+{"ts":"2026-12-22T11:56:40.091Z","level":"error","tenant":"o1","message":"ai job attempt failed","queue":"q","aiJobId":"j1","attempt":1,"of":3,"final":false,"error":"worker crashed"}
+{"ts":"2026-12-22T11:56:40.101Z","level":"warn","tenant":"o1","message":"ai job skipped: the AiJob row no longer exists","queue":"q","aiJobId":"j1"}
+{"ts":"2026-12-22T11:56:40.103Z","level":"error","tenant":"o1","message":"ai job attempt failed","queue":"q","aiJobId":"j1","attempt":1,"of":3,"final":false,"error":"always"}
+{"ts":"2026-12-22T11:56:40.104Z","level":"error","tenant":"o1","message":"ai job attempt failed","queue":"q","aiJobId":"j1","attempt":2,"of":3,"final":false,"error":"always"}
+{"ts":"2026-12-22T11:56:40.104Z","level":"error","tenant":"o1","message":"ai job attempt failed","queue":"q","aiJobId":"j1","attempt":3,"of":3,"final":true,"error":"always"}
+{"ts":"2026-12-22T11:56:40.708Z","level":"info","message":"email sent","to":"a***@example.com","subject":"s","messageId":"m1"}
+{"ts":"2026-12-22T11:56:40.719Z","level":"info","message":"email sent","to":"a***@example.com","subject":"s","messageId":"m2"}
+{"ts":"2026-12-22T11:56:40.907Z","level":"error","message":"audit.record failed","orgId":"org1","action":"candidate.list_viewed","error":"AuditLog validation failed: orgId: Cast to ObjectId failed for value \"org1\" (type string) at path \"orgId\" for model \"AuditLog\", targetId: Cast to ObjectId failed for value \"job1\" (type string) at path \"targetId\" for model \"AuditLog\", actorUserId: Path `actorUserId` is required."}
+{"ts":"2026-12-22T11:56:42.169Z","level":"info","message":"ai.cache","cacheKey":"ai:stub:stub:stub:stub-64:query-vector:175c580de867af7de902194dfc1ce92e440291136a15e3044f803e85863b2eda","hit":false}
+{"ts":"2026-12-22T11:56:42.171Z","level":"info","message":"ai.cache","cacheKey":"ai:stub:stub:stub:stub-64:query-vector:175c580de867af7de902194dfc1ce92e440291136a15e3044f803e85863b2eda","hit":true}
+{"ts":"2026-12-22T11:56:42.175Z","level":"warn","message":"ai.cache unavailable, computing without it","cacheKey":"ai:stub:stub:stub:stub-64:query-vector:ee0874170b7f6f32b8c2ac9573c428d35b575270a66b757c2c0185d2bd09718d","error":"redis down"}
+{"ts":"2026-12-22T11:56:42.176Z","level":"warn","message":"ai.cache write failed, result not cached","cacheKey":"ai:stub:stub:stub:stub-64:query-vector:ee0874170b7f6f32b8c2ac9573c428d35b575270a66b757c2c0185d2bd09718d","error":"redis down"}
+{"ts":"2026-12-22T11:56:42.176Z","level":"info","message":"ai.cache","cacheKey":"ai:stub:stub:stub:stub-64:query-vector:ee0874170b7f6f32b8c2ac9573c428d35b575270a66b757c2c0185d2bd09718d","hit":false}
+{"ts":"2026-12-22T11:56:42.411Z","level":"info","message":"ai.cache","cacheKey":"ai:stub:stub:stub:stub-64:embed-requested:resumeVersion:v1","hit":false}
+{"ts":"2026-12-22T11:56:42.416Z","level":"info","message":"ai.cache","cacheKey":"ai:stub:stub:stub:stub-64:embed-requested:job:j1","hit":false}
+
+ Test Files  165 passed (165)
+      Tests  1571 passed (1571)
+   Start at  17:26:26
+   Duration  26.59s (import 55%, tests 42%, worker 1%, setup 1%, transform 1%)
+
+     Import  174 modules were evaluated 338 times · 105.13s total, 55% of tracked time
+             ~3.11s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+PASS [3/8] backend tests
+
+=== [4/8] frontend format
+
+> frontend@0.0.0 format:check
+> prettier --check "src/**/*.{js,jsx}"
+
+Checking formatting...
+All matched files use Prettier code style!
+PASS [4/8] frontend format
+
+=== [5/8] frontend lint
+
+> frontend@0.0.0 lint
+> eslint .
+
+PASS [5/8] frontend lint
+
+=== [6/8] frontend types (strict checkJs ratchet)
+
+> frontend@0.0.0 typecheck
+> node scripts/typecheck-ratchet.cjs
+
+typecheck (strict, checkJs): 214 files in the program, 214 clean (100.0%), 0 errors in 0 files
+typecheck ratchet holds
+PASS [6/8] frontend types (strict checkJs ratchet)
+
+=== [7/8] frontend tests
+
+> frontend@0.0.0 test
+> vitest run
+
+
+ RUN  v4.1.12 C:/MyCode/AI-Carrer/frontend
+
+Not implemented: navigation to another Document
+
+ Test Files  54 passed (54)
+      Tests  483 passed | 12 skipped (495)
+   Start at  17:27:08
+   Duration  28.48s (transform 6.45s, setup 45.21s, import 46.79s, tests 114.79s, environment 169.47s)
+
+PASS [7/8] frontend tests
+
+=== [8/8] frontend build and bundle budget
+
+> frontend@0.0.0 build
+> vite build
+
+[36mvite v8.3.8 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 3160 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              1.18 kB │ gzip:   0.52 kB
+dist/assets/inter-vietnamese-wght-normal-DhWuCktV.woff2     10.30 kB
+dist/assets/inter-greek-ext-wght-normal-B3KD7d9_.woff2      11.33 kB
+dist/assets/inter-cyrillic-wght-normal-2agz58b6.woff2       18.78 kB
+dist/assets/inter-greek-wght-normal-Cya7PFu9.woff2          18.90 kB
+dist/assets/inter-cyrillic-ext-wght-normal-msQlbvh4.woff2   25.98 kB
+dist/assets/inter-latin-wght-normal-B-_oQOMI.woff2          48.36 kB
+dist/assets/inter-latin-ext-wght-normal-D1UEuuI2.woff2      85.16 kB
+dist/assets/index-fIhIDm3R.css                              55.75 kB │ gzip:  11.06 kB
+dist/assets/check-Chjh-Cbc.js                                0.11 kB │ gzip:   0.12 kB
+dist/assets/chevron-down-O_3ePf65.js                         0.11 kB │ gzip:   0.12 kB
+dist/assets/plus-a9qOXYQm.js                                 0.13 kB │ gzip:   0.13 kB
+dist/assets/x-Db3Dax14.js                                    0.14 kB │ gzip:   0.13 kB
+dist/assets/arrow-right-HtURbGFC.js                          0.15 kB │ gzip:   0.15 kB
+dist/assets/search-Bg7O7Zy9.js                               0.16 kB │ gzip:   0.15 kB
+dist/assets/trending-up-DKKkq35H.js                          0.16 kB │ gzip:   0.16 kB
+dist/assets/circle-check-jnHa8j-z.js                         0.16 kB │ gzip:   0.16 kB
+dist/assets/briefcase-CiFdKBlI.js                            0.20 kB │ gzip:   0.18 kB
+dist/assets/linkToken-CVJGwXyF.js                            0.20 kB │ gzip:   0.16 kB
+dist/assets/target-y050BG5G.js                               0.21 kB │ gzip:   0.15 kB
+dist/assets/message-square-wJTEOP5G.js                       0.21 kB │ gzip:   0.19 kB
+dist/assets/mic-DD-ora0u.js                                  0.22 kB │ gzip:   0.19 kB
+dist/assets/chart-column-SyTjpRDX.js                         0.23 kB │ gzip:   0.18 kB
+dist/assets/map-pin-CNAZ6pRQ.js                              0.24 kB │ gzip:   0.21 kB
+dist/assets/CandidateScoreBadge-BF1YYL-y.js                  0.25 kB │ gzip:   0.22 kB
+dist/assets/hooks-FhH-AFKq.js                                0.27 kB │ gzip:   0.16 kB
+dist/assets/send-usf3vzzH.js                                 0.27 kB │ gzip:   0.22 kB
+dist/assets/users-BtcnCyjo.js                                0.29 kB │ gzip:   0.21 kB
+dist/assets/graduation-cap-k7E1RSY1.js                       0.31 kB │ gzip:   0.23 kB
+dist/assets/Pagination-CcgWA7VD.js                           0.32 kB │ gzip:   0.25 kB
+dist/assets/motion-BIya81s7.js                               0.33 kB │ gzip:   0.20 kB
+dist/assets/file-text-Dktkfudg.js                            0.37 kB │ gzip:   0.24 kB
+dist/assets/map-B6dSP30r.js                                  0.41 kB │ gzip:   0.26 kB
+dist/assets/api-iPqjHW52.js                                  0.45 kB │ gzip:   0.25 kB
+dist/assets/hooks-96XPsps5.js                                0.45 kB │ gzip:   0.28 kB
+dist/assets/sparkles-DFCrw33r.js                             0.48 kB │ gzip:   0.27 kB
+dist/assets/Badge-D4myE53B.js                                0.54 kB │ gzip:   0.34 kB
+dist/assets/SectionTitle-yndgS7kH.js                         0.61 kB │ gzip:   0.37 kB
+dist/assets/FeatureCard-CzNu68MK.js                          0.62 kB │ gzip:   0.37 kB
+dist/assets/AIInsightCard-CuYXaNm5.js                        0.64 kB │ gzip:   0.34 kB
+dist/assets/ErrorState-BHwRgM3d.js                           0.71 kB │ gzip:   0.40 kB
+dist/assets/hooks-5U5ILBIi.js                                0.76 kB │ gzip:   0.41 kB
+dist/assets/LegalLayout-ZWlMQ_YX.js                          0.80 kB │ gzip:   0.38 kB
+dist/assets/FilterSelect-BGJYI3C4.js                         0.80 kB │ gzip:   0.46 kB
+dist/assets/auth.schema-rni0imiY.js                          0.81 kB │ gzip:   0.41 kB
+dist/assets/api-Cr6AC901.js                                  0.81 kB │ gzip:   0.30 kB
+dist/assets/useDebounce-Bmq5wHdY.js                          0.83 kB │ gzip:   0.48 kB
+dist/assets/rolldown-runtime-BWaJ3C7D.js                     0.91 kB │ gzip:   0.51 kB
+dist/assets/Input-6prPDNoj.js                                0.93 kB │ gzip:   0.51 kB
+dist/assets/hooks-BIEEI9z_.js                                0.97 kB │ gzip:   0.38 kB
+dist/assets/hooks-7exxqU0D.js                                0.97 kB │ gzip:   0.53 kB
+dist/assets/PricingPage-gU1RFyBy.js                          0.98 kB │ gzip:   0.54 kB
+dist/assets/AuthShell-DubgaNjc.js                            1.07 kB │ gzip:   0.50 kB
+dist/assets/api-D93mUMnt.js                                  1.08 kB │ gzip:   0.51 kB
+dist/assets/DataTable-DBkkM4VH.js                            1.11 kB │ gzip:   0.55 kB
+dist/assets/hooks-CFQg_yEQ.js                                1.18 kB │ gzip:   0.57 kB
+dist/assets/useAiAction-BY7y9HNL.js                          1.19 kB │ gzip:   0.67 kB
+dist/assets/hooks-1TXiVCYW.js                                1.32 kB │ gzip:   0.60 kB
+dist/assets/VerifyEmailPage-C7fhkqcg.js                      1.38 kB │ gzip:   0.78 kB
+dist/assets/usePagination-CoYxJcL_.js                        1.40 kB │ gzip:   0.58 kB
+dist/assets/StatCard-EsOSYqvy.js                             1.50 kB │ gzip:   0.79 kB
+dist/assets/ResumeScoreCard-CYqrgJPd.js                      1.53 kB │ gzip:   0.66 kB
+dist/assets/ApplicationStatusControl-Czs8dsw0.js             1.58 kB │ gzip:   0.80 kB
+dist/assets/ForgotPasswordPage-ubi2Xuft.js                   1.62 kB │ gzip:   0.89 kB
+dist/assets/hooks-DLghC_jJ.js                                1.69 kB │ gzip:   0.78 kB
+dist/assets/AboutPage-DeG5ijL-.js                            1.82 kB │ gzip:   0.93 kB
+dist/assets/hooks-CS2L7M_g.js                                1.90 kB │ gzip:   0.87 kB
+dist/assets/TermsPage-C_F_3Yxl.js                            1.93 kB │ gzip:   0.92 kB
+dist/assets/LearningRecommendationsPage-BhWN_eP0.js          2.00 kB │ gzip:   0.92 kB
+dist/assets/SkillGapPage-BvSrf-UI.js                         2.02 kB │ gzip:   0.92 kB
+dist/assets/pricingPlans-BC8anwNW.js                         2.04 kB │ gzip:   0.97 kB
+dist/assets/hooks-DJM8_rxa.js                                2.10 kB │ gzip:   0.86 kB
+dist/assets/JobsListPage-D1gM2Ggm.js                         2.19 kB │ gzip:   1.06 kB
+dist/assets/InterviewGeneratorPage-BOPsWX6i.js               2.24 kB │ gzip:   1.05 kB
+dist/assets/useMutation-BjIrJhO_.js                          2.33 kB │ gzip:   0.97 kB
+dist/assets/ThemeToggle-CDDCGNFM.js                          2.34 kB │ gzip:   1.17 kB
+dist/assets/AiScreeningPage-C-JcrY6O.js                      2.34 kB │ gzip:   1.19 kB
+dist/assets/OrgSettingsPage-IirVyR2c.js                      2.42 kB │ gzip:   1.08 kB
+dist/assets/ResetPasswordPage-DnNJ4ZQ6.js                    2.44 kB │ gzip:   1.13 kB
+dist/assets/JobPostingDetailPage--19qymMl.js                 2.50 kB │ gzip:   1.12 kB
+dist/assets/TeamManagementPage-DQ0HY_jh.js                   2.73 kB │ gzip:   1.37 kB
+dist/assets/InterviewFeedbackPage-D9Vu81Os.js                2.73 kB │ gzip:   1.18 kB
+dist/assets/CareerRoadmapPage-ut2_9x3r.js                    2.78 kB │ gzip:   1.24 kB
+dist/assets/ProfileSettingsPage-Djv390PE.js                  2.91 kB │ gzip:   1.11 kB
+dist/assets/SignupPage-DZwd0SMZ.js                           2.94 kB │ gzip:   1.29 kB
+dist/assets/JobListPage-D8MgQJfx.js                          2.97 kB │ gzip:   1.32 kB
+dist/assets/CandidateDetailsPage-DLndHXTH.js                 2.98 kB │ gzip:   1.26 kB
+dist/assets/JobFormPage-D1Pf8z4-.js                          3.05 kB │ gzip:   1.33 kB
+dist/assets/PrivacyPage-CWQ_PIij.js                          3.08 kB │ gzip:   1.39 kB
+dist/assets/MockInterviewPage-CNoCdOat.js                    3.10 kB │ gzip:   1.48 kB
+dist/assets/FeaturesPage-BI7iHaYo.js                         3.25 kB │ gzip:   1.43 kB
+dist/assets/CoachingChatPage-BWJDivFa.js                     3.30 kB │ gzip:   1.49 kB
+dist/assets/JobDetailPage-CKFC_BDp.js                        3.45 kB │ gzip:   1.40 kB
+dist/assets/ResumeListPage-DhyKWO3x.js                       4.10 kB │ gzip:   1.79 kB
+dist/assets/LoginPage-7eTD898a.js                            4.11 kB │ gzip:   1.76 kB
+dist/assets/MockInterviewSessionPage-BCLjbQgQ.js             4.14 kB │ gzip:   1.74 kB
+dist/assets/Dashboard-Dk4ukt4Y.js                            4.33 kB │ gzip:   1.62 kB
+dist/assets/CandidateRankingPage-BQO51qhY.js                 4.34 kB │ gzip:   1.81 kB
+dist/assets/ResumeDetailPage-DT0knS4P.js                     4.75 kB │ gzip:   1.74 kB
+dist/assets/AccountSettingsPage-4Cyv66uP.js                  5.59 kB │ gzip:   2.18 kB
+dist/assets/proxy-CBfef8wr.js                                6.07 kB │ gzip:   2.64 kB
+dist/assets/CandidateComparisonPage-ThYDjXkt.js              6.31 kB │ gzip:   2.58 kB
+dist/assets/ResumeBuilderPage-DYhfg4dq.js                    6.54 kB │ gzip:   2.36 kB
+dist/assets/QueryClientProvider-CsXvloRx.js                  7.68 kB │ gzip:   3.02 kB
+dist/assets/PublicFooter-CsbVZUTU.js                         8.62 kB │ gzip:   3.24 kB
+dist/assets/LandingPage-CEQp4eU7.js                         15.43 kB │ gzip:   4.84 kB
+dist/assets/suspense-fPShpgR4.js                            15.54 kB │ gzip:   5.22 kB
+dist/assets/cn-DlArdTqI.js                                  36.47 kB │ gzip:  12.21 kB
+dist/assets/Modal-CugfwL07.js                               49.64 kB │ gzip:  16.79 kB
+dist/assets/schemas-YTIrOyOy.js                             56.89 kB │ gzip:  19.11 kB
+dist/assets/axiosClient-aAERoZUB.js                         58.88 kB │ gzip:  21.88 kB
+dist/assets/DashboardLayout-C2fdqsLd.js                     77.34 kB │ gzip:  26.37 kB
+dist/assets/index-DEI6syaR.js                              337.98 kB │ gzip: 110.09 kB
+dist/assets/HiringAnalyticsPage-Dt8Qnk3e.js                378.08 kB │ gzip: 108.82 kB
+
+[32m✓ built in 1.36s[39m
+
+> frontend@0.0.0 check:bundle
+> node scripts/check-bundle.mjs
+
+JS files: 105
+entry: 106.4 kB gzip (budget 110 kB)
+largestOtherChunk: 105.2 kB gzip (budget 112 kB)  [HiringAnalyticsPage-Dt8Qnk3e.js]
+totalJs: 392.6 kB gzip (budget 400 kB)
+PASS [8/8] frontend build and bundle budget
+
+verify PASSED
+(node:33904) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

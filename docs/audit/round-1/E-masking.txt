@@ -1,0 +1,51 @@
+$ node docs/audit/round-1/B/masking-probe.js
+n01-allcaps-line2                              SURVIVED phone:555) 010-0142
+n02-name-with-particles                        SURVIVED phone:555-0143
+n03-name-in-signature-only                     SURVIVED name:Ramanathan | name:Priya
+n04-title-and-credentials                      all masked
+n05-name-then-title-same-line                  all masked
+n06-lowercase-name                             SURVIVED name:linh | name:nguyen | year:2016
+n07-cjk-name                                   SURVIVED name:王小明 | year:2010 | phone:555-0144
+n08-arabic-name                                SURVIVED name:محمد | name:الفاسي
+n09-cyrillic-name                              SURVIVED year:2003
+n10-devanagari                                 SURVIVED name:अनिल | name:शर्मा
+e01-email-obfuscated-at                        SURVIVED email:sam [at] mail [dot] example
+e02-email-spaced                               SURVIVED email:sam @ mail.example
+e03-email-plus-unicode                         SURVIVED email:elena+jobs@müller-mail.example
+e04-mailto-link                                all masked
+e05-email-word-form                            SURVIVED email:elena dot fischer at mail dot example
+u01-linkedin-no-scheme                         all masked
+u02-linkedin-country-subdomain                 all masked
+u03-personal-site                              SURVIVED url:omarhaddad.example
+u04-medium-stackoverflow                       SURVIVED url:omar-haddad | url:omarhaddad
+u05-bare-github-handle                         SURVIVED url:ohaddad77
+y01-class-of-apostrophe                        all masked
+y02-month-year-range                           all masked
+y03-two-digit-slash                            SURVIVED year:05/99
+y04-roman                                      SURVIVED year:MCMXCIX
+y05-words                                      SURVIVED year:nineteen ninety-nine
+y06-age-stated                                 SURVIVED year:1977 | year:age 49 | year:Born 3 March
+y07-degree-year-same-line-with-employment      all masked
+y08-expected-grad                              all masked
+y09-year-before-institution-next-line          all masked
+y10-devanagari-digits                          SURVIVED year:1999
+p01-phone-intl                                 SURVIVED phone:7946 0958
+p02-phone-dots                                 SURVIVED phone:555.010.0199
+p03-phone-words                                SURVIVED phone:five five five
+a01-us-address                                 SURVIVED addr:221B Baker Street | addr:62704
+a02-eu-address                                 SURVIVED addr:Hauptstraße 12 | addr:10115
+a03-address-inline-with-name                   SURVIVED addr:14 Rue de la Paix | addr:75002
+m01-name-in-references                         SURVIVED name:Lindqvist | name:Hugo
+m02-name-with-role-word                        SURVIVED name:Brooke | name:Manager
+m03-first-name-only-intro                      SURVIVED name:Zainab
+m04-name-split-by-newline                      SURVIVED name:Yuki | name:Tanaka
+m05-name-in-file-metadata-line                 SURVIVED name:Benali | name:Karim
+
+per category (items that survived masking / items checked):
+  phone  6 / 6
+  name   18 / 57
+  email  4 / 22
+  year   10 / 43
+  url    4 / 6
+  addr   6 / 6
+cases: 41; cases with at least one survivor: 31

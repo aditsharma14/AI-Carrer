@@ -1,0 +1,11 @@
+$ npm run test:integration -- --pool=vmForks test/integration/zzAuditInject.test.js
+POST /learning/plans {skillGapReportId: <own id string>} -> 200 {"runId":"6b2a67a637e62ddda29d94d6","status":"completed","reason":"answered","pending":null,"items":[{"skill":"go","title":"Recommended courses","provider":"Cou
+POST /learning/plans {skillGapReportId: {"$ne": null}}  (operator object) -> 400 {"code":"BAD_REQUEST","message":"Run a skill gap analysis first","requestId":"3537b0de-1dc2-4db0-9071-629bfeeeeba6"}
+POST /learning/plans {skillGapReportId: {"$gt": "000000000000000000000000"}} (matches either report) -> 400 {"code":"BAD_REQUEST","message":"Run a skill gap analysis first","requestId":"027dc57d-c831-4676-9bed-3923a5517325"}
+POST /learning/plans {skillGapReportId: {"$in":[own id]}} (oracle on own) -> 200 {"runId":"6b2a67a637e62ddda29d94db","status":"completed","reason":"answered","pending":null,"items":[{"skill":"go","title":"Recommended courses","provider":"Cou
+POST /learning/plans {skillGapReportId: {"$in":[other user's id]}} (oracle on other user) -> 400 {"code":"BAD_REQUEST","message":"Run a skill gap analysis first","requestId":"7fde99d7-0bec-4041-b2b0-1934109b0058"}
+POST /learning/plans {skillGapReportId: {"$in":[random id]}} -> 400 {"code":"BAD_REQUEST","message":"Run a skill gap analysis first","requestId":"1fc32f8a-a580-4052-87b0-3adf94254b3d"}
+POST /learning/plans {skillGapReportId: {"$where":"1"}} -> 500 {"code":"INTERNAL","message":"Internal server error","requestId":"a06380d9-0ae5-46dc-8ff6-ad807af06b84"}
+GET /candidates/x?jobId=a&jobId=b (array) -> 404 {"code":"NOT_FOUND","message":"Candidate not found","requestId":"87763842-ad3a-4b35-a86c-cf14bd617235"}
+GET /candidates/x?jobId[$ne]=1 (simple parser: literal key) -> 400 {"code":"BAD_REQUEST","message":"jobId is required to view a candidate","requestId":"2e5ba71e-7b36-4a3b-aac6-ade2e5f4cdb4"}
+GET /learning/recommendations?skillGapReportId[$ne]=1 -> 200 {"items":[{"title":"Recommended courses","provider":"Coursera","skill":"go","url":"https://www.coursera.org","_id":"6b2a67a637e62ddda29d94e2"}]}

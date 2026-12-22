@@ -1,0 +1,16 @@
+$ cd frontend && npm audit
+# npm audit report
+
+koa  <=3.3.0
+Koa: Host header validation bypass can poison generated URLs - https://github.com/advisories/GHSA-hmmp-q352-cg4j
+fix available via `npm audit fix --force`
+Will install @ladle/react@2.7.4, which is a breaking change
+node_modules/koa
+  @ladle/react  <=0.0.0-next-ff8694c || >=2.8.0
+  Depends on vulnerable versions of koa
+  node_modules/@ladle/react
+
+2 low severity vulnerabilities
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force

@@ -1,0 +1,24 @@
+$ cd frontend && npm run test:coverage
+
+> frontend@0.0.0 test:coverage
+> vitest run --coverage
+
+
+ RUN  v4.1.12 C:/MyCode/AI-Carrer/frontend
+      Coverage enabled with v8
+
+Not implemented: navigation to another Document
+
+ Test Files  54 passed (54)
+      Tests  483 passed | 12 skipped (495)
+   Start at  17:28:54
+   Duration  37.93s (transform 7.34s, setup 64.72s, import 57.81s, tests 146.49s, environment 212.24s)
+
+ % Coverage report from v8
+
+=============================== Coverage summary ===============================
+Statements   : 93.81% ( 1578/1682 )
+Branches     : 88.03% ( 912/1036 )
+Functions    : 91.67% ( 716/781 )
+Lines        : 94.69% ( 1409/1488 )
+================================================================================

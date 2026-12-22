@@ -1,0 +1,229 @@
+[
+ {
+  "rel": "backend/test/inviteEmail.test.js",
+  "src": "backend/src/config/env.js",
+  "result": "KILLED by mutant 1 of 6 tried",
+  "tried": [
+   {
+    "line": 25,
+    "change": "if ((process.env.NODE_ENV || 'development') === 'production') {  ->  if ((process.env.NODE_ENV || 'development') !== 'production') {",
+    "testFailed": true
+   }
+  ]
+ },
+ {
+  "rel": "backend/test/evalMatch.test.js",
+  "result": "no source module found"
+ },
+ {
+  "rel": "backend/test/apiSurface.test.js",
+  "src": "backend/src/middleware/deprecation.middleware.js",
+  "result": "KILLED by mutant 1 of 1 tried",
+  "tried": [
+   {
+    "line": 10,
+    "change": "if (Number.isNaN(sunsetDate.getTime())) throw new Error('deprecated():  ->  if (!Number.isNaN(sunsetDate.getTime())) throw new Error('deprecated()",
+    "testFailed": true
+   }
+  ]
+ },
+ {
+  "rel": "backend/test/health.test.js",
+  "src": "backend/src/lib/health.js",
+  "result": "KILLED by mutant 5 of 5 tried",
+  "tried": [
+   {
+    "line": 87,
+    "change": "if (aiService.breakerState?.() === 'open') throw new Error('circuit br  ->  if (aiService.breakerState?.() !== 'open') throw new Error('circuit br",
+    "testFailed": false
+   },
+   {
+    "line": 88,
+    "change": "if (aiProbe.url === aiService.url && now() - aiProbe.at < AI_PROBE_TTL  ->  if (aiProbe.url === aiService.url || now() - aiProbe.at < AI_PROBE_TTL",
+    "testFailed": false
+   },
+   {
+    "line": 88,
+    "change": "if (aiProbe.url === aiService.url && now() - aiProbe.at < AI_PROBE_TTL  ->  if (aiProbe.url === aiService.url && now() - aiProbe.at <= AI_PROBE_TT",
+    "testFailed": false
+   },
+   {
+    "line": 94,
+    "change": "if (!res.ok) throw new Error(`status ${res.status}`);  ->  if (res.ok) throw new Error(`status ${res.status}`);",
+    "testFailed": false
+   },
+   {
+    "line": 58,
+    "change": "if (mongoose.connection.readyState !== 1) throw new Error('not connect  ->  if (!mongoose.connection.readyState !== 1) throw new Error('not connec",
+    "testFailed": true
+   }
+  ]
+ },
+ {
+  "rel": "backend/test/calibration.test.js",
+  "src": "backend/src/config/env.js",
+  "result": "KILLED by mutant 1 of 6 tried",
+  "tried": [
+   {
+    "line": 25,
+    "change": "if ((process.env.NODE_ENV || 'development') === 'production') {  ->  if ((process.env.NODE_ENV || 'development') !== 'production') {",
+    "testFailed": true
+   }
+  ]
+ },
+ {
+  "rel": "frontend/src/shared/api/axiosClient.test.js",
+  "src": "frontend/src/shared/api/axiosClient.js",
+  "result": "KILLED by mutant 1 of 3 tried",
+  "tried": [
+   {
+    "line": 61,
+    "change": "error.response?.status === 401 &&  ->  error.response?.status !== 401 &&",
+    "testFailed": true
+   }
+  ]
+ },
+ {
+  "rel": "frontend/src/features/public/LandingPage.test.jsx",
+  "src": "frontend/src/features/public/LandingPage.jsx",
+  "result": "ALL 4 MUTANTS SURVIVED",
+  "tried": [
+   {
+    "line": 200,
+    "change": "if (activePreview === 'ats') {  ->  if (activePreview !== 'ats') {",
+    "testFailed": false
+   },
+   {
+    "line": 266,
+    "change": "{i < ROADMAP_PREVIEW.length - 1 && <div className=\"w-px flex-1 bg-slat  ->  {i < ROADMAP_PREVIEW.length - 1 || <div className=\"w-px flex-1 bg-slat",
+    "testFailed": false
+   },
+   {
+    "line": 266,
+    "change": "{i < ROADMAP_PREVIEW.length - 1 && <div className=\"w-px flex-1 bg-slat  ->  {i <= ROADMAP_PREVIEW.length - 1 && <div className=\"w-px flex-1 bg-sla",
+    "testFailed": false
+   },
+   {
+    "line": 200,
+    "change": "if (activePreview === 'ats') {  ->  if (!activePreview === 'ats') {",
+    "testFailed": false
+   }
+  ]
+ },
+ {
+  "rel": "frontend/src/features/candidate-ranking/ApplicationStatusControl.test.jsx",
+  "src": "frontend/src/features/candidate-ranking/ApplicationStatusControl.jsx",
+  "result": "KILLED by mutant 1 of 2 tried",
+  "tried": [
+   {
+    "line": 32,
+    "change": "{options.length === 0 ? (  ->  {options.length !== 0 ? (",
+    "testFailed": true
+   }
+  ]
+ },
+ {
+  "rel": "frontend/src/shared/theme/theme.test.js",
+  "src": "frontend/src/shared/theme/theme.js",
+  "result": "KILLED by mutant 1 of 4 tried",
+  "tried": [
+   {
+    "line": 9,
+    "change": "if (preference === 'light' || preference === 'dark') return preference  ->  if (preference !== 'light' || preference === 'dark') return preference",
+    "testFailed": true
+   }
+  ]
+ },
+ {
+  "rel": "frontend/src/features/job-matching/ApplyButton.test.jsx",
+  "src": "frontend/src/features/job-matching/ApplyButton.jsx",
+  "result": "KILLED by mutant 1 of 3 tried",
+  "tried": [
+   {
+    "line": 34,
+    "change": "if (status === 409) {  ->  if (status !== 409) {",
+    "testFailed": true
+   }
+  ]
+ },
+ {
+  "rel": "ai_service/tests/test_no_javascript_in_the_lab.py",
+  "src": "ai_service/src/ai_service/lab/data.py",
+  "result": "ALL 3 MUTANTS SURVIVED",
+  "tried": [
+   {
+    "line": 70,
+    "change": "if real_embeddings and result[\"meta\"].get(\"embedding\") == \"stub\":  ->  if real_embeddings and result[\"meta\"].get(\"embedding\") != \"stub\":",
+    "testFailed": false
+   },
+   {
+    "line": 22,
+    "change": "\"\"\"The labeled data: resumes, jobs, and relevance grades {job_id: {res  ->  \"\"\"The labeled data: resumes, jobs, or relevance grades {job_id: {resu",
+    "testFailed": false
+   },
+   {
+    "line": 68,
+    "change": "if \"retrieval\" not in result:  ->  if not \"retrieval\" not in result:",
+    "testFailed": false
+   }
+  ]
+ },
+ {
+  "rel": "ai_service/tests/parity/test_llm_parity.py",
+  "src": "ai_service/src/ai_service/capabilities/llm/chat.py",
+  "result": "KILLED by mutant 1 of 6 tried",
+  "tried": [
+   {
+    "line": 38,
+    "change": "if message[\"role\"] == \"system\" and not out:  ->  if message[\"role\"] != \"system\" and not out:",
+    "testFailed": true
+   }
+  ]
+ },
+ {
+  "rel": "ai_service/tests/parity/test_agent_loop.py",
+  "src": "ai_service/src/ai_service/capabilities/agent/coach_agent.py",
+  "result": "ALL 2 MUTANTS SURVIVED",
+  "tried": [
+   {
+    "line": 44,
+    "change": "if not result.ok:  ->  if result.ok:",
+    "testFailed": false
+   },
+   {
+    "line": 55,
+    "change": "return ModelReply(reply=content.get(\"reply\"), tool_calls=[call] if cal  ->  return ModelReply(reply=content.get(\"reply\"), tool_calls=[call] if not",
+    "testFailed": false
+   }
+  ]
+ },
+ {
+  "rel": "ai_service/tests/parity/test_differential.py",
+  "src": "ai_service/src/ai_service/capabilities/chunking.py",
+  "result": "KILLED by mutant 1 of 5 tried",
+  "tried": [
+   {
+    "line": 47,
+    "change": "if current and _length(current) + _length(trimmed) + 1 > MAX_CHUNK_CHA  ->  if current or _length(current) + _length(trimmed) + 1 > MAX_CHUNK_CHAR",
+    "testFailed": true
+   }
+  ]
+ },
+ {
+  "rel": "ai_service/tests/service/test_resume_coach.py",
+  "src": "ai_service/src/ai_service/capabilities/llm/config.py",
+  "result": "KILLED by mutant 2 of 2 tried",
+  "tried": [
+   {
+    "line": 51,
+    "change": "return (e.get(\"AI_MODEL\") or DEFAULT_CHAT_MODELS[name]) if name == pri  ->  return (e.get(\"AI_MODEL\") or DEFAULT_CHAT_MODELS[name]) if name != pri",
+    "testFailed": false
+   },
+   {
+    "line": 45,
+    "change": "e = os.environ if env is None else env  ->  e = os.environ if not env is None else env",
+    "testFailed": true
+   }
+  ]
+ }
+]

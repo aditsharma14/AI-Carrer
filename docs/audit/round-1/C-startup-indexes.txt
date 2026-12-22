@@ -1,0 +1,12 @@
+$ node docs/audit/round-1/B/startup-indexes-probe.js
+P1 three processes together on an empty DB:
+  proc 0: ready after 4801 ms, exit=null 
+  proc 1: ready after 4780 ms, exit=null 
+  proc 2: ready after 6716 ms, exit=null 
+P2 seeded 1,000,000 users in 11514 ms
+P2 slow build: /health answered after 5093 ms (exit=null); port not listening until then
+P3 non-unique email_1 already present: exit=1 ready=null
+    {"ts":"2026-12-22T11:59:46.114Z","level":"info","message":"mongodb connected","uri":"mongodb://localhost:27117/audit_conflict_11272?directConnection=true"}
+    {"ts":"2026-12-22T11:59:46.482Z","level":"error","message":"failed to start server","error":"index build failed for model User (collection users): An existing index has the same name as the requested index. When index names are not specified, they are auto gen
+P4 duplicate application rows: worker exit=1
+    {"ts":"2026-12-22T11:59:49.107Z","level":"error","message":"failed to start worker process","error":"index build failed for model Application (collection applications): Index build failed: a0c9e982-ce3e-4a36-92e6-d3ff3f7a736a: Collection audit_dupapp_11272.app

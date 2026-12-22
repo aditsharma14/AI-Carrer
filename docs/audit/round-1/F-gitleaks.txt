@@ -1,0 +1,4 @@
+$ docker run gitleaks detect --source /repo (full history)
+[90m12:02PM[0m [32mINF[0m [1m527 commits scanned.[0m
+[90m12:02PM[0m [32mINF[0m [1mscanned ~19643083 bytes (19.64 MB) in 13s[0m
+[90m12:02PM[0m [33mWRN[0m [1mleaks found: 1[0m
