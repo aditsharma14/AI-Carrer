@@ -227,6 +227,7 @@ describe('job and agent-run repositories: every transition, on a real database',
       expect((await coll('aijobs').findOne({ _id: row._id })).updatedAt.getTime()).toBeLessThan(ago(10 * 60_000).getTime());
       const beat = await jobs().heartbeat(u.organization.id, row._id, 'tok-1');
       expect(beat).toMatchObject({ status: 'processing' });
+      expect(beat.heartbeatAt).toBeInstanceOf(Date); // the updated row comes back, not the old one
       const stored = await coll('aijobs').findOne({ _id: row._id });
       expect(stored.heartbeatAt).toBeInstanceOf(Date);
       expect(stored.updatedAt.getTime()).toBeGreaterThan(ago(60_000).getTime());
@@ -257,7 +258,7 @@ describe('job and agent-run repositories: every transition, on a real database',
       expect(await jobs().failExhausted(u.organization.id, live._id, cutoff, 3)).toBeNull(); // a live lease is left alone
       const stopped = await jobs().failExhausted(u.organization.id, row._id, cutoff, 3);
       expect(stopped).toMatchObject({ status: 'failed_needs_review', claimToken: null });
-      expect(stopped.error).toMatch(/lost 3 times in a row.*needs review/);
+      expect(stopped.error).toMatch(/lost 3 times.*since the job was created or last replayed.*needs review/);
       expect(await coll('aijobs').findOne({ _id: row._id })).toMatchObject({ status: 'failed_needs_review' });
       expect(await jobs().failExhausted(u.organization.id, row._id, cutoff, 3)).toBeNull(); // once
     });
@@ -279,11 +280,11 @@ describe('job and agent-run repositories: every transition, on a real database',
       expect(await jobs().claim(u.organization.id, worn._id, { leaseMs: 60_000, maxReclaims: 3 })).toBeNull();
     });
 
-    it('findStaleQueued sees old queued rows only, oldest first, within the limit', async () => {
+    it('findStaleQueued sees old queued rows only, oldest first by update time (not by insertion), within the limit', async () => {
       await harness.reset();
       const u = await createUserWithOrg(harness.mongoose, { role: 'seeker' });
-      const older = await newJob(u, { status: 'queued' });
-      const old = await newJob(u, { status: 'queued' });
+      const old = await newJob(u, { status: 'queued' }); // inserted first, but not the oldest
+      const older = await newJob(u, { status: 'queued' }); // inserted second, the oldest
       const fresh = await newJob(u, { status: 'queued' });
       const busy = await newJob(u, { status: 'processing' });
       await setUpdated(older._id, ago(90 * 60_000));
@@ -291,7 +292,20 @@ describe('job and agent-run repositories: every transition, on a real database',
       await setUpdated(busy._id, ago(90 * 60_000));
       await setUpdated(fresh._id, ago(1_000));
       expect((await jobs().findStaleQueued(ago(10 * 60_000))).map((j) => String(j._id))).toEqual([String(older._id), String(old._id)]);
-      expect(await jobs().findStaleQueued(ago(10 * 60_000), 1)).toHaveLength(1);
+      expect((await jobs().findStaleQueued(ago(10 * 60_000), 1)).map((j) => String(j._id))).toEqual([String(older._id)]);
+      expect((await jobs().findStaleQueued(ago(10 * 60_000)))[0]).not.toHaveProperty('save'); // plain objects (lean)
+    });
+
+    it('findExpiredProcessing orders by update time, not by insertion, and returns plain objects', async () => {
+      await harness.reset();
+      const u = await createUserWithOrg(harness.mongoose, { role: 'seeker' });
+      const second = await newJob(u, { status: 'processing' });
+      const first = await newJob(u, { status: 'processing' });
+      await setUpdated(second._id, ago(30 * 60_000));
+      await setUpdated(first._id, ago(60 * 60_000));
+      const found = await jobs().findExpiredProcessing(ago(10 * 60_000));
+      expect(found.map((j) => String(j._id))).toEqual([String(first._id), String(second._id)]);
+      expect(found[0]).not.toHaveProperty('save');
     });
 
     it('complete and release without a token change nothing, even on a processing row', async () => {
@@ -303,6 +317,18 @@ describe('job and agent-run repositories: every transition, on a real database',
         expect(await jobs().release(u.organization.id, row._id, 'x', token)).toBeNull();
       }
       expect(await coll('aijobs').findOne({ _id: row._id })).toMatchObject({ status: 'processing', claimToken: 'tok-1' });
+    });
+
+    it('with no token, heartbeat, complete and release touch no row, not even one whose own token is empty', async () => {
+      await harness.reset();
+      const u = await createUserWithOrg(harness.mongoose, { role: 'seeker' });
+      const row = await newJob(u, { status: 'processing', claimToken: null });
+      for (const token of [undefined, null, '']) {
+        expect(await jobs().heartbeat(u.organization.id, row._id, token)).toBeNull();
+        expect(await jobs().complete(u.organization.id, row._id, { ok: true }, token)).toBeNull();
+        expect(await jobs().release(u.organization.id, row._id, 'x', token)).toBeNull();
+      }
+      expect(await coll('aijobs').findOne({ _id: row._id })).toMatchObject({ status: 'processing', claimToken: null });
     });
   });
 });

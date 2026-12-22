@@ -153,6 +153,24 @@ function checkValue(spec, value, problems) {
   if (spec.pattern && !spec.pattern.test(value)) problems.push(`${name} has an invalid format`);
 }
 
+// A job's lease must be at least three heartbeats long (queue/runAiJob.js renews it every AI_JOB_HEARTBEAT_MS): with a heartbeat as long as the
+// lease, the lease runs out between two beats and the sweeper takes the job from a worker that is alive. Unset, the lease is ten minutes and the
+// heartbeat a third of whatever the lease is (config/env.js), so only a heartbeat that is set can be wrong.
+const DEFAULT_LEASE_MS = 10 * 60_000;
+/**
+ * @param {(name: string) => string | undefined} get
+ * @returns {string[]}
+ */
+function heartbeatProblems(get) {
+  const beat = get('AI_JOB_HEARTBEAT_MS');
+  const leaseText = get('AI_JOB_LEASE_MS');
+  if (beat === undefined || !/^\d+$/.test(beat)) return []; // not set, or already reported as not an integer
+  if (leaseText !== undefined && !/^\d+$/.test(leaseText)) return [];
+  const lease = leaseText === undefined ? DEFAULT_LEASE_MS : Number(leaseText);
+  if (Number(beat) * 3 <= lease) return [];
+  return [`AI_JOB_HEARTBEAT_MS (${beat}) must be at most a third of AI_JOB_LEASE_MS (${lease}): a lease shorter than three heartbeats runs out between two beats, and a live worker's job is taken from it`];
+}
+
 // Returns every problem found (an empty list means the configuration is acceptable).
 function validateEnv(source = process.env) {
   /**
@@ -197,6 +215,7 @@ function validateEnv(source = process.env) {
     if (!password) problems.push('DEMO_PASSWORD is required when DEMO_MODE=true');
     else if (password.length < MIN_DEMO_PASSWORD_LENGTH) problems.push(`DEMO_PASSWORD must be at least ${MIN_DEMO_PASSWORD_LENGTH} characters`);
   }
+  problems.push(...heartbeatProblems(get));
   return [...new Set(problems)];
 }
 

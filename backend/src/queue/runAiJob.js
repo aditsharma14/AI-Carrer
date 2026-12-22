@@ -5,6 +5,7 @@ const logger = require('../config/logger');
 const aiJobRepository = require('../modules/aiJobs/aiJob.repository');
 const { payloadVersionProblem } = require('./payload');
 const { runWithTenant } = require('../lib/requestContext');
+const { registerFinalFailure } = require('./finalFailure');
 
 // The ONE place an AI job's lifecycle is managed (JOB-01, DEBT-01). It replaces the
 // claim / try / markFailed / rethrow block that was copied into five processors.
@@ -33,13 +34,16 @@ const { runWithTenant } = require('../lib/requestContext');
 //   onDone(data, result)      runs after the result is recorded. Its errors are logged
 //                             and swallowed: finished work is never undone or re-run
 //                             because a follow-up (a notification) failed.
-//   onFinalFailure(data, err) runs once, on the final failed attempt, for cleanup.
+//   onFinalFailure(data, err) runs once, on the final failed attempt, for cleanup, and only if this claim is the one that recorded the failure
+//                             (a stale worker's cleanup would hurt the newer claim). The sweeper runs it too, when it stops a job that was lost too often.
 /**
  * @param {any} queueName
  * @param {(arg0: any, arg1: { aiJobId: any; orgId: any; job: any; }) => any} handler
  * @param {{ onDone?: any, onFinalFailure?: any }} param2
  */
 function runAiJob(queueName, handler, { onDone, onFinalFailure } = {}) {
+  // The sweeper ends jobs too (a job lost too often is stopped), and must run the same cleanup: see queue/finalFailure.js.
+  if (onFinalFailure) registerFinalFailure(queueName, onFinalFailure);
   // The tenant travels in the job payload; running the whole job inside its context attributes logs and AI cost to that tenant (R7 gap).
   return function processAiJob(/** @type {{ data: { orgId: any; aiJobId: any; }; }} */ job) {
     return runWithTenant(job.data?.orgId, () => processInTenant(/** @type {any} */ (job)), job.data?.aiJobId && `job:${job.data.aiJobId}`);
@@ -85,16 +89,7 @@ function runAiJob(queueName, handler, { onDone, onFinalFailure } = {}) {
       const attempts = job.opts?.attempts ?? 1; // a bare job object (no queue) counts as one attempt
       const isFinal = (job.attemptsMade ?? 0) + 1 >= attempts || err instanceof UnrecoverableError;
       logger.error('ai job attempt failed', { ...log, attempt: (job.attemptsMade ?? 0) + 1, of: attempts, final: isFinal, error: errorMessage(err) });
-      try {
-        if (isFinal) {
-          await aiJobRepository.markFailed(orgId, aiJobId, errorMessage(err), claimToken);
-          if (onFinalFailure) await onFinalFailure(data, err);
-        } else {
-          await aiJobRepository.release(orgId, aiJobId, errorMessage(err), claimToken);
-        }
-      } catch (bookkeepingErr) {
-        logger.error('ai job bookkeeping failed after an error', { ...log, error: errorMessage(bookkeepingErr) });
-      }
+      await recordFailure(data, /** @type {Error} */ (err), { claimToken, isFinal, log });
       throw err; // BullMQ's own retry and backoff (queue/queues.js) take it from here
     }
 
@@ -112,6 +107,26 @@ function runAiJob(queueName, handler, { onDone, onFinalFailure } = {}) {
       } catch (err) {
         logger.error('ai job follow-up failed (the job itself succeeded)', { ...log, error: errorMessage(err) });
       }
+    }
+  }
+
+  // Writes the end of a failed attempt under the claim that holds the row: back to 'queued' for a retry, or failed_needs_review on the last
+  // attempt. A failure here is logged, never thrown over the handler's own error.
+  /** @param {any} data @param {Error} err @param {{ claimToken: string, isFinal: boolean, log: Record<string, any> }} param2 */
+  async function recordFailure(data, err, { claimToken, isFinal, log }) {
+    const { aiJobId, orgId } = data;
+    try {
+      if (!isFinal) {
+        await aiJobRepository.release(orgId, aiJobId, errorMessage(err), claimToken);
+        return;
+      }
+      const recorded = await aiJobRepository.markFailed(orgId, aiJobId, errorMessage(err), claimToken);
+      // The cleanup (fail the resume, delete its file) belongs to the claim that recorded the failure. If markFailed matched nothing, the
+      // claim was lost: a newer claim is working (or has finished) and must not have its resume failed or its file deleted from under it.
+      if (!recorded) logger.warn('ai job failed but its claim was no longer the current one; failure and cleanup left to the newer claim', log);
+      else if (onFinalFailure) await onFinalFailure(data, err);
+    } catch (bookkeepingErr) {
+      logger.error('ai job bookkeeping failed after an error', { ...log, error: errorMessage(bookkeepingErr) });
     }
   }
 

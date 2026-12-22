@@ -142,3 +142,28 @@ describe('env schema: coverage and boot', () => {
     expect(run.stderr).not.toContain('changeme');
   });
 });
+
+// Review of the round 1 lease fix: a heartbeat that is not comfortably shorter than the lease lets the lease run out between two beats,
+// and a live worker's job is then reclaimed. The lease is meant to be three beats long (queue/runAiJob.js).
+describe('env schema: the job heartbeat against the lease', () => {
+  const dev = (over) => validateEnv({ MONGODB_URI: 'mongodb://x', JWT_ACCESS_SECRET: 'a', JWT_REFRESH_SECRET: 'b', ...over });
+  it('refuses a heartbeat as long as the lease, or longer', () => {
+    expect(dev({ AI_JOB_LEASE_MS: '60000', AI_JOB_HEARTBEAT_MS: '60000' }).join('\n')).toMatch(/AI_JOB_HEARTBEAT_MS.*(third|three).*AI_JOB_LEASE_MS/);
+    expect(dev({ AI_JOB_LEASE_MS: '60000', AI_JOB_HEARTBEAT_MS: '90000' })).not.toEqual([]);
+  });
+  it('refuses a heartbeat above a third of the lease, and accepts exactly a third and anything shorter', () => {
+    expect(dev({ AI_JOB_LEASE_MS: '60000', AI_JOB_HEARTBEAT_MS: '20001' })).not.toEqual([]);
+    expect(dev({ AI_JOB_LEASE_MS: '60000', AI_JOB_HEARTBEAT_MS: '20000' })).toEqual([]);
+    expect(dev({ AI_JOB_LEASE_MS: '60000', AI_JOB_HEARTBEAT_MS: '1000' })).toEqual([]);
+  });
+  it('measures a heartbeat against the default lease (ten minutes) when no lease is set', () => {
+    expect(dev({ AI_JOB_HEARTBEAT_MS: '300000' })).not.toEqual([]);
+    expect(dev({ AI_JOB_HEARTBEAT_MS: '200000' })).toEqual([]);
+  });
+  it('a lease alone is fine: the heartbeat then defaults to a third of it', () => {
+    expect(dev({ AI_JOB_LEASE_MS: '3000' })).toEqual([]);
+  });
+  it('the check applies in production too, and the process refuses to start', () => {
+    expect(() => assertValidEnv({ ...GOOD_PROD, AI_JOB_LEASE_MS: '1000', AI_JOB_HEARTBEAT_MS: '1000' })).toThrow(/AI_JOB_HEARTBEAT_MS/);
+  });
+});

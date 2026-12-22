@@ -48,7 +48,7 @@ module.exports = {
   // delivery. Same compare-and-set as reclaimExpired, with the opposite test on the counter.
   /** @param {any} orgId @param {any} jobId @param {Date} cutoff @param {number} maxReclaims */
   failExhausted(orgId, jobId, cutoff, maxReclaims) {
-    const message = `the worker running this job was lost ${maxReclaims} times in a row (its lease ran out each time), so it was stopped and needs review; it may crash the worker`;
+    const message = `the worker running this job was lost ${maxReclaims} times (its lease ran out each time, counted since the job was created or last replayed), so it was stopped and needs review; it may crash the worker`;
     return AiJob.findOneAndUpdate(
       { _id: jobId, orgId, status: 'processing', updatedAt: { $lt: cutoff }, reclaims: { $gte: maxReclaims } },
       { $set: { status: 'failed_needs_review', claimToken: null, error: message } },
@@ -143,10 +143,10 @@ module.exports = {
   },
 
   // failed_needs_review -> queued, for a deliberate replay (queue/replay.js). Compare-and-set on the failed status, so a row
-  // that was already replayed (or finished) is left alone. The attempt counter restarts: a replay gets a full retry budget.
+  // that was already replayed (or finished) is left alone. The attempt counter and the reclaim counter restart: a replay gets a full budget of both.
   /** @param {*} orgId @param {*} jobId */
   requeueFailed(orgId, jobId) {
-    return AiJob.findOneAndUpdate({ _id: jobId, orgId, status: 'failed_needs_review' }, { $set: { status: 'queued', attempts: 0, error: null } }, { new: true });
+    return AiJob.findOneAndUpdate({ _id: jobId, orgId, status: 'failed_needs_review' }, { $set: { status: 'queued', attempts: 0, reclaims: 0, error: null } }, { new: true });
   },
 
   // -> failed_needs_review. With a claim token: the processing row that claim holds. Without one (the job was refused before it was

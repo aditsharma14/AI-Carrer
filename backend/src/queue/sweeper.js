@@ -3,6 +3,7 @@ const env = require('../config/env');
 const logger = require('../config/logger');
 const aiJobRepository = require('../modules/aiJobs/aiJob.repository');
 const { queues, AI_JOB_ROUTES, addBounded, bullJobId } = require('./queues');
+const { runFinalFailure } = require('./finalFailure');
 
 // DATA-03: an AiJob row and its BullMQ job are written one after the other, and
 // Redis is not part of any Mongo transaction. If the process dies between the two,
@@ -78,6 +79,9 @@ async function reclaimLostJobs({ leaseMs, limit, now, summary, maxReclaims }) {
           summary.stopped += 1;
           logger.error('sweeper: stopped a job whose worker was lost every time it ran', { aiJobId: String(aiJob._id), type: aiJob.type, reclaims: stopped.reclaims });
           await queues[route.queueName].getJob(id).then((j) => j?.remove()).catch(() => {}); // best effort: an active job stays locked until BullMQ's lock expires
+          // The same cleanup the job type runs when its last attempt fails (resume-parse: fail the resume, delete the file). Only the sweeper whose
+          // failExhausted won gets here, so it runs once.
+          await runFinalFailure(route.queueName, { aiJobId: String(aiJob._id), orgId: String(aiJob.orgId), ...aiJob.payload }, new Error(String(stopped.error)));
         }
         continue;
       }
