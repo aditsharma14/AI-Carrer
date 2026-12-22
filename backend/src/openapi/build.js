@@ -57,7 +57,9 @@ const operationIdOf = (/** @type {string} */ method, /** @type {string} */ path)
 
 const requestBodyOf = (/** @type {{ shape: { body: any; }; }} */ requestSchema) => {
   const body = requestSchema?.shape?.body ? jsonSchema(requestSchema.shape.body) : null;
-  return body ? { requestBody: { required: true, content: { 'application/json': { schema: body } } } } : {};
+  // Required unless the schema accepts no body at all (z.object({...}).optional()).
+  const required = !requestSchema?.shape?.body?.safeParse(undefined).success;
+  return body ? { requestBody: { required, content: { 'application/json': { schema: body } } } } : {};
 };
 
 /**

@@ -130,7 +130,7 @@ describe('transitionStatus (repository)', () => {
 });
 
 describe('request validation', () => {
-  const parse = (body) => updateApplicationStatusSchema.safeParse({ params: { jobId: 'j', applicationId: 'a' }, body });
+  const parse = (body) => updateApplicationStatusSchema.safeParse({ params: { jobId: '507f1f77bcf86cd799439011', applicationId: '507f1f77bcf86cd799439012' }, body });
   it('accepts each status and refuses anything else', () => {
     for (const status of STATUSES) expect(parse({ status }).success).toBe(true);
     expect(parse({ status: 'promoted' }).success).toBe(false);

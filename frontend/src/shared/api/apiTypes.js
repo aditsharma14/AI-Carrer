@@ -21,6 +21,7 @@
 /** @typedef {{ interviewSetId: string }} PostInterviewsMockSessionsBody Request body of POST /interviews/mock-sessions. */
 /** @typedef {{ answer: string }} PostInterviewsMockSessionsSessionIdRespondBody Request body of POST /interviews/mock-sessions/{sessionId}/respond. */
 /** @typedef {{ title: string; location?: string; employmentType?: "full_time" | "part_time" | "contract" | "internship"; description: string; status?: "draft" | "open" }} PostJobsBody Request body of POST /jobs. */
+/** @typedef {{ skillGapReportId?: string }} PostLearningPlansBody Request body of POST /learning/plans. */
 /** @typedef {{ email: string; role: "org_admin" | "recruiter" | "hiring_manager" | "interviewer" }} PostOrganizationsInvitesBody Request body of POST /organizations/invites. */
 /** @typedef {{ title: string; summary?: string; skills?: Array<string>; experience?: Array<{ title: string; company: string; startDate: string; endDate?: string; description?: string }>; education?: Array<{ school: string; degree: string; year?: string }> }} PostResumesBody Request body of POST /resumes. */
 /** @typedef {{ jobId?: string }} PostResumesResumeIdAtsScoreBody Request body of POST /resumes/{resumeId}/ats-score. */

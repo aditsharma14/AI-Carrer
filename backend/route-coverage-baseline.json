@@ -1,9 +1,7 @@
 {
  "routes": 67,
- "uncovered": 4,
+ "uncovered": 2,
  "uncoveredRoutes": [
-  "POST /coaching/sessions/:sessionId/messages/stream",
-  "POST /interviews/generate",
   "GET /analytics/hiring-funnel",
   "GET /analytics/time-to-hire"
  ]

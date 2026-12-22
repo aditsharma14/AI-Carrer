@@ -4,12 +4,12 @@ const multer = require('multer');
 const asyncHandler = require('../../lib/asyncHandler');
 const authenticate = require('../../middleware/auth.middleware');
 const resolveTenant = require('../../middleware/tenant.middleware');
-const { selfScope } = require('../../middleware/policy');
+const { selfScope, noInput } = require('../../middleware/policy');
 const rateLimitTier = require('../../middleware/rateLimit.middleware');
 const validate = require('../../middleware/validate.middleware');
 const { requirePermission } = require('../../middleware/rbac.middleware');
 const resumeController = require('./resume.controller');
-const { createManualResumeSchema, updateResumeSchema, requestAtsScoreSchema, listResumesSchema } = require('./resume.validation');
+const { createManualResumeSchema, updateResumeSchema, requestAtsScoreSchema, listResumesSchema, resumeIdSchema } = require('./resume.validation');
 
 const router = express.Router();
 
@@ -53,7 +53,7 @@ router.post(
   rateLimitTier('aiHeavy'),
   orgFairShare(),
   upload.single('resume'),
-  asyncHandler(resumeController.upload)
+  noInput('the multipart file only: multer checks its size and type, the service its content'), asyncHandler(resumeController.upload)
 );
 
 // Must be registered before '/resumes/:resumeId' — otherwise Express would
@@ -62,10 +62,10 @@ router.get(
   '/resumes/latest-ats-score',
   authenticate,
   resolveTenant(), selfScope("the caller's own resumes; ownership is checked in resume.service"),
-  asyncHandler(resumeController.latestAtsScore)
+  noInput('reads only the access token'), asyncHandler(resumeController.latestAtsScore)
 );
 
-router.get('/resumes/:resumeId', authenticate, resolveTenant(), selfScope("the caller's own resumes; ownership is checked in resume.service"), asyncHandler(resumeController.getOne));
+router.get('/resumes/:resumeId', authenticate, resolveTenant(), selfScope("the caller's own resumes; ownership is checked in resume.service"), validate(resumeIdSchema), asyncHandler(resumeController.getOne));
 
 router.patch(
   '/resumes/:resumeId',
@@ -81,7 +81,7 @@ router.delete(
   authenticate,
   resolveTenant(),
   requirePermission('resume:delete'),
-  asyncHandler(resumeController.remove)
+  validate(resumeIdSchema), asyncHandler(resumeController.remove)
 );
 
 router.post(
@@ -90,7 +90,7 @@ router.post(
   resolveTenant(), selfScope("the caller's own resumes; ownership is checked in resume.service"),
   rateLimitTier('aiHeavy'),
   orgFairShare(),
-  asyncHandler(resumeController.review)
+  validate(resumeIdSchema), asyncHandler(resumeController.review)
 );
 
 router.post(

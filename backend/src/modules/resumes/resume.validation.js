@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { objectId, cursor } = require('../../lib/validators');
 
 const experienceSchema = z.object({
   title: z.string().min(1),
@@ -28,7 +29,7 @@ const createManualResumeSchema = z.object({
 // Defaults are deliberately absent: an omitted field must mean "leave it as
 // it is", not "reset it to empty".
 const updateResumeSchema = z.object({
-  params: z.object({ resumeId: z.string() }),
+  params: z.object({ resumeId: objectId }),
   body: z
     .object({
       title: z.string().min(1).max(160).optional(),
@@ -41,16 +42,20 @@ const updateResumeSchema = z.object({
 });
 
 const requestAtsScoreSchema = z.object({
+  params: z.object({ resumeId: objectId }),
   body: z.object({
     // Omit jobId entirely -> generic ATS ruleset instead of a job-specific one.
-    jobId: z.string().optional(),
+    jobId: objectId.optional(),
   }),
 });
 
 const listResumesSchema = z.object({
   query: z.object({
-    cursor: z.string().optional(),
+    cursor: cursor.optional(),
   }),
 });
 
-module.exports = { createManualResumeSchema, updateResumeSchema, requestAtsScoreSchema, listResumesSchema };
+// The routes that take only the resume's id: read, delete, review.
+const resumeIdSchema = z.object({ params: z.object({ resumeId: objectId }) });
+
+module.exports = { createManualResumeSchema, updateResumeSchema, requestAtsScoreSchema, listResumesSchema, resumeIdSchema };

@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { objectId, cursor } = require('../../lib/validators');
 const { STATUSES } = require('./application.transitions');
 
 const createJobSchema = z.object({
@@ -12,7 +13,7 @@ const createJobSchema = z.object({
 });
 
 const updateJobSchema = z.object({
-  params: z.object({ jobId: z.string() }),
+  params: z.object({ jobId: objectId }),
   body: z.object({
     title: z.string().min(2).max(120).optional(),
     location: z.string().max(120).optional(),
@@ -24,15 +25,18 @@ const updateJobSchema = z.object({
 
 const listJobsQuerySchema = z.object({
   query: z.object({
-    cursor: z.string().optional(),
+    cursor: cursor.optional(),
     status: z.enum(['draft', 'open', 'closed']).optional(),
     search: z.string().optional(),
   }),
 });
 
 const updateApplicationStatusSchema = z.object({
-  params: z.object({ jobId: z.string(), applicationId: z.string() }),
+  params: z.object({ jobId: objectId, applicationId: objectId }),
   body: z.object({ status: z.enum(STATUSES) }),
 });
 
-module.exports = { createJobSchema, updateJobSchema, listJobsQuerySchema, updateApplicationStatusSchema };
+// The routes that take only the job's id: read one, apply.
+const jobIdSchema = z.object({ params: z.object({ jobId: objectId }) });
+
+module.exports = { createJobSchema, updateJobSchema, listJobsQuerySchema, updateApplicationStatusSchema, jobIdSchema };

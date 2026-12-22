@@ -21,7 +21,16 @@ function marker(/** @type {any} */ type, /** @type {any} */ reason) {
   return middleware;
 }
 
+// noInput('why') declares a route that reads no params, query or body (audit round 1, M3): test/inputPolicy.test.js fails any route that has
+// neither validate(schema) nor noInput(reason), and any noInput route that has a path parameter.
+const noInput = (/** @type {any} */ reason) => {
+  if (typeof reason !== 'string' || reason.trim().length < 10) throw new Error('noInput() needs a reason of at least a few words saying what the route reads instead');
+  const middleware = (/** @type {any} */ req, /** @type {any} */ res, /** @type {any} */ next) => next();
+  middleware.inputPolicy = { type: 'none', reason };
+  return middleware;
+};
+
 const selfScope = (/** @type {any} */ reason) => marker('self', reason);
 const publicRoute = (/** @type {any} */ reason) => marker('public', reason);
 
-module.exports = { selfScope, publicRoute };
+module.exports = { selfScope, publicRoute, noInput };

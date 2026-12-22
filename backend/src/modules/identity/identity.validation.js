@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { objectId } = require('../../lib/validators');
 
 // bcrypt only reads the first 72 BYTES of a password and silently ignores the rest, so a
 // longer one would be accepted and then not fully checked (SEC-06). Refuse it, plainly.
@@ -62,7 +63,10 @@ const inviteMemberSchema = z.object({
   }),
 });
 
+const removeMemberSchema = z.object({ params: z.object({ membershipId: objectId }) });
+
 module.exports = {
+  removeMemberSchema,
   MAX_PASSWORD_BYTES,
   signupSchema,
   loginSchema,

@@ -8,7 +8,7 @@ const { requirePermission } = require('../../middleware/rbac.middleware');
 const rateLimitTier = require('../../middleware/rateLimit.middleware');
 const validate = require('../../middleware/validate.middleware');
 const matchingController = require('./matching.controller');
-const { searchCandidatesSchema } = require('./matching.validation');
+const { searchCandidatesSchema, jobIdSchema, listMatchesSchema, candidateDetailSchema, candidateSummarySchema } = require('./matching.validation');
 
 const router = express.Router();
 
@@ -21,8 +21,8 @@ const router = express.Router();
 // Seeker-facing — self-scoped (operates only on the calling user's own
 // resume/applications), so no requirePermission/requireRole, same precedent
 // as coaching.routes.js's skill-gap and session endpoints.
-router.get('/jobs/matches', authenticate, resolveTenant(), selfScope("a seeker reading their own matches; scoped to the caller in the service"), asyncHandler(matchingController.listSeekerMatches));
-router.get('/jobs/:jobId/match', authenticate, resolveTenant(), selfScope("a seeker reading their own matches; scoped to the caller in the service"), asyncHandler(matchingController.getSeekerMatch));
+router.get('/jobs/matches', authenticate, resolveTenant(), selfScope("a seeker reading their own matches; scoped to the caller in the service"), validate(listMatchesSchema), asyncHandler(matchingController.listSeekerMatches));
+router.get('/jobs/:jobId/match', authenticate, resolveTenant(), selfScope("a seeker reading their own matches; scoped to the caller in the service"), validate(jobIdSchema), asyncHandler(matchingController.getSeekerMatch));
 
 // Recruiter-facing.
 router.post(
@@ -30,14 +30,14 @@ router.post(
   authenticate,
   resolveTenant(),
   requirePermission('candidate:rank'),
-  asyncHandler(matchingController.triggerMatching)
+  validate(jobIdSchema), asyncHandler(matchingController.triggerMatching)
 );
 router.get(
   '/jobs/:jobId/candidates',
   authenticate,
   resolveTenant(),
   requirePermission('candidate:view'),
-  asyncHandler(matchingController.listCandidates)
+  validate(jobIdSchema), asyncHandler(matchingController.listCandidates)
 );
 // Literal path: must be registered before '/candidates/:candidateId' below, which would
 // otherwise take 'search' as a candidate id.
@@ -56,7 +56,7 @@ router.get(
   authenticate,
   resolveTenant(),
   requirePermission('candidate:view'),
-  asyncHandler(matchingController.getCandidate)
+  validate(candidateDetailSchema), asyncHandler(matchingController.getCandidate)
 );
 router.post(
   '/jobs/:jobId/candidates/:candidateId/summary',
@@ -65,7 +65,7 @@ router.post(
   requirePermission('candidate:view'),
   rateLimitTier('aiHeavy'),
   orgFairShare(),
-  asyncHandler(matchingController.generateCandidateSummary)
+  validate(candidateSummarySchema), asyncHandler(matchingController.generateCandidateSummary)
 );
 
 module.exports = router;

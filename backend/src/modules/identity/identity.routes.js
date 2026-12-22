@@ -2,13 +2,13 @@ const express = require('express');
 const asyncHandler = require('../../lib/asyncHandler');
 const authenticate = require('../../middleware/auth.middleware');
 const resolveTenant = require('../../middleware/tenant.middleware');
-const { selfScope, publicRoute } = require('../../middleware/policy');
+const { selfScope, publicRoute, noInput } = require('../../middleware/policy');
 const rateLimitTier = require('../../middleware/rateLimit.middleware');
 const validate = require('../../middleware/validate.middleware');
 const { requirePermission } = require('../../middleware/rbac.middleware');
 const { requireCustomHeader } = require('../../middleware/csrf.middleware');
 const identityController = require('./identity.controller');
-const {
+const { removeMemberSchema,
   signupSchema,
   loginSchema,
   updateProfileSchema,
@@ -22,11 +22,11 @@ const router = express.Router();
 // --- auth: no authenticate() needed yet, this IS how a session begins ------
 router.post('/auth/signup', rateLimitTier('auth'), publicRoute('this is how a session begins: no session exists yet'), validate(signupSchema), asyncHandler(identityController.signup));
 router.post('/auth/login', rateLimitTier('auth'), publicRoute('this is how a session begins: no session exists yet'), validate(loginSchema), asyncHandler(identityController.login));
-router.post('/auth/refresh', rateLimitTier('auth'), publicRoute('this is how a session begins: no session exists yet'), requireCustomHeader, asyncHandler(identityController.refresh));
+router.post('/auth/refresh', rateLimitTier('auth'), publicRoute('this is how a session begins: no session exists yet'), requireCustomHeader, noInput('reads only the refresh cookie'), asyncHandler(identityController.refresh));
 
-router.post('/auth/logout', authenticate, rateLimitTier('general'), selfScope("the caller's own account"), requireCustomHeader, asyncHandler(identityController.logout));
-router.post('/auth/logout-all', authenticate, rateLimitTier('general'), selfScope("the caller's own account"), requireCustomHeader, asyncHandler(identityController.logoutEverywhere));
-router.get('/auth/me', authenticate, rateLimitTier('general'), selfScope("the caller's own account"), asyncHandler(identityController.me));
+router.post('/auth/logout', authenticate, rateLimitTier('general'), selfScope("the caller's own account"), requireCustomHeader, noInput('reads only the refresh cookie'), asyncHandler(identityController.logout));
+router.post('/auth/logout-all', authenticate, rateLimitTier('general'), selfScope("the caller's own account"), requireCustomHeader, noInput('acts on the session in the access token; reads nothing from the request'), asyncHandler(identityController.logoutEverywhere));
+router.get('/auth/me', authenticate, rateLimitTier('general'), selfScope("the caller's own account"), noInput('reads only the access token'), asyncHandler(identityController.me));
 
 // --- profile -----------------------------------------------------------------
 router.patch('/users/me', authenticate, rateLimitTier('general'), selfScope("the caller's own account"), validate(updateProfileSchema), asyncHandler(identityController.updateProfile));
@@ -41,9 +41,9 @@ router.post(
 // my-memberships has no resolveTenant() — it's how the frontend discovers
 // which org(s) to even offer as "active," so it can't depend on one already
 // being resolved.
-router.get('/organizations/my-memberships', authenticate, rateLimitTier('general'), selfScope("lists the caller's own memberships, which is how the client learns which organization to name"), asyncHandler(identityController.listMyMemberships));
+router.get('/organizations/my-memberships', authenticate, rateLimitTier('general'), selfScope("lists the caller's own memberships, which is how the client learns which organization to name"), noInput('reads only the access token'), asyncHandler(identityController.listMyMemberships));
 
-router.get('/organizations/settings', authenticate, resolveTenant(), selfScope("any member of the organization may read its own settings and member list"), asyncHandler(identityController.getOrgSettings));
+router.get('/organizations/settings', authenticate, resolveTenant(), selfScope("any member of the organization may read its own settings and member list"), noInput('reads only the access token and the organization header'), asyncHandler(identityController.getOrgSettings));
 router.patch(
   '/organizations/settings',
   authenticate,
@@ -53,7 +53,7 @@ router.patch(
   asyncHandler(identityController.updateOrgSettings)
 );
 
-router.get('/organizations/members', authenticate, resolveTenant(), selfScope("any member of the organization may read its own settings and member list"), asyncHandler(identityController.listMembers));
+router.get('/organizations/members', authenticate, resolveTenant(), selfScope("any member of the organization may read its own settings and member list"), noInput('reads only the access token and the organization header'), asyncHandler(identityController.listMembers));
 router.post(
   '/organizations/invites',
   authenticate,
@@ -67,7 +67,7 @@ router.delete(
   authenticate,
   resolveTenant(),
   requirePermission('org:manage'),
-  asyncHandler(identityController.removeMember)
+  validate(removeMemberSchema), asyncHandler(identityController.removeMember)
 );
 
 module.exports = router;

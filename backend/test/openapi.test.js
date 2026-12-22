@@ -28,6 +28,11 @@ describe('OpenAPI document (R-15)', () => {
     expect(stale, 'descriptions for routes that do not exist').toEqual([]);
   });
 
+  it('a body the schema allows to be left out is documented as not required (POST /learning/plans: no body means the latest report)', () => {
+    expect(doc.paths['/learning/plans'].post.requestBody.required).toBe(false);
+    expect(doc.paths['/auth/login'].post.requestBody.required).toBe(true);
+  });
+
   it('describes request bodies from the validation schemas', () => {
     const login = doc.paths['/auth/login'].post;
     expect(login.requestBody.content['application/json'].schema.properties).toHaveProperty('email');

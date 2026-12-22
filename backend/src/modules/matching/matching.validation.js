@@ -1,6 +1,6 @@
 const { z } = require('zod');
 
-const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'must be an id');
+const { objectId, cursor } = require('../../lib/validators');
 
 const searchCandidatesSchema = z.object({
   query: z.object({
@@ -10,4 +10,10 @@ const searchCandidatesSchema = z.object({
   }),
 });
 
-module.exports = { searchCandidatesSchema };
+const jobIdSchema = z.object({ params: z.object({ jobId: objectId }) });
+const listMatchesSchema = z.object({ query: z.object({ cursor: cursor.optional(), search: z.string().max(200).optional() }) });
+// jobId is optional here because the service answers a missing one with its own 400 ("jobId is required to view a candidate").
+const candidateDetailSchema = z.object({ params: z.object({ candidateId: objectId }), query: z.object({ jobId: objectId.optional() }) });
+const candidateSummarySchema = z.object({ params: z.object({ jobId: objectId, candidateId: objectId }) });
+
+module.exports = { searchCandidatesSchema, jobIdSchema, listMatchesSchema, candidateDetailSchema, candidateSummarySchema };

@@ -1201,7 +1201,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
             }
           }
         ],
@@ -1708,7 +1709,8 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]*$"
             }
           }
         ],
@@ -2086,7 +2088,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
             }
           }
         ],
@@ -2164,7 +2167,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
             }
           }
         ],
@@ -2323,7 +2327,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
             }
           }
         ],
@@ -2403,7 +2408,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
             }
           }
         ],
@@ -2483,7 +2489,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
             }
           }
         ],
@@ -2495,7 +2502,8 @@
                 "type": "object",
                 "properties": {
                   "jobId": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[a-f\\d]{24}$"
                   }
                 }
               }
@@ -2870,7 +2878,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
             }
           }
         ],
@@ -2970,7 +2979,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
             }
           }
         ],
@@ -3064,7 +3074,26 @@
         "tags": [
           "jobs"
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]*$"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -3141,7 +3170,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
             }
           }
         ],
@@ -3219,7 +3249,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
             }
           }
         ],
@@ -3299,7 +3330,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
             }
           }
         ],
@@ -3481,7 +3513,17 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
+            }
+          },
+          {
+            "name": "jobId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
             }
           }
         ],
@@ -3561,7 +3603,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
             }
           },
           {
@@ -3569,7 +3612,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
             }
           }
         ],
@@ -3649,7 +3693,8 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]*$"
             }
           },
           {
@@ -3883,7 +3928,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
             }
           }
         ],
@@ -3965,7 +4011,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
             }
           }
         ],
@@ -4088,7 +4135,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
             }
           },
           {
@@ -4096,7 +4144,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
             }
           }
         ],
@@ -4202,7 +4251,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
             }
           },
           {
@@ -4304,7 +4354,8 @@
                     "pattern": "^[ -~\\u00a0-\\uffff]*$"
                   },
                   "jobId": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[a-f\\d]{24}$"
                   },
                   "type": {
                     "default": "behavioral",
@@ -4390,7 +4441,17 @@
         "tags": [
           "interviews"
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]*$"
+            }
+          }
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -4468,7 +4529,8 @@
                 "type": "object",
                 "properties": {
                   "interviewSetId": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[a-f\\d]{24}$"
                   }
                 },
                 "required": [
@@ -4554,7 +4616,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
             }
           }
         ],
@@ -4634,7 +4697,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
             }
           }
         ],
@@ -4799,7 +4863,17 @@
         "tags": [
           "learning"
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "skillGapReportId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
+            }
+          }
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -4871,6 +4945,22 @@
           "learning"
         ],
         "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "skillGapReportId": {
+                    "type": "string",
+                    "pattern": "^[a-f\\d]{24}$"
+                  }
+                }
+              }
+            }
+          }
+        },
         "security": [
           {
             "bearerAuth": []
@@ -5356,7 +5446,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
             }
           }
         ],

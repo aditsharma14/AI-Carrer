@@ -7,7 +7,7 @@ const { selfScope } = require('../../middleware/policy');
 const { requirePermission, requireRole } = require('../../middleware/rbac.middleware');
 const validate = require('../../middleware/validate.middleware');
 const jobController = require('./job.controller');
-const { createJobSchema, updateJobSchema, listJobsQuerySchema, updateApplicationStatusSchema } = require('./job.validation');
+const { createJobSchema, updateJobSchema, listJobsQuerySchema, updateApplicationStatusSchema, jobIdSchema } = require('./job.validation');
 
 const RECRUITER_ROLES = ['org_admin', 'hiring_manager', 'recruiter'];
 
@@ -23,7 +23,7 @@ const router = express.Router();
 // Recruiter-facing CRUD.
 router.get('/jobs', authenticate, resolveTenant(), requireRole(...RECRUITER_ROLES), validate(listJobsQuerySchema), asyncHandler(jobController.listJobs));
 router.post('/jobs', authenticate, resolveTenant(), requirePermission('job:create'), idempotent(), validate(createJobSchema), asyncHandler(jobController.createJob));
-router.get('/jobs/:jobId', authenticate, resolveTenant(), requireRole(...RECRUITER_ROLES), asyncHandler(jobController.getJob));
+router.get('/jobs/:jobId', authenticate, resolveTenant(), requireRole(...RECRUITER_ROLES), validate(jobIdSchema), asyncHandler(jobController.getJob));
 router.patch('/jobs/:jobId', authenticate, resolveTenant(), requirePermission('job:edit:own'), validate(updateJobSchema), asyncHandler(jobController.updateJob));
 
 // Pipeline: a recruiter moves an application to its next stage. 'candidate:*' (not
@@ -40,6 +40,6 @@ router.patch(
 // Seeker-facing — applying is the one write where the acting org isn't
 // req.tenant.id (the job lives in a different org than the candidate's own).
 // See job.service.js's applyToJob() and application.model.js for why.
-router.post('/jobs/:jobId/apply', authenticate, resolveTenant(), selfScope("a seeker applying as themselves; the candidate is always the caller"), idempotent(), asyncHandler(jobController.applyToJob));
+router.post('/jobs/:jobId/apply', authenticate, resolveTenant(), selfScope("a seeker applying as themselves; the candidate is always the caller"), idempotent(), validate(jobIdSchema), asyncHandler(jobController.applyToJob));
 
 module.exports = router;

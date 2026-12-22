@@ -137,7 +137,7 @@ describe('deleteResume', () => {
 });
 
 describe('updateResumeSchema', () => {
-  const parse = (body) => updateResumeSchema.safeParse({ params: { resumeId: 'r1' }, body });
+  const parse = (body) => updateResumeSchema.safeParse({ params: { resumeId: '507f1f77bcf86cd799439011' }, body });
 
   it('accepts any single field', () => {
     expect(parse({ title: 'New' }).success).toBe(true);

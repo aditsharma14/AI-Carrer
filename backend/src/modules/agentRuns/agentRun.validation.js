@@ -1,6 +1,6 @@
 const { z } = require('zod');
 
-const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'must be an id');
+const { objectId } = require('../../lib/validators');
 
 const runParams = z.object({ runId: objectId });
 const getRunSchema = z.object({ params: runParams });

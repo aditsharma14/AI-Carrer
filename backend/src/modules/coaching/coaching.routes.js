@@ -3,7 +3,7 @@ const { orgFairShare } = require('../../middleware/orgFairShare.middleware');
 const asyncHandler = require('../../lib/asyncHandler');
 const authenticate = require('../../middleware/auth.middleware');
 const resolveTenant = require('../../middleware/tenant.middleware');
-const { selfScope } = require('../../middleware/policy');
+const { selfScope, noInput } = require('../../middleware/policy');
 const rateLimitTier = require('../../middleware/rateLimit.middleware');
 const validate = require('../../middleware/validate.middleware');
 const coachingController = require('./coaching.controller');
@@ -18,7 +18,7 @@ router.get(
   '/coaching/skill-gap/latest',
   authenticate,
   resolveTenant(), selfScope("the caller's own coaching data; scoped to the caller in the service"),
-  asyncHandler(coachingController.getLatestSkillGap)
+  noInput('reads only the access token'), asyncHandler(coachingController.getLatestSkillGap)
 );
 
 router.get(
@@ -31,8 +31,8 @@ router.get(
   asyncHandler(coachingController.getSkillGap)
 );
 
-router.get('/coaching/sessions', authenticate, resolveTenant(), selfScope("the caller's own coaching data; scoped to the caller in the service"), asyncHandler(coachingController.listSessions));
-router.post('/coaching/sessions', authenticate, resolveTenant(), selfScope("the caller's own coaching data; scoped to the caller in the service"), asyncHandler(coachingController.createSession));
+router.get('/coaching/sessions', authenticate, resolveTenant(), selfScope("the caller's own coaching data; scoped to the caller in the service"), noInput('reads only the access token'), asyncHandler(coachingController.listSessions));
+router.post('/coaching/sessions', authenticate, resolveTenant(), selfScope("the caller's own coaching data; scoped to the caller in the service"), noInput('opens an empty session for the caller; reads nothing from the request'), asyncHandler(coachingController.createSession));
 router.post(
   '/coaching/sessions/:sessionId/messages',
   authenticate,

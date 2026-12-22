@@ -1,7 +1,8 @@
 const { z } = require('zod');
+const { objectId } = require('../../lib/validators');
 
 const sendMessageSchema = z.object({
-  params: z.object({ sessionId: z.string() }),
+  params: z.object({ sessionId: objectId }),
   body: z.object({ message: z.string().min(1).max(2000) }),
 });
 

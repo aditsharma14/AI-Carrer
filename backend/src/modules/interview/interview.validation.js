@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const { objectId, cursor } = require('../../lib/validators');
 
 // Either targetRole (seeker practice flow) or jobId (recruiter flow,
 // generating questions grounded in a specific posting) — never both, never
@@ -21,7 +22,7 @@ const generateInterviewSchema = z.object({
         .regex(NO_CONTROL_CHARACTERS, 'Use one line of plain text')
         .refine((value) => !LONE_SURROGATE.test(value), 'Use one line of plain text')
         .optional(),
-      jobId: z.string().optional(),
+      jobId: objectId.optional(),
       type: z.enum(['technical', 'behavioral', 'screening']).default('behavioral'),
     })
     .refine((data) => Boolean(data.targetRole) !== Boolean(data.jobId), {
@@ -30,12 +31,15 @@ const generateInterviewSchema = z.object({
 });
 
 const startMockSessionSchema = z.object({
-  body: z.object({ interviewSetId: z.string() }),
+  body: z.object({ interviewSetId: objectId }),
 });
 
 const respondSchema = z.object({
-  params: z.object({ sessionId: z.string() }),
+  params: z.object({ sessionId: objectId }),
   body: z.object({ answer: z.string().min(1).max(4000) }),
 });
 
-module.exports = { generateInterviewSchema, startMockSessionSchema, respondSchema };
+const listSessionsSchema = z.object({ query: z.object({ cursor: cursor.optional() }) });
+const sessionIdSchema = z.object({ params: z.object({ sessionId: objectId }) });
+
+module.exports = { generateInterviewSchema, startMockSessionSchema, respondSchema, listSessionsSchema, sessionIdSchema };
