@@ -66,6 +66,49 @@ describe('readiness: the AI service is optional (down means degraded, never not 
     await health.checkAiService({ aiService: ai() }, { fetchImpl, now });
     expect(calls).toBe(2);
   });
+  // Audit round 1, m4: mutants in the probe's branches survived the tests above (breaker, cache key, TTL edge, non-2xx).
+  it('an open circuit breaker is reported as such and the service is never called', async () => {
+    const fetchImpl = vi.fn(async () => ({ ok: true, status: 200 }));
+    await expect(health.checkAiService({ aiService: ai('open') }, { fetchImpl })).rejects.toThrow('circuit breaker open');
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+  it('a closed breaker does not stop the probe', async () => {
+    const fetchImpl = vi.fn(async () => ({ ok: true, status: 200 }));
+    await expect(health.checkAiService({ aiService: ai('closed') }, { fetchImpl })).resolves.toBeUndefined();
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+  it('a non-2xx answer is a failure that names the status, and a 2xx one is not', async () => {
+    await expect(health.checkAiService({ aiService: ai() }, { fetchImpl: async () => ({ ok: false, status: 503 }) })).rejects.toThrow('status 503');
+    health.resetAiProbe();
+    await expect(health.checkAiService({ aiService: ai() }, { fetchImpl: async () => ({ ok: true, status: 200 }) })).resolves.toBeUndefined();
+  });
+  it('a failure is cached too, with the same message, until the TTL passes', async () => {
+    const fetchImpl = vi.fn(async () => ({ ok: false, status: 500 }));
+    const now = () => 1000;
+    await expect(health.checkAiService({ aiService: ai() }, { fetchImpl, now })).rejects.toThrow('status 500');
+    await expect(health.checkAiService({ aiService: ai() }, { fetchImpl, now })).rejects.toThrow('status 500');
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+  it('the cache is for one URL only: another service URL is probed at once', async () => {
+    const fetchImpl = vi.fn(async () => ({ ok: true, status: 200 }));
+    const now = () => 1000;
+    await health.checkAiService({ aiService: ai() }, { fetchImpl, now });
+    await health.checkAiService({ aiService: { ...ai(), url: 'http://other.invalid:9' } }, { fetchImpl, now });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(fetchImpl.mock.calls[1][0]).toBe('http://other.invalid:9/health');
+  });
+  it('the cache lasts strictly less than the TTL: at exactly 5000 ms the service is probed again', async () => {
+    const fetchImpl = vi.fn(async () => ({ ok: true, status: 200 }));
+    let t = 1000;
+    const now = () => t;
+    await health.checkAiService({ aiService: ai() }, { fetchImpl, now });
+    t = 1000 + 4999;
+    await health.checkAiService({ aiService: ai() }, { fetchImpl, now });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    t = 1000 + 5000;
+    await health.checkAiService({ aiService: ai() }, { fetchImpl, now });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
   it('no AI service configured: no ai-service check at all', async () => {
     const result = await health.readiness({ mongoose: mongoUp, redis: pong, queue: pong, aiService: null });
     expect(result.checks.map((c) => c.name).sort()).toEqual(['mongodb', 'queue', 'redis']);

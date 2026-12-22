@@ -14,6 +14,7 @@ const PORT = 4300;
 const base = `http://127.0.0.1:${PORT}/api/v1`;
 const log = (m) => process.stderr.write(`[drill ${new Date().toISOString().slice(11, 19)}] ${m}\n`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const JOBS = Number(process.env.DRILL_JOBS || 60);
 const children = [];
 
 const ENV = (extra = {}) => ({
@@ -148,7 +149,8 @@ const drills = {
     const resume = await api('POST', '/resumes', { token: s.token, body: { title: 'Drill resume', skills: ['node', 'react'], experience: [{ title: 'Dev', company: 'X', startDate: '2020-01' }] } });
     const resumeId = resume.json?.id || resume.json?._id;
     const submitted = [];
-    for (let k = 0; k < 5; k++) {
+    // Enough jobs that the worker is still in the middle of the queue when it is killed (the stub provider makes each job very short).
+    for (let k = 0; k < JOBS; k++) {
       const r = await api('POST', `/resumes/${resumeId}/ats-score`, { token: s.token, body: {} });
       submitted.push({ status: r.status, jobId: r.json?.jobId });
     }
@@ -159,7 +161,7 @@ const drills = {
     for (let n = 0; n < 400; n++) {
       const st = (await api('GET', `/ai-jobs/${ids0[0]}`, { token: s.token })).json?.status;
       if (st && st !== 'queued') break;
-      await sleep(50);
+      await sleep(10);
     }
     await stop(worker);
     const killedAt = Date.now() - t0;
@@ -169,18 +171,27 @@ const drills = {
       const st = (await api('GET', `/ai-jobs/${id}`, { token: s.token })).json?.status;
       atKill[st] = (atKill[st] || 0) + 1;
     }
+    // A drill that kills nothing proves nothing (audit round 1, m3): the rows a dead worker leaves behind are 'processing'. With none, fail.
+    if (!(atKill.processing > 0)) {
+      throw new Error(`no job was processing when the worker was killed (states: ${JSON.stringify(atKill)}); the kill proved nothing, run it again or raise DRILL_JOBS`);
+    }
     // A short lease and sweep interval so the recovery is measured in seconds (the defaults are 10 minutes and 60 s, see docs/DRILLS.md).
+    const restartedAt = Date.now();
     worker = start('worker.js', { AI_JOB_LEASE_MS: '20000', QUEUE_SWEEP_INTERVAL_MS: '5000' });
     const states = {};
     let done = false;
+    let firstBackToQueuedMs = null; // the first time a row the dead worker held is 'queued' again: the lease ran out and the sweeper acted
     while (!done && Date.now() - t0 < 150000) {
       for (const id of ids) states[id] = (await api('GET', `/ai-jobs/${id}`, { token: s.token })).json?.status;
+      if (firstBackToQueuedMs === null && ids.some((id) => states[id] === 'queued')) firstBackToQueuedMs = Date.now() - restartedAt;
       done = ids.length > 0 && ids.every((id) => ['done', 'failed', 'failed_needs_review'].includes(states[id]));
-      if (!done) await sleep(1000);
+      if (!done) await sleep(500);
     }
     return {
       submitted: submitted.map((x) => x.status), jobs: ids.length, workerKilledAfterMs: killedAt, statesRightAfterKill: atKill,
-      finalStates: Object.values(states).reduce((acc, st) => ({ ...acc, [st]: (acc[st] || 0) + 1 }), {}), allTerminalAfterMs: done ? Date.now() - t0 : null, lost: ids.length - Object.values(states).filter((x) => x).length,
+      finalStates: Object.values(states).reduce((acc, st) => ({ ...acc, [st]: (acc[st] || 0) + 1 }), {}), allTerminalAfterMs: done ? Date.now() - t0 : null,
+      restartedAfterMs: restartedAt - t0, firstBackToQueuedAfterRestartMs: firstBackToQueuedMs, allTerminalAfterRestartMs: done ? Date.now() - restartedAt : null,
+      lost: ids.length - Object.values(states).filter((x) => x).length,
     };
   },
 };

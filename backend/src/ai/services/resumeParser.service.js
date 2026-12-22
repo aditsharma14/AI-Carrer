@@ -181,7 +181,7 @@ async function extractText(buffer, { timeoutMs = PARSE_TIMEOUT_MS, ...pdfLimits 
 // `prompt` selects the prompt for an offline A/B (backend/scripts/prompt-ab.js); the product always
 // uses the default, the current version.
 /**
- * @param {any} rawText
+ * @param {any} unmasked
  * @param {{ prompt?: any }} param1
  */
 async function structureResumeDetailed(unmasked, { prompt } = {}) {

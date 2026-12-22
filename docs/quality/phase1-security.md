@@ -4,7 +4,7 @@ All outputs are in `docs/evidence/security/`.
 
 | Check | Result | Output |
 |---|---|---|
-| gitleaks v8.21.2, full history (456 commits) | 17 findings, all `generic-api-key` in six test files and goldens; values read by hand, made up. Fingerprinted one by one in `.gitleaksignore` (commit:file:rule:line), so a real key anywhere else still fails. Re-scan: no leaks | `gitleaks.txt`, `gitleaks-after-ignore.txt` |
+| gitleaks v8.21.2, full history (456 commits) | 17 findings, all `generic-api-key` in six test files and goldens; values read by hand, made up. Fingerprinted one by one in `.gitleaksignore` (commit:file:rule:line), so a real key anywhere else still fails. Re-scan: no leaks | `gitleaks.txt`, `gitleaks-after-ignore.txt`  Only true for the pinned version: a newer gitleaks image found 1 more (a synthetic password in ci.yml, docs/audit/round-1/F-gitleaks.txt; docs/KNOWN_LIMITATIONS.md item 6). |
 | pip-audit, all three requirements files | No known vulnerabilities | `pip-audit-all.txt` |
 | npm audit, root | was 1 high + 1 critical (concurrently, shell-quote); 0 after `npm audit fix` | `npm-audit-root.txt`, `npm-audit-root-after.txt` |
 | npm audit, frontend | was 1 critical (cross-spawn), 1 moderate, 1 low; 0 after `npm audit fix`; audit baseline lowered to 0 | `npm-audit-frontend.txt`, `npm-audit-frontend-after.txt` |

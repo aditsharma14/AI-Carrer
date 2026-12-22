@@ -39,7 +39,7 @@ function looksLikePhone(m) {
   if (!plus && !paren && !dash && !dot) return false; // spaces only: a list of years or quantities
   if (groups.length < 2 && !plus) return false;
   if (dot && !plus && !paren && !dash && groups.length > 4) return false; // 1.2.3.4.5.6.7.8.9, a version, not a number
-  if (!plus && !paren && groups[0].length <= 3 && groups.slice(1).every((g) => g.length === 3)) return false; // 1.234.567.890
+  if (!plus && !paren && groups[0] && groups[0].length <= 3 && groups.slice(1).every((g) => g.length === 3)) return false; // 1.234.567.890
   if (!plus && !paren && groups.every((g) => g.length === 4 && (g.startsWith('19') || g.startsWith('20')))) return false; // 2015-2019-2021
   return true;
 }
@@ -103,15 +103,15 @@ function isStreetSegment(words) {
 }
 
 /**
- * @param {string[]} words
+ * @param {string[]} spoken
  */
 function isPostalSegment(spoken) {
   if (spoken.length < 2 || spoken.length > 5) return false;
-  const words = spoken.map(stripDots); // "IL 62704." at the end of a sentence
-  const codes = words.filter((w) => /^(?:[0-9]{5,6}|[0-9]{5}-[0-9]{4})$/.test(w));
+  const words = spoken.map((/** @type {string} */ w) => stripDots(w)); // "IL 62704." at the end of a sentence
+  const codes = words.filter((/** @type {string} */ w) => /^(?:[0-9]{5,6}|[0-9]{5}-[0-9]{4})$/.test(w));
   if (codes.length !== 1) return false;
-  if (words.some((w) => w !== codes[0] && /[0-9]/.test(w))) return false;
-  return words.every((w) => w === codes[0] || (w.length === 2 && isUpper(w[0]) && isUpper(w[1])) || isUpper(w[0]));
+  if (words.some((/** @type {string} */ w) => w !== codes[0] && /[0-9]/.test(w))) return false;
+  return words.every((/** @type {string} */ w) => w === codes[0] || (w.length === 2 && isUpper(w[0]) && isUpper(w[1])) || isUpper(w[0]));
 }
 
 /**

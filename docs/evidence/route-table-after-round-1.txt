@@ -1,0 +1,63 @@
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+POST   /auth/forgot-password                          auth:N tenant:N rbac:public                     validate:Y limit:auth
+POST   /auth/reset-password                           auth:N tenant:N rbac:public                     validate:Y limit:auth
+POST   /auth/verify-email                             auth:N tenant:N rbac:public                     validate:Y limit:auth
+POST   /auth/verify-email/resend                      auth:Y tenant:N rbac:self                       validate:none-declared limit:auth
+POST   /users/me/export                               auth:Y tenant:N rbac:self                       validate:Y limit:auth
+DELETE /users/me                                      auth:Y tenant:N rbac:self                       validate:Y limit:auth
+POST   /auth/signup                                   auth:N tenant:N rbac:public                     validate:Y limit:auth
+POST   /auth/login                                    auth:N tenant:N rbac:public                     validate:Y limit:auth
+POST   /auth/refresh                                  auth:N tenant:N rbac:public                     validate:none-declared limit:auth
+POST   /auth/logout                                   auth:Y tenant:N rbac:self                       validate:none-declared limit:general
+POST   /auth/logout-all                               auth:Y tenant:N rbac:self                       validate:none-declared limit:general
+GET    /auth/me                                       auth:Y tenant:N rbac:self                       validate:none-declared limit:general
+PATCH  /users/me                                      auth:Y tenant:N rbac:self                       validate:Y limit:general
+POST   /users/me/password                             auth:Y tenant:N rbac:self                       validate:Y limit:auth
+GET    /organizations/my-memberships                  auth:Y tenant:N rbac:self                       validate:none-declared limit:general
+GET    /organizations/settings                        auth:Y tenant:Y rbac:self                       validate:none-declared 
+PATCH  /organizations/settings                        auth:Y tenant:Y rbac:perm(org:manage)           validate:Y 
+GET    /organizations/members                         auth:Y tenant:Y rbac:self                       validate:none-declared 
+POST   /organizations/invites                         auth:Y tenant:Y rbac:perm(org:manage)           validate:Y 
+DELETE /organizations/members/:membershipId           auth:Y tenant:Y rbac:perm(org:manage)           validate:Y 
+GET    /resumes                                       auth:Y tenant:Y rbac:perm(resume:list)          validate:Y 
+POST   /resumes                                       auth:Y tenant:Y rbac:perm(resume:create)        validate:Y 
+POST   /resumes/upload                                auth:Y tenant:Y rbac:perm(resume:create)        validate:none-declared limit:aiHeavy
+GET    /resumes/latest-ats-score                      auth:Y tenant:Y rbac:self                       validate:none-declared 
+GET    /resumes/:resumeId                             auth:Y tenant:Y rbac:self                       validate:Y 
+PATCH  /resumes/:resumeId                             auth:Y tenant:Y rbac:perm(resume:edit)          validate:Y 
+DELETE /resumes/:resumeId                             auth:Y tenant:Y rbac:perm(resume:delete)        validate:Y 
+POST   /resumes/:resumeId/review                      auth:Y tenant:Y rbac:self                       validate:Y limit:aiHeavy
+POST   /resumes/:resumeId/ats-score                   auth:Y tenant:Y rbac:self                       validate:Y limit:aiHeavy
+GET    /coaching/skill-gap/latest                     auth:Y tenant:Y rbac:self                       validate:none-declared 
+GET    /coaching/skill-gap                            auth:Y tenant:Y rbac:self                       validate:Y limit:aiHeavy
+GET    /coaching/sessions                             auth:Y tenant:Y rbac:self                       validate:none-declared 
+POST   /coaching/sessions                             auth:Y tenant:Y rbac:self                       validate:none-declared 
+POST   /coaching/sessions/:sessionId/messages         auth:Y tenant:Y rbac:self                       validate:Y limit:aiHeavy
+POST   /coaching/sessions/:sessionId/messages/stream  auth:Y tenant:Y rbac:self                       validate:Y limit:aiHeavy
+GET    /jobs/matches                                  auth:Y tenant:Y rbac:self                       validate:Y 
+GET    /jobs/:jobId/match                             auth:Y tenant:Y rbac:self                       validate:Y 
+POST   /jobs/:jobId/match                             auth:Y tenant:Y rbac:perm(candidate:rank)       validate:Y 
+GET    /jobs/:jobId/candidates                        auth:Y tenant:Y rbac:perm(candidate:view)       validate:Y 
+GET    /candidates/search                             auth:Y tenant:Y rbac:perm(candidate:view)       validate:Y limit:general
+GET    /candidates/:candidateId                       auth:Y tenant:Y rbac:perm(candidate:view)       validate:Y 
+POST   /jobs/:jobId/candidates/:candidateId/summary   auth:Y tenant:Y rbac:perm(candidate:view)       validate:Y limit:aiHeavy
+GET    /jobs                                          auth:Y tenant:Y rbac:role(org_admin|hiring_manager|recruiter) validate:Y 
+POST   /jobs                                          auth:Y tenant:Y rbac:perm(job:create)           validate:Y 
+GET    /jobs/:jobId                                   auth:Y tenant:Y rbac:role(org_admin|hiring_manager|recruiter) validate:Y 
+PATCH  /jobs/:jobId                                   auth:Y tenant:Y rbac:perm(job:edit:own)         validate:Y 
+PATCH  /jobs/:jobId/applications/:applicationId/status auth:Y tenant:Y rbac:perm(candidate:*)          validate:Y 
+POST   /jobs/:jobId/apply                             auth:Y tenant:Y rbac:self                       validate:Y 
+POST   /interviews/generate                           auth:Y tenant:Y rbac:self                       validate:Y limit:aiHeavy
+GET    /interviews/mock-sessions                      auth:Y tenant:Y rbac:self                       validate:Y 
+POST   /interviews/mock-sessions                      auth:Y tenant:Y rbac:self                       validate:Y 
+GET    /interviews/mock-sessions/:sessionId           auth:Y tenant:Y rbac:self                       validate:Y 
+POST   /interviews/mock-sessions/:sessionId/respond   auth:Y tenant:Y rbac:self                       validate:Y limit:aiHeavy
+GET    /learning/recommendations/latest               auth:Y tenant:Y rbac:self                       validate:none-declared 
+GET    /learning/recommendations                      auth:Y tenant:Y rbac:self                       validate:Y limit:aiHeavy
+POST   /learning/plans                                auth:Y tenant:Y rbac:self                       validate:Y limit:aiHeavy
+GET    /analytics/overview                            auth:Y tenant:Y rbac:role(org_admin|hiring_manager|recruiter) validate:none-declared 
+GET    /analytics/hiring-funnel                       auth:Y tenant:Y rbac:role(org_admin|hiring_manager|recruiter) validate:none-declared 
+GET    /analytics/time-to-hire                        auth:Y tenant:Y rbac:role(org_admin|hiring_manager|recruiter) validate:none-declared 
+GET    /ai-jobs/:jobId                                auth:Y tenant:Y rbac:self                       validate:Y 
+
+60 endpoints

@@ -203,7 +203,9 @@ const ENDS_SENTENCE = /[.!?:;]\s*$/;
 const STARTS_ITEM = /^\s*(?:[-*•·▪‣◦]|\d{1,3}[.)]|#{1,6}\s)/;
 /** @param {string[]} lines @returns {number[][]} indexes of the lines of each run */
 function lineRuns(lines) {
+  /** @type {number[][]} */
   const runs = [];
+  /** @type {number[]} */
   let current = [];
   lines.forEach((line, i) => {
     const continues = current.length > 0 && current.length < RUN_MAX && !STARTS_ITEM.test(line) && line.trim() !== '' && !ENDS_SENTENCE.test(lines[current[current.length - 1]]) && lines[current[current.length - 1]].trim() !== '';

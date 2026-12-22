@@ -20,15 +20,15 @@ rbac.requireRole = (...r) => tag(origRole(...r), `role(${r.join('|')})`);
 
 const tenant = req('src/middleware/tenant.middleware.js');
 const tenantModuleId = require.resolve(path.join(root, 'src/middleware/tenant.middleware.js'));
-require.cache[tenantModuleId].exports = () => tag(tenant(), 'tenant');
+require.cache[tenantModuleId].exports = Object.assign(() => tag(tenant(), 'tenant'), tenant);
 
 const rl = req('src/middleware/rateLimit.middleware.js');
 const rlId = require.resolve(path.join(root, 'src/middleware/rateLimit.middleware.js'));
-require.cache[rlId].exports = (t) => tag(rl(t), `limit:${t}`);
+require.cache[rlId].exports = Object.assign((t) => tag(rl(t), `limit:${t}`), rl); // keep the properties (buildStore) other modules read
 
 const val = req('src/middleware/validate.middleware.js');
 const valId = require.resolve(path.join(root, 'src/middleware/validate.middleware.js'));
-require.cache[valId].exports = (s) => tag(val(s), `validate(${Object.keys(s).join(',')})`);
+require.cache[valId].exports = Object.assign((s) => tag(val(s), `validate(${Object.keys(s.shape || s).join(',')})`), val);
 
 const auth = req('src/middleware/auth.middleware.js');
 tag(auth, 'auth');
@@ -41,7 +41,7 @@ express.Router = function () {
   const stub = {};
   for (const m of ['get', 'post', 'put', 'patch', 'delete']) {
     stub[m] = (p, ...handlers) => {
-      routes.push({ method: m.toUpperCase(), path: p, chain: handlers.map((h) => h.__label || (h.policy && (h.policy.type === 'self' || h.policy.type === 'public') ? h.policy.type : null) || (h.name && h.name !== 'anonymous' ? h.name : 'handler')) });
+      routes.push({ method: m.toUpperCase(), path: p, chain: handlers.map((h) => h.__label || (h.inputPolicy ? 'noinput' : null) || (h.policy && (h.policy.type === 'self' || h.policy.type === 'public') ? h.policy.type : null) || (h.name && h.name !== 'anonymous' ? h.name : 'handler')) });
       return stub;
     };
   }
@@ -50,7 +50,7 @@ express.Router = function () {
 };
 
 for (const mod of ['identity', 'resumes', 'coaching', 'matching', 'jobs', 'interview', 'learning', 'analytics', 'aiJobs']) {
-  req(require('fs').readdirSync(path.join(root,'src/modules',mod)).filter(f=>f.endsWith('.routes.js')).map(f=>'src/modules/'+mod+'/'+f)[0]);
+  for (const f of require('fs').readdirSync(path.join(root, 'src/modules', mod)).filter((f) => f.endsWith('.routes.js'))) req('src/modules/' + mod + '/' + f);
 }
 express.Router = realRouter;
 
@@ -61,7 +61,7 @@ for (const r of routes) {
   console.log(
     `${pad(r.method, 6)} ${pad(r.path, 46)} auth:${has('auth') ? 'Y' : 'N'} tenant:${has('tenant') ? 'Y' : 'N'} ` +
       `rbac:${pad(c.filter((x) => x.startsWith('perm') || x.startsWith('role') || x === 'self' || x === 'public').join('+') || '-', 26)} ` +
-      `validate:${has('validate') ? 'Y' : 'N'} ${c.filter((x) => x.startsWith('limit')).join('')}`
+      `validate:${has('validate') ? 'Y' : has('noinput') ? 'none-declared' : 'N'} ${c.filter((x) => x.startsWith('limit')).join('')}`
   );
 }
 console.log(`\n${routes.length} endpoints`);

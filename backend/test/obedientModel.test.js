@@ -3,7 +3,6 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const stubProvider = require('../src/ai/client/providers/stubProvider');
-const aiClient = require('../src/ai/client/aiClient');
 const { structureResumeDetailed } = require('../src/ai/services/resumeParser.service');
 const { scoreResume, computeDeterministicScore } = require('../src/ai/services/atsScorer.service');
 const { scanForInjection } = require('../src/ai/security/injectionGuard');
