@@ -1,0 +1,16 @@
+DELETE no body -> 404 {"code":"NOT_FOUND","message":"Resume not found","requestId":"24bd1cc4-14c2-4a60-a286-433c26f7c405"}
+DELETE body {a:1} -> 404 {"code":"NOT_FOUND","message":"Resume not found","requestId":"aeb196e3-191f-4988-b20b-480b026d2028"}
+DELETE body true -> 404 {"code":"NOT_FOUND","message":"Resume not found","requestId":"b01fd7f7-79d2-401d-8533-ecd2642ce64d"}
+DELETE /users/me body -> 400 {"code":"BAD_REQUEST","message":"Validation failed","details":[{"expected":"string","code":"invalid_
+GET after -> 200 {"items":[],"nextCursor":null}
+DELETE /resumes val#0 {"$ne":null} -> 404 {"code":"NOT_FOUND","message":"Resume not found","requestId":"91159d74-443a-47d1-89f5-2baf427f7274"}
+DELETE /resumes val#1 [] -> 404 {"code":"NOT_FOUND","message":"Resume not found","requestId":"d234c99b-285d-4b13-8ca3-858120669344"}
+DELETE /resumes val#2 123 -> 404 {"code":"NOT_FOUND","message":"Resume not found","requestId":"0090b9ec-bb8c-4d6c-a83c-341460a6a182"}
+DELETE /resumes val#3 true -> 404 {"code":"NOT_FOUND","message":"Resume not found","requestId":"f0e7145e-d801-4e97-8106-3a189eb2f6ea"}
+DELETE /resumes val#4 null -> 404 {"code":"NOT_FOUND","message":"Resume not found","requestId":"121dba3f-7f0d-4d79-bb21-c8930216ed8f"}
+DELETE /resumes val#5 LONG -> 413 {"code":"PAYLOAD_TOO_LARGE","message":"Request body is too large","requestId":"e2207368-bb50-42c0-90
+DELETE /resumes val#6 {"a":{"a":{"a":{"a": -> 404 {"code":"NOT_FOUND","message":"Resume not found","requestId":"d6dff030-25f1-4975-8476-13b3384ad327"}
+DELETE /resumes val#7 {"$where":"x"} -> 404 {"code":"NOT_FOUND","message":"Resume not found","requestId":"4ce7324c-f1f4-4820-93d2-4536c15255e5"}
+DELETE /resumes val#8 "\u0000" -> 404 {"code":"NOT_FOUND","message":"Resume not found","requestId":"cecd0ee9-2d41-4640-aae7-40fc402a678e"}
+DELETE /resumes val#9 true -> 404 {"code":"NOT_FOUND","message":"Resume not found","requestId":"387f1590-bf88-4b6f-8ad3-b6f4876708ac"}
+DELETE /resumes val#10 null -> 404 {"code":"NOT_FOUND","message":"Resume not found","requestId":"372317c2-b175-4e8b-94b1-0c73cc521197"}

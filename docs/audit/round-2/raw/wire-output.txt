@@ -1,0 +1,55 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+[0mPOST /api/v1/resumes/upload [32m202[0m 70.718 ms - 74[0m
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+[0mPOST /api/v1/resumes [32m201[0m 63.253 ms - 1042[0m
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+{"ts":"2026-12-22T18:27:38.981Z","level":"error","requestId":"591b94bd-3f9a-45f9-92f6-da90d8a5f618","tenant":"6b2ac11954f7ed45c4216b20","message":"Maximum call stack size exceeded","statusCode":500,"code":"INTERNAL","stack":"RangeError: Maximum call stack size exceeded\n    at Array.values (<anonymous>)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\ai\\privacy\\maskAttributes.js:61:95\n    at Array.map (<anonymous>)\n    at maskValueForProvider (C:\\MyCode\\AI-Carrer\\backend\\src\\ai\\privacy\\maskAttributes.js:61:91)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\ai\\privacy\\maskAttributes.js:60:56\n    at Array.map (<anonymous>)\n    at methods.<computed> (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\mongoose\\lib\\types\\array\\methods\\index.js:1112:24)\n    at maskValueForProvider (C:\\MyCode\\AI-Carrer\\backend\\src\\ai\\privacy\\maskAttributes.js:60:42)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\ai\\privacy\\maskAttributes.js:61:111\n    at Array.map (<anonymous>)"}
+[0mPOST /api/v1/resumes/6b2ac11a54f7ed45c4216b2e/review [31m500[0m 31.599 ms - 104[0m
+[0mPOST /api/v1/jobs [32m201[0m 32.555 ms - 298[0m
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+[0mPOST /api/v1/resumes/6b2ac11a54f7ed45c4216b2e/ats-score [32m202[0m 32.200 ms - 36[0m
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+[0mPOST /api/v1/jobs/6b2ac11b54f7ed45c4216b38/apply [32m201[0m 40.139 ms - 52[0m
+[0mPOST /api/v1/jobs/6b2ac11b54f7ed45c4216b38/match [32m202[0m 19.411 ms - 54[0m
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+[0mGET /api/v1/jobs/6b2ac11b54f7ed45c4216b38/candidates [32m200[0m 23.145 ms - 240[0m
+[0mGET /api/v1/candidates/search?q=python%20engineer%20leeds&jobId=6b2ac11b54f7ed45c4216b38 [32m200[0m 45.876 ms - 1594[0m
+[0mGET /api/v1/coaching/skill-gap?targetRole=Senior%20Data%20Engineer [32m200[0m 31.610 ms - 427[0m
+{"ts":"2026-12-22T18:27:40.827Z","level":"error","requestId":"96182d60-724f-4920-9d4d-dab274803c66","tenant":"6b2ac11954f7ed45c4216b20","message":"Model output did not match the expected JSON shape: items: Invalid input: expected array, received undefined","statusCode":500,"code":"INTERNAL","stack":"AiProviderError: Model output did not match the expected JSON shape: items: Invalid input: expected array, received undefined\n    at runChat (C:\\MyCode\\AI-Carrer\\backend\\src\\ai\\client\\providers\\openModelChat.js:185:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async completeWith (C:\\MyCode\\AI-Carrer\\backend\\src\\ai\\client\\aiClientLocal.js:92:14)\n    at async withTimeout (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\resilience.js:56:12)\n    at async retry (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\resilience.js:72:14)\n    at async attempt (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\resilience.js:120:21)\n    at async Object.run (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\resilience.js:98:16)\n    at async complete (C:\\MyCode\\AI-Carrer\\backend\\src\\ai\\client\\aiClient.js:54:22)\n    at async drive (C:\\MyCode\\AI-Carrer\\backend\\src\\ai\\runtime\\runtime.js:163:18)\n    at async Object.recommend (C:\\MyCode\\AI-Carrer\\backend\\src\\ai\\agents\\learningAgent.js:96:15)"}
+[0mGET /api/v1/learning/recommendations [31m500[0m 40.599 ms - 104[0m
+{"ts":"2026-12-22T18:27:40.870Z","level":"error","requestId":"ab6f2484-dd98-4209-852a-399f0acb41c9","tenant":"6b2ac11954f7ed45c4216b20","message":"Model output did not match the expected JSON shape: items: Invalid input: expected array, received undefined","statusCode":500,"code":"INTERNAL","stack":"AiProviderError: Model output did not match the expected JSON shape: items: Invalid input: expected array, received undefined\n    at runChat (C:\\MyCode\\AI-Carrer\\backend\\src\\ai\\client\\providers\\openModelChat.js:185:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async completeWith (C:\\MyCode\\AI-Carrer\\backend\\src\\ai\\client\\aiClientLocal.js:92:14)\n    at async withTimeout (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\resilience.js:56:12)\n    at async retry (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\resilience.js:72:14)\n    at async attempt (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\resilience.js:120:21)\n    at async Object.run (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\resilience.js:98:16)\n    at async complete (C:\\MyCode\\AI-Carrer\\backend\\src\\ai\\client\\aiClient.js:54:22)\n    at async drive (C:\\MyCode\\AI-Carrer\\backend\\src\\ai\\runtime\\runtime.js:163:18)\n    at async Object.proposePlan (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\learning\\learning.service.js:62:15)"}
+[0mPOST /api/v1/learning/plans [31m500[0m 40.878 ms - 104[0m
+{"ts":"2026-12-22T18:27:40.882Z","level":"error","requestId":"ddf62dff-ab3b-44ba-942e-df74f5619f70","tenant":"6b2ac11954f7ed45c4216b20","message":"Validation failed","statusCode":400,"code":"BAD_REQUEST","stack":"Error: Validation failed\n    at ApiError.badRequest (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:24:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\validate.middleware.js:46:28)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\route.js:157:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\orgFairShare.middleware.js:53:14\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\express-rate-limit\\dist\\index.cjs:999:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async C:\\MyCode\\AI-Carrer\\backend\\node_modules\\express-rate-limit\\dist\\index.cjs:854:5"}
+[0mPOST /api/v1/interviews/generate [33m400[0m 10.011 ms - 204[0m
+[0mPOST /api/v1/coaching/sessions [32m201[0m 15.630 ms - 86[0m
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+[0mPOST /api/v1/coaching/sessions/6b2ac11c54f7ed45c4216b6c/messages [32m200[0m 72.464 ms - 204[0m
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:14676) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+[0mPOST /api/v1/coaching/sessions/6b2ac11c54f7ed45c4216b6c/messages [32m200[0m 72.201 ms - 204[0m
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  23:57:34
+   Duration  6.92s (tests 96%, worker 2%, environment 1%, transform 1%)
+

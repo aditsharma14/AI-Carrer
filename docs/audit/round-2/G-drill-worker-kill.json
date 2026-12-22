@@ -1,0 +1,6 @@
+{
+  "drill": "worker-kill",
+  "ranAt": "2026-12-22T18:48:32.184Z",
+  "host": "one Windows machine, Docker Desktop, API and worker as local node processes",
+  "error": "no job was processing when the worker was killed (states: {\"done\":7}); the kill proved nothing, run it again or raise DRILL_JOBS"
+}

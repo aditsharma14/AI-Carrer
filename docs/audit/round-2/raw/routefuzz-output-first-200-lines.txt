@@ -1,0 +1,200 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+{"ts":"2026-12-22T18:14:39.380Z","level":"error","requestId":"a8f6cda6-3fec-48a9-8cae-b41482a0b351","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?runId[$ne]=x [33m404[0m 14.260 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.423Z","level":"error","requestId":"001c6f1d-d671-4031-9e67-186c5387041e","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?runId[]=a&runId[]=b [33m404[0m 3.435 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.430Z","level":"error","requestId":"9b0b293a-eb12-44cb-8819-df76fb32f838","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?runId=a&runId=b [33m404[0m 1.494 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.437Z","level":"error","requestId":"302cb2d8-bdbc-4d1f-9d76-fc1694e18f54","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?runId=%7B%22%24ne%22%3Anull%7D [33m404[0m 2.228 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.445Z","level":"error","requestId":"d60d942f-a73d-45af-ace3-92ad990b265f","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?runId=%00 [33m404[0m 1.813 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.451Z","level":"error","requestId":"8f89c61a-d9ed-4919-a0ad-2cca62858b89","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?runId=-1 [33m404[0m 1.410 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.457Z","level":"error","requestId":"3379cb9f-d138-4a57-a48e-d2706b2be451","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?body[$ne]=x [33m404[0m 1.764 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.463Z","level":"error","requestId":"4086951e-9142-4a41-aeb0-0321f535d22c","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?body[]=a&body[]=b [33m404[0m 1.391 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.471Z","level":"error","requestId":"d41c23a9-4820-4c26-bf7c-0119468f73e5","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?body=a&body=b [33m404[0m 2.605 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.478Z","level":"error","requestId":"f1bfaf72-aaa7-46bd-9334-deef2e74efe8","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?body=%7B%22%24ne%22%3Anull%7D [33m404[0m 1.823 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.483Z","level":"error","requestId":"a3ed30fa-8d1c-42a3-a193-5ffb5aa35259","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?body=%00 [33m404[0m 1.374 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.488Z","level":"error","requestId":"c2acf022-b17f-4b08-b2bc-ac93e4a6d20c","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?body=-1 [33m404[0m 1.743 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.493Z","level":"error","requestId":"3062de20-231c-4d93-8972-5bb259268cf5","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?decision[$ne]=x [33m404[0m 1.098 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.498Z","level":"error","requestId":"cf14bd67-1801-4858-8641-7f65a23bf6a2","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?decision[]=a&decision[]=b [33m404[0m 1.464 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.502Z","level":"error","requestId":"f77a527a-a476-46e6-a0cb-a39ed86d84b8","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?decision=a&decision=b [33m404[0m 1.174 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.509Z","level":"error","requestId":"ba0a0db8-4c32-43d5-8bc2-b8ca1f4e46c4","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?decision=%7B%22%24ne%22%3Anull%7D [33m404[0m 1.375 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.513Z","level":"error","requestId":"4e2129ce-c9a9-4a6b-9366-7d83cfae3bfc","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?decision=%00 [33m404[0m 1.209 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.516Z","level":"error","requestId":"801c453a-f60c-4b20-8707-482b21c74a25","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?decision=-1 [33m404[0m 1.161 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.522Z","level":"error","requestId":"119cd78f-9ee5-45b5-ad50-573568714d1c","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?params[$ne]=x [33m404[0m 2.257 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.527Z","level":"error","requestId":"26b6d736-fe81-4a9b-915d-744acf2a5d59","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?params[]=a&params[]=b [33m404[0m 1.366 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.531Z","level":"error","requestId":"e5b561fd-758d-4e82-b59c-418b9fdfe041","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?params=a&params=b [33m404[0m 0.986 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.535Z","level":"error","requestId":"82ed4db0-a1a9-473d-a952-ac9a0aa7992c","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?params=%7B%22%24ne%22%3Anull%7D [33m404[0m 1.348 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.540Z","level":"error","requestId":"4012a144-c8b9-48a7-97a0-0a1c5f52acc6","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?params=%00 [33m404[0m 1.304 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.544Z","level":"error","requestId":"99e4b431-1c7e-4002-af86-9e77b5ef1e1e","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?params=-1 [33m404[0m 1.299 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.549Z","level":"error","requestId":"0dd54950-77af-4402-ae55-a52f4163690a","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?jobId[$ne]=x [33m404[0m 1.148 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.553Z","level":"error","requestId":"30b4fcd3-ac21-4c93-9bb1-b35931d6013d","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?jobId[]=a&jobId[]=b [33m404[0m 1.127 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.558Z","level":"error","requestId":"fc5f2031-d896-43ff-b613-2ceff3116669","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?jobId=a&jobId=b [33m404[0m 2.078 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.562Z","level":"error","requestId":"50c2609a-f830-4a6d-9d25-6cb05be83da7","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?jobId=%7B%22%24ne%22%3Anull%7D [33m404[0m 1.011 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.566Z","level":"error","requestId":"cd99fee1-e13b-4392-a9aa-299b404692ee","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?jobId=%00 [33m404[0m 0.996 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.569Z","level":"error","requestId":"8e20ecd9-0e80-4ff6-b3af-abd716ac4e2c","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?jobId=-1 [33m404[0m 1.026 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.572Z","level":"error","requestId":"ddf63e72-cdca-4c1d-bf7c-18d5eb2be0d3","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?query[$ne]=x [33m404[0m 1.234 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.577Z","level":"error","requestId":"41340b7a-c64d-4cf8-8eb7-711b8e71327a","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?query[]=a&query[]=b [33m404[0m 1.145 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.582Z","level":"error","requestId":"465ff142-488c-46ff-a014-e193ae4febca","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?query=a&query=b [33m404[0m 2.553 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.588Z","level":"error","requestId":"12cca3ab-dd17-4f0d-9c5c-fb75a4dcdc0e","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?query=%7B%22%24ne%22%3Anull%7D [33m404[0m 1.829 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.592Z","level":"error","requestId":"d66f9449-35aa-4c1b-96b3-471af47cc7a1","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?query=%00 [33m404[0m 0.997 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.596Z","level":"error","requestId":"98364d73-3420-40dd-b4fd-699b062d1f29","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?query=-1 [33m404[0m 1.296 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.600Z","level":"error","requestId":"f13ee063-514c-4f28-8d95-efd2b95f653d","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?cursor[$ne]=x [33m404[0m 1.020 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.604Z","level":"error","requestId":"bc619d47-5959-45c0-bddc-910f393e81ed","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?cursor[]=a&cursor[]=b [33m404[0m 0.964 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.608Z","level":"error","requestId":"f0d648c4-03f7-45db-8bca-d23beda05c15","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?cursor=a&cursor=b [33m404[0m 0.950 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.613Z","level":"error","requestId":"4aaae60d-ae2a-4e8d-b3c6-d497743e972d","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?cursor=%7B%22%24ne%22%3Anull%7D [33m404[0m 1.057 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.616Z","level":"error","requestId":"55c84d56-5eef-43b1-a90f-f76808c56523","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?cursor=%00 [33m404[0m 1.264 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.620Z","level":"error","requestId":"cd15c8f4-e866-49bc-a452-268c3efdf510","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?cursor=-1 [33m404[0m 1.297 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.624Z","level":"error","requestId":"9ac4d7e8-5946-4b39-9823-80b52dd3706a","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?actor[$ne]=x [33m404[0m 1.208 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.628Z","level":"error","requestId":"66c4e949-3a97-4f3a-9fb9-4173f419ea1e","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?actor[]=a&actor[]=b [33m404[0m 1.440 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.632Z","level":"error","requestId":"aeda089e-8811-4ebb-9b98-73fa22c700c1","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?actor=a&actor=b [33m404[0m 1.074 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.637Z","level":"error","requestId":"2fbcb2e7-454f-4779-9a1b-32614be7bda7","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?actor=%7B%22%24ne%22%3Anull%7D [33m404[0m 1.787 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.642Z","level":"error","requestId":"bb727de9-c27e-47d7-922b-073786f7b9c7","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?actor=%00 [33m404[0m 2.108 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.647Z","level":"error","requestId":"68692c60-8aa2-412e-967e-abcfe3912de7","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?actor=-1 [33m404[0m 1.575 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.651Z","level":"error","requestId":"5f3f6fa9-2f5d-4045-a98e-f63de70bdaa7","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?action[$ne]=x [33m404[0m 0.961 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.656Z","level":"error","requestId":"bcece200-67c2-4924-8e4f-8f64fdf484e0","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?action[]=a&action[]=b [33m404[0m 0.958 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.660Z","level":"error","requestId":"f83ce546-cb03-41e5-80cf-7502af55924d","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?action=a&action=b [33m404[0m 1.037 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.665Z","level":"error","requestId":"13033846-3ad4-4947-8e86-a0925d73fe29","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?action=%7B%22%24ne%22%3Anull%7D [33m404[0m 1.207 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.669Z","level":"error","requestId":"5a344a92-3e17-4d31-b2f4-5321d014363a","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?action=%00 [33m404[0m 1.423 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.673Z","level":"error","requestId":"db40dedc-8c0f-4bb0-92de-fabb49618050","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?action=-1 [33m404[0m 0.919 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.676Z","level":"error","requestId":"a1c867c7-20cd-4c66-9ddb-32ae3f5cdccf","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?limit[$ne]=x [33m404[0m 0.905 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.680Z","level":"error","requestId":"48b3cc4b-3289-4e96-8ccb-a237f70435a1","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?limit[]=a&limit[]=b [33m404[0m 1.188 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.683Z","level":"error","requestId":"1605c02f-4acc-4532-bb1b-6a1a3fe79cf2","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?limit=a&limit=b [33m404[0m 0.830 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.688Z","level":"error","requestId":"c31b0f5b-0fcb-4ed7-a27d-c8253e1b0507","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?limit=%7B%22%24ne%22%3Anull%7D [33m404[0m 2.309 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.692Z","level":"error","requestId":"77fa308f-e487-4c26-9518-2e59ca298abf","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?limit=%00 [33m404[0m 0.959 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.697Z","level":"error","requestId":"6ceb2cf2-4890-41e8-a6b6-dded79e4f451","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?limit=-1 [33m404[0m 1.008 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.701Z","level":"error","requestId":"f6ebec7c-fb0c-4251-b2b3-3766ff5babeb","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?sessionId[$ne]=x [33m404[0m 0.955 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.704Z","level":"error","requestId":"635a00b9-900e-40e0-9118-2a14fa5aaa34","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?sessionId[]=a&sessionId[]=b [33m404[0m 1.307 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.708Z","level":"error","requestId":"d83fa1e3-c07e-4a80-a307-1f1d12580ff4","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?sessionId=a&sessionId=b [33m404[0m 0.917 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.712Z","level":"error","requestId":"6708a66f-010b-4b85-8b47-ac05fefb6010","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?sessionId=%7B%22%24ne%22%3Anull%7D [33m404[0m 0.976 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.715Z","level":"error","requestId":"843c3c3f-56c9-4054-ad95-b64a2a97c705","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?sessionId=%00 [33m404[0m 1.506 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.720Z","level":"error","requestId":"6c64fce9-15ba-40a1-8eda-02b626156964","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?sessionId=-1 [33m404[0m 1.414 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.725Z","level":"error","requestId":"bb37f5e9-6c1c-4819-93d4-4e6d654dd18f","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?message[$ne]=x [33m404[0m 1.086 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.729Z","level":"error","requestId":"607aa5c1-34cb-4436-96dc-3fea3ab75ca8","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?message[]=a&message[]=b [33m404[0m 1.951 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.734Z","level":"error","requestId":"e192f126-3bbc-4114-a80b-c97cc8358ec7","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?message=a&message=b [33m404[0m 1.242 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.740Z","level":"error","requestId":"11d4e98c-e311-428f-944d-0765fe76a4de","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?message=%7B%22%24ne%22%3Anull%7D [33m404[0m 1.756 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.743Z","level":"error","requestId":"11c5a2fb-3431-4caf-aa74-0b3ae34f33e9","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?message=%00 [33m404[0m 0.921 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.746Z","level":"error","requestId":"9cf5f583-4f56-4a6d-82dd-99b498b23fc2","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?message=-1 [33m404[0m 0.974 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.751Z","level":"error","requestId":"2539ff72-28a9-40a8-97ae-7ad329bcb13c","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?targetRole[$ne]=x [33m404[0m 1.501 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.754Z","level":"error","requestId":"f628c0de-306a-4fd7-bebe-9fc85c28b946","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?targetRole[]=a&targetRole[]=b [33m404[0m 0.901 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.758Z","level":"error","requestId":"ad034347-c1c3-40a0-9bf8-684331d1bc35","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?targetRole=a&targetRole=b [33m404[0m 1.376 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.761Z","level":"error","requestId":"73cf44b8-1aa6-488d-844a-28a54e2d1845","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?targetRole=%7B%22%24ne%22%3Anull%7D [33m404[0m 0.932 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.764Z","level":"error","requestId":"26d9043a-fc14-47bf-af54-8370d7f030dd","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?targetRole=%00 [33m404[0m 1.043 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.767Z","level":"error","requestId":"1728e10b-0d7f-46a4-9633-5a36269f6308","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?targetRole=-1 [33m404[0m 1.076 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.771Z","level":"error","requestId":"8cfd7fef-8ffa-4ab6-bdde-36fc7eb167f7","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?account[$ne]=x [33m404[0m 1.043 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.774Z","level":"error","requestId":"26bfc1b8-9b27-45f2-bd52-ea266f4aad73","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?account[]=a&account[]=b [33m404[0m 1.262 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.778Z","level":"error","requestId":"85977222-c667-4391-832e-ea6d6338f00b","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?account=a&account=b [33m404[0m 0.944 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.782Z","level":"error","requestId":"1582218c-4a1d-4bf9-9f4f-baa9eb4481cc","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?account=%7B%22%24ne%22%3Anull%7D [33m404[0m 1.981 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.789Z","level":"error","requestId":"298aa2c6-c46d-4c3e-a1c9-7fee717713d3","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?account=%00 [33m404[0m 2.451 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.794Z","level":"error","requestId":"6e6258b2-9309-464b-b154-b61ecd4bea9f","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?account=-1 [33m404[0m 1.269 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.798Z","level":"error","requestId":"5b984bce-5e98-49ab-a19b-792cf7fac7ed","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?rating[$ne]=x [33m404[0m 0.995 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.801Z","level":"error","requestId":"760c2a50-6781-4f0a-8bc0-e300ff00dc07","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?rating[]=a&rating[]=b [33m404[0m 1.287 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.805Z","level":"error","requestId":"47c5f2e0-49d8-425c-b457-f689f151272c","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?rating=a&rating=b [33m404[0m 0.947 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.808Z","level":"error","requestId":"91d52c2b-4363-4a11-bdda-5f4e4729db4d","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?rating=%7B%22%24ne%22%3Anull%7D [33m404[0m 0.905 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.811Z","level":"error","requestId":"e0fcc794-d866-46c0-a010-40e48bc1b3e9","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?rating=%00 [33m404[0m 0.920 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.815Z","level":"error","requestId":"e3a5181a-daf1-47d4-a682-768fbc048f7d","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?rating=-1 [33m404[0m 0.822 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.818Z","level":"error","requestId":"89c56431-caa7-47e0-91d1-ec17ae56f5e4","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?page[$ne]=x [33m404[0m 0.881 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.821Z","level":"error","requestId":"601a7a06-2771-4dcc-b2c0-6479ea953f28","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?page[]=a&page[]=b [33m404[0m 1.033 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.825Z","level":"error","requestId":"39a6ff18-1762-45df-809a-80de02dcc508","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?page=a&page=b [33m404[0m 0.938 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.828Z","level":"error","requestId":"36c4770e-9c20-42d5-b60b-c7ba3e88a012","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?page=%7B%22%24ne%22%3Anull%7D [33m404[0m 0.953 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.832Z","level":"error","requestId":"5cf53928-6506-4093-8607-6e19d8d2fb2e","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?page=%00 [33m404[0m 1.276 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.835Z","level":"error","requestId":"5ec412e4-86c4-4241-be76-606a61c7bd16","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?page=-1 [33m404[0m 0.955 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.839Z","level":"error","requestId":"3fd270e9-fb27-48b4-92aa-6fa257c5ac8c","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?email[$ne]=x [33m404[0m 1.049 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.844Z","level":"error","requestId":"4a64c0a4-de71-47d6-9193-d3f02094373c","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   
+[0mGET /api/v1/health?email[]=a&email[]=b [33m404[0m 1.357 ms - 99[0m
+{"ts":"2026-12-22T18:14:39.849Z","level":"error","requestId":"8bdd0cfd-f527-414b-9382-db9cec01a6d5","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n   

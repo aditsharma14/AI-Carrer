@@ -1,0 +1,20 @@
+=== gitleaks 8.21.2
+Unable to find image 'zricethezav/gitleaks:8.21.2' locally
+docker: Error response from daemon: failed to resolve reference "docker.io/zricethezav/gitleaks:8.21.2": docker.io/zricethezav/gitleaks:8.21.2: not found
+
+Run 'docker run --help' for more information
+=== gitleaks latest
+[90m6:47PM[0m [32mINF[0m [1m538 commits scanned.[0m
+[90m6:47PM[0m [32mINF[0m [1mscanned ~24140331 bytes (24.14 MB) in 27s[0m
+[90m6:47PM[0m [33mWRN[0m [1mleaks found: 1[0m
+Unable to find image 'zricethezav/gitleaks:v8.21.2' locally
+v8.21.2: Pulling from zricethezav/gitleaks
+Status: Downloaded newer image for zricethezav/gitleaks:v8.21.2
+6:47PM INF 538 commits scanned.
+6:47PM INF scan completed in 19.6s
+6:47PM INF no leaks found
+RuleID:      generic-api-key
+File:        .github/workflows/ci.yml
+Commit:      da10d8dbe3794f365ac661826a684b0f8af9a4a5
+Fingerprint: da10d8dbe3794f365ac661826a684b0f8af9a4a5:.github/workflows/ci.yml:generic-api-key:645
+6:48PM WRN leaks found: 1

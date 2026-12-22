@@ -1,0 +1,4 @@
+provider=stub
+skills only: create 201, review 200 {"suggestions":[{"section":"Summary","issue":"Summary is missing or too short to convey your background.","suggestion":"
+with one experience: create 201, review 500 {"code":"INTERNAL","message":"Internal server error","requestId":"64f72ecb-14ed-412d-9515-64905c5d32f7"}
+with one education: create 201, review 500 {"code":"INTERNAL","message":"Internal server error","requestId":"24a7bc3f-e94e-490d-968d-4f5f52ebbb13"}

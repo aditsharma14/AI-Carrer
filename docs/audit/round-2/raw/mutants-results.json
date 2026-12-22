@@ -1,0 +1,323 @@
+[
+ {
+  "name": "M1 complete ignores the claim token",
+  "killedBy": [
+   "integration-lease"
+  ],
+  "detail": {
+   "unit": {
+    "failed": 0,
+    "passed": 70,
+    "names": []
+   },
+   "integration-fast": {
+    "failed": 0,
+    "passed": 28,
+    "names": []
+   },
+   "integration-lease": {
+    "failed": 2,
+    "passed": 4,
+    "names": [
+     "test/integration/leaseHeartbeat.test.js > the lease: heartbeat, claim token, reclaim limit > a claim has its own token, and heartbeat, complete, release and markFailed all refuse any other",
+     "test/integration/leaseHeartbeat.test.js > the lease: heartbeat, claim token, reclaim limit > a stale worker (heartbeat lost) cannot overwrite the newer claim, and the row is never left queued behind its finished BullMQ job"
+    ]
+   }
+  },
+  "verdict": "KILLED by integration-lease"
+ },
+ {
+  "name": "M2 heartbeat ignores the claim token",
+  "killedBy": [
+   "integration-fast"
+  ],
+  "detail": {
+   "unit": {
+    "failed": 0,
+    "passed": 70,
+    "names": []
+   },
+   "integration-fast": {
+    "failed": 1,
+    "passed": 27,
+    "names": [
+     "test/integration/repositoryTransitions.test.js > job and agent-run repositories: every transition, on a real database > jobs: expired leases (findExpiredProcessing, reclaimExpired) > heartbeat renews the lease of the claim that holds it and of no other"
+    ]
+   }
+  },
+  "verdict": "KILLED by integration-fast"
+ },
+ {
+  "name": "M3 reclaimExpired does not count the reclaim",
+  "killedBy": [
+   "integration-fast"
+  ],
+  "detail": {
+   "unit": {
+    "failed": 0,
+    "passed": 70,
+    "names": []
+   },
+   "integration-fast": {
+    "failed": 2,
+    "passed": 26,
+    "names": [
+     "test/integration/finalFailure.test.js > the end of a job: cleanup runs once, and only for the claim that recorded the failure > 3. replaying a failed job > resets the reclaim count with the attempt count, so the replay gets a full budget of both",
+     "test/integration/repositoryTransitions.test.js > job and agent-run repositories: every transition, on a real database > jobs: expired leases (findExpiredProcessing, reclaimExpired) > reclaimExpired counts the reclaim, drops the token and stops at the limit; failExhausted takes over exactly there"
+    ]
+   }
+  },
+  "verdict": "KILLED by integration-fast"
+ },
+ {
+  "name": "M4 takeover keeps the old claim token",
+  "killedBy": [
+   "integration-fast"
+  ],
+  "detail": {
+   "unit": {
+    "failed": 0,
+    "passed": 70,
+    "names": []
+   },
+   "integration-fast": {
+    "failed": 1,
+    "passed": 27,
+    "names": [
+     "test/integration/repositoryTransitions.test.js > job and agent-run repositories: every transition, on a real database > jobs: expired leases (findExpiredProcessing, reclaimExpired) > claim takes over an expired processing row under a new token, counts attempt and reclaim, and refuses at the limit"
+    ]
+   }
+  },
+  "verdict": "KILLED by integration-fast"
+ },
+ {
+  "name": "M5 onFinalFailure runs although the claim was lost (R2 reverted)",
+  "killedBy": [
+   "integration-fast"
+  ],
+  "detail": {
+   "unit": {
+    "failed": 0,
+    "passed": 70,
+    "names": []
+   },
+   "integration-fast": {
+    "failed": 1,
+    "passed": 27,
+    "names": [
+     "test/integration/finalFailure.test.js > the end of a job: cleanup runs once, and only for the claim that recorded the failure > 2. a stale worker's final failure > does not fail the resume or delete the file when its claim was lost: a newer claim is working"
+    ]
+   }
+  },
+  "verdict": "KILLED by integration-fast"
+ },
+ {
+  "name": "M6 sweeper does not run the cleanup of a stopped job (R1 reverted)",
+  "killedBy": [
+   "integration-fast"
+  ],
+  "detail": {
+   "unit": {
+    "failed": 0,
+    "passed": 70,
+    "names": []
+   },
+   "integration-fast": {
+    "failed": 3,
+    "passed": 25,
+    "names": [
+     "test/integration/finalFailure.test.js > the end of a job: cleanup runs once, and only for the claim that recorded the failure > 1. the sweeper stops a job that was lost too often > runs the job type's cleanup: the resume shows as failed and the uploaded file is deleted",
+     "test/integration/finalFailure.test.js > the end of a job: cleanup runs once, and only for the claim that recorded the failure > 1. the sweeper stops a job that was lost too often > runs it exactly once, however many sweeps and sweepers see the row",
+     "test/integration/finalFailure.test.js > the end of a job: cleanup runs once, and only for the claim that recorded the failure > 1. the sweeper stops a job that was lost too often > a cleanup that throws does not stop the sweep or un-stop the job, and the next sweep does not run it again"
+    ]
+   }
+  },
+  "verdict": "KILLED by integration-fast"
+ },
+ {
+  "name": "M7 failExhausted ignores the reclaim count",
+  "killedBy": [
+   "integration-fast"
+  ],
+  "detail": {
+   "unit": {
+    "failed": 0,
+    "passed": 70,
+    "names": []
+   },
+   "integration-fast": {
+    "failed": 1,
+    "passed": 27,
+    "names": [
+     "test/integration/repositoryTransitions.test.js > job and agent-run repositories: every transition, on a real database > jobs: expired leases (findExpiredProcessing, reclaimExpired) > reclaimExpired counts the reclaim, drops the token and stops at the limit; failExhausted takes over exactly there"
+    ]
+   }
+  },
+  "verdict": "KILLED by integration-fast"
+ },
+ {
+  "name": "M8 release ignores the claim token",
+  "killedBy": [
+   "integration-lease"
+  ],
+  "detail": {
+   "unit": {
+    "failed": 0,
+    "passed": 70,
+    "names": []
+   },
+   "integration-fast": {
+    "failed": 0,
+    "passed": 28,
+    "names": []
+   },
+   "integration-lease": {
+    "failed": 1,
+    "passed": 5,
+    "names": [
+     "test/integration/leaseHeartbeat.test.js > the lease: heartbeat, claim token, reclaim limit > a claim has its own token, and heartbeat, complete, release and markFailed all refuse any other"
+    ]
+   }
+  },
+  "verdict": "KILLED by integration-lease"
+ },
+ {
+  "name": "M9 heartbeat interval is the whole lease",
+  "killedBy": [
+   "unit"
+  ],
+  "detail": {
+   "unit": {
+    "failed": 3,
+    "passed": 67,
+    "names": [
+     "test/runAiJob.test.js > runAiJob: the lease heartbeat > renews the lease with the claim token while the handler runs, and stops when it ends",
+     "test/runAiJob.test.js > runAiJob: the lease heartbeat > stops renewing once a renewal finds the claim gone, and keeps going after a renewal that only failed",
+     "test/runAiJob.test.js > runAiJob: the lease heartbeat > a heartbeat for the final failure is also stopped, and the failure carries the claim token"
+    ]
+   }
+  },
+  "verdict": "KILLED by unit"
+ },
+ {
+  "name": "M10 requeueFailed does not reset reclaims (R3 reverted)",
+  "killedBy": [
+   "integration-fast"
+  ],
+  "detail": {
+   "unit": {
+    "failed": 0,
+    "passed": 70,
+    "names": []
+   },
+   "integration-fast": {
+    "failed": 1,
+    "passed": 27,
+    "names": [
+     "test/integration/finalFailure.test.js > the end of a job: cleanup runs once, and only for the claim that recorded the failure > 3. replaying a failed job > resets the reclaim count with the attempt count, so the replay gets a full budget of both"
+    ]
+   }
+  },
+  "verdict": "KILLED by integration-fast"
+ },
+ {
+  "name": "M11 sweeper does not remove a finished BullMQ job before re-adding a reclaimed row",
+  "killedBy": [],
+  "detail": {
+   "unit": {
+    "failed": 0,
+    "passed": 70,
+    "names": []
+   },
+   "integration-fast": {
+    "failed": 0,
+    "passed": 28,
+    "names": []
+   },
+   "integration-lease": {
+    "failed": 0,
+    "passed": 6,
+    "names": []
+   }
+  },
+  "verdict": "SURVIVED all three suites"
+ },
+ {
+  "name": "M12 markFailed with a token also fails rows it does not hold",
+  "killedBy": [
+   "integration-fast"
+  ],
+  "detail": {
+   "unit": {
+    "failed": 0,
+    "passed": 70,
+    "names": []
+   },
+   "integration-fast": {
+    "failed": 2,
+    "passed": 26,
+    "names": [
+     "test/integration/finalFailure.test.js > the end of a job: cleanup runs once, and only for the claim that recorded the failure > 2. a stale worker's final failure > does not fail the resume or delete the file when its claim was lost: a newer claim is working",
+     "test/integration/repositoryTransitions.test.js > job and agent-run repositories: every transition, on a real database > jobs: create, scoped read, complete, release, markFailed (each a compare-and-set on the status)"
+    ]
+   }
+  },
+  "verdict": "KILLED by integration-fast"
+ },
+ {
+  "name": "M13 heartbeat stops looking at the result (never learns the claim is lost)",
+  "killedBy": [
+   "unit"
+  ],
+  "detail": {
+   "unit": {
+    "failed": 1,
+    "passed": 69,
+    "names": [
+     "test/runAiJob.test.js > runAiJob: the lease heartbeat > stops renewing once a renewal finds the claim gone, and keeps going after a renewal that only failed"
+    ]
+   }
+  },
+  "verdict": "KILLED by unit"
+ },
+ {
+  "name": "M14 the reclaim limit is never applied by the worker takeover",
+  "killedBy": [
+   "integration-fast"
+  ],
+  "detail": {
+   "unit": {
+    "failed": 0,
+    "passed": 70,
+    "names": []
+   },
+   "integration-fast": {
+    "failed": 1,
+    "passed": 27,
+    "names": [
+     "test/integration/repositoryTransitions.test.js > job and agent-run repositories: every transition, on a real database > jobs: expired leases (findExpiredProcessing, reclaimExpired) > claim takes over an expired processing row under a new token, counts attempt and reclaim, and refuses at the limit"
+    ]
+   }
+  },
+  "verdict": "KILLED by integration-fast"
+ },
+ {
+  "name": "M15 startup check removed: heartbeat may equal the lease",
+  "killedBy": [
+   "unit"
+  ],
+  "detail": {
+   "unit": {
+    "failed": 4,
+    "passed": 66,
+    "names": [
+     "test/envSchema.test.js > env schema: the job heartbeat against the lease > refuses a heartbeat as long as the lease, or longer",
+     "test/envSchema.test.js > env schema: the job heartbeat against the lease > refuses a heartbeat above a third of the lease, and accepts exactly a third and anything shorter",
+     "test/envSchema.test.js > env schema: the job heartbeat against the lease > measures a heartbeat against the default lease (ten minutes) when no lease is set",
+     "test/envSchema.test.js > env schema: the job heartbeat against the lease > the check applies in production too, and the process refuses to start"
+    ]
+   }
+  },
+  "verdict": "KILLED by unit"
+ }
+]

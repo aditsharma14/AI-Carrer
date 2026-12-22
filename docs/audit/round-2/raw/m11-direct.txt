@@ -1,0 +1,2 @@
+{"variant":"original","bullBefore":"completed","summary":{"found":0,"requeued":0,"alreadyQueued":0,"failed":0,"reclaimed":1,"stopped":0},"rowStatus":"queued","bullAfter":"waiting"}
+{"variant":"mutant","bullBefore":"completed","summary":{"found":0,"requeued":0,"alreadyQueued":0,"failed":0,"reclaimed":0,"stopped":0},"rowStatus":"queued","bullAfter":"completed"}

@@ -1,0 +1,33 @@
+=== npm audit in backend
+node_modules/semver
+
+5 moderate severity vulnerabilities
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+--- with dev:
+  npm audit fix --force
+
+Some issues need review, and may require choosing
+a different dependency.
+=== npm audit in frontend
+found 0 vulnerabilities
+--- with dev:
+2 low severity vulnerabilities
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+=== npm audit in e2e
+found 0 vulnerabilities
+--- with dev:
+found 0 vulnerabilities
+=== npm audit in .
+found 0 vulnerabilities
+--- with dev:
+found 0 vulnerabilities
+{ info: 0, low: 0, moderate: 5, high: 0, critical: 0, total: 5 }
+bullmq moderate direct via cron-parser; semver fix {"name":"bullmq","version":"6.9.0","isSemVerMajor":true}
+cron-parser moderate transitive via cron-parser: Unbounded cron field expansion causes heap exhaustion (DoS) in `CronExpressionParser.parse()` (https://github.com/advisories/GHSA-r9w7-75q6-r884) fix {"name":"bullmq","version":"6.9.0","isSemVerMajor":true}
+mongodb moderate transitive via MongoDB Node.js Driver: OIDC ENVIRONMENT confusion bypasses ALLOWED_HOSTS and leaks human-callback bearer tokens (https://github.com/advisories/GHSA-c5cf-gf4q-92vj) fix {"name":"mongoose","version":"9.13.6","isSemVerMajor":false}
+mongoose moderate direct via mongodb fix {"name":"mongoose","version":"9.13.6","isSemVerMajor":false}
+semver moderate transitive via node-semver has Regular Expression Denial of Service (ReDoS) in range parsing (https://github.com/advisories/GHSA-rfgr-cjwv-66j6) fix {"name":"bullmq","version":"6.9.0","isSemVerMajor":true}

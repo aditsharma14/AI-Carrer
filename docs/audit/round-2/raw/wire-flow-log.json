@@ -1,0 +1,30 @@
+{
+ "upload": {
+  "status": 202,
+  "body": "{\"jobId\":\"6b2ac11954f7ed45c4216b29\",\"resumeId\":\"6b2ac11954f7ed45c4216b27\"}"
+ },
+ "fileRowsAfterParse": 0,
+ "manual": {
+  "status": 201,
+  "id": "6b2ac11a54f7ed45c4216b2e"
+ },
+ "review": 500,
+ "job": {
+  "status": 201,
+  "body": "{\"id\":\"6b2ac11b54f7ed45c4216b38\",\"title\":\"Data Engineer\",\"location\":\"Remote\",\"employmentType\":\"full_time\",\"description\":\"Build Python and SQL pipelines. Contact hiring@example.org\",\"requirements\":{\"sk"
+ },
+ "ats": 202,
+ "apply": 201,
+ "match": 202,
+ "cands": {
+  "status": 200,
+  "body": "{\"items\":[{\"id\":\"6b2ac11954f7ed45c4216b1f\",\"applicationId\":\"6b2ac11c54f7ed45c4216b49\",\"status\":\"applied\",\"name\":\"Priya Natarajan\",\"headline\":\"sql, python\",\"score\":100,\"rawScore\":100,\"rank\":1,\"topSkills\":[\"sql\",\"python\"]}],\"nextCursor\":null}"
+ },
+ "search": 200,
+ "gap": 200,
+ "learn": 500,
+ "plan": 500,
+ "interview": 400,
+ "coach": 200,
+ "coach2": 200
+}

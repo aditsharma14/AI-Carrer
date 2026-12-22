@@ -1,0 +1,156 @@
+[
+ {
+  "phase": "upload-parse",
+  "url": "/v1/chat/completions",
+  "bytes": 2958,
+  "leaked": "name,first,street,post,dob,grad,years,employer,school",
+  "placeholders": "[EMAIL] [PHONE] [URL]"
+ },
+ {
+  "phase": "upload-parse",
+  "url": "/embed",
+  "bytes": 51,
+  "leaked": "",
+  "placeholders": ""
+ },
+ {
+  "phase": "manual-resume",
+  "url": "/embed",
+  "bytes": 689,
+  "leaked": "name,first,email,phone,phone2,street,post,link,gh,dob,grad,years,employer,school",
+  "placeholders": ""
+ },
+ {
+  "phase": "job-post",
+  "url": "/embed",
+  "bytes": 136,
+  "leaked": "jobEmail",
+  "placeholders": ""
+ },
+ {
+  "phase": "ats-score",
+  "url": "/v1/chat/completions",
+  "bytes": 595,
+  "leaked": "",
+  "placeholders": ""
+ },
+ {
+  "phase": "apply-and-match",
+  "url": "/embed",
+  "bytes": 90,
+  "leaked": "jobEmail",
+  "placeholders": ""
+ },
+ {
+  "phase": "apply-and-match",
+  "url": "/embed",
+  "bytes": 527,
+  "leaked": "post,dob,years,employer,school",
+  "placeholders": "[NAME] [EMAIL] [PHONE] [ADDRESS] [URL] [YEAR]"
+ },
+ {
+  "phase": "apply-and-match",
+  "url": "/v1/chat/completions",
+  "bytes": 571,
+  "leaked": "",
+  "placeholders": ""
+ },
+ {
+  "phase": "apply-and-match",
+  "url": "/v1/chat/completions",
+  "bytes": 1030,
+  "leaked": "name,first",
+  "placeholders": ""
+ },
+ {
+  "phase": "candidate-search",
+  "url": "/embed",
+  "bytes": 53,
+  "leaked": "",
+  "placeholders": ""
+ },
+ {
+  "phase": "skill-gap",
+  "url": "/v1/chat/completions",
+  "bytes": 618,
+  "leaked": "",
+  "placeholders": ""
+ },
+ {
+  "phase": "learning",
+  "url": "/v1/chat/completions",
+  "bytes": 1564,
+  "leaked": "",
+  "placeholders": ""
+ },
+ {
+  "phase": "learning",
+  "url": "/v1/chat/completions",
+  "bytes": 1906,
+  "leaked": "",
+  "placeholders": ""
+ },
+ {
+  "phase": "learning",
+  "url": "/v1/chat/completions",
+  "bytes": 2276,
+  "leaked": "",
+  "placeholders": ""
+ },
+ {
+  "phase": "learning",
+  "url": "/v1/chat/completions",
+  "bytes": 2618,
+  "leaked": "",
+  "placeholders": ""
+ },
+ {
+  "phase": "coach",
+  "url": "/embed",
+  "bytes": 110,
+  "leaked": "name,first,phone",
+  "placeholders": ""
+ },
+ {
+  "phase": "coach",
+  "url": "/embed",
+  "bytes": 110,
+  "leaked": "name,first,phone",
+  "placeholders": ""
+ },
+ {
+  "phase": "coach",
+  "url": "/embed",
+  "bytes": 689,
+  "leaked": "name,first,email,phone,phone2,street,post,link,gh,dob,grad,years,employer,school",
+  "placeholders": ""
+ },
+ {
+  "phase": "coach",
+  "url": "/v1/chat/completions",
+  "bytes": 2240,
+  "leaked": "name,first,email,phone,phone2,street,post,link,gh,dob,grad,years,employer,school",
+  "placeholders": ""
+ },
+ {
+  "phase": "coach-turn2",
+  "url": "/embed",
+  "bytes": 69,
+  "leaked": "",
+  "placeholders": ""
+ },
+ {
+  "phase": "coach-turn2",
+  "url": "/embed",
+  "bytes": 940,
+  "leaked": "name,first,email,phone,phone2,street,post,link,gh,dob,grad,years,employer,school",
+  "placeholders": ""
+ },
+ {
+  "phase": "coach-turn2",
+  "url": "/v1/chat/completions",
+  "bytes": 2753,
+  "leaked": "name,first,email,phone,phone2,street,post,link,gh,dob,grad,years,employer,school",
+  "placeholders": ""
+ }
+]

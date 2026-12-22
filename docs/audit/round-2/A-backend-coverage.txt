@@ -1,0 +1,3 @@
+ Test Files  170 passed (170)
+      Tests  1680 passed (1680)
+statements 77.82 branches 75.42 functions 66.48 lines 78.58

@@ -1,0 +1,12 @@
+     × switches between organizations from the navbar menu 5115ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 53 passed (54)
+      Tests  1 failed | 488 passed | 12 skipped (501)
+
+> frontend@0.0.0 check:bundle
+> node scripts/check-bundle.mjs
+
+JS files: 105
+entry: 106.4 kB gzip (budget 110 kB)
+largestOtherChunk: 105.2 kB gzip (budget 112 kB)  [HiringAnalyticsPage-BnPGEuV5.js]
+totalJs: 392.9 kB gzip (budget 400 kB)

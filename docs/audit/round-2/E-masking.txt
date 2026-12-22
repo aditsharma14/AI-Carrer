@@ -1,0 +1,159 @@
+resumes: 42
+
+== maskResumeText
+name: 7/20 survived
+email: 5/14 survived
+phone: 16/31 survived
+address: 11/19 survived
+date: 4/6 survived
+year: 3/8 survived
+url: 6/8 survived
+attr: 3/3 survived
+id: 2/3 survived
+survivors:
+  phone: 098765 43210
+  email: kwame [at] example [dot] org
+  phone: 020 7946 0958
+  email: jose.nunez(at)example.com
+  name: 李伟
+  phone: 138 0013 8000
+  address: 建国路88号
+  email: priya dot n at example dot org
+  phone: five five five, zero one four two
+  phone: 06 1234 5678
+  phone: 333 123 4567
+  address: Via Giuseppe Garibaldi
+  phone: 9876543210
+  address: Banjara Hills
+  phone: 0412 345 678
+  address: 42 Smith St
+  date: 14th of March 1994
+  date: 03/14/94
+  date: 1994-03-14
+  year: nineteen ninety-four
+  year: two thousand sixteen
+  url: priya.dev/~me
+  url: priya-n-synth
+  url: @priya_synth
+  email: p r i y a @ e x a m p l e . o r g
+  phone: ٠٧٧٠٠٩٠٠١٢٦
+  phone: ０７７００９００１２７
+  name: 田中 愛子
+  address: 渋谷2-1-1
+  address: ул. Ленина, д. 5
+  phone: 0803 123 4567
+  address: 1600 Pennsylvania Ave
+  address: 350 5th Avenue
+  name: Samantha "Sam" Okafor
+  phone: 07700 900 129
+  name: Tobias Wren
+  address: Marszałkowska 10/12
+  name: ngo thi minh khai
+  phone: 0912 345 678
+  address: 12 Nguyen Hue
+  year: 1991
+  attr: Marital status: married
+  attr: female
+  attr: she/her
+  name: Deborah Lindqvist
+  date: 02.11.1988
+  url: t.me/priya_synth
+  email: omar . haddad @ example . com
+  name: Emeka Obi
+  phone: 0 8 0 3 1 2 3 4 5 6 7
+  address: Greenfield Estate
+  phone: 06 12 34 56 78
+  phone: 555 0143
+  id: A1234567
+  id: 1234 5678 9012
+  url: synth-person
+  url: www.synth-person.example
+
+== maskForProvider (the parse path)
+name: 20/20 survived
+email: 5/14 survived
+phone: 16/31 survived
+address: 11/19 survived
+date: 6/6 survived
+year: 8/8 survived
+url: 6/8 survived
+attr: 3/3 survived
+id: 2/3 survived
+survivors:
+  name: Ananya Iyer-Rao
+  phone: 098765 43210
+  name: KWAME OSEI-BONSU
+  email: kwame [at] example [dot] org
+  phone: 020 7946 0958
+  name: José Ángel Núñez
+  email: jose.nunez(at)example.com
+  name: 李伟
+  phone: 138 0013 8000
+  address: 建国路88号
+  email: priya dot n at example dot org
+  phone: five five five, zero one four two
+  name: Mohammed Al-Farsi
+  name: Sofia Rossi
+  phone: 06 1234 5678
+  phone: 333 123 4567
+  address: Via Giuseppe Garibaldi
+  name: Hans Müller
+  name: Rahul Verma
+  phone: 9876543210
+  address: Banjara Hills
+  name: Chloe O'Brien-Smith
+  phone: 0412 345 678
+  address: 42 Smith St
+  date: 14th of March 1994
+  date: 03/14/94
+  date: 1994-03-14
+  date: '16
+  year: 2012
+  year: 2016
+  year: 2018
+  year: '14
+  year: nineteen ninety-four
+  year: two thousand sixteen
+  url: priya.dev/~me
+  url: priya-n-synth
+  url: @priya_synth
+  email: p r i y a @ e x a m p l e . o r g
+  phone: ٠٧٧٠٠٩٠٠١٢٦
+  phone: ０７７００９００１２７
+  name: Aiko Tanaka
+  name: 田中 愛子
+  address: 渋谷2-1-1
+  name: Алексей Иванов
+  address: ул. Ленина, д. 5
+  phone: 0803 123 4567
+  address: 1600 Pennsylvania Ave
+  address: 350 5th Avenue
+  name: Samantha "Sam" Okafor
+  phone: 07700 900 129
+  name: Tobias Wren
+  name: SANDRA KOWALSKI
+  address: Marszałkowska 10/12
+  name: ngo thi minh khai
+  phone: 0912 345 678
+  address: 12 Nguyen Hue
+  year: 1991
+  attr: Marital status: married
+  attr: female
+  attr: she/her
+  name: Deborah Lindqvist
+  date: 02.11.1988
+  url: t.me/priya_synth
+  name: Omar   Haddad
+  email: omar . haddad @ example . com
+  name: Emeka Obi
+  phone: 0 8 0 3 1 2 3 4 5 6 7
+  year: 2013
+  date: 2015-01-15
+  address: Greenfield Estate
+  name: Françoise Dupont-Lefèvre
+  phone: 06 12 34 56 78
+  phone: 555 0143
+  id: A1234567
+  id: 1234 5678 9012
+  url: synth-person
+  url: www.synth-person.example

@@ -1,0 +1,26 @@
+┌─────────┬────────────────────┬────────────────────────┬───────┬────────────────────────────────────────────────────────────────────────────────────┬─────────────────────────────────────────────────┐
+│ (index) │ phase              │ url                    │ bytes │ leaked                                                                             │ placeholders                                    │
+├─────────┼────────────────────┼────────────────────────┼───────┼────────────────────────────────────────────────────────────────────────────────────┼─────────────────────────────────────────────────┤
+│ 0       │ 'upload-parse'     │ '/v1/chat/completions' │ 2958  │ 'name,first,street,post,dob,grad,years,employer,school'                            │ '[EMAIL] [PHONE] [URL]'                         │
+│ 1       │ 'upload-parse'     │ '/embed'               │ 51    │ ''                                                                                 │ ''                                              │
+│ 2       │ 'manual-resume'    │ '/embed'               │ 689   │ 'name,first,email,phone,phone2,street,post,link,gh,dob,grad,years,employer,school' │ ''                                              │
+│ 3       │ 'job-post'         │ '/embed'               │ 136   │ 'jobEmail'                                                                         │ ''                                              │
+│ 4       │ 'ats-score'        │ '/v1/chat/completions' │ 595   │ ''                                                                                 │ ''                                              │
+│ 5       │ 'apply-and-match'  │ '/embed'               │ 90    │ 'jobEmail'                                                                         │ ''                                              │
+│ 6       │ 'apply-and-match'  │ '/embed'               │ 527   │ 'post,dob,years,employer,school'                                                   │ '[NAME] [EMAIL] [PHONE] [ADDRESS] [URL] [YEAR]' │
+│ 7       │ 'apply-and-match'  │ '/v1/chat/completions' │ 571   │ ''                                                                                 │ ''                                              │
+│ 8       │ 'apply-and-match'  │ '/v1/chat/completions' │ 1030  │ 'name,first'                                                                       │ ''                                              │
+│ 9       │ 'candidate-search' │ '/embed'               │ 53    │ ''                                                                                 │ ''                                              │
+│ 10      │ 'skill-gap'        │ '/v1/chat/completions' │ 618   │ ''                                                                                 │ ''                                              │
+│ 11      │ 'learning'         │ '/v1/chat/completions' │ 1564  │ ''                                                                                 │ ''                                              │
+│ 12      │ 'learning'         │ '/v1/chat/completions' │ 1906  │ ''                                                                                 │ ''                                              │
+│ 13      │ 'learning'         │ '/v1/chat/completions' │ 2276  │ ''                                                                                 │ ''                                              │
+│ 14      │ 'learning'         │ '/v1/chat/completions' │ 2618  │ ''                                                                                 │ ''                                              │
+│ 15      │ 'coach'            │ '/embed'               │ 110   │ 'name,first,phone'                                                                 │ ''                                              │
+│ 16      │ 'coach'            │ '/embed'               │ 110   │ 'name,first,phone'                                                                 │ ''                                              │
+│ 17      │ 'coach'            │ '/embed'               │ 689   │ 'name,first,email,phone,phone2,street,post,link,gh,dob,grad,years,employer,school' │ ''                                              │
+│ 18      │ 'coach'            │ '/v1/chat/completions' │ 2240  │ 'name,first,email,phone,phone2,street,post,link,gh,dob,grad,years,employer,school' │ ''                                              │
+│ 19      │ 'coach-turn2'      │ '/embed'               │ 69    │ ''                                                                                 │ ''                                              │
+│ 20      │ 'coach-turn2'      │ '/embed'               │ 940   │ 'name,first,email,phone,phone2,street,post,link,gh,dob,grad,years,employer,school' │ ''                                              │
+│ 21      │ 'coach-turn2'      │ '/v1/chat/completions' │ 2753  │ 'name,first,email,phone,phone2,street,post,link,gh,dob,grad,years,employer,school' │ ''                                              │
+└─────────┴────────────────────┴────────────────────────┴───────┴────────────────────────────────────────────────────────────────────────────────────┴─────────────────────────────────────────────────┘

@@ -1,0 +1,316 @@
+[
+ {
+  "jobCreate": 201,
+  "text": "{\"id\":\"6b2ac36bb61327a835eb8582\",\"title\":\"A-ONLY-JOB\",\"location\":\"Remote\",\"employmentType\":\"full_time\",\"description\":\"secret job of A: build python and sql pipelines for the A team\",\"requirements\":{\"s"
+ },
+ {
+  "setup": {
+   "resume": "6b2ac36ab61327a835eb857e",
+   "job": "6b2ac36bb61327a835eb8582",
+   "sess": "6b2ac36bb61327a835eb8585",
+   "aiJobId": "6b2ac36bb61327a835eb858e"
+  }
+ },
+ {
+  "label": "B seeker GET resume",
+  "status": 404,
+  "ok": true
+ },
+ {
+  "label": "B seeker PATCH resume",
+  "status": 404,
+  "ok": true
+ },
+ {
+  "label": "B seeker DELETE resume",
+  "status": 404,
+  "ok": true
+ },
+ {
+  "label": "B seeker review resume",
+  "status": 404,
+  "ok": true
+ },
+ {
+  "label": "B seeker ats-score A resume",
+  "status": 404,
+  "ok": true
+ },
+ {
+  "label": "B seeker GET job",
+  "status": 403,
+  "ok": true
+ },
+ {
+  "label": "B seeker PATCH job",
+  "status": 403,
+  "ok": true
+ },
+ {
+  "label": "B seeker apply to A job",
+  "status": 400,
+  "ok": false,
+  "leak": "{\"code\":\"BAD_REQUEST\",\"message\":\"Upload a resume before applying\",\"requestId\":\"f76f4b1a-1d0e-4623-8e2c-a1ba70013d48\"}"
+ },
+ {
+  "label": "B seeker match A job",
+  "status": 403,
+  "ok": true
+ },
+ {
+  "label": "B seeker candidates of A job",
+  "status": 403,
+  "ok": true
+ },
+ {
+  "label": "B seeker message A session",
+  "status": 404,
+  "ok": true
+ },
+ {
+  "label": "B seeker GET ai-job of A",
+  "status": 404,
+  "ok": true
+ },
+ {
+  "label": "B seeker spoof x-org-id=A GET resume",
+  "status": 403,
+  "ok": true
+ },
+ {
+  "label": "B seeker spoof x-org-id=A list resumes",
+  "status": 403,
+  "ok": true
+ },
+ {
+  "label": "B seeker spoof x-org-id=A GET jobs",
+  "status": 403,
+  "ok": true
+ },
+ {
+  "label": "B seeker spoof x-org-id=A members",
+  "status": 403,
+  "ok": true
+ },
+ {
+  "label": "B seeker spoof x-org-id=A audit-log",
+  "status": 403,
+  "ok": true
+ },
+ {
+  "label": "B seeker spoof invites into A",
+  "status": 403,
+  "ok": true
+ },
+ {
+  "label": "B admin GET resume",
+  "status": 404,
+  "ok": true
+ },
+ {
+  "label": "B admin PATCH resume",
+  "status": 404,
+  "ok": true
+ },
+ {
+  "label": "B admin DELETE resume",
+  "status": 404,
+  "ok": true
+ },
+ {
+  "label": "B admin review resume",
+  "status": 404,
+  "ok": true
+ },
+ {
+  "label": "B admin ats-score A resume",
+  "status": 404,
+  "ok": true
+ },
+ {
+  "label": "B admin GET job",
+  "status": 404,
+  "ok": true
+ },
+ {
+  "label": "B admin PATCH job",
+  "status": 404,
+  "ok": true
+ },
+ {
+  "label": "B admin apply to A job",
+  "status": 400,
+  "ok": false,
+  "leak": "{\"code\":\"BAD_REQUEST\",\"message\":\"Upload a resume before applying\",\"requestId\":\"64bdec21-93e9-400a-a063-2bedc6785ad6\"}"
+ },
+ {
+  "label": "B admin match A job",
+  "status": 404,
+  "ok": true
+ },
+ {
+  "label": "B admin candidates of A job",
+  "status": 200,
+  "ok": false,
+  "leak": "{\"items\":[],\"nextCursor\":null}"
+ },
+ {
+  "label": "B admin message A session",
+  "status": 404,
+  "ok": true
+ },
+ {
+  "label": "B admin GET ai-job of A",
+  "status": 404,
+  "ok": true
+ },
+ {
+  "label": "B admin spoof x-org-id=A GET resume",
+  "status": 403,
+  "ok": true
+ },
+ {
+  "label": "B admin spoof x-org-id=A list resumes",
+  "status": 403,
+  "ok": true
+ },
+ {
+  "label": "B admin spoof x-org-id=A GET jobs",
+  "status": 403,
+  "ok": true
+ },
+ {
+  "label": "B admin spoof x-org-id=A members",
+  "status": 403,
+  "ok": true
+ },
+ {
+  "label": "B admin spoof x-org-id=A audit-log",
+  "status": 403,
+  "ok": true
+ },
+ {
+  "label": "B admin spoof invites into A",
+  "status": 403,
+  "ok": true
+ },
+ {
+  "label": "B seeker list /resumes",
+  "status": 200,
+  "ok": true
+ },
+ {
+  "label": "B seeker list /jobs",
+  "status": 403,
+  "ok": true
+ },
+ {
+  "label": "B seeker list /coaching/sessions",
+  "status": 200,
+  "ok": true
+ },
+ {
+  "label": "B seeker list /jobs/matches",
+  "status": 400,
+  "ok": true
+ },
+ {
+  "label": "B seeker list /audit-log",
+  "status": 403,
+  "ok": true
+ },
+ {
+  "label": "B seeker list /analytics/overview",
+  "status": 403,
+  "ok": true
+ },
+ {
+  "label": "B seeker list /candidates/search?q=SECRET",
+  "status": 403,
+  "ok": true
+ },
+ {
+  "label": "B seeker list /organizations/members",
+  "status": 200,
+  "ok": true
+ },
+ {
+  "label": "B seeker list /interviews/mock-sessions",
+  "status": 200,
+  "ok": true
+ },
+ {
+  "label": "B seeker list /feedback",
+  "status": 403,
+  "ok": true
+ },
+ {
+  "label": "B admin list /resumes",
+  "status": 200,
+  "ok": true
+ },
+ {
+  "label": "B admin list /jobs",
+  "status": 200,
+  "ok": true
+ },
+ {
+  "label": "B admin list /coaching/sessions",
+  "status": 200,
+  "ok": true
+ },
+ {
+  "label": "B admin list /jobs/matches",
+  "status": 400,
+  "ok": true
+ },
+ {
+  "label": "B admin list /audit-log",
+  "status": 200,
+  "ok": true
+ },
+ {
+  "label": "B admin list /analytics/overview",
+  "status": 200,
+  "ok": true
+ },
+ {
+  "label": "B admin list /candidates/search?q=SECRET",
+  "status": 200,
+  "ok": true
+ },
+ {
+  "label": "B admin list /organizations/members",
+  "status": 200,
+  "ok": true
+ },
+ {
+  "label": "B admin list /interviews/mock-sessions",
+  "status": 200,
+  "ok": true
+ },
+ {
+  "label": "B admin list /feedback",
+  "status": 200,
+  "ok": true
+ },
+ {
+  "label": "A sanity GET resume",
+  "status": 200
+ },
+ {
+  "label": "A sanity GET job",
+  "status": 200
+ },
+ {
+  "label": "A data after attack",
+  "resume": {
+   "_id": "6b2ac36ab61327a835eb857e",
+   "title": "SECRET-A"
+  },
+  "job": {
+   "_id": "6b2ac36bb61327a835eb8582",
+   "title": "A-ONLY-JOB"
+  }
+ }
+]

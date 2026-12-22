@@ -1,0 +1,127 @@
+{
+ "routeCount": 5,
+ "total": 4825,
+ "keysUsed": [
+  "runId",
+  "body",
+  "decision",
+  "params",
+  "jobId",
+  "query",
+  "cursor",
+  "actor",
+  "action",
+  "limit",
+  "sessionId",
+  "message",
+  "targetRole",
+  "account",
+  "rating",
+  "page",
+  "email",
+  "token",
+  "password",
+  "confirm",
+  "name",
+  "organizationName",
+  "role",
+  "currentPassword",
+  "settings",
+  "allowSeekerSelfSignup",
+  "membershipId",
+  "type",
+  "interviewSetId",
+  "answer",
+  "title",
+  "location",
+  "employmentType",
+  "description",
+  "status",
+  "search",
+  "applicationId",
+  "skillGapReportId",
+  "q",
+  "candidateId",
+  "company",
+  "startDate",
+  "endDate",
+  "school",
+  "degree",
+  "year",
+  "summary",
+  "skills",
+  "experience",
+  "education",
+  "resumeId",
+  "__proto__",
+  "constructor"
+ ],
+ "counts": {
+  "GET /resumes/:resumeId admin": {
+   "400": 7,
+   "404": 320
+  },
+  "GET /resumes/:resumeId seeker": {
+   "400": 1,
+   "404": 36
+  },
+  "GET /resumes/:resumeId anon": {
+   "401": 37
+  },
+  "PATCH /resumes/:resumeId admin": {
+   "400": 914,
+   "404": 5,
+   "413": 53
+  },
+  "PATCH /resumes/:resumeId seeker": {
+   "400": 67
+  },
+  "PATCH /resumes/:resumeId anon": {
+   "401": 67
+  },
+  "DELETE /resumes/:resumeId admin": {
+   "400": 7,
+   "404": 912,
+   "413": 53
+  },
+  "DELETE /resumes/:resumeId seeker": {
+   "400": 1,
+   "404": 66
+  },
+  "DELETE /resumes/:resumeId anon": {
+   "401": 67
+  },
+  "POST /resumes/:resumeId/review admin": {
+   "400": 7,
+   "404": 912,
+   "413": 53
+  },
+  "POST /resumes/:resumeId/review seeker": {
+   "400": 1,
+   "404": 66
+  },
+  "POST /resumes/:resumeId/review anon": {
+   "401": 67
+  },
+  "POST /resumes/:resumeId/ats-score admin": {
+   "400": 340,
+   "404": 579,
+   "413": 53
+  },
+  "POST /resumes/:resumeId/ats-score seeker": {
+   "400": 2,
+   "404": 65
+  },
+  "POST /resumes/:resumeId/ats-score anon": {
+   "401": 67
+  }
+ },
+ "routes": [
+  "GET /resumes/:resumeId",
+  "PATCH /resumes/:resumeId",
+  "DELETE /resumes/:resumeId",
+  "POST /resumes/:resumeId/review",
+  "POST /resumes/:resumeId/ats-score"
+ ],
+ "results": []
+}
