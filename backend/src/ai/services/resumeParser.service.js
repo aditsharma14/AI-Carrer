@@ -4,6 +4,7 @@ const aiClient = require('../client/aiClient');
 const buildResumeParserPrompt = require('../prompts/resumeParser.v2');
 const ApiError = require('../../lib/ApiError');
 const { redactInjection } = require('../security/injectionGuard');
+const { maskForProvider } = require('../privacy/maskAttributes');
 const { groundSkills } = require('../security/grounding');
 const logger = require('../../config/logger');
 const env = require('../../config/env');
@@ -183,7 +184,11 @@ async function extractText(buffer, { timeoutMs = PARSE_TIMEOUT_MS, ...pdfLimits 
  * @param {any} rawText
  * @param {{ prompt?: any }} param1
  */
-async function structureResumeDetailed(rawText, { prompt } = {}) {
+async function structureResumeDetailed(unmasked, { prompt } = {}) {
+  // Parsing needs no email, link, phone number or address (its schema has none), so none of them leave. The NAME and the YEARS do: the model
+  // reads the whole text to extract experience and education, so this path sends the name unmasked (docs/PRIVACY_FLOWS.md). What is stored is
+  // the extracted text, not this copy.
+  const rawText = maskForProvider(unmasked);
   // AI_SERVICE_PARSE: the whole pipeline (redaction, prompt, provider chain, grounding) runs in the Python service, for the current prompt
   // only (an A/B run with another prompt stays here). What it cannot serve is finished below, skipping the providers it already asked.
   let prior;

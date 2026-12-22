@@ -2,6 +2,7 @@ const { z } = require('zod');
 const { redactInjection } = require('../security/injectionGuard');
 const { roleHasCapability } = require('../../middleware/rbac.middleware');
 const { summarize } = require('./redact');
+const { maskForProvider } = require('../privacy/maskAttributes');
 
 // A tool the model may ask for (AGT-01). The model supplies ARGUMENTS only. Who is asking, and
 // which tenant, come from the run's context, which trusted server code built: a handler is
@@ -97,7 +98,7 @@ function sanitizeOutput(value) {
     const result = redactInjection(text);
     result.rules.forEach((rule) => rules.add(rule));
     redactions += result.redactions;
-    return result.text;
+    return maskForProvider(result.text); // a tool result never needs a phone number or an address (audit M5)
   });
   return { value: cleaned, suspicious: redactions > 0, rules: [...rules].sort(), redactions };
 }

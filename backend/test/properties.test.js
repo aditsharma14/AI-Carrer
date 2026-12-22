@@ -67,7 +67,7 @@ describe('properties (seeded, replayable: a failure prints its seed)', () => {
     });
   });
 
-  it('maskResumeText: never throws, is idempotent, and an e-mail address on its own line never survives (phone numbers are out of scope: the masker removes the name, the contact details that spell it, and graduation years)', () => {
+  it('maskResumeText: never throws, is idempotent, and an e-mail address on its own line never survives (the masker removes the name, the contact details, phone numbers and street addresses, and graduation years)', () => {
     // The contact details sit on their own lines: glued to other digits or letters ("4567a@b.co") they are not
     // the same string any more, and that case is a question about the pattern, not about this property.
     forAll({}, (g) => `${g.str(200)}\nzed.q@unique.example.org\n${g.str(200)}`, (text) => {

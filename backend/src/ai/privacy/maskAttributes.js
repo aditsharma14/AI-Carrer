@@ -1,5 +1,5 @@
 // Pre-scoring masking of attributes that must not move a match score: the candidate's name (and
-// the contact details that spell it) and the graduation year (an age proxy). Applied to the TEXT that is
+// the contact details that spell it, the phone number and the street address) and the graduation year (an age proxy). Applied to the TEXT that is
 // embedded or scored, never to what is stored or shown: the raw resume stays in the database for display.
 // Why: docs/AI_LAB_RESULTS.md section 3 measured a gender-coded first name and an older graduation year
 // moving the score by amounts distinguishable from the noise floor (risk R-33).
@@ -17,6 +17,7 @@
 // On unless explicitly turned off. Read on every call so a test or an operator can flip it without a restart.
 const { EMAIL, EMAIL_RE, NAME, PROFILE_URL_RE, URL_TOKEN, YEAR } = require('./maskChars');
 const { maskHeaderName, maskNameOccurrences } = require('./maskName');
+const { maskContactDetails } = require('./maskContact');
 const { maskGraduationYears, maskYears } = require('./maskYears');
 
 function isMaskingEnabled(env = process.env) {
@@ -34,7 +35,31 @@ function maskResumeText(text, { enabled = isMaskingEnabled() } = {}) {
   let out = headed;
   for (const name of names) out = maskNameOccurrences(out, name, end);
   out = out.replace(EMAIL_RE, EMAIL).replace(PROFILE_URL_RE, URL_TOKEN);
-  return maskGraduationYears(out);
+  return maskGraduationYears(maskContactDetails(out));
+}
+
+// For text that goes to a model provider and does not need the person's contact details (audit round 1, M5): the email, the profile
+// links, the phone number and the street address become placeholders. The name and the years are NOT touched here: a parser needs the
+// years, and a summary reads better with the name. Nothing stored or shown is changed. Pure and idempotent.
+/**
+ * @param {string} text
+ */
+function maskForProvider(text, { enabled = isMaskingEnabled() } = {}) {
+  if (!enabled || typeof text !== 'string' || text === '') return text;
+  return maskContactDetails(text.replace(EMAIL_RE, EMAIL).replace(PROFILE_URL_RE, URL_TOKEN));
+}
+
+// The same over every string in a value (a parsed resume, a tool result). Returns a copy.
+/**
+ * @param {any} value
+ * @param {{ enabled?: boolean }} [options]
+ * @returns {any}
+ */
+function maskValueForProvider(value, options) {
+  if (typeof value === 'string') return maskForProvider(value, options);
+  if (Array.isArray(value)) return value.map((item) => maskValueForProvider(item, options));
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, maskValueForProvider(v, options)]));
+  return value;
 }
 
 // The structured fields that carry a graduation year. Returns a copy; the input is never changed.
@@ -67,4 +92,4 @@ function maskResumeVersion(version, options) {
   return { ...plain, rawText, structuredData: maskStructuredData(plain.structuredData, options) };
 }
 
-module.exports = { maskResumeText, maskStructuredData, maskResumeVersion, isMaskingEnabled, NAME, YEAR, EMAIL, URL_TOKEN };
+module.exports = { maskForProvider, maskValueForProvider, maskResumeText, maskStructuredData, maskResumeVersion, isMaskingEnabled, NAME, YEAR, EMAIL, URL_TOKEN };

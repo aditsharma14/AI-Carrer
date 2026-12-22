@@ -7,6 +7,16 @@ The set was written to be hard, not to match the rules. The rules were not tuned
 **What this is not.** It is not the miss rate on real resumes, which is unmeasured: real headers are messier, more varied and differently distributed than any set a maintainer writes, and the proportion of each format
 in real life is unknown. Read the rates as "which formats the heuristic handles and which it does not", not as a probability for a real candidate. The intervals are 95% Wilson intervals and are wide because the categories are small.
 
+## What masking covers, and what it does not
+
+Masking is a recall-limited heuristic. It is applied where a score or a match is computed (chunking, the recruiter ranking, the seeker match) and, since audit round 1, to the contact details in every text sent to a model provider that does not need them. Which AI call sends which field is in [PRIVACY_FLOWS.md](PRIVACY_FLOWS.md), checked by `backend/test/privacyOutbound.test.js`.
+
+- **Resume parsing sends the name and the years unmasked** (the model reads the whole resume to extract experience and education). Email, profile links, phone numbers and street addresses are masked before it. If the name masker or the contact maskers miss something, it is sent.
+- **An independent probe** (round 1 of the audit, 41 cases, raw output `docs/audit/round-1/E-masking.txt`, run BEFORE the phone and address maskers existed) found items that survived masking, by category (survived / checked): phone 6 / 6, name 18 / 57, email 4 / 22, year 10 / 43, url 4 / 6, address 6 / 6. Phone and address were never masked at that time; they now are for the common shapes (`backend/test/maskContact.test.js`), but **that probe has not been re-run**, so no new recall number is claimed for them. Not covered: numbers written as words, spaces-only digit groups, UK-style and 4-digit postal codes, addresses that name no street word.
+- Cities, states and institutions are left alone on purpose (the lab measured them as signal, not noise), so a city can still identify a small employer's candidate together with other fields.
+- Text a person types themselves (a coaching message, an interview answer) is sent as typed.
+- Chunks and vectors stored before this change keep their old text until the resume is re-chunked.
+
 ## Summary
 
 | measure | cases | handled | rate | 95% interval |

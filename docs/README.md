@@ -16,6 +16,7 @@ Every document in this folder, by what you want to do. Decision records are in [
 - [RISK_REGISTER.md](RISK_REGISTER.md): Risks and what covers them
 - [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md): What the drills found that stays: JWT rotation, Mongo elections, crash recovery time
 - [CODEQL_TRIAGE.md](CODEQL_TRIAGE.md): Every open code-scanning alert: fixed, or a false positive with the reason to dismiss it
+- [PRIVACY_FLOWS.md](PRIVACY_FLOWS.md): Which fields leave the system on each AI call, and what is masked first
 - [PROMPT_INJECTION_MEASUREMENT.md](PROMPT_INJECTION_MEASUREMENT.md): The scanner's blind result (5 of 30), what changed, and what a model that obeys an attack still cannot do
 - [THREAT_MODEL.md](THREAT_MODEL.md): STRIDE per component
 - [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md): Known debt and flaky-test records

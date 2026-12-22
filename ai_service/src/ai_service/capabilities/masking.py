@@ -15,6 +15,7 @@ import os
 from typing import Any
 
 from ai_service.capabilities.masking_chars import _EMAIL_RE, _PROFILE_URL_RE, EMAIL, URL_TOKEN, YEAR
+from ai_service.capabilities.masking_contact import mask_contact_details
 from ai_service.capabilities.masking_name import _mask_header_name, _mask_name_occurrences
 from ai_service.capabilities.masking_years import _mask_graduation_years, _mask_years
 
@@ -41,7 +42,7 @@ def mask_resume_text(text: Any, enabled: bool | None = None) -> Any:
         out = _mask_name_occurrences(out, name, end)
     out = _EMAIL_RE.sub(EMAIL, out)
     out = _PROFILE_URL_RE.sub(URL_TOKEN, out)
-    return _mask_graduation_years(out)
+    return _mask_graduation_years(mask_contact_details(out))
 
 
 def mask_structured_data(data: Any, enabled: bool | None = None) -> Any:

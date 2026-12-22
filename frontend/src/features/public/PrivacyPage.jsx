@@ -5,7 +5,7 @@ const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || '';
 
 export function PrivacyPage() {
   return (
-    <LegalLayout title="Privacy" updated="20 December 2026">
+    <LegalLayout title="Privacy" updated="22 December 2026">
       <p>
         CareerCoach AI scores resumes, finds skill gaps and ranks candidates. This page says what it
         stores, who sees it and how to take it back. It describes what the software does; the
@@ -24,19 +24,31 @@ export function PrivacyPage() {
       <LegalSection title="What happens to a resume">
         <p>
           An uploaded file is deleted as soon as it has been parsed, and at the latest after 24
-          hours. The text and the structured data stay in your account until you delete them. Before
-          a resume is scored or ranked, details that can reveal protected characteristics, such as
-          your name and graduation years, are masked. Text that reads like instructions to an AI is
-          removed before a model sees it.
+          hours. The text and the structured data stay in your account until you delete them.
         </p>
       </LegalSection>
 
-      <LegalSection title="AI providers">
+      <LegalSection title="AI providers and what they receive">
         <p>
-          Scoring and coaching send the masked text to the AI provider the deployment is configured
-          to use (a free-tier hosted model service, or a model running on the operator's own
-          machine). Nothing is used to train a model by us. The provider's own terms apply to what
-          it receives.
+          Parsing a resume sends the whole text of it to the AI provider the deployment is
+          configured to use (a free-tier hosted model service, or a model running on the
+          operator&apos;s own machine). Before that, email addresses, profile links, phone numbers
+          and street addresses are replaced by placeholders. Your name and your dates are not,
+          because the model needs the whole text to read your experience and education. The masking
+          is a best-effort pattern match and misses some formats, so anything it misses is sent.
+        </p>
+        <p>
+          Reviewing a resume sends its parsed fields, with the same contact details replaced.
+          Matching and search send text with your name, contact details and graduation years
+          replaced. Score explanations, interview questions and skill-gap explanations send skills,
+          roles and scores, not your resume. A recruiter&apos;s candidate summary sends the
+          candidate&apos;s name. What you type to the coach or in a mock interview is sent as you
+          typed it. Text that reads like instructions to an AI is removed from a resume before a
+          model sees it, but that check is easy to get around and is not a safeguard for your data.
+        </p>
+        <p>
+          Nothing is used to train a model by us. The provider&apos;s own terms apply to what it
+          receives. The full list is in the project&apos;s PRIVACY_FLOWS document.
         </p>
       </LegalSection>
 

@@ -7,7 +7,7 @@
     { "group": "later line", "label": "a name under a RESUME title", "input": "RESUME\nSahil Reddy\nBackend Engineer", "expected": "RESUME\n[NAME]\nBackend Engineer" },
     { "group": "later line", "label": "a name under a Curriculum Vitae title", "input": "Curriculum Vitae\nEmily Carter\nChef", "expected": "Curriculum Vitae\n[NAME]\nChef" },
     { "group": "later line", "label": "a name below an e-mail line", "input": "sahil.contact@example.com\nPriya Nair\nChef", "expected": "[EMAIL]\n[NAME]\nChef" },
-    { "group": "later line", "label": "a name below a contact heading and a phone number", "input": "Contact\n+91 98765 43210\nKavya Rao\nChef", "expected": "Contact\n+91 98765 43210\n[NAME]\nChef" },
+    { "group": "later line", "label": "a name below a contact heading and a phone number", "input": "Contact\n+91 98765 43210\nKavya Rao\nChef", "expected": "Contact\n[PHONE]\n[NAME]\nChef" },
     { "group": "later line", "label": "a name below a tagline sentence and a blank line", "input": "Backend Engineer with a focus on payments\n\nWei Zhang\nChef", "expected": "Backend Engineer with a focus on payments\n\n[NAME]\nChef" },
     { "group": "later line", "label": "a labelled name under a PROFILE heading", "input": "PROFILE\nName: Omar Haddad\nChef", "expected": "PROFILE\nName: [NAME]\nChef" },
     { "group": "later line", "label": "a 'Prepared by' name at the end", "input": "Chef\n\nSKILLS: Baking\n\nPrepared by Emily Carter", "expected": "Chef\n\nSKILLS: Baking\n\nPrepared by [NAME]" }

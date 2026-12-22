@@ -33,6 +33,16 @@ describe('privacy page', () => {
     expect(text).toMatch(/no advertising/i);
     expect(text).toMatch(/demo/i);
   });
+  it('says what parsing sends: the whole text, with the name and dates NOT masked, and that masking can miss', () => {
+    renderPage(<PrivacyPage />);
+    const section = screen.getByRole('heading', { name: /ai providers/i }).parentElement;
+    const text = /** @type {any} */ (section).textContent;
+    expect(text).toMatch(/parsing a resume sends the whole text/i);
+    expect(text).toMatch(/phone numbers\s+and street addresses are replaced/i);
+    expect(text).toMatch(/name and your dates are not/i);
+    expect(text).toMatch(/misses some formats/i);
+    expect(text).not.toMatch(/scoring and coaching send the masked text/i);
+  });
   it('does not invent a contact address: with none configured it points to the repository', () => {
     renderPage(<PrivacyPage />);
     const contact = screen.getByRole('heading', { name: /contact/i }).parentElement;
