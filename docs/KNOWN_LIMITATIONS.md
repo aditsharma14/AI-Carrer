@@ -65,3 +65,17 @@ Things the system does today that a user or an operator may not expect, each wit
 - **Reason.** Making them larger changes the `landing` screenshot baseline, which can only be regenerated in the Linux image (limitation 8); it was not done in this round.
 - **Risk.** Small text for the one line that tells a reader the numbers are samples.
 - **Workaround.** None needed for correctness; the label is present and the cards are marked as illustration.
+
+## 10. A stale resume parse can fail a Resume that has a parsed version
+
+- **What happens.** A resume-parse handler deletes the uploaded file after it has stored the parsed version. If its claim was taken over meanwhile (a stalled worker, see limitation 3), a newer claim that has not yet loaded the file finds it gone, ends in an unrecoverable error, and marks the Resume failed although a version exists. A handler cannot be cancelled, so the stale one runs to its end ([ADR 0034](adr/0034-a-heartbeat-renews-the-job-lease-and-every-claim-has-its-own-token.md), "Found in review").
+- **Reason.** The window is the time between the newer claim's version lookup and its file load, and it needs a lease that ran out under a living worker. Closing it means moving the file delete into the job's `onDone`, guarded by the claim token, which is a change to the parse flow that was not made in this round.
+- **Risk.** A Resume shown as `failed_needs_review` with a parsed version in the database; no data is lost or shown to another tenant.
+- **Workaround.** Upload the resume again, or replay the job from the dead-letter view. Keep `AI_JOB_LEASE_MS` well above the longest stall of a worker.
+
+## 11. If the sweeper dies right after it stops a job, the job type's cleanup never runs
+
+- **What happens.** To stop a job that was lost too often, the sweeper first sets the row to `failed_needs_review` (one compare-and-set, so only one sweeper wins) and then runs the job type's cleanup. If that sweeper process dies between the two, the row is already stopped and nobody runs the cleanup again: a stopped resume parse leaves its Resume `processing` and its file in storage.
+- **Reason.** A fix needs a durable "cleanup pending" mark on the row and a pass that finds such rows, which is a schema change plus a new sweep. Running the cleanup before the compare-and-set is not safe: the sweeper that loses the compare-and-set, or a worker that is still alive, would have deleted the file and failed the Resume of a job that goes on running. Not small enough to do safely in this round.
+- **Risk.** A Resume stuck in `processing` for a job that is shown as `failed_needs_review`; the window is the few statements between two awaits in one process, so it needs a kill at that moment.
+- **Workaround.** Replay the job from the dead-letter view (`queue/replay.js`): it runs again and either parses the resume or ends in the same stop, which runs the cleanup. Or upload the resume again.
