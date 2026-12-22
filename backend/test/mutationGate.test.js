@@ -25,4 +25,11 @@ describe("mutation gate", () => {
     for (const f of read("stryker.config.json").mutate)
       expect(t.unit[f], f).toBeDefined();
   });
+  // Stryker's default `disableTypeChecks` puts `// @ts-nocheck` on the first line of EVERY src/ and test/ file in the sandbox (not just the
+  // mutated ones), so a 300-line file became 301 and the size gate failed the initial run (runs 50766102059, 51017939490, 51040344734).
+  // This project has no TypeScript in the mutation run, so nothing needs the comment.
+  it("neither Stryker config rewrites files it does not mutate (disableTypeChecks off)", () => {
+    expect(read("stryker.config.json").disableTypeChecks).toBe(false);
+    expect(read("stryker.integration.config.json").disableTypeChecks).toBe(false);
+  });
 });

@@ -12,6 +12,7 @@
     "src/ai/rag/fusion.js"
   ],
   "inPlace": true,
+  "disableTypeChecks": false,
   "reporters": ["clear-text", "json"],
   "jsonReporter": { "fileName": "reports/mutation/mutation.json" },
   "coverageAnalysis": "perTest",

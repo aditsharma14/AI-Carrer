@@ -4,6 +4,7 @@
   "vitest": { "configFile": "vitest.integration.mutation.config.mjs", "related": false },
   "mutate": ["src/modules/agentRuns/agentRun.repository.js", "src/modules/aiJobs/aiJob.repository.js"],
   "inPlace": true,
+  "disableTypeChecks": false,
   "reporters": ["clear-text", "json"],
   "jsonReporter": { "fileName": "reports/mutation-integration/mutation.json" },
   "coverageAnalysis": "off",
