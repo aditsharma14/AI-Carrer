@@ -134,7 +134,8 @@ async function applyToJob(candidateUserId, candidateOrgId, jobId) {
   const job = await getOpenJob(jobId);
 
   const existing = await applicationRepository.findByJobAndCandidate(jobId, candidateUserId);
-  if (existing) throw ApiError.conflict('You have already applied to this job');
+  // Applying again is allowed after a withdrawal (ADR 0038); anything else already on file is a conflict.
+  if (existing && existing.status !== 'withdrawn') throw ApiError.conflict('You have already applied to this job');
 
   const { items } = await resumeRepository.listByOrgUser(candidateOrgId, candidateUserId, { limit: 1 });
   if (!items[0]) throw ApiError.badRequest('Upload a resume before applying');
@@ -142,16 +143,17 @@ async function applyToJob(candidateUserId, candidateOrgId, jobId) {
   // The application and the counter move together (DATA-03): a failure between
   // them used to leave an application the count did not include.
   const application = await transaction.run(async (session) => {
-    const created = await applicationRepository.create(
-      job.orgId,
-      { jobId: job._id, candidateUserId, candidateOrgId, resumeId: items[0]._id },
-      { session }
-    );
+    const created = existing
+      ? await applicationRepository.reopen(existing._id, candidateUserId, items[0]._id, { session })
+      : await applicationRepository.create(job.orgId, { jobId: job._id, candidateUserId, candidateOrgId, resumeId: items[0]._id }, { session });
+    if (!created) return null; // another request reopened it first
     await jobRepository.incrementApplicantCount(job.orgId, jobId, { session });
     // Same transaction: the recruiter's notification cannot be lost (or sent for an application that was rolled back). The outbox relay delivers it.
-    await outboxRepository.add(job.orgId, 'application.created', { applicationId: String(created._id), jobId: String(job._id), recruiterUserId: String(job.createdBy) }, { session });
+    // Applying again names the application again, so the notification's key carries how many moves it has had.
+    await outboxRepository.add(job.orgId, 'application.created', { applicationId: String(created._id), jobId: String(job._id), recruiterUserId: String(job.createdBy), round: created.statusHistory.length }, { session });
     return created;
   });
+  if (!application) throw ApiError.conflict('You have already applied to this job');
 
   return { id: String(application._id), status: application.status };
 }

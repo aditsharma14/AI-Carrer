@@ -1,6 +1,6 @@
 const { z } = require('zod');
 const { objectId, cursor } = require('../../lib/validators');
-const { STATUSES } = require('./application.transitions');
+const { RECRUITER_TARGETS } = require('./application.transitions');
 
 const createJobSchema = z.object({
   body: z.object({
@@ -33,7 +33,7 @@ const listJobsQuerySchema = z.object({
 
 const updateApplicationStatusSchema = z.object({
   params: z.object({ jobId: objectId, applicationId: objectId }),
-  body: z.object({ status: z.enum(STATUSES) }),
+  body: z.object({ status: z.enum(/** @type {[string, ...string[]]} */ (RECRUITER_TARGETS)) }),
 });
 
 // The routes that take only the job's id: read one, apply.

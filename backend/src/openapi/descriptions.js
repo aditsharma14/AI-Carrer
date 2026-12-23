@@ -23,6 +23,8 @@ module.exports = {
   'GET /organizations/my-memberships': 'The organizations the signed-in user belongs to, with their roles.',
   'GET /organizations/members': 'Members of the current organization.',
   'DELETE /organizations/members/:membershipId': 'Remove a member from the organization.',
+  'GET /applications': 'The signed-in person\'s own applications, newest first, with the job, the status and the history (no recruiter ids).',
+  'POST /applications/:applicationId/withdraw': 'Withdraw the signed-in person\'s own application from any stage that is not final.',
   'POST /organizations/invites': 'Invite a person to the organization with a role. The answer is the same whether or not the address has an account.',
   'GET /organizations/invites': 'The invitations still waiting for an answer: address, role and times, the same for every kind (administrators).',
   'DELETE /organizations/invites/:inviteId': 'Cancel a pending invitation of the organization (administrators).',

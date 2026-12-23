@@ -6,7 +6,7 @@ module.exports = {
   /**
    * @param {import("mongoose").Types.ObjectId} orgId
    * @param {string} type
-   * @param {{ applicationId: string; jobId: string; recruiterUserId: string; }} payload
+   * @param {{ applicationId: string; jobId: string; recruiterUserId: string; round?: number; }} payload
    * @param {{ session?: import('mongoose').ClientSession }} param3
    */
   add(orgId, type, payload, { session } = {}) {

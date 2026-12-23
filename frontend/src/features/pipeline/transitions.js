@@ -2,7 +2,15 @@
 // application.transitions.js), which is the source of truth and enforces it.
 // This copy only decides which moves the UI offers. backend/test/uiApiContract.test.js
 // fails if the two ever differ.
-export const STATUSES = ['applied', 'screening', 'interviewing', 'offered', 'hired', 'rejected'];
+export const STATUSES = [
+  'applied',
+  'screening',
+  'interviewing',
+  'offered',
+  'hired',
+  'rejected',
+  'withdrawn',
+];
 
 export const TRANSITIONS = {
   applied: ['screening', 'rejected'],
@@ -11,6 +19,7 @@ export const TRANSITIONS = {
   offered: ['hired', 'rejected'],
   hired: [],
   rejected: [],
+  withdrawn: [], // only the candidate sets it (ADR 0038); a recruiter cannot move it either way
 };
 
 export const STATUS_LABEL = {
@@ -20,6 +29,7 @@ export const STATUS_LABEL = {
   offered: 'Offered',
   hired: 'Hired',
   rejected: 'Rejected',
+  withdrawn: 'Withdrawn',
 };
 
 export const STATUS_VARIANT = {
@@ -29,6 +39,7 @@ export const STATUS_VARIANT = {
   offered: 'ai',
   hired: 'success',
   rejected: 'danger',
+  withdrawn: 'neutral',
 };
 
 export function allowedNext(/** @type {any} */ status) {

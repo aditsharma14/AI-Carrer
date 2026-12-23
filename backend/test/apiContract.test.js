@@ -151,7 +151,7 @@ describe('pagination is the same everywhere', () => {
       if (names.includes('cursor')) { found.push(`${m} ${p}`); expect(query.find((x) => x.name === 'cursor').required, `${m} ${p}`).toBe(false); }
       expect(names.filter((n) => ['page', 'offset', 'skip', 'limit'].includes(n) && !(n === 'limit' && LIMIT_ROUTES.includes(`${m} ${p}`))), `${m} ${p}`).toEqual([]);
     }
-    expect(found.sort()).toEqual(['get /audit-log', 'get /interviews/mock-sessions', 'get /jobs', 'get /jobs/matches', 'get /resumes']);
+    expect(found.sort()).toEqual(['get /applications', 'get /audit-log', 'get /interviews/mock-sessions', 'get /jobs', 'get /jobs/matches', 'get /resumes']);
   });
   it('the committed docs/openapi.json is the generated document', () => {
     expect(JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../docs/openapi.json'), 'utf8'))).toEqual(spec);

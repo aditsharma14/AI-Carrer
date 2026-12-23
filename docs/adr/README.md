@@ -69,3 +69,4 @@ The measurable condition that would make us change this.
 
 Decisions are never edited away. When one changes, write a new record and mark the old one
 superseded, so the history of the reasoning stays readable.
+| [0038](0038-withdrawn-is-a-final-status-only-the-candidate-sets-and-it-leaves-the-rankings.md) | Withdrawn is a final status only the candidate sets, and it takes the application out of counts and rankings | Accepted |

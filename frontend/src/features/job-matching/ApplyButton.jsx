@@ -37,7 +37,11 @@ export function ApplyButton(/** @type {any} */ { jobId }) {
         role="status"
         className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700"
       >
-        <CheckCircle2 size={15} className="text-slate-400" /> You have already applied to this job.
+        <CheckCircle2 size={15} className="text-slate-400" /> You have already applied to this job.{' '}
+        <Link to="/app/applications" className="underline">
+          See My applications
+        </Link>
+        .
       </div>
     );
   }

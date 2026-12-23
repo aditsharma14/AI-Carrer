@@ -1,0 +1,396 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+[0mPOST /api/v1/auth/login [32m200[0m 80.247 ms - 355[0m
+[0mPOST /api/v1/auth/login [32m200[0m 22.270 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.967 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.247 ms - 358[0m
+[0mPOST /api/v1/jobs [32m201[0m 48.192 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c0046b4ab1d161b129e6a/apply [32m201[0m 48.656 ms - 52[0m
+[0mGET /api/v1/applications [33m404[0m 1.970 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.454 ms - 355[0m
+[0mPOST /api/v1/auth/login [32m200[0m 16.648 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 18.680 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.540 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 25.332 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c0046b4ab1d161b129e8a/apply [32m201[0m 38.317 ms - 52[0m
+[0mPATCH /api/v1/jobs/6b2c0046b4ab1d161b129e8a/applications/6b2c0046b4ab1d161b129e8d/status [32m200[0m 34.134 ms - 300[0m
+[0mPATCH /api/v1/jobs/6b2c0046b4ab1d161b129e8a/applications/6b2c0046b4ab1d161b129e8d/status [32m200[0m 29.004 ms - 408[0m
+[0mGET /api/v1/applications [33m404[0m 0.950 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.704 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.901 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 16.886 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 18.844 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 25.089 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c0046b4ab1d161b129eac/apply [32m201[0m 37.339 ms - 52[0m
+[0mPATCH /api/v1/jobs/6b2c0046b4ab1d161b129eac [32m200[0m 39.583 ms - 341[0m
+[0mPATCH /api/v1/jobs/6b2c0046b4ab1d161b129eac/applications/6b2c0046b4ab1d161b129eaf/status [32m200[0m 26.437 ms - 300[0m
+[0mPATCH /api/v1/jobs/6b2c0046b4ab1d161b129eac/applications/6b2c0046b4ab1d161b129eaf/status [32m200[0m 27.099 ms - 408[0m
+[0mPATCH /api/v1/jobs/6b2c0046b4ab1d161b129eac/applications/6b2c0046b4ab1d161b129eaf/status [32m200[0m 27.718 ms - 506[0m
+[0mPATCH /api/v1/jobs/6b2c0046b4ab1d161b129eac/applications/6b2c0046b4ab1d161b129eaf/status [32m200[0m 27.213 ms - 600[0m
+[0mGET /api/v1/applications [33m404[0m 0.861 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 15.986 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.441 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.300 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 18.486 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 24.893 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c0047b4ab1d161b129ed2/apply [32m201[0m 39.094 ms - 52[0m
+[0mPOST /api/v1/jobs [32m201[0m 23.596 ms - 336[0m
+[0mPOST /api/v1/jobs/6b2c0047b4ab1d161b129ed8/apply [32m201[0m 34.287 ms - 52[0m
+[0mGET /api/v1/applications?limit=1 [33m404[0m 1.060 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.447 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 21.258 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 18.965 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 18.688 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 26.761 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c0047b4ab1d161b129ef8/apply [32m201[0m 37.281 ms - 52[0m
+[0mGET /api/v1/jobs/6b2c0047b4ab1d161b129ef8 [32m200[0m 14.052 ms - 339[0m
+[0mGET /api/v1/jobs/6b2c0047b4ab1d161b129ef8/candidates [32m200[0m 28.318 ms - 224[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.245 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 18.288 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.578 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.345 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 25.485 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c0047b4ab1d161b129f1a/apply [32m201[0m 35.493 ms - 52[0m
+[0mPOST /api/v1/jobs/6b2c0047b4ab1d161b129f1a/apply [32m201[0m 34.383 ms - 52[0m
+[0mPOST /api/v1/applications/6b2c0047b4ab1d161b129f1d/withdraw [33m404[0m 1.162 ms - 99[0m
+[0mPATCH /api/v1/jobs/6b2c0047b4ab1d161b129f1a/applications/6b2c0047b4ab1d161b129f1d/status [32m200[0m 42.351 ms - 300[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.010 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.293 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.842 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.251 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 27.820 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c0048b4ab1d161b129f3e/apply [32m201[0m 44.718 ms - 52[0m
+[0mPOST /api/v1/applications/6b2c0048b4ab1d161b129f41/withdraw [33m404[0m 0.879 ms - 99[0m
+[0mPOST /api/v1/applications/6b2c0048b4ab1d161b129f41/withdraw [33m404[0m 0.995 ms - 99[0m
+[0mPOST /api/v1/applications/6b2c0048b4ab1d161b129f41/withdraw [33m404[0m 1.111 ms - 99[0m
+[0mGET /api/v1/applications [33m404[0m 1.141 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 24.251 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.607 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 21.842 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.437 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 27.557 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c0048b4ab1d161b129f5e/apply [32m201[0m 36.207 ms - 52[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.508 ms - 355[0m
+[0mPOST /api/v1/jobs/6b2c0048b4ab1d161b129f5e/apply [32m201[0m 36.663 ms - 52[0m
+[0mPATCH /api/v1/jobs/6b2c0048b4ab1d161b129f5e/applications/6b2c0048b4ab1d161b129f6b/status [32m200[0m 28.108 ms - 300[0m
+[0mPOST /api/v1/applications/6b2c0048b4ab1d161b129f6b/withdraw [33m404[0m 1.076 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.249 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 18.992 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.572 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.755 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 26.732 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c0048b4ab1d161b129f89/apply [32m201[0m 49.353 ms - 52[0m
+[0mPOST /api/v1/applications/6b2c0049b4ab1d161b129f8c/withdraw [33m404[0m 1.347 ms - 99[0m
+[0mPOST /api/v1/applications/6b2c0049b4ab1d161b129f8c/withdraw [33m404[0m 1.050 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 21.242 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.734 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 23.002 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.896 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 32.796 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c0049b4ab1d161b129fa9/apply [32m201[0m 44.731 ms - 52[0m
+[0mPOST /api/v1/applications/6b2c0049b4ab1d161b129fac/withdraw [33m404[0m 3.585 ms - 99[0m
+[0mPATCH /api/v1/jobs/6b2c0049b4ab1d161b129fa9/applications/6b2c0049b4ab1d161b129fac/status [32m200[0m 36.641 ms - 300[0m
+[0mPOST /api/v1/auth/login [32m200[0m 23.370 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.334 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 18.818 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.681 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 26.809 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c0049b4ab1d161b129fca/apply [32m201[0m 33.142 ms - 52[0m
+[0mPOST /api/v1/applications/6b2c0049b4ab1d161b129fcd/withdraw [33m404[0m 0.809 ms - 99[0m
+[0mPOST /api/v1/jobs/6b2c0049b4ab1d161b129fca/apply [33m409[0m 18.355 ms - 119[0m
+[0mPOST /api/v1/auth/login [32m200[0m 21.340 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.648 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 18.625 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.153 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 27.497 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c0049b4ab1d161b129fea/apply [32m201[0m 31.957 ms - 52[0m
+[0mPOST /api/v1/jobs/6b2c0049b4ab1d161b129fea/apply [33m409[0m 17.172 ms - 119[0m
+[0mPATCH /api/v1/jobs/6b2c0049b4ab1d161b129fea/applications/6b2c0049b4ab1d161b129fed/status [32m200[0m 29.946 ms - 298[0m
+[0mPOST /api/v1/jobs/6b2c0049b4ab1d161b129fea/apply [33m409[0m 21.092 ms - 119[0m
+[0mPOST /api/v1/auth/login [32m200[0m 24.016 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.452 ms - 359[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.840 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 18.195 ms - 360[0m
+[0mPOST /api/v1/jobs [32m201[0m 25.940 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c004ab4ab1d161b12a00b/apply [32m201[0m 44.632 ms - 52[0m
+[0mPOST /api/v1/applications/6b2c004ab4ab1d161b12a00e/withdraw [33m404[0m 1.248 ms - 99[0m
+[0mPATCH /api/v1/jobs/6b2c004ab4ab1d161b12a00b [32m200[0m 42.976 ms - 341[0m
+[0mPOST /api/v1/jobs/6b2c004ab4ab1d161b12a00b/apply [33m404[0m 16.118 ms - 97[0m
+[0mGET /api/v1/applications [33m404[0m 0.878 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.053 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.387 ms - 359[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.765 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.009 ms - 360[0m
+[0mPOST /api/v1/jobs [32m201[0m 24.667 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c004ab4ab1d161b12a02d/apply [32m201[0m 36.253 ms - 52[0m
+[0mPOST /api/v1/applications/6b2c004ab4ab1d161b12a030/withdraw [33m404[0m 1.137 ms - 99[0m
+[0mPOST /api/v1/jobs/6b2c004ab4ab1d161b12a02d/apply [33m409[0m 16.814 ms - 119[0m
+[0mPOST /api/v1/jobs/6b2c004ab4ab1d161b12a02d/apply [33m409[0m 15.771 ms - 119[0m
+[0mPOST /api/v1/auth/login [32m200[0m 21.560 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.616 ms - 359[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.903 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.296 ms - 360[0m
+[0mPOST /api/v1/jobs [32m201[0m 27.186 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c004ab4ab1d161b12a04d/apply [32m201[0m 38.426 ms - 52[0m
+[0mPOST /api/v1/jobs/6b2c004ab4ab1d161b12a04d/apply [32m201[0m 41.908 ms - 52[0m
+[0mPOST /api/v1/applications/6b2c004ab4ab1d161b12a050/withdraw [33m404[0m 0.916 ms - 99[0m
+[0mGET /api/v1/analytics/overview [32m200[0m 49.640 ms - 87[0m
+stdout | test/integration/myApplications.test.js > my applications and withdrawing (TD: a seeker could not see or withdraw an application)
+◇ injected env (40) from .env // tip: ⌘ enable debugging { debug: true }
+
+ ❯ test/integration/myApplications.test.js (15 tests | 14 failed) 12481ms
+   ❯ my applications and withdrawing (TD: a seeker could not see or withdraw an application) (15)
+     ❯ listing (4)
+       × shows the person their own applications with the job, the status and the history, and nobody else’s 437ms
+       × follows the recruiter's changes, and the history names no recruiter 331ms
+       × says when the job was closed, and that a final application cannot be withdrawn 428ms
+       × pages newest first 335ms
+     ❯ withdrawing (6)
+       × makes the application withdrawn, adds to its history, and takes the person out of the count, ranking and the recruiter’s view 328ms
+       × the recruiter cannot move a withdrawn application, nor set withdrawn on one 346ms
+       × cannot be done for someone else's application, by a recruiter, or by another organization 305ms
+       × is allowed from every stage that is not final, and refused from hired, rejected and withdrawn 416ms
+       × two withdrawals at once record one withdrawal and take the count down once 288ms
+       × a withdrawal and a recruiter move at once end in one consistent state 344ms
+     ❯ applying again (4)
+       × after a withdrawal the same application is reopened as applied, with the history and the count to show it 294ms
+       × is refused when the job is closed 356ms
+       × two applications again at once reopen it once 296ms
+     ❯ analytics (1)
+       × a withdrawn application is not an active candidate 380ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/myApplications.test.js > my applications and withdrawing (TD: a seeker could not see or withdraw an application) > listing > shows the person their own applications with the job, the status and the history, and nobody else’s
+AssertionError: expected 404 to be 200 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+ ❯ test/integration/myApplications.test.js:59:26
+     57|     it('shows the person their own applications with the job, the stat…
+     58|       const res = await mine(seekerOne);
+     59|       expect(res.status).toBe(200);
+       |                          ^
+     60|       expect(res.body.items).toHaveLength(1);
+     61|       expect(res.body.items[0]).toMatchObject({ id: applicationOne.id,…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  test/integration/myApplications.test.js > my applications and withdrawing (TD: a seeker could not see or withdraw an application) > listing > follows the recruiter's changes, and the history names no recruiter
+TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+ ❯ test/integration/myApplications.test.js:70:22
+     68|       expect((await setStatus(applicationOne.id, 'screening')).status)…
+     69|       expect((await setStatus(applicationOne.id, 'interviewing')).stat…
+     70|       const [item] = (await mine(seekerOne)).body.items;
+       |                      ^
+     71|       expect(item.status).toBe('interviewing');
+     72|       expect(item.statusHistory.map((h) => [h.from, h.to])).toEqual([[…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  test/integration/myApplications.test.js > my applications and withdrawing (TD: a seeker could not see or withdraw an application) > listing > says when the job was closed, and that a final application cannot be withdrawn
+TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+ ❯ test/integration/myApplications.test.js:80:22
+     78|       await recruiter.request('PATCH', `/jobs/${job.id}`, { body: { st…
+     79|       for (const next of ['screening', 'interviewing', 'offered', 'hir…
+     80|       const [item] = (await mine(seekerOne)).body.items;
+       |                      ^
+     81|       expect(item).toMatchObject({ jobStatus: 'closed', status: 'hired…
+     82|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  test/integration/myApplications.test.js > my applications and withdrawing (TD: a seeker could not see or withdraw an application) > listing > pages newest first
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ test/integration/myApplications.test.js:88:31
+     86|       await seekerOne.request('POST', `/jobs/${second.id}/apply`);
+     87|       const first = await mine(seekerOne, '?limit=1');
+     88|       expect(first.body.items.map((i) => i.jobTitle)).toEqual(['Data e…
+       |                               ^
+     89|       expect(first.body.nextCursor).toBeTruthy();
+     90|       const next = await mine(seekerOne, `?limit=1&cursor=${first.body…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  test/integration/myApplications.test.js > my applications and withdrawing (TD: a seeker could not see or withdraw an application) > withdrawing > makes the application withdrawn, adds to its history, and takes the person out of the count, ranking and the recruiter’s view
+AssertionError: expected { items: [ { …(9) } ], …(1) } to have property 'length'
+ ❯ test/integration/myApplications.test.js:99:83
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  test/integration/myApplications.test.js > my applications and withdrawing (TD: a seeker could not see or withdraw an application) > withdrawing > the recruiter cannot move a withdrawn application, nor set withdrawn on one
+AssertionError: expected 200 to be 409 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 409[39m
+[31m+ 200[39m
+
+ ❯ test/integration/myApplications.test.js:119:28
+    117|       await withdraw(seekerOne, applicationOne.id);
+    118|       const moved = await setStatus(applicationOne.id, 'screening');
+    119|       expect(moved.status).toBe(409);
+       |                            ^
+    120|       expect(moved.body.message).toMatch(/final/);
+    121|       expect((await setStatus(other.id, 'withdrawn')).status).toBe(400…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  test/integration/myApplications.test.js > my applications and withdrawing (TD: a seeker could not see or withdraw an application) > withdrawing > cannot be done for someone else's application, by a recruiter, or by another organization
+TypeError: Cannot read properties of undefined (reading '0')
+ ❯ test/integration/myApplications.test.js:128:48
+    126|       expect((await withdraw(recruiter, applicationOne.id)).status).to…
+    127|       expect((await withdraw(outsider, applicationOne.id)).status).toB…
+    128|       expect((await mine(seekerOne)).body.items[0].status).toBe('appli…
+       |                                                ^
+    129|     });
+    130|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  test/integration/myApplications.test.js > my applications and withdrawing (TD: a seeker could not see or withdraw an application) > withdrawing > is allowed from every stage that is not final, and refused from hired, rejected and withdrawn
+AssertionError: expected 404 to be 200 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+ ❯ test/integration/myApplications.test.js:136:57
+    134|         const app = (await person.request('POST', `/jobs/${job.id}/app…
+    135|         for (const next of path) await setStatus(app.id, next);
+    136|         expect((await withdraw(person, app.id)).status).toBe(200);
+       |                                                         ^
+    137|       }
+    138|       for (const [terminal, path] of [['hired', ['screening', 'intervi…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  test/integration/myApplications.test.js > my applications and withdrawing (TD: a seeker could not see or withdraw an application) > withdrawing > two withdrawals at once record one withdrawal and take the count down once
+AssertionError: expected [ 404, 404 ] to deeply equal [ 200, 409 ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   200,[39m
+[32m-   409,[39m
+[31m+   404,[39m
+[31m+   404,[39m
+[2m  ][22m
+
+ ❯ test/integration/myApplications.test.js:152:51
+    150|     it('two withdrawals at once record one withdrawal and take the cou…
+    151|       const results = await Promise.all([withdraw(seekerOne, applicati…
+    152|       expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+       |                                                   ^
+    153|       expect((await jobFromApi(job.id)).applicantCount).toBe(0);
+    154|       const application = await db('Application').findOne({ _id: new O…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  test/integration/myApplications.test.js > my applications and withdrawing (TD: a seeker could not see or withdraw an application) > withdrawing > a withdrawal and a recruiter move at once end in one consistent state
+AssertionError: expected false to be true // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ test/integration/myApplications.test.js:161:73
+    159|       const [w, m] = await Promise.all([withdraw(seekerOne, applicatio…
+    160|       const application = await db('Application').findOne({ _id: new O…
+    161|       expect([w.status, m.status].every((s) => [200, 409].includes(s))…
+       |                                                                         ^
+    162|       expect(['withdrawn', 'screening']).toContain(application.status);
+    163|       // whichever came last by the compare-and-set, history and statu…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  test/integration/myApplications.test.js > my applications and withdrawing (TD: a seeker could not see or withdraw an application) > applying again > after a withdrawal the same application is reopened as applied, with the history and the count to show it
+AssertionError: expected 409 to be 201 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 201[39m
+[31m+ 409[39m
+
+ ❯ test/integration/myApplications.test.js:172:28
+    170|       await withdraw(seekerOne, applicationOne.id);
+    171|       const again = await seekerOne.request('POST', `/jobs/${job.id}/a…
+    172|       expect(again.status).toBe(201);
+       |                            ^
+    173|       expect(again.body).toMatchObject({ id: applicationOne.id, status…
+    174|       expect((await jobFromApi(job.id)).applicantCount).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  test/integration/myApplications.test.js > my applications and withdrawing (TD: a seeker could not see or withdraw an application) > applying again > is refused when the job is closed
+TypeError: Cannot read properties of undefined (reading '0')
+ ❯ test/integration/myApplications.test.js:191:48
+    189|       await recruiter.request('PATCH', `/jobs/${job.id}`, { body: { st…
+    190|       expect((await seekerOne.request('POST', `/jobs/${job.id}/apply`)…
+    191|       expect((await mine(seekerOne)).body.items[0].status).toBe('withd…
+       |                                                ^
+    192|     });
+    193|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  test/integration/myApplications.test.js > my applications and withdrawing (TD: a seeker could not see or withdraw an application) > applying again > two applications again at once reopen it once
+AssertionError: expected [ 409, 409 ] to deeply equal [ 201, 409 ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   201,[39m
+[31m+   409,[39m
+[2m    409,[22m
+[2m  ][22m
+
+ ❯ test/integration/myApplications.test.js:197:51
+    195|       await withdraw(seekerOne, applicationOne.id);
+    196|       const results = await Promise.all([seekerOne.request('POST', `/j…
+    197|       expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+       |                                                   ^
+    198|       expect((await jobFromApi(job.id)).applicantCount).toBe(1);
+    199|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  test/integration/myApplications.test.js > my applications and withdrawing (TD: a seeker could not see or withdraw an application) > analytics > a withdrawn application is not an active candidate
+AssertionError: expected 2 to be 1 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 2[39m
+
+ ❯ test/integration/myApplications.test.js:210:43
+    208|       const stats = await recruiter.request('GET', '/analytics/overvie…
+    209|       expect(stats.status).toBe(200);
+    210|       expect(stats.body.activeCandidates).toBe(1);
+       |                                           ^
+    211|     });
+    212|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  14 failed | 1 passed (15)
+   Start at  22:39:17
+   Duration  13.37s (tests 96%, worker 2%, environment 1%, transform 1%)
+

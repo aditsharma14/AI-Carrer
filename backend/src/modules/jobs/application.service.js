@@ -1,7 +1,11 @@
 const applicationRepository = require('./application.repository');
+const jobRepository = require('./job.repository');
+const matchingRepository = require('../matching/matching.repository');
+const outboxRepository = require('../outbox/outbox.repository');
+const transaction = require('../../lib/transaction');
 const auditService = require('../audit/audit.service');
 const ApiError = require('../../lib/ApiError');
-const { allowedNext, canTransition } = require('./application.transitions');
+const { allowedNext, canTransition, canWithdraw } = require('./application.transitions');
 
 /**
  * @param {import("mongoose").Document<unknown, {}, { jobId: import("mongoose").Types.ObjectId; candidateUserId: import("mongoose").Types.ObjectId; candidateOrgId: import("mongoose").Types.ObjectId; resumeId: import("mongoose").Types.ObjectId; orgId: import("mongoose").Types.ObjectId; status: "applied" | "screening" | "interviewing" | "offered" | "hired" | "rejected"; statusHistory: import("mongoose").Types.DocumentArray<{ to: string; by: import("mongoose").Types.ObjectId; at: NativeDate; from?: string | null | undefined; _id?: unknown; }, import("mongoose").Types.Subdocument<import("mongodb").ObjectId, unknown, { to: string; by: import("mongoose").Types.ObjectId; at: NativeDate; from?: string | null | undefined; _id?: unknown; }, {}, {}> & { to: string; by: import("mongoose").Types.ObjectId; at: NativeDate; from?: string | null | undefined; _id?: unknown; }>; } & import("mongoose").DefaultTimestampProps, { id: string; }, { timestamps: true; }> & Omit<{ jobId: import("mongoose").Types.ObjectId; candidateUserId: import("mongoose").Types.ObjectId; candidateOrgId: import("mongoose").Types.ObjectId; resumeId: import("mongoose").Types.ObjectId; orgId: import("mongoose").Types.ObjectId; status: "applied" | "screening" | "interviewing" | "offered" | "hired" | "rejected"; statusHistory: import("mongoose").Types.DocumentArray<{ to: string; by: import("mongoose").Types.ObjectId; at: NativeDate; from?: string | null | undefined; _id?: unknown; }, import("mongoose").Types.Subdocument<import("mongodb").ObjectId, unknown, { to: string; by: import("mongoose").Types.ObjectId; at: NativeDate; from?: string | null | undefined; _id?: unknown; }, {}, {}> & { to: string; by: import("mongoose").Types.ObjectId; at: NativeDate; from?: string | null | undefined; _id?: unknown; }>; } & import("mongoose").DefaultTimestampProps & { _id: import("mongoose").Types.ObjectId; } & { __v: number; }, "id"> & import("mongoose").HydratedDocumentOverrides<{ id: string; }>} application
@@ -58,4 +62,64 @@ async function changeStatus(orgId, actorUserId, jobId, applicationId, toStatus) 
   return shapeApplication(/** @type {any} */ (updated));
 }
 
-module.exports = { changeStatus, shapeApplication };
+// ---- the candidate's side (ADR 0038) -----------------------------------------------------------------------------------------------
+
+// What the candidate may see of their own application: the job's title, place and whether it is open, the status, and the history
+// WITHOUT who made each move (a recruiter's id is not the candidate's business).
+/**
+ * @param {any} application
+ * @param {any} job
+ */
+function shapeOwnApplication(application, job) {
+  return {
+    id: String(application._id),
+    jobId: String(application.jobId),
+    jobTitle: job?.title ?? 'This job is no longer listed',
+    location: job?.location ?? null,
+    jobStatus: job?.status ?? null,
+    status: application.status,
+    canWithdraw: canWithdraw(application.status),
+    appliedAt: application.createdAt,
+    statusHistory: (application.statusHistory || []).map((/** @type {any} */ entry) => ({ from: entry.from ?? null, to: entry.to, at: entry.at })),
+  };
+}
+
+/**
+ * @param {any} candidateUserId
+ * @param {{ cursor?: any, limit?: number }} query
+ */
+async function listMine(candidateUserId, query) {
+  const page = await applicationRepository.listByCandidate(candidateUserId, query);
+  const jobIds = [...new Set(page.items.map((/** @type {any} */ a) => String(a.jobId)))];
+  const jobs = jobIds.length ? await jobRepository.findSummariesAnyOrg(jobIds) : [];
+  const jobById = new Map(jobs.map((/** @type {any} */ j) => [String(j._id), j]));
+  return { items: page.items.map((/** @type {any} */ a) => shapeOwnApplication(a, jobById.get(String(a.jobId)))), nextCursor: page.nextCursor };
+}
+
+// The candidate withdraws. One transaction: the status and its history, the job's counter, the score that would rank them, and the
+// event that tells the recruiter. Anything that is not theirs is "not found"; a final one is a conflict.
+/**
+ * @param {any} candidateUserId
+ * @param {any} applicationId
+ */
+async function withdraw(candidateUserId, applicationId) {
+  const withdrawn = await transaction.run(async (session) => {
+    const application = await applicationRepository.withdraw(applicationId, candidateUserId, { session });
+    if (!application) return null;
+    await jobRepository.decrementApplicantCount(application.orgId, application.jobId, { session });
+    await matchingRepository.deleteByApplication(application.orgId, application._id, { session });
+    const job = await jobRepository.findByIdScoped(application.orgId, application.jobId);
+    if (job) await outboxRepository.add(application.orgId, 'application.withdrawn', { applicationId: String(application._id), jobId: String(application.jobId), recruiterUserId: String(job.createdBy), round: application.statusHistory.length }, { session });
+    return application;
+  });
+  if (!withdrawn) {
+    const existing = await applicationRepository.findOwn(applicationId, candidateUserId);
+    if (!existing) throw ApiError.notFound('Application');
+    throw ApiError.conflict(`An application that is '${existing.status}' cannot be withdrawn.`);
+  }
+  await auditService.record(withdrawn.orgId, candidateUserId, 'application.withdrawn', { targetType: 'Application', targetId: withdrawn._id, metadata: { jobId: String(withdrawn.jobId) } });
+  const job = (await jobRepository.findSummariesAnyOrg([String(withdrawn.jobId)]))[0];
+  return shapeOwnApplication(withdrawn, job);
+}
+
+module.exports = { changeStatus, shapeApplication, listMine, withdraw };

@@ -26,6 +26,16 @@ module.exports = {
     return MatchResult.find({ orgId, jobId }).sort({ score: -1 });
   },
 
+  // The score of an application that was withdrawn: derived data, rebuilt by the next matching run if the candidate applies again.
+  /**
+   * @param {any} orgId
+   * @param {any} applicationId
+   * @param {{ session?: any }} options
+   */
+  deleteByApplication(orgId, applicationId, { session } = {}) {
+    return MatchResult.deleteMany({ orgId, applicationId }, { session });
+  },
+
   /**
    * @param {any} orgId
    * @param {any} jobId

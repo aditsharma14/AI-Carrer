@@ -43,7 +43,7 @@ async function computeOrgStats(orgId) {
     applicationRepository.listAllByOrg(orgId),
   ]);
 
-  const activeCandidates = applications.filter((a) => !['hired', 'rejected'].includes(a.status)).length;
+  const activeCandidates = applications.filter((a) => !['hired', 'rejected', 'withdrawn'].includes(a.status)).length;
 
   const hired = applications.filter((a) => a.status === 'hired');
   const offeredOrHired = applications.filter((a) => a.status === 'offered' || a.status === 'hired');

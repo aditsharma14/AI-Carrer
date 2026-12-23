@@ -1,5 +1,6 @@
 const Application = require('./application.model');
 const { cursorFilter, buildPage } = require('../../lib/pagination');
+const { WITHDRAWABLE } = require('./application.transitions');
 
 module.exports = {
   /**
@@ -62,7 +63,8 @@ module.exports = {
    * @param {any} candidateUserId
    */
   findByJobAndCandidateScoped(orgId, jobId, candidateUserId) {
-    return Application.findOne({ orgId, jobId, candidateUserId });
+    // A withdrawn application is not shown to the organization any more (ADR 0038).
+    return Application.findOne({ orgId, jobId, candidateUserId, status: { $ne: 'withdrawn' } });
   },
 
   /**
@@ -86,7 +88,7 @@ module.exports = {
    * @param {any} jobId
    */
   listAllByJob(orgId, jobId) {
-    return Application.find({ orgId, jobId }).lean();
+    return Application.find({ orgId, jobId, status: { $ne: 'withdrawn' } }).lean(); // a withdrawn candidate is not scored or ranked
   },
 
   // Same "backs a queue processor, not a user-facing endpoint" exemption as
@@ -106,7 +108,7 @@ module.exports = {
    * @param {{ jobId?: any, limit?: any }} param1
    */
   listForSearch(orgId, { jobId, limit = 2000 } = {}) {
-    const filter = { orgId };
+    const filter = /** @type {any} */ ({ orgId, status: { $ne: 'withdrawn' } });
     if (jobId) /** @type {any} */ (filter).jobId = jobId;
     return Application.find(filter, 'jobId candidateUserId candidateOrgId resumeId status createdAt').sort({ createdAt: -1, _id: -1 }).limit(limit).lean();
   },
@@ -124,6 +126,68 @@ module.exports = {
       /** @type {any} */ ({ _id: applicationId, orgId, status: from }),
       { $set: { status: to }, $push: { statusHistory: { from, to, by, at: new Date() } } },
       { returnDocument: 'after' }
+    );
+  },
+
+  // ---- the candidate's own applications (ADR 0038) --------------------------------------------------------------------------------
+  // They live in the employer's organization, so these reads and writes are cross-tenant on purpose and narrow: every filter holds the
+  // candidate's own user id, so nobody can reach anyone else's row through them.
+
+  // A page of the candidate's applications across every organization, newest first.
+  /**
+   * @param {any} candidateUserId
+   * @param {{ cursor?: any, limit?: number }} param1
+   */
+  async listByCandidate(candidateUserId, { cursor, limit = 20 } = {}) {
+    const filter = { candidateUserId, ...cursorFilter(cursor) };
+    const docs = await Application.find(filter, null, { allowCrossTenant: true }).sort({ createdAt: -1, _id: -1 }).limit(limit + 1).lean();
+    return buildPage(docs, limit);
+  },
+
+  // One of the candidate's own applications, whatever its status; null when it is not theirs.
+  /**
+   * @param {any} applicationId
+   * @param {any} candidateUserId
+   */
+  findOwn(applicationId, candidateUserId) {
+    return Application.findOne({ _id: applicationId, candidateUserId }, null, { allowCrossTenant: true }).lean();
+  },
+
+  // The candidate leaves: status -> withdrawn from any stage that is not final, with the history entry, in ONE atomic write (an update
+  // pipeline, so `from` is the status the row really had). Null when it was not theirs or was already final.
+  /**
+   * @param {any} applicationId
+   * @param {any} candidateUserId
+   * @param {{ session?: any }} options
+   */
+  withdraw(applicationId, candidateUserId, { session } = {}) {
+    return Application.findOneAndUpdate(
+      /** @type {any} */ ({ _id: applicationId, candidateUserId, status: { $in: WITHDRAWABLE } }),
+      [
+        {
+          $set: {
+            statusHistory: { $concatArrays: ['$statusHistory', [{ from: '$status', to: 'withdrawn', by: candidateUserId, at: '$$NOW' }]] },
+            status: 'withdrawn',
+          },
+        },
+      ],
+      { returnDocument: 'after', session, allowCrossTenant: true, updatePipeline: true }
+    );
+  },
+
+  // Applying again after a withdrawal: the same application, back to `applied`, on the resume they have now. Once: of two requests at
+  // once, one gets the row.
+  /**
+   * @param {any} applicationId
+   * @param {any} candidateUserId
+   * @param {any} resumeId
+   * @param {{ session?: any }} options
+   */
+  reopen(applicationId, candidateUserId, resumeId, { session } = {}) {
+    return Application.findOneAndUpdate(
+      /** @type {any} */ ({ _id: applicationId, candidateUserId, status: 'withdrawn' }),
+      { $set: { status: 'applied', resumeId }, $push: { statusHistory: { from: 'withdrawn', to: 'applied', by: candidateUserId, at: new Date() } } },
+      { returnDocument: 'after', session, allowCrossTenant: true }
     );
   },
 };

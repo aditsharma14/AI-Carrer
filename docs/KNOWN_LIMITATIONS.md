@@ -102,3 +102,7 @@ Things the system does today that a user or an operator may not expect, each wit
 ## 14. Invitations have no sending limit, and an invitation link cannot be used by someone who already signed up
 
 An organization administrator can send any number of invitations; each one is an email. The route is behind the general per-organization rate limit and `org:manage`, but there is no cap on pending invitations (ADR 0037). An address that registered by itself after a signup link was sent cannot use the link (the sign-up is refused because the address has an account); the administrator invites the address again and the person answers in the app. Neither was measured as a problem; both are listed so nobody assumes otherwise.
+
+## 15. After a withdrawal the remaining candidates' ranks have a gap
+
+Withdrawing deletes the application's match score so it stops ranking (ADR 0038). The ranks of the others are not renumbered until the next matching run, so a list can show ranks 1, 2, 4 for a while. The order is correct; only the numbers have a gap. Not measured as a problem.

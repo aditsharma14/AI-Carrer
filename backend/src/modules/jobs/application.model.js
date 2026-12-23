@@ -16,7 +16,7 @@ const applicationSchema = new Schema(
     resumeId: { type: Schema.Types.ObjectId, ref: 'Resume', required: true },
     status: {
       type: String,
-      enum: ['applied', 'screening', 'interviewing', 'offered', 'hired', 'rejected'],
+      enum: ['applied', 'screening', 'interviewing', 'offered', 'hired', 'rejected', 'withdrawn'],
       default: 'applied',
     },
     // Every change of status, oldest first. The first entry (from: null) is the

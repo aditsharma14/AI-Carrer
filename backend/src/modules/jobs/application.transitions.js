@@ -3,8 +3,13 @@
 // are final: reopening a candidate is a decision for a later milestone, not
 // something an accidental click should do.
 //
-// These are the values of the existing Application.status enum, unchanged.
-const STATUSES = ['applied', 'screening', 'interviewing', 'offered', 'hired', 'rejected'];
+// `withdrawn` is the candidate's own exit (ADR 0038). It is final like `hired` and `rejected`, but only the candidate can set it
+// (POST /applications/:id/withdraw): no recruiter move leads to it, so it is not in any TRANSITIONS list and not an allowed target of
+// the pipeline route.
+const STATUSES = ['applied', 'screening', 'interviewing', 'offered', 'hired', 'rejected', 'withdrawn'];
+const RECRUITER_TARGETS = STATUSES.filter((status) => status !== 'withdrawn');
+// Every stage that is not final: a candidate may leave from any of them, an offer included (that is how they decline it).
+const WITHDRAWABLE = ['applied', 'screening', 'interviewing', 'offered'];
 
 const TRANSITIONS = {
   applied: ['screening', 'rejected'],
@@ -13,6 +18,7 @@ const TRANSITIONS = {
   offered: ['hired', 'rejected'],
   hired: [],
   rejected: [],
+  withdrawn: [],
 };
 
 /**
@@ -30,4 +36,11 @@ function canTransition(from, to) {
   return allowedNext(from).includes(to);
 }
 
-module.exports = { STATUSES, TRANSITIONS, allowedNext, canTransition };
+/**
+ * @param {string} status
+ */
+function canWithdraw(status) {
+  return WITHDRAWABLE.includes(status);
+}
+
+module.exports = { STATUSES, RECRUITER_TARGETS, WITHDRAWABLE, TRANSITIONS, allowedNext, canTransition, canWithdraw };

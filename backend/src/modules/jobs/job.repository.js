@@ -92,6 +92,25 @@ module.exports = {
     return Job.findOneAndUpdate({ _id: jobId, orgId }, { $inc: { applicantCount: 1 } }, { session });
   },
 
+  // Moves the counter down when a candidate withdraws (never below zero), in the same transaction as the application.
+  /**
+   * @param {import("mongoose").Types.ObjectId} orgId
+   * @param {any} jobId
+   * @param {{ session?: import('mongoose').ClientSession }} param2
+   */
+  decrementApplicantCount(orgId, jobId, { session } = {}) {
+    return Job.findOneAndUpdate(/** @type {any} */ ({ _id: jobId, orgId, applicantCount: { $gt: 0 } }), { $inc: { applicantCount: -1 } }, { session });
+  },
+
+  // The few facts a candidate's application list shows about its job: title, place and whether it is still open. Cross-tenant by design
+  // (the job is in the employer's organization) and keyed by ids the candidate's own applications name.
+  /**
+   * @param {any[]} jobIds
+   */
+  findSummariesAnyOrg(jobIds) {
+    return Job.find({ _id: { $in: jobIds } }, 'title location status', { allowCrossTenant: true }).lean();
+  },
+
   // Cheap count, used by analytics.service.js — no reason to pull full
   // documents just to report a number on a dashboard card.
   /**

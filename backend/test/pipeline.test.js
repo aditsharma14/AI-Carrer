@@ -132,8 +132,9 @@ describe('transitionStatus (repository)', () => {
 
 describe('request validation', () => {
   const parse = (body) => updateApplicationStatusSchema.safeParse({ params: { jobId: '507f1f77bcf86cd799439011', applicationId: '507f1f77bcf86cd799439012' }, body });
-  it('accepts each status and refuses anything else', () => {
-    for (const status of STATUSES) expect(parse({ status }).success).toBe(true);
+  it('accepts each status a recruiter may set and refuses anything else, withdrawn included (only the candidate withdraws)', () => {
+    for (const status of STATUSES.filter((s) => s !== 'withdrawn')) expect(parse({ status }).success).toBe(true);
+    expect(parse({ status: 'withdrawn' }).success).toBe(false);
     expect(parse({ status: 'promoted' }).success).toBe(false);
     expect(parse({}).success).toBe(false);
   });

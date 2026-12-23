@@ -13,6 +13,7 @@ import {
   UserCog,
   MessageSquare,
   Mail,
+  ClipboardList,
 } from 'lucide-react';
 
 // One nav list per role — Sidebar just renders whichever list matches
@@ -23,6 +24,7 @@ export const NAV_BY_ROLE = {
     { to: '/app/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/app/resumes', label: 'Resumes', icon: FileText },
     { to: '/app/job-matching', label: 'Job Matching', icon: Briefcase },
+    { to: '/app/applications', label: 'My applications', icon: ClipboardList },
     { to: '/app/skill-gap', label: 'Skill Gap', icon: Target },
     { to: '/app/coach', label: 'Career Coach', icon: MessageSquare },
     { to: '/app/career-roadmap', label: 'Career Roadmap', icon: Map },
