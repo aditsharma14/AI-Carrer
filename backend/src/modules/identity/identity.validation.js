@@ -59,9 +59,15 @@ const updateOrgSettingsSchema = z.object({
 });
 
 const removeMemberSchema = z.object({ params: z.object({ membershipId: objectId }) });
+// The roles a person on the team can hold; 'seeker' belongs to a job seeker's own account, not to an organization's team.
+const changeMemberRoleSchema = z.object({
+  params: z.object({ membershipId: objectId }),
+  body: z.object({ role: z.enum(['org_admin', 'recruiter', 'hiring_manager', 'interviewer']) }),
+});
 
 module.exports = {
   removeMemberSchema,
+  changeMemberRoleSchema,
   MAX_PASSWORD_BYTES,
   signupSchema,
   loginSchema,

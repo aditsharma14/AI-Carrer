@@ -223,7 +223,9 @@ describe('team', () => {
     const user = userEvent.setup();
     renderApp('/app/team');
     expect(await screen.findByText('Pat Interviewer')).toBeInTheDocument();
-    expect(screen.getByText('org admin')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Role of Rae Recruiter' })).toHaveValue(
+      'org_admin'
+    );
     await user.type(screen.getByPlaceholderText('email@company.com'), 'new@example.test');
     await user.click(screen.getByRole('button', { name: 'Send invite' }));
     expect(await screen.findByText('Invite sent')).toBeInTheDocument();

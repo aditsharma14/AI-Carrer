@@ -8,7 +8,7 @@ const validate = require('../../middleware/validate.middleware');
 const { requirePermission } = require('../../middleware/rbac.middleware');
 const { requireCustomHeader } = require('../../middleware/csrf.middleware');
 const identityController = require('./identity.controller');
-const { removeMemberSchema,
+const { removeMemberSchema, changeMemberRoleSchema,
   signupSchema,
   loginSchema,
   updateProfileSchema,
@@ -59,6 +59,13 @@ router.delete(
   resolveTenant(),
   requirePermission('org:manage'),
   validate(removeMemberSchema), asyncHandler(identityController.removeMember)
+);
+router.patch(
+  '/organizations/members/:membershipId',
+  authenticate,
+  resolveTenant(),
+  requirePermission('org:manage'),
+  validate(changeMemberRoleSchema), asyncHandler(identityController.changeMemberRole)
 );
 
 module.exports = router;

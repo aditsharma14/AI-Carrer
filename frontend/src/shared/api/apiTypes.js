@@ -4,6 +4,7 @@
 /** @typedef {{ password: string; confirm: "DELETE" }} DeleteUsersMeBody Request body of DELETE /users/me. */
 /** @typedef {{ title?: string; location?: string; employmentType?: "full_time" | "part_time" | "contract" | "internship"; description?: string; status?: "draft" | "open" | "closed" }} PatchJobsJobIdBody Request body of PATCH /jobs/{jobId}. */
 /** @typedef {{ status: "applied" | "screening" | "interviewing" | "offered" | "hired" | "rejected" }} PatchJobsJobIdApplicationsApplicationIdStatusBody Request body of PATCH /jobs/{jobId}/applications/{applicationId}/status. */
+/** @typedef {{ role: "org_admin" | "recruiter" | "hiring_manager" | "interviewer" }} PatchOrganizationsMembersMembershipIdBody Request body of PATCH /organizations/members/{membershipId}. */
 /** @typedef {{ name?: string; settings?: { allowSeekerSelfSignup?: boolean } }} PatchOrganizationsSettingsBody Request body of PATCH /organizations/settings. */
 /** @typedef {{ title?: string; summary?: string; skills?: Array<string>; experience?: Array<{ title: string; company: string; startDate: string; endDate?: string; description?: string }>; education?: Array<{ school: string; degree: string; year?: string }> }} PatchResumesResumeIdBody Request body of PATCH /resumes/{resumeId}. */
 /** @typedef {{ name: string; email: string }} PatchUsersMeBody Request body of PATCH /users/me. */

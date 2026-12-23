@@ -41,6 +41,7 @@
     "GET /resumes/latest-ats-score",
     "PATCH /jobs/:jobId",
     "PATCH /jobs/:jobId/applications/:applicationId/status",
+    "PATCH /organizations/members/:membershipId",
     "PATCH /organizations/settings",
     "PATCH /resumes/:resumeId",
     "PATCH /users/me",

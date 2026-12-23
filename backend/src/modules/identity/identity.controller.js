@@ -155,7 +155,17 @@ async function removeMember(req, res) {
   res.status(204).send();
 }
 
+/**
+ * @param {any} req
+ * @param {any} res
+ */
+async function changeMemberRole(req, res) {
+  const member = await identityService.changeMemberRole(req.tenant.id, req.user.id, req.params.membershipId, req.body.role);
+  res.status(200).json(member);
+}
+
 module.exports = {
+  changeMemberRole,
   setRefreshCookie, // the demo sign-in (modules/demo) sets the same cookie
   contextOf,
   signup,

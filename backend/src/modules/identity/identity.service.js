@@ -13,7 +13,7 @@ const auditService = require('../audit/audit.service');
 const accountRecoveryService = require('./accountRecovery.service');
 
 const { BCRYPT_COST, DUMMY_PASSWORD_HASH, hashToken, labelOf, refreshExpiry, signAccessToken, signRefreshToken, startSession, toPublicUser } = require('./identityTokens');
-const { getOrgSettings, listMembers, listMyMemberships, removeMember, updateOrgSettings } = require('./identityTeam');
+const { changeMemberRole, getOrgSettings, listMembers, listMyMemberships, removeMember, updateOrgSettings } = require('./identityTeam');
 const orgInviteService = require('./orgInvite.service');
 
 /**
@@ -192,4 +192,5 @@ module.exports = {
   updateOrgSettings,
   listMembers,
   removeMember,
+  changeMemberRole,
 };

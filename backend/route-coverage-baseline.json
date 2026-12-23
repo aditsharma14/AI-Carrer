@@ -1,5 +1,5 @@
 {
- "routes": 78,
+ "routes": 79,
  "uncovered": 2,
  "uncoveredRoutes": [
   "GET /analytics/hiring-funnel",

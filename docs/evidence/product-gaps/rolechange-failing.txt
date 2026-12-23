@@ -1,0 +1,251 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+[0mPOST /api/v1/auth/login [32m200[0m 92.672 ms - 355[0m
+{"ts":"2026-12-23T20:22:40.897Z","level":"error","requestId":"93cd5895-2d74-4139-9256-a0cbc829be74","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at Immediate.next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at Immediate._onImmediate (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:688:15)\n    at process.processImmediate (node:internal/timers:506:21)"}
+[0mPATCH /api/v1/organizations/members/6b2c2d90c6312a8403f15f45 [33m404[0m 5.665 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 23.160 ms - 355[0m
+{"ts":"2026-12-23T20:22:41.035Z","level":"error","requestId":"d441796d-e772-43d8-bc29-5a74962e6509","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at Immediate.next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at Immediate._onImmediate (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:688:15)\n    at process.processImmediate (node:internal/timers:506:21)"}
+[0mPATCH /api/v1/organizations/members/6b2c2d91c6312a8403f15f4d [33m404[0m 2.948 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 23.456 ms - 355[0m
+[0mPOST /api/v1/auth/login [32m200[0m 26.904 ms - 359[0m
+{"ts":"2026-12-23T20:22:41.168Z","level":"error","requestId":"5b3ea087-1287-4cde-a094-4d2c86244b76","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at Immediate.next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at Immediate._onImmediate (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:688:15)\n    at process.processImmediate (node:internal/timers:506:21)"}
+[0mPATCH /api/v1/organizations/members/6b2c2d91c6312a8403f15f55 [33m404[0m 1.378 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 23.196 ms - 356[0m
+{"ts":"2026-12-23T20:22:41.270Z","level":"error","requestId":"a72457f5-57b6-4294-b885-e1060aa97a43","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at Immediate.next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at Immediate._onImmediate (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:688:15)\n    at process.processImmediate (node:internal/timers:506:21)"}
+[0mPATCH /api/v1/organizations/members/6b2c2d91c6312a8403f15f60 [33m404[0m 1.692 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 24.905 ms - 356[0m
+{"ts":"2026-12-23T20:22:41.375Z","level":"error","requestId":"634cd46b-98cc-44ea-9024-de6510658380","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at Immediate.next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at Immediate._onImmediate (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:688:15)\n    at process.processImmediate (node:internal/timers:506:21)"}
+[0mPATCH /api/v1/organizations/members/6b2c2d91c6312a8403f15f69 [33m404[0m 1.434 ms - 99[0m
+{"ts":"2026-12-23T20:22:41.398Z","level":"error","requestId":"43c4d5cf-9881-4ccc-b656-14c0c5cb7dce","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at Immediate.next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at Immediate._onImmediate (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:688:15)\n    at process.processImmediate (node:internal/timers:506:21)"}
+[0mPATCH /api/v1/organizations/members/6b2c2d91c6312a8403f15f6b [33m404[0m 1.857 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 23.921 ms - 356[0m
+{"ts":"2026-12-23T20:22:41.479Z","level":"error","requestId":"54175582-8519-4751-8927-b0bf039fb09a","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at Immediate.next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at Immediate._onImmediate (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:688:15)\n    at process.processImmediate (node:internal/timers:506:21)"}
+[0mPATCH /api/v1/organizations/members/6b2c2d91c6312a8403f15f6e [33m404[0m 1.347 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 21.422 ms - 356[0m
+{"ts":"2026-12-23T20:22:41.596Z","level":"error","requestId":"a78c970b-186e-4888-8b44-6cb81c1ebb26","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at Immediate.next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at Immediate._onImmediate (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:688:15)\n    at process.processImmediate (node:internal/timers:506:21)"}
+[0mPATCH /api/v1/organizations/members/6b2c2d91c6312a8403f15f74 [33m404[0m 1.921 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 25.191 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 25.848 ms - 349[0m
+[0mPOST /api/v1/auth/login [32m200[0m 26.220 ms - 349[0m
+{"ts":"2026-12-23T20:22:41.790Z","level":"error","requestId":"decf98d6-c00a-495b-8407-669f238acece","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at Immediate.next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at Immediate._onImmediate (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:688:15)\n    at process.processImmediate (node:internal/timers:506:21)"}
+[0mPATCH /api/v1/organizations/members/6b2c2d91c6312a8403f15f85 [33m404[0m 2.318 ms - 99[0m
+{"ts":"2026-12-23T20:22:41.794Z","level":"error","requestId":"cf7d8e4e-b3d2-4f35-9dcd-bcbc5caf8c6d","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at Immediate.next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at Immediate._onImmediate (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:688:15)\n    at process.processImmediate (node:internal/timers:506:21)"}
+[0mPATCH /api/v1/organizations/members/6b2c2d91c6312a8403f15f83 [33m404[0m 3.157 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 26.586 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 22.713 ms - 349[0m
+[0mPOST /api/v1/auth/login [32m200[0m 24.273 ms - 349[0m
+{"ts":"2026-12-23T20:22:41.985Z","level":"error","requestId":"2a5c6fb0-3118-4260-a0d9-348a2e2bfd1e","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at Immediate.next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at Immediate._onImmediate (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:688:15)\n    at process.processImmediate (node:internal/timers:506:21)"}
+[0mPATCH /api/v1/organizations/members/6b2c2d91c6312a8403f15f95 [33m404[0m 1.568 ms - 99[0m
+[0mDELETE /api/v1/organizations/members/6b2c2d91c6312a8403f15f93 [32m204[0m 100.216 ms - -[0m
+[0mPOST /api/v1/auth/login [32m200[0m 30.494 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 31.639 ms - 355[0m
+[0mPATCH /api/v1/organizations/settings [32m200[0m 38.232 ms - 212[0m
+{"ts":"2026-12-23T20:22:42.287Z","level":"error","requestId":"493d0957-f9a3-4ff3-ac6f-f08b6c1f58ba","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at Immediate.next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at Immediate._onImmediate (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:688:15)\n    at process.processImmediate (node:internal/timers:506:21)"}
+[0mPATCH /api/v1/organizations/members/6b2c2d92c6312a8403f15fa4 [33m404[0m 1.490 ms - 99[0m
+stdout | test/integration/teamRoleChange.test.js
+◇ injected env (40) from .env // tip: ⌘ enable debugging { debug: true }
+
+ ❯ test/integration/teamRoleChange.test.js (10 tests | 9 failed) 4901ms
+   ❯ changing a member role (10)
+     × lets an administrator change a role, answers with the member, and records from and to 272ms
+     × setting the role a member already has changes nothing and writes no audit entry 121ms
+     × is for administrators only 133ms
+     × refuses a role that is not a team role (seeker, or nonsense) 103ms
+     × refuses to demote the last active administrator, themselves included, and changes nothing 86ms
+     × does not count an invited or suspended administrator as one who is left 114ms
+     × two administrators demoting each other at the same moment: one succeeds, one is refused, one administrator is left 197ms
+     × a demotion and a removal at the same moment cannot leave the organization without an administrator 290ms
+     × takes effect on the demoted person's very next request, even with the membership cache on 203ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/teamRoleChange.test.js > changing a member role > lets an administrator change a role, answers with the member, and records from and to
+AssertionError: expected 404 to be 200 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+ ❯ test/integration/teamRoleChange.test.js:51:24
+     49|     await join('Rae Recruiter', 'recruiter');
+     50|     const res = await setRole(adminOne, memberships['Rae Recruiter'], …
+     51|     expect(res.status).toBe(200);
+       |                        ^
+     52|     expect(res.body).toMatchObject({ membershipId: memberships['Rae Re…
+     53|     expect(await roleOf(memberships['Rae Recruiter'])).toBe('hiring_ma…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  test/integration/teamRoleChange.test.js > changing a member role > setting the role a member already has changes nothing and writes no audit entry
+AssertionError: expected 404 to be 200 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+ ❯ test/integration/teamRoleChange.test.js:62:89
+     60|   it('setting the role a member already has changes nothing and writes…
+     61|     await join('Rae Recruiter', 'recruiter');
+     62|     expect((await setRole(adminOne, memberships['Rae Recruiter'], 'rec…
+       |                                                                                         ^
+     63|     expect(await db('AuditLog').countDocuments({ action: 'member.role_…
+     64|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  test/integration/teamRoleChange.test.js > changing a member role > is for administrators only
+AssertionError: expected 404 to be 403 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 403[39m
+[31m+ 404[39m
+
+ ❯ test/integration/teamRoleChange.test.js:69:91
+     67|     const rae = await join('Rae Recruiter', 'recruiter');
+     68|     const sessionRae = await login(harness, rae);
+     69|     expect((await setRole(sessionRae, memberships['Rae Recruiter'], 'o…
+       |                                                                                           ^
+     70|     expect(await roleOf(memberships['Rae Recruiter'])).toBe('recruiter…
+     71|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  test/integration/teamRoleChange.test.js > changing a member role > refuses a role that is not a team role (seeker, or nonsense)
+AssertionError: expected 404 to be 400 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 404[39m
+
+ ❯ test/integration/teamRoleChange.test.js:75:86
+     73|   it('refuses a role that is not a team role (seeker, or nonsense)', a…
+     74|     await join('Rae Recruiter', 'recruiter');
+     75|     expect((await setRole(adminOne, memberships['Rae Recruiter'], 'see…
+       |                                                                                      ^
+     76|     expect((await setRole(adminOne, memberships['Rae Recruiter'], 'roo…
+     77|     expect(await roleOf(memberships['Rae Recruiter'])).toBe('recruiter…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  test/integration/teamRoleChange.test.js > changing a member role > refuses to demote the last active administrator, themselves included, and changes nothing
+AssertionError: expected [ 404, 'NOT_FOUND' ] to deeply equal [ 409, 'LAST_ADMIN' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   409,[39m
+[32m-   "LAST_ADMIN",[39m
+[31m+   404,[39m
+[31m+   "NOT_FOUND",[39m
+[2m  ][22m
+
+ ❯ test/integration/teamRoleChange.test.js:91:41
+     89|   it('refuses to demote the last active administrator, themselves incl…
+     90|     const res = await setRole(adminOne, memberships.one, 'recruiter');
+     91|     expect([res.status, res.body.code]).toEqual([409, 'LAST_ADMIN']);
+       |                                         ^
+     92|     expect(await roleOf(memberships.one)).toBe('org_admin');
+     93|     await join('Bo Admin', 'org_admin');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  test/integration/teamRoleChange.test.js > changing a member role > does not count an invited or suspended administrator as one who is left
+AssertionError: expected [ 404, 'NOT_FOUND' ] to deeply equal [ 409, 'LAST_ADMIN' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   409,[39m
+[32m-   "LAST_ADMIN",[39m
+[31m+   404,[39m
+[31m+   "NOT_FOUND",[39m
+[2m  ][22m
+
+ ❯ test/integration/teamRoleChange.test.js:102:41
+    100|     await join('Ivy Invited', 'org_admin', 'invited');
+    101|     const res = await setRole(adminOne, memberships.one, 'recruiter');
+    102|     expect([res.status, res.body.code]).toEqual([409, 'LAST_ADMIN']);
+       |                                         ^
+    103|   });
+    104|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  test/integration/teamRoleChange.test.js > changing a member role > two administrators demoting each other at the same moment: one succeeds, one is refused, one administrator is left
+AssertionError: expected [ 404, 404 ] to deeply equal [ 200, 409 ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   200,[39m
+[32m-   409,[39m
+[31m+   404,[39m
+[31m+   404,[39m
+[2m  ][22m
+
+ ❯ test/integration/teamRoleChange.test.js:113:51
+    111|       const sessionB = await login(harness, b);
+    112|       const results = await Promise.all([setRole(sessionA, memberships…
+    113|       expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+       |                                                   ^
+    114|       expect(await activeAdmins()).toBe(1);
+    115|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  test/integration/teamRoleChange.test.js > changing a member role > a demotion and a removal at the same moment cannot leave the organization without an administrator
+AssertionError: expected [] to have a length of 1 but got +0
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+ ❯ test/integration/teamRoleChange.test.js:126:55
+    124|       const sessionB = await login(harness, b);
+    125|       const results = await Promise.all([setRole(sessionA, memberships…
+    126|       expect(results.filter((r) => r.status === 409)).toHaveLength(1);
+       |                                                       ^
+    127|       expect(await activeAdmins()).toBe(1);
+    128|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  test/integration/teamRoleChange.test.js > changing a member role > takes effect on the demoted person's very next request, even with the membership cache on
+AssertionError: expected 404 to be 200 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+ ❯ test/integration/teamRoleChange.test.js:136:84
+    134|     const sessionBo = await login(harness, bo);
+    135|     expect((await sessionBo.request('PATCH', '/organizations/settings'…
+    136|     expect((await setRole(adminOne, memberships['Bo Admin'], 'recruite…
+       |                                                                                    ^
+    137|     expect((await sessionBo.request('PATCH', '/organizations/settings'…
+    138|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 1 passed (10)
+   Start at  01:52:36
+   Duration  5.52s (tests 93%, worker 3%, environment 2%, transform 1%, import 1%)
+

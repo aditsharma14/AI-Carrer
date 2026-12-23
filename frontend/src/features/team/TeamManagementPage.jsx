@@ -17,6 +17,7 @@ import {
   useOrgMembers,
   useInviteMember,
   useRemoveMember,
+  useChangeMemberRole,
   useOrgInvites,
   useCancelInvite,
 } from '../organizations/hooks';
@@ -39,6 +40,7 @@ export function TeamManagementPage() {
   const { data: members, isLoading, isError, refetch } = useOrgMembers();
   const invite = useInviteMember();
   const removeMember = useRemoveMember();
+  const changeRole = useChangeMemberRole();
   const { data: invites } = useOrgInvites();
   const cancelInvite = useCancelInvite();
   const [cancelling, setCancelling] = useState(/** @type {any} */ (null));
@@ -67,7 +69,19 @@ export function TeamManagementPage() {
     {
       key: 'role',
       header: 'Role',
-      render: (/** @type {any} */ m) => <Badge variant="info">{m.role.replace('_', ' ')}</Badge>,
+      render: (/** @type {any} */ m) =>
+        isAdmin ? (
+          <FilterSelect
+            ariaLabel={`Role of ${m.name}`}
+            value={m.role}
+            options={ROLE_OPTIONS}
+            onChange={(/** @type {string} */ role) =>
+              changeRole.mutate({ membershipId: m.membershipId, role })
+            }
+          />
+        ) : (
+          <Badge variant="info">{m.role.replace('_', ' ')}</Badge>
+        ),
     },
     {
       key: 'status',

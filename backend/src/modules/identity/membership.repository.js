@@ -143,6 +143,19 @@ module.exports = {
     return Membership.countDocuments({ orgId, role: 'org_admin', status: 'active', _id: { $ne: exceptMembershipId } }, { session });
   },
 
+  // Sets the role of a member of this organization (not of an invitation, whose role is the inviter's to set). Null: no such member.
+  /**
+   * @param {any} orgId
+   * @param {any} membershipId
+   * @param {string} role
+   * @param {{ session?: import('mongoose').ClientSession }} param3
+   */
+  async setRole(orgId, membershipId, role, { session } = {}) {
+    const updated = await Membership.findOneAndUpdate({ _id: membershipId, orgId, status: { $ne: 'invited' } }, { $set: { role } }, { returnDocument: 'after', session }).lean();
+    membershipCache.invalidate();
+    return updated;
+  },
+
   /**
    * @param {any} membershipId
    * @param {any} orgId

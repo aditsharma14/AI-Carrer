@@ -22,6 +22,7 @@ module.exports = {
   'POST /users/me/export': 'Export the signed-in user\'s data (re-authentication required).',
   'GET /organizations/my-memberships': 'The organizations the signed-in user belongs to, with their roles.',
   'GET /organizations/members': 'Members of the current organization.',
+  'PATCH /organizations/members/:membershipId': 'Change a member\'s role (administrators only; the last active administrator cannot be demoted).',
   'DELETE /organizations/members/:membershipId': 'Remove a member from the organization.',
   'GET /notifications': 'The signed-in person\'s own notifications across every organization, newest first.',
   'GET /notifications/unread-count': 'How many of the signed-in person\'s notifications are unread.',

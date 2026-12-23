@@ -17,7 +17,7 @@ Status: Accepted   ·   Date: 2026-12-23
 ## Consequences
 
 - Concurrent removals in one organization are serialized; they are rare, so the cost is a retry.
-- The last administrator can leave only by making someone else an administrator first. There is still no endpoint that changes a role (see the audit test header); the way to add an administrator is to invite one.
+- The last administrator can leave only by making someone else an administrator first. A role can be changed since ADR 0041, which applies the same guard to demoting the last administrator.
 
 ## Revisit when
 

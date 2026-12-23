@@ -1,0 +1,31 @@
+# 0041. An administrator can change a role, and the last active administrator cannot be demoted, under the same organization lock as removal
+
+Status: Accepted   ·   Date: 2026-12-24
+
+## Context
+
+The last-administrator refusal told people to "make someone else an administrator first", but no route changed a role: the only way to add an administrator was to invite a new person. ADR 0040 named this as the gap.
+
+## Decision
+
+1. **`PATCH /organizations/members/:membershipId` with `{ role }`**, for administrators (`org:manage`). The role is one of the team roles (`org_admin`, `recruiter`, `hiring_manager`, `interviewer`); `seeker` is a person's own account, not a team role, and is refused with 400. Answers the member as the member list shows it.
+2. **The same lock as removal:** one transaction that first writes the organization's revision (`organizationRepository.lockMembership`). Two demotions, or a demotion and a removal, at once conflict there; the second runs again after the first has committed and counts the administrators that are really left. Demoting an **active** administrator when no other **active** administrator exists is a 409 `LAST_ADMIN`, changing nothing, themselves included. Invited and suspended administrators do not count.
+3. **What is a member:** a membership in this organization that is not an invitation. Another organization's membership, a missing one, and an invitation answer 404 (an invitation's role is the inviter's to set, by inviting again).
+4. **Setting the role a member already has** is a 200 that writes nothing and no audit entry. A real change writes `member.role_changed` with `from` and `to` after the commit.
+5. **Effective on the member's next request:** the write clears the membership cache in this process, the same way removal does; another API instance learns of it when its entry expires (`TENANT_CACHE_TTL_MS`, default 10 s).
+6. **The Team page** shows administrators a role selector on every row (the badge for everyone else); a refused change shows the server's answer and the list is read again, so the row shows the role the member really has.
+
+## Consequences
+
+- Concurrent role changes and removals in one organization are serialized; they are rare, so the cost is a retry.
+- The member's open sessions are not ended: their role is read from the membership on every request, so the lower role applies at once, and nothing else about the session needs to change.
+- Another API instance can honor the old role for at most the cache TTL.
+
+## Revisit when
+
+A role must also be changeable by a delegated "people manager" who is not an administrator, or a change must end a person's sessions.
+
+## Enforced by
+
+- Commit subject: "team: an administrator can change a member's role; the last active administrator cannot be demoted, including by a demotion and a removal at once (ADR 0041)"
+- Tests: `backend/test/integration/teamRoleChange.test.js` (10 tests, real MongoDB; includes two demotions and a demotion with a removal at the same moment, and the next request after a demotion with the cache on) and `frontend/src/test/team.audit.integration.test.jsx`.

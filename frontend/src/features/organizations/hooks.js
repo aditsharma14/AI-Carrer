@@ -107,6 +107,21 @@ export function useInviteMember() {
   });
 }
 
+export function useChangeMemberRole() {
+  const { activeOrgId } = useOrg();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: organizationsApi.changeMemberRole,
+    onSuccess: () => toast.success('Role changed'),
+    // The server says why (for example that this is the only active administrator).
+    onError: (/** @type {any} */ error) => {
+      toast.error(error?.message || 'Could not change this role.');
+    },
+    // Either way the list is read again, so a refused change shows the role the member really has.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['org', activeOrgId, 'members'] }),
+  });
+}
+
 export function useRemoveMember() {
   const { activeOrgId } = useOrg();
   const queryClient = useQueryClient();

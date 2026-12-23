@@ -30,6 +30,7 @@ const SAMPLES = {
   'PATCH /organizations/settings': { body: { name: 'Renamed Org' } },
   'POST /organizations/invites': { body: { email: 'invitee@example.test', role: 'recruiter' } },
   'DELETE /organizations/members/:membershipId': { params: { membershipId: ID } },
+  'PATCH /organizations/members/:membershipId': { params: { membershipId: ID }, body: { role: 'recruiter' } },
   'DELETE /organizations/invites/:inviteId': { params: { inviteId: ID } },
   'POST /invites/:inviteId/accept': { params: { inviteId: ID } },
   'POST /invites/:inviteId/decline': { params: { inviteId: ID } },

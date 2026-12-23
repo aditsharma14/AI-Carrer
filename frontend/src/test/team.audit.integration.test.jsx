@@ -155,3 +155,61 @@ describe('the audit log', () => {
     expect((await screen.findAllByRole('link', { name: 'Audit log' })).length).toBeGreaterThan(0);
   });
 });
+
+describe('changing a role (ADR 0041)', () => {
+  const team = (/** @type {any[]} */ extra = []) => [
+    http.get(`${API}/organizations/members`, () => HttpResponse.json(MEMBERS)),
+    http.get(`${API}/organizations/invites`, () => HttpResponse.json({ items: [] })),
+    ...extra,
+  ];
+
+  it('an administrator picks another role for a member and the change is sent for that member', async () => {
+    const patched = /** @type {any[]} */ ([]);
+    server.use(
+      ...signedIn('org_admin'),
+      ...team([
+        http.patch(`${API}/organizations/members/:id`, async ({ params, request }) => {
+          patched.push([params.id, await request.json()]);
+          return HttpResponse.json({ ...MEMBERS[1], role: 'hiring_manager' });
+        }),
+      ])
+    );
+    const user = userEvent.setup();
+    renderApp('/app/team');
+    const select = await screen.findByRole('combobox', { name: 'Role of Rae Recruiter' });
+    expect(select).toHaveValue('recruiter');
+    await user.selectOptions(select, 'hiring_manager');
+    await waitFor(() => expect(patched).toEqual([['m2', { role: 'hiring_manager' }]]));
+    expect(await screen.findByText('Role changed')).toBeInTheDocument();
+  });
+
+  it('shows the answer when the last administrator cannot be demoted, and the role stays as it was', async () => {
+    server.use(
+      ...signedIn('org_admin'),
+      ...team([
+        http.patch(`${API}/organizations/members/:id`, () =>
+          apiError(
+            'This is the only active administrator, so the role cannot be changed. Make someone else an administrator first.',
+            409,
+            'LAST_ADMIN'
+          )
+        ),
+      ])
+    );
+    const user = userEvent.setup();
+    renderApp('/app/team');
+    const select = await screen.findByRole('combobox', { name: 'Role of Ada Admin' });
+    await user.selectOptions(select, 'recruiter');
+    expect(await screen.findByText(/only active administrator/)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: 'Role of Ada Admin' })).toHaveValue('org_admin')
+    );
+  });
+
+  it('a member who is not an administrator sees roles but cannot change them', async () => {
+    server.use(...signedIn('recruiter'), ...team());
+    renderApp('/app/team');
+    expect(await screen.findByText('Rae Recruiter')).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: /Role of/ })).toBeNull();
+  });
+});
