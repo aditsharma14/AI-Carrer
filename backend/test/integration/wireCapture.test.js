@@ -104,6 +104,18 @@ describe('what the AI calls send on the wire', () => {
     }
     throw new Error('AI jobs did not settle');
   };
+  // The matching job queues its candidate-ranking job in onDone, AFTER the matching row is already 'done', so settle() can return in that
+  // gap and the ranking job's calls (the recruiter's candidate summaries, which carry the name by design) would be recorded under whatever
+  // phase the test is in by then. Wait until this job's ranking row exists and every job has finished.
+  const settleRankingOf = async (forJobId, ms = 30000) => {
+    const jobs = harness.mongoose.connection.collection('aijobs');
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      if ((await jobs.countDocuments({ type: 'candidate-ranking', 'payload.jobId': String(forJobId) })) > 0) return settle(Math.max(1000, end - Date.now()));
+      await sleep(100);
+    }
+    throw new Error('no candidate-ranking job was queued for the matched job');
+  };
   const sentIn = (name) => captured.filter((c) => c.phase === name);
   const text = (calls) => JSON.stringify(calls.map((c) => c.body));
   const leaks = (calls, secrets = CONTACT) => secrets.filter((s) => text(calls).includes(s));
@@ -171,6 +183,7 @@ describe('what the AI calls send on the wire', () => {
     await settle();
     await recruiter.request('POST', `/jobs/${jobId}/match`);
     await settle();
+    await settleRankingOf(jobId);
     phase = 'seeker-matches';
     expect((await seeker.request('GET', '/jobs/matches')).status).toBe(200);
     phase = 'candidate-search';
