@@ -39,7 +39,10 @@ jobs:
       - name: pip-audit every requirements file (from ai_service, because requirements-lab.txt installs the project by relative path)
         working-directory: ai_service
         run: |
-          for f in requirements*.txt; do echo "== $f"; pip-audit -r "$f"; done
+          # ONE ignore, granted by the owner (closing pass): pillow CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, ImageMath divide/modulo, fixed in
+          # 13.1.0, which is not on PyPI yet). Pillow comes only through matplotlib in requirements-lab.txt (notebooks), never in the service
+          # image. REVIEW BY 2027-01-20: remove this flag as soon as pillow 13.1.0 exists and requirements-lab.txt can take it.
+          for f in requirements*.txt; do echo "== $f"; pip-audit -r "$f" --ignore-vuln CVE-2026-137940; done
   npm-audit:
     runs-on: ubuntu-latest
     timeout-minutes: 15
