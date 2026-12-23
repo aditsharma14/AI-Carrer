@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { API, PASSWORD, tag, uniqueEmail, syntheticResume, syntheticJob, buildPdf, call, unwrap } = require('./support');
+const { API, PASSWORD, tag, uniqueEmail, syntheticResume, syntheticJob, buildPdf, call, unwrap, waitForMail } = require('./support');
 
 // Two journeys, each with two people in two browsers, and no API shortcut for any step the journey is about. The API is used only to WAIT
 // (for the worker to parse the resume) and nowhere to do what a person would do on a screen.
@@ -104,6 +104,12 @@ test('an administrator invites a teammate, the teammate accepts and opens the wo
     await signUp(matePage, { role: 'seeking', name: mateName, email: mateEmail, orgField: 'A name for your workspace', orgName: mateOrg });
   });
 
+  await test.step('the teammate confirms the address from the email (an invitation is shown only to a verified address)', async () => {
+    const mail = await waitForMail(page.request, mateEmail, 'Confirm your email address');
+    await matePage.goto(`/verify-email#token=${encodeURIComponent(/** @type {string} */ (mail.token))}`);
+    await expect(matePage.getByRole('heading', { name: 'Email confirmed' })).toBeVisible();
+  });
+
   await test.step('the administrator invites the teammate on the Team page', async () => {
     await page.getByRole('link', { name: 'Team', exact: true }).first().click();
     await page.getByPlaceholder('email@company.com').fill(mateEmail);
@@ -112,7 +118,7 @@ test('an administrator invites a teammate, the teammate accepts and opens the wo
   });
 
   await test.step('the teammate sees the invitation and accepts it', async () => {
-    await matePage.getByRole('link', { name: 'Invitations' }).first().click();
+    await matePage.goto('/app/invitations');
     await expect(matePage.getByRole('heading', { name: 'Invitations' })).toBeVisible();
     await expect(matePage.getByText(adminOrg, { exact: true })).toBeVisible();
     await matePage.getByRole('button', { name: `Accept invitation from ${adminOrg}` }).click();

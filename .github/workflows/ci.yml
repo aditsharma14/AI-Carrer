@@ -458,15 +458,17 @@ jobs:
   e2e:
     name: End-to-end (Playwright)
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - name: Start the stack on the stub AI provider (the AI service is not needed here)
         run: |
           # The auth rate limit is 20 per 15 minutes per address: enough for people, too little for two specs that sign up, reload and
           # retry from one runner. Raised here, as the integration tests do; the limiter itself is tested elsewhere.
-          printf 'AI_PROVIDER=stub\nEMBEDDING_PROVIDER=stub\nRATE_LIMIT_AUTH_MAX=1000\n' > backend/.env
-          docker compose up -d --build mongo redis api worker web
+          # Mail goes to a real SMTP server that keeps it (Mailpit, docker-compose.e2e.yml), so a journey can open the link a person would be sent.
+          # The outbox relay runs every 2 s instead of every 60 s so a notification does not make a journey wait a minute.
+          printf 'AI_PROVIDER=stub\nEMBEDDING_PROVIDER=stub\nRATE_LIMIT_AUTH_MAX=1000\nEMAIL_PROVIDER=smtp\nSMTP_URL=smtp://mailpit:1025\nQUEUE_SWEEP_INTERVAL_MS=2000\n' > backend/.env
+          docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d --build mongo redis mailpit api worker web
       - name: Wait for the API and the web app
         run: |
           for i in $(seq 1 60); do

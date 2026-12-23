@@ -5,6 +5,8 @@ const { randomBytes } = require('node:crypto');
 
 const API = process.env.E2E_API_URL || 'http://localhost:4000/api/v1';
 const PASSWORD = 'Correct-Horse-Battery-9';
+// The mail the stack sends goes to a real SMTP server that keeps it (Mailpit, docker-compose.e2e.yml); this is its HTTP API.
+const MAIL_API = process.env.E2E_MAIL_URL || 'http://localhost:8125/api/v1';
 
 const data = (name) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'backend', 'eval', 'data', name), 'utf8'));
 const tag = () => randomBytes(4).toString('hex');
@@ -66,4 +68,31 @@ async function seedOpenJob(request, titleSuffix) {
   return { title, id: created.id, token: signup.accessToken };
 }
 
-module.exports = { API, PASSWORD, tag, uniqueEmail, syntheticResume, syntheticJob, buildPdf, call, unwrap, seedOpenJob };
+// The newest message to `to` whose subject contains `subject`, as { subject, text, token } where token is what follows #token= or #invite= in
+// its link. Waits for the worker to send it. What a person would do is open the mail and click the link; this is how the test reads the mail.
+async function waitForMail(request, to, subject, { timeoutMs = 45_000 } = {}) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const list = await (await request.fetch(`${MAIL_API}/messages?limit=200`)).json();
+    const found = (list.messages || []).find((m) => (m.To || []).some((t) => t.Address === to) && String(m.Subject).includes(subject));
+    if (found) {
+      const full = await (await request.fetch(`${MAIL_API}/message/${found.ID}`)).json();
+      const match = /#(?:token|invite)=([^\s"<]+)/.exec(full.Text || '');
+      return { subject: full.Subject, text: full.Text || '', token: match ? decodeURIComponent(match[1]) : null };
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  throw new Error(`no mail to ${to} with "${subject}" within ${timeoutMs} ms`);
+}
+
+// Remembers the bearer token the page's own requests carry, so a step that is not the subject of a journey can use the API as that person.
+function captureToken(page) {
+  const holder = { token: '' };
+  page.on('request', (r) => {
+    const auth = r.headers().authorization;
+    if (auth && r.url().startsWith(API)) holder.token = auth.replace(/^Bearer /, '');
+  });
+  return holder;
+}
+
+module.exports = { API, MAIL_API, waitForMail, captureToken, PASSWORD, tag, uniqueEmail, syntheticResume, syntheticJob, buildPdf, call, unwrap, seedOpenJob };

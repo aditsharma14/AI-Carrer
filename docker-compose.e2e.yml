@@ -1,0 +1,16 @@
+# Added to the full stack for the end-to-end specs (the CI job "End-to-end (Playwright)"):
+#
+#   docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d --build mongo redis mailpit api worker web
+#
+# A real SMTP server that keeps what it receives, so a journey can open the link a person would be e-mailed (an invitation, an address
+# confirmation). backend/.env sets EMAIL_PROVIDER=smtp and SMTP_URL=smtp://mailpit:1025; the specs read the mail on host port 8125.
+# Nothing here is for production: the mail never leaves the machine.
+services:
+  mailpit:
+    image: axllent/mailpit:v1.29
+    ports: ["127.0.0.1:8125:8025"]
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
