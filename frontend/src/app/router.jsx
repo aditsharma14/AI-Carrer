@@ -147,6 +147,9 @@ const HiringAnalyticsPage = lazy(() =>
 const TeamManagementPage = lazy(() =>
   import('../features/team/TeamManagementPage').then((m) => ({ default: m.TeamManagementPage }))
 );
+const InvitationsPage = lazy(() =>
+  import('../features/organizations/InvitationsPage').then((m) => ({ default: m.InvitationsPage }))
+);
 const OrgSettingsPage = lazy(() =>
   import('../features/organizations/OrgSettingsPage').then((m) => ({ default: m.OrgSettingsPage }))
 );
@@ -192,6 +195,7 @@ export function AppRouter() {
                 <Route path="interview/mock" element={<MockInterviewPage />} />
                 <Route path="interview/mock/:sessionId" element={<MockInterviewSessionPage />} />
                 <Route path="interview/feedback/:sessionId" element={<InterviewFeedbackPage />} />
+                <Route path="invitations" element={<InvitationsPage />} />
                 <Route path="settings/profile" element={<ProfileSettingsPage />} />
                 <Route path="settings/account" element={<AccountSettingsPage />} />
 

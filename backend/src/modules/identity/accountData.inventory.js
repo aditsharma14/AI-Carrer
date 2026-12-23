@@ -30,6 +30,7 @@ const AUTHORED = [
   ['Job', 'createdBy'],
   ['InterviewSet', 'createdBy'],
   ['Membership', 'invitedBy'], // on OTHER people's memberships
+  ['OrgInvite', 'invitedBy'], // on invitations to addresses that had no account; the invited address itself is not a User and the row expires
   ['Application', 'statusHistory.by'], // a recruiter's status changes on someone else's application
   ['AuditLog', 'actorUserId'], // kept as the audit trail, with a pseudonymous actor and no free-form metadata
 ];

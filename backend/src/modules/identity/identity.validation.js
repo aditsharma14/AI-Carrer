@@ -25,6 +25,8 @@ const signupSchema = z.object({
     // 'org_admin' = "I'm starting a new company's hiring account."
     // 'seeker' = "I'm here for myself, as a job seeker."
     role: z.enum(['org_admin', 'seeker']),
+    // The single-use link from an invitation email (ADR 0037); optional.
+    inviteToken: z.string().max(200).optional(),
   }),
 });
 
@@ -56,13 +58,6 @@ const updateOrgSettingsSchema = z.object({
   }),
 });
 
-const inviteMemberSchema = z.object({
-  body: z.object({
-    email: z.string().email(),
-    role: z.enum(['org_admin', 'recruiter', 'hiring_manager', 'interviewer']),
-  }),
-});
-
 const removeMemberSchema = z.object({ params: z.object({ membershipId: objectId }) });
 
 module.exports = {
@@ -73,5 +68,4 @@ module.exports = {
   updateProfileSchema,
   changePasswordSchema,
   updateOrgSettingsSchema,
-  inviteMemberSchema,
 };

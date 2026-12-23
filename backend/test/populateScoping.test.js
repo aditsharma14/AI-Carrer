@@ -114,6 +114,8 @@ describe('populate scoping (TEN-02)', () => {
     const summary = found.map((p) => `${p.base}.${p.path} -> ${p.ref}${label(p)}`).sort();
     expect(summary).toEqual([
       'Membership.orgId -> Organization',
+      'Membership.orgId -> Organization',
+      'Membership.userId -> User',
       'Membership.userId -> User',
       'Resume.currentVersionId -> ResumeVersion (scoped, matched)',
     ]);

@@ -51,6 +51,10 @@
                       "org_admin",
                       "seeker"
                     ]
+                  },
+                  "inviteToken": {
+                    "type": "string",
+                    "maxLength": 200
                   }
                 },
                 "required": [
@@ -1087,107 +1091,6 @@
         }
       }
     },
-    "/organizations/invites": {
-      "post": {
-        "operationId": "postOrganizationsInvites",
-        "summary": "Invite a person to the organization with a role.",
-        "tags": [
-          "organizations"
-        ],
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "email": {
-                    "type": "string",
-                    "format": "email",
-                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                  },
-                  "role": {
-                    "type": "string",
-                    "enum": [
-                      "org_admin",
-                      "recruiter",
-                      "hiring_manager",
-                      "interviewer"
-                    ]
-                  }
-                },
-                "required": [
-                  "email",
-                  "role"
-                ]
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-access": {
-          "type": "permission",
-          "capability": "org:manage"
-        },
-        "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
-        "responses": {
-          "429": {
-            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
-            "headers": {
-              "Retry-After": {
-                "$ref": "#/components/headers/RetryAfter"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "2XX": {
-            "description": "Success. The response body is not described by a schema in the code.",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimitLimit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimitRemaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimitReset"
-              }
-            }
-          },
-          "4XX": {
-            "description": "Client error.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "5XX": {
-            "description": "Server error (the message is always generic).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/organizations/members/{membershipId}": {
       "delete": {
         "operationId": "deleteOrganizationsMembersMembershipId",
@@ -1643,6 +1546,490 @@
           "reason": "reads only the caller's own data, after the caller's password is checked again"
         },
         "x-rate-limit-tier": "auth",
+        "responses": {
+          "429": {
+            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "2XX": {
+            "description": "Success. The response body is not described by a schema in the code.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error (the message is always generic).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/organizations/invites": {
+      "post": {
+        "operationId": "postOrganizationsInvites",
+        "summary": "Invite a person to the organization with a role. The answer is the same whether or not the address has an account.",
+        "tags": [
+          "organizations"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "org_admin",
+                      "recruiter",
+                      "hiring_manager",
+                      "interviewer"
+                    ]
+                  }
+                },
+                "required": [
+                  "email",
+                  "role"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-access": {
+          "type": "permission",
+          "capability": "org:manage"
+        },
+        "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
+        "responses": {
+          "429": {
+            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "2XX": {
+            "description": "Success. The response body is not described by a schema in the code.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error (the message is always generic).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "getOrganizationsInvites",
+        "summary": "The invitations still waiting for an answer: address, role and times, the same for every kind (administrators).",
+        "tags": [
+          "organizations"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-access": {
+          "type": "permission",
+          "capability": "org:manage"
+        },
+        "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
+        "responses": {
+          "429": {
+            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "2XX": {
+            "description": "Success. The response body is not described by a schema in the code.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error (the message is always generic).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/organizations/invites/{inviteId}": {
+      "delete": {
+        "operationId": "deleteOrganizationsInvitesInviteId",
+        "summary": "Cancel a pending invitation of the organization (administrators).",
+        "tags": [
+          "organizations"
+        ],
+        "parameters": [
+          {
+            "name": "inviteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-access": {
+          "type": "permission",
+          "capability": "org:manage"
+        },
+        "x-rate-limit-tier": "general (second pass, after the tenant is resolved)",
+        "responses": {
+          "429": {
+            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "2XX": {
+            "description": "Success. The response body is not described by a schema in the code.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error (the message is always generic).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/invites": {
+      "get": {
+        "operationId": "getInvites",
+        "summary": "The signed-in person's own invitations to join organizations.",
+        "tags": [
+          "invites"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-access": {
+          "type": "self",
+          "reason": "the caller's own invitations; the query is filtered by the caller's user id"
+        },
+        "x-rate-limit-tier": "general",
+        "responses": {
+          "429": {
+            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "2XX": {
+            "description": "Success. The response body is not described by a schema in the code.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error (the message is always generic).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/invites/{inviteId}/accept": {
+      "post": {
+        "operationId": "postInvitesInviteIdAccept",
+        "summary": "Accept one of the signed-in person's own invitations; this is what makes them an active member.",
+        "tags": [
+          "invites"
+        ],
+        "parameters": [
+          {
+            "name": "inviteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-access": {
+          "type": "self",
+          "reason": "the caller answering their own invitation; the update only matches a row that names the caller"
+        },
+        "x-rate-limit-tier": "general",
+        "responses": {
+          "429": {
+            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "2XX": {
+            "description": "Success. The response body is not described by a schema in the code.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error (the message is always generic).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/invites/{inviteId}/decline": {
+      "post": {
+        "operationId": "postInvitesInviteIdDecline",
+        "summary": "Decline one of the signed-in person's own invitations.",
+        "tags": [
+          "invites"
+        ],
+        "parameters": [
+          {
+            "name": "inviteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f\\d]{24}$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-access": {
+          "type": "self",
+          "reason": "the caller answering their own invitation; the delete only matches a row that names the caller"
+        },
+        "x-rate-limit-tier": "general",
         "responses": {
           "429": {
             "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",

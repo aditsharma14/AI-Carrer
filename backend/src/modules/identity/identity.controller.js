@@ -150,15 +150,6 @@ async function listMembers(req, res) {
  * @param {any} req
  * @param {any} res
  */
-async function inviteMember(req, res) {
-  await identityService.inviteMember(req.tenant.id, req.user.id, req.body);
-  res.status(201).json({ message: 'Invite processed. If an account exists for that email, the person has been invited.' });
-}
-
-/**
- * @param {any} req
- * @param {any} res
- */
 async function removeMember(req, res) {
   await identityService.removeMember(req.tenant.id, req.user.id, req.params.membershipId);
   res.status(204).send();
@@ -179,6 +170,5 @@ module.exports = {
   getOrgSettings,
   updateOrgSettings,
   listMembers,
-  inviteMember,
   removeMember,
 };

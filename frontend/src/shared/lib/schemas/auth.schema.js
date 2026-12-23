@@ -21,6 +21,8 @@ export const signupSchema = z.object({
       z.maxLength(160, 'At most 160 characters')
     ),
   role: z.enum(['org_admin', 'seeker']),
+  // The single-use token from an invitation link (ADR 0037); the page adds it from the address, the form has no field for it.
+  inviteToken: z.optional(z.string().check(z.maxLength(200))),
 });
 
 // Password reset (AUTH-01). The same length rules as signup and change-password: 8 characters, 72 bytes.

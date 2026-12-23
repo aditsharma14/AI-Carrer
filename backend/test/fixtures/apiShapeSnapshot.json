@@ -3,7 +3,7 @@
     "apiError": ["code", "details", "message", "requestId"]
   },
   "routes": {
-    "POST /auth/signup": ["body.email", "body.name", "body.organizationName", "body.password", "body.role"],
+    "POST /auth/signup": ["body.email", "body.inviteToken", "body.name", "body.organizationName", "body.password", "body.role"],
     "POST /auth/login": ["body.email", "body.password"],
     "POST /resumes": ["body.education", "body.experience", "body.skills", "body.summary", "body.title"],
     "PATCH /resumes/:resumeId": ["body.education", "body.experience", "body.skills", "body.summary", "body.title", "params.resumeId"],

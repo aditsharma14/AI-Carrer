@@ -12,6 +12,7 @@ import {
   BarChart3,
   UserCog,
   MessageSquare,
+  Mail,
 } from 'lucide-react';
 
 // One nav list per role — Sidebar just renders whichever list matches
@@ -27,6 +28,7 @@ export const NAV_BY_ROLE = {
     { to: '/app/career-roadmap', label: 'Career Roadmap', icon: Map },
     { to: '/app/learning', label: 'Learning', icon: GraduationCap },
     { to: '/app/interview/mock', label: 'Mock Interview', icon: Mic },
+    { to: '/app/invitations', label: 'Invitations', icon: Mail },
     { to: '/app/settings/profile', label: 'Profile', icon: Settings },
     { to: '/app/settings/account', label: 'Account & data', icon: Settings },
   ],
@@ -38,6 +40,7 @@ export const NAV_BY_ROLE = {
     { to: '/app/interview-generator', label: 'Interview Generator', icon: Mic },
     { to: '/app/analytics', label: 'Hiring Analytics', icon: BarChart3 },
     { to: '/app/team', label: 'Team', icon: UserCog },
+    { to: '/app/invitations', label: 'Invitations', icon: Mail },
     { to: '/app/settings/organization', label: 'Org Settings', icon: Settings },
   ],
 };

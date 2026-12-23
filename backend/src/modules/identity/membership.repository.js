@@ -44,22 +44,91 @@ module.exports = {
     return Membership.findOne({ orgId, userId });
   },
 
+  // Members of the organization, not the people still only invited (those are read with listInvited).
   /**
    * @param {any} orgId
    */
   listByOrg(orgId) {
-    return Membership.find({ orgId }).populate('userId', 'name email').sort({ createdAt: -1 });
+    return Membership.find({ orgId, status: { $ne: 'invited' } }).populate('userId', 'name email').sort({ createdAt: -1 });
+  },
+
+  // ---- invitations to an existing account (ADR 0037) ----------------------------------------------------------------------
+  // An invitation is a membership with status 'invited'. It counts from `updatedAt`, which only an invite (or a re-invite) sets while
+  // the row is invited, and it is usable only while `updatedAt` is newer than `cutoff`.
+
+  // Puts an invited membership in place: new, or the existing invited one with a new role, inviter and clock.
+  /**
+   * @param {any} orgId
+   * @param {any} userId
+   * @param {{ role: any, invitedBy: any }} invite
+   */
+  async upsertInvited(orgId, userId, { role, invitedBy }) {
+    const result = await Membership.findOneAndUpdate(
+      { orgId, userId, status: 'invited' },
+      { $set: { role, invitedBy, updatedAt: new Date() } },
+      { returnDocument: 'after' }
+    );
+    if (result) return result;
+    try {
+      return await Membership.create({ orgId, userId, role, status: 'invited', invitedBy });
+    } catch (err) {
+      if (/** @type {any} */ (err).code === 11000) return null; // became a member (or was invited) between the two steps: nothing to add
+      throw err;
+    }
+  },
+
+  // The invitations addressed to this person, across every organization they were invited to: the person's own rows by definition.
+  /**
+   * @param {any} userId
+   * @param {Date} cutoff
+   */
+  listInvitedForUser(userId, cutoff) {
+    return Membership.find({ userId, status: 'invited', updatedAt: { $gt: cutoff } }, null, { allowCrossTenant: true })
+      .sort({ updatedAt: -1, _id: -1 })
+      .populate('orgId', 'name');
+  },
+
+  // Accepting: invited -> active, once. The filter holds everything that makes it theirs and still valid, so of two accepts at once
+  // exactly one gets the row and anyone else's invitation, an expired one or an answered one gets null.
+  /**
+   * @param {any} userId
+   * @param {any} membershipId
+   * @param {Date} cutoff
+   */
+  async acceptInvited(userId, membershipId, cutoff) {
+    const accepted = await Membership.findOneAndUpdate(
+      { _id: membershipId, userId, status: 'invited', updatedAt: { $gt: cutoff } },
+      { $set: { status: 'active' } },
+      { returnDocument: 'after', allowCrossTenant: true }
+    );
+    membershipCache.invalidate();
+    return accepted;
+  },
+
+  // Declining: the invitation is deleted, once, and only by its own person.
+  /**
+   * @param {any} userId
+   * @param {any} membershipId
+   */
+  declineInvited(userId, membershipId) {
+    return Membership.findOneAndDelete({ _id: membershipId, userId, status: 'invited' }, { allowCrossTenant: true });
+  },
+
+  // An administrator cancels an invitation of THEIR organization: only an invited row, never an active member.
+  /**
+   * @param {any} orgId
+   * @param {any} membershipId
+   */
+  cancelInvited(orgId, membershipId) {
+    return Membership.findOneAndDelete({ _id: membershipId, orgId, status: 'invited' });
   },
 
   /**
-   * @param {any} membershipId
    * @param {any} orgId
-   * @param {any} status
+   * @param {Date} cutoff
    */
-  async updateStatus(membershipId, orgId, status) {
-    const updated = await Membership.findOneAndUpdate({ _id: membershipId, orgId }, { status }, { returnDocument: 'after' });
-    membershipCache.invalidate();
-    return updated;
+  listInvited(orgId, cutoff) {
+    return Membership.find({ orgId, status: 'invited', updatedAt: { $gt: cutoff } }).populate('userId', 'email').sort({ updatedAt: -1 }).lean();
   },
 
   /**

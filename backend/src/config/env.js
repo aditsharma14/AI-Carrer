@@ -206,6 +206,9 @@ module.exports = {
     responseFloorMs: process.env.AUTH_TOKEN_RESPONSE_FLOOR_MS !== undefined ? Number(process.env.AUTH_TOKEN_RESPONSE_FLOOR_MS) : 250,
   },
 
+  // Invitations to join an organization (ADR 0037): how long an invitation, and the signup link of one, stays usable.
+  invites: { ttlMs: Number(process.env.INVITE_TTL_MS) || 7 * 24 * 60 * 60 * 1000 },
+
   // Bearer token required to read GET /metrics. In production the endpoint is
   // disabled entirely unless this is set.
   metricsToken: process.env.METRICS_TOKEN || '',

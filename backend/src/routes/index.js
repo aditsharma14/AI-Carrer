@@ -2,6 +2,7 @@ const express = require('express');
 
 const identityRoutes = require('../modules/identity/identity.routes');
 const accountLifecycleRoutes = require('../modules/identity/accountLifecycle.routes');
+const inviteRoutes = require('../modules/identity/invite.routes');
 const resumeRoutes = require('../modules/resumes/resume.routes');
 const coachingRoutes = require('../modules/coaching/coaching.routes');
 const matchingRoutes = require('../modules/matching/matching.routes');
@@ -26,6 +27,7 @@ const router = express.Router();
 // mount order.
 router.use(identityRoutes);
 router.use(accountLifecycleRoutes);
+router.use(inviteRoutes);
 router.use(resumeRoutes);
 router.use(coachingRoutes);
 router.use(matchingRoutes);

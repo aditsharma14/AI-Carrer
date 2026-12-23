@@ -19,6 +19,7 @@ module.exports = {
   IdempotencyKey: { ttl: DAY, ends: 'expires 24 hours after creation; also deleted with the account' },
   AccountToken: { ttl: 'row', ends: 'single-use link; expires at its own expiresAt; also deleted with the account' },
   Membership: { ttl: null, ends: 'deleted with the account; removed when the organization is deleted' },
+  OrgInvite: { ttl: 'row', ends: 'a signup invitation for an address with no account; expires at its own expiresAt (7 days by default), and the inviter becomes a pseudonym on account deletion' },
   Organization: { ttl: null, ends: 'kept until the organization is deleted' },
   Session: { ttl: 'row', ends: 'expires at its own expiresAt; also deleted with the account' },
   User: { ttl: null, ends: 'removed by account deletion' },

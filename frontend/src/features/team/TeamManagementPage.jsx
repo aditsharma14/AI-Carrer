@@ -2,7 +2,8 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod/mini';
 import { m as motion } from 'framer-motion';
-import { UserMinus } from 'lucide-react';
+import { useState } from 'react';
+import { UserMinus, X } from 'lucide-react';
 import { Input } from '../../shared/components/Input';
 import { Button } from '../../shared/components/Button';
 import { FilterSelect } from '../../shared/components/FilterSelect';
@@ -11,7 +12,14 @@ import { Badge } from '../../shared/components/Badge';
 import { DataTable } from '../../shared/components/DataTable';
 import { fadeUp } from '../../shared/lib/motion';
 import { useOrg } from '../organizations/OrgContext';
-import { useOrgMembers, useInviteMember, useRemoveMember } from '../organizations/hooks';
+import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
+import {
+  useOrgMembers,
+  useInviteMember,
+  useRemoveMember,
+  useOrgInvites,
+  useCancelInvite,
+} from '../organizations/hooks';
 
 const inviteSchema = z.object({
   email: z.email('Enter a valid email'),
@@ -31,6 +39,9 @@ export function TeamManagementPage() {
   const { data: members, isLoading, isError, refetch } = useOrgMembers();
   const invite = useInviteMember();
   const removeMember = useRemoveMember();
+  const { data: invites } = useOrgInvites();
+  const cancelInvite = useCancelInvite();
+  const [cancelling, setCancelling] = useState(/** @type {any} */ (null));
 
   const {
     register,
@@ -125,6 +136,54 @@ export function TeamManagementPage() {
         error={isError}
         onRetry={refetch}
       />
+
+      {isAdmin && invites?.items?.length > 0 && (
+        <Card>
+          <CardHeader title="Pending invitations" />
+          <ul className="divide-y divide-slate-100">
+            {invites.items.map((/** @type {any} */ invite) => (
+              <li
+                key={invite.id}
+                className="flex items-center justify-between gap-3 py-2.5 text-sm"
+              >
+                <span className="min-w-0 truncate text-slate-900">{invite.email}</span>
+                <span className="flex items-center gap-3">
+                  <Badge variant="info">{invite.role.replace('_', ' ')}</Badge>
+                  <span className="text-xs text-slate-400">
+                    until {new Date(invite.expiresAt).toLocaleDateString()}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`Cancel invitation to ${invite.email}`}
+                    onClick={() => setCancelling(invite)}
+                    className="rounded-md p-1 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+                  >
+                    <X size={15} />
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      <ConfirmDialog
+        open={Boolean(cancelling)}
+        title="Cancel this invitation?"
+        confirmLabel="Cancel invitation"
+        cancelLabel="Keep invitation"
+        destructive
+        loading={cancelInvite.isPending}
+        onCancel={() => setCancelling(null)}
+        onConfirm={() =>
+          cancelInvite.mutate(cancelling.id, { onSettled: () => setCancelling(null) })
+        }
+      >
+        <p>
+          {cancelling?.email} will no longer be able to join with this invitation. You can invite
+          them again later.
+        </p>
+      </ConfirmDialog>
     </div>
   );
 }

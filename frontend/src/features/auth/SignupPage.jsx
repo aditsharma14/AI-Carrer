@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useForm, useWatch, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate } from 'react-router-dom';
@@ -8,6 +9,7 @@ import { signupSchema } from '../../shared/lib/schemas/auth.schema';
 import { Input } from '../../shared/components/Input';
 import { Button } from '../../shared/components/Button';
 import { useSignup } from './hooks';
+import { takeTokenFromHash } from './linkToken';
 
 const ROLE_OPTIONS = [
   { value: 'seeker', label: "I'm job seeking" },
@@ -43,6 +45,8 @@ function SignupClosed() {
 function SignupForm() {
   const navigate = useNavigate();
   const signup = useSignup();
+  // The link in an invitation email carries a single-use token after the # (ADR 0037). Read once and removed from the address bar.
+  const [inviteToken] = useState(() => takeTokenFromHash('invite'));
 
   const {
     register,
@@ -60,7 +64,7 @@ function SignupForm() {
 
   async function onSubmit(/** @type {any} */ values) {
     try {
-      await signup.mutateAsync(values);
+      await signup.mutateAsync(inviteToken ? { ...values, inviteToken } : values);
       navigate('/app/dashboard', { replace: true });
     } catch (err) {
       toast.error(/** @type {any} */ (err).message || 'Could not create your account');
@@ -80,6 +84,15 @@ function SignupForm() {
         <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
           <h1 className="text-lg font-semibold text-slate-900">Create your account</h1>
           <p className="text-sm text-slate-500 mt-1 mb-6">Start free — no credit card required.</p>
+          {inviteToken && (
+            <p
+              role="status"
+              className="mb-5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm text-indigo-800"
+            >
+              You were invited to join an organization. Sign up with the email address the
+              invitation was sent to, and you will be added to it.
+            </p>
+          )}
 
           <Controller
             name="role"

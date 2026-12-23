@@ -210,6 +210,7 @@ describe('team', () => {
     server.use(
       ...signedIn('org_admin'),
       http.get(`${API}/organizations/members`, () => HttpResponse.json(MEMBERS)),
+      http.get(`${API}/organizations/invites`, () => HttpResponse.json({ items: [] })),
       http.post(`${API}/organizations/invites`, async ({ request }) => {
         invited = await request.json();
         return HttpResponse.json({ ok: true }, { status: 201 });
@@ -235,7 +236,8 @@ describe('team', () => {
   it('rejects an invalid email before sending', async () => {
     server.use(
       ...signedIn('org_admin'),
-      http.get(`${API}/organizations/members`, () => HttpResponse.json(MEMBERS))
+      http.get(`${API}/organizations/members`, () => HttpResponse.json(MEMBERS)),
+      http.get(`${API}/organizations/invites`, () => HttpResponse.json({ items: [] }))
     );
     const user = userEvent.setup();
     renderApp('/app/team');

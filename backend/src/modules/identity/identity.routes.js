@@ -14,7 +14,6 @@ const { removeMemberSchema,
   updateProfileSchema,
   changePasswordSchema,
   updateOrgSettingsSchema,
-  inviteMemberSchema,
 } = require('./identity.validation');
 
 const router = express.Router();
@@ -54,14 +53,6 @@ router.patch(
 );
 
 router.get('/organizations/members', authenticate, resolveTenant(), selfScope("any member of the organization may read its own settings and member list"), noInput('reads only the access token and the organization header'), asyncHandler(identityController.listMembers));
-router.post(
-  '/organizations/invites',
-  authenticate,
-  resolveTenant(),
-  requirePermission('org:manage'),
-  validate(inviteMemberSchema),
-  asyncHandler(identityController.inviteMember)
-);
 router.delete(
   '/organizations/members/:membershipId',
   authenticate,

@@ -1,0 +1,379 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+[0mPOST /api/v1/auth/login [32m200[0m 84.642 ms - 355[0m
+[0mPOST /api/v1/auth/login [32m200[0m 18.984 ms - 359[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.676 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 22.121 ms - 340[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.758 ms - 342[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 54.763 ms - 97[0m
+[0mGET /api/v1/invites [33m404[0m 3.098 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 22.920 ms - 355[0m
+[0mPOST /api/v1/auth/login [32m200[0m 13.991 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 16.214 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.290 ms - 340[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 32.322 ms - 97[0m
+[0mGET /api/v1/invites [33m404[0m 1.741 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 22.417 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.629 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 15.342 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.332 ms - 340[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 25.137 ms - 97[0m
+[0mGET /api/v1/invites [33m404[0m 1.172 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.551 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.583 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 15.057 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 16.295 ms - 340[0m
+[0mPOST /api/v1/auth/login [32m200[0m 13.170 ms - 342[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 36.790 ms - 97[0m
+[0mGET /api/v1/invites [33m404[0m 0.867 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 16.672 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.490 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.435 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.735 ms - 340[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 28.818 ms - 97[0m
+[0mGET /api/v1/invites [33m404[0m 0.668 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 13.857 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 12.537 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.354 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 18.611 ms - 340[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 27.911 ms - 97[0m
+[0mGET /api/v1/invites [33m404[0m 0.761 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 15.871 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 18.901 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.256 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 16.825 ms - 340[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 31.512 ms - 97[0m
+[0mGET /api/v1/invites [33m404[0m 0.828 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 18.402 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.905 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 12.582 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.494 ms - 342[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 23.846 ms - 97[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 15.252 ms - 97[0m
+[0mPOST /api/v1/organizations/invites [33m409[0m 11.098 ms - 135[0m
+[0mPOST /api/v1/organizations/invites [33m409[0m 11.940 ms - 135[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.869 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.760 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 15.450 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 16.814 ms - 342[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 25.686 ms - 97[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 11.216 ms - 97[0m
+[0mGET /api/v1/organizations/invites [33m404[0m 0.782 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.178 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.485 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 12.328 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 12.433 ms - 342[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 27.094 ms - 97[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 7.891 ms - 97[0m
+[0mGET /api/v1/organizations/invites [33m404[0m 0.722 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 12.350 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.514 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.563 ms - 358[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 9.182 ms - 97[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 8.713 ms - 97[0m
+[0mGET /api/v1/organizations/invites [33m404[0m 0.651 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 12.837 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 15.397 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.264 ms - 358[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 10.092 ms - 97[0m
+[0mPOST /api/v1/auth/login [32m200[0m 11.936 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 15.673 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 12.813 ms - 358[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 8.746 ms - 97[0m
+[0mPOST /api/v1/auth/login [32m200[0m 15.229 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.496 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 13.050 ms - 358[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 8.866 ms - 97[0m
+[0mPOST /api/v1/auth/login [32m200[0m 13.241 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.017 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.269 ms - 358[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 8.717 ms - 97[0m
+[0mPOST /api/v1/auth/signup [32m201[0m 339.687 ms - 351[0m
+[0mPOST /api/v1/auth/signup [32m201[0m 375.682 ms - 351[0m
+[0mPOST /api/v1/auth/signup [33m409[0m 327.812 ms - 182[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.018 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 18.447 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.300 ms - 358[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 11.983 ms - 97[0m
+[0mPOST /api/v1/auth/signup [33m409[0m 693.644 ms - 101[0m
+[0mPOST /api/v1/auth/signup [32m201[0m 698.676 ms - 351[0m
+[0mPOST /api/v1/auth/login [32m200[0m 16.414 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.130 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 12.089 ms - 358[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 8.931 ms - 97[0m
+[0mPOST /api/v1/auth/signup [32m201[0m 324.121 ms - 351[0m
+[0mGET /api/v1/organizations/my-memberships [32m200[0m 7.867 ms - 81[0m
+stdout | test/integration/invites.test.js > invitations (TD: invited members could never become active)
+◇ injected env (40) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+
+ ❯ test/integration/invites.test.js (17 tests | 16 failed) 8068ms
+   ❯ invitations (TD: invited members could never become active) (17)
+     ❯ an address with an account (7)
+       × is listed for that person only, and does not make them active until they accept 439ms
+       × accepting makes them active in that organization with the invited role 245ms
+       × declining removes the invitation and leaves them outside 233ms
+       × another person's invitation cannot be seen, accepted or declined 230ms
+       × an invitation older than its lifetime is neither listed nor acceptable 211ms
+       × two accepts at once make exactly one active membership 194ms
+       × an accept and a decline at once leave one consistent outcome 216ms
+     ❯ the inviter (4)
+       × gets the same answer for an address with an account, one without, a current member and themselves 240ms
+       × sees pending invitations by address and role, with nothing that tells an account from none 212ms
+       × can cancel either kind, and a recruiter or another organization cannot 198ms
+       × inviting the same address again replaces the pending invitation instead of adding another 152ms
+     ❯ an address with no account (6)
+       × gets a signup link; signing up with it makes them active in the organization at the invited role, and the link works once 137ms
+       × stores only a hash of the token 134ms
+       × an expired link is refused and creates no account 138ms
+       × a link used for another address, a malformed link and an unknown link all give the same refusal and spend nothing 1180ms
+       × two sign-ups with the same link at once make one account and one membership 858ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/invites.test.js > invitations (TD: invited members could never become active) > an address with an account > is listed for that person only, and does not make them active until they accept
+AssertionError: expected 404 to be 200 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+ ❯ test/integration/invites.test.js:81:27
+     79|
+     80|       const list = await mine(pat);
+     81|       expect(list.status).toBe(200);
+       |                           ^
+     82|       expect(list.body.items).toHaveLength(1);
+     83|       expect(list.body.items[0]).toMatchObject({ orgName: orgA.name, r…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
+
+ FAIL  test/integration/invites.test.js > invitations (TD: invited members could never become active) > an address with an account > accepting makes them active in that organization with the invited role
+TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+ ❯ test/integration/invites.test.js:95:22
+     93|       const pat = await person();
+     94|       await invite(admin, pat.email, 'hiring_manager');
+     95|       const [item] = (await mine(pat)).body.items;
+       |                      ^
+     96|       const accepted = await pat.request('POST', `/invites/${item.id}/…
+     97|       expect(accepted.status).toBe(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
+
+ FAIL  test/integration/invites.test.js > invitations (TD: invited members could never become active) > an address with an account > declining removes the invitation and leaves them outside
+TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+ ❯ test/integration/invites.test.js:112:22
+    110|       const pat = await person();
+    111|       await invite(admin, pat.email);
+    112|       const [item] = (await mine(pat)).body.items;
+       |                      ^
+    113|       expect((await pat.request('POST', `/invites/${item.id}/decline`)…
+    114|       expect((await mine(pat)).body.items).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
+
+ FAIL  test/integration/invites.test.js > invitations (TD: invited members could never become active) > an address with an account > another person's invitation cannot be seen, accepted or declined
+TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+ ❯ test/integration/invites.test.js:124:22
+    122|       const quinn = await person('Quinn');
+    123|       await invite(admin, pat.email);
+    124|       const [item] = (await mine(pat)).body.items;
+       |                      ^
+    125|       expect((await quinn.request('POST', `/invites/${item.id}/accept`…
+    126|       expect((await quinn.request('POST', `/invites/${item.id}/decline…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯
+
+ FAIL  test/integration/invites.test.js > invitations (TD: invited members could never become active) > an address with an account > an invitation older than its lifetime is neither listed nor acceptable
+TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+ ❯ test/integration/invites.test.js:136:22
+    134|       const pat = await person();
+    135|       await invite(admin, pat.email);
+    136|       const [item] = (await mine(pat)).body.items;
+       |                      ^
+    137|       await db('Membership').updateOne({ _id: new ObjectId(item.id) },…
+    138|       expect((await mine(pat)).body.items).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯
+
+ FAIL  test/integration/invites.test.js > invitations (TD: invited members could never become active) > an address with an account > two accepts at once make exactly one active membership
+TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+ ❯ test/integration/invites.test.js:146:22
+    144|       const pat = await person();
+    145|       await invite(admin, pat.email);
+    146|       const [item] = (await mine(pat)).body.items;
+       |                      ^
+    147|       const results = await Promise.all([pat.request('POST', `/invites…
+    148|       expect(results.map((r) => r.status).sort()).toEqual([200, 404]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯
+
+ FAIL  test/integration/invites.test.js > invitations (TD: invited members could never become active) > an address with an account > an accept and a decline at once leave one consistent outcome
+TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+ ❯ test/integration/invites.test.js:156:22
+    154|       const pat = await person();
+    155|       await invite(admin, pat.email);
+    156|       const [item] = (await mine(pat)).body.items;
+       |                      ^
+    157|       const [a, d] = await Promise.all([pat.request('POST', `/invites/…
+    158|       const rows = await db('Membership').find({ orgId: new ObjectId(S…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯
+
+ FAIL  test/integration/invites.test.js > invitations (TD: invited members could never become active) > the inviter > gets the same answer for an address with an account, one without, a current member and themselves
+AssertionError: expected false to be true // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ test/integration/invites.test.js:178:54
+    176|         answers.push({ status: r.status, body: r.body });
+    177|       }
+    178|       expect(answers.every((a) => a.status === 201)).toBe(true);
+       |                                                      ^
+    179|       expect(new Set(answers.map((a) => JSON.stringify(a.body))).size)…
+    180|       // a current member's role is untouched and nobody gained a seco…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯
+
+ FAIL  test/integration/invites.test.js > invitations (TD: invited members could never become active) > the inviter > sees pending invitations by address and role, with nothing that tells an account from none
+AssertionError: expected 404 to be 200 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+ ❯ test/integration/invites.test.js:189:26
+    187|       await invite(admin, 'new-hire@invites.test', 'recruiter');
+    188|       const res = await admin.request('GET', '/organizations/invites');
+    189|       expect(res.status).toBe(200);
+       |                          ^
+    190|       expect(res.body.items.map((i) => [i.email, i.role]).sort()).toEq…
+    191|       for (const item of res.body.items) expect(Object.keys(item).sort…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯
+
+ FAIL  test/integration/invites.test.js > invitations (TD: invited members could never become active) > the inviter > can cancel either kind, and a recruiter or another organization cannot
+AssertionError: Target cannot be null or undefined.
+ ❯ test/integration/invites.test.js:203:21
+    201|       const { token } = await takeInviteToken('new-hire@invites.test');
+    202|       const items = (await admin.request('GET', '/organizations/invite…
+    203|       expect(items).toHaveLength(2);
+       |                     ^
+    204|
+    205|       expect((await recruiter.request('DELETE', `/organizations/invite…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/16]⎯
+
+ FAIL  test/integration/invites.test.js > invitations (TD: invited members could never become active) > the inviter > inviting the same address again replaces the pending invitation instead of adding another
+AssertionError: Target cannot be null or undefined.
+ ❯ test/integration/invites.test.js:221:21
+    219|       await invite(admin, 'new-hire@invites.test', 'hiring_manager');
+    220|       const items = (await admin.request('GET', '/organizations/invite…
+    221|       expect(items).toHaveLength(1);
+       |                     ^
+    222|       expect(items[0].role).toBe('hiring_manager');
+    223|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/16]⎯
+
+ FAIL  test/integration/invites.test.js > invitations (TD: invited members could never become active) > an address with no account > gets a signup link; signing up with it makes them active in the organization at the invited role, and the link works once
+AssertionError: expected null to be truthy
+
+[32m- Expected:[39m
+true
+
+[31m+ Received:[39m
+null
+
+ ❯ test/integration/invites.test.js:230:21
+    228|       expect((await invite(admin, 'new-hire@invites.test', 'hiring_man…
+    229|       const { token, text } = await takeInviteToken('new-hire@invites.…
+    230|       expect(token).toBeTruthy();
+       |                     ^
+    231|       expect(text).toContain('/signup#invite=');
+    232|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/16]⎯
+
+ FAIL  test/integration/invites.test.js > invitations (TD: invited members could never become active) > an address with no account > stores only a hash of the token
+MissingSchemaError: Schema hasn't been registered for model "OrgInvite".
+Use mongoose.model(name, schema)
+ ❯ Mongoose.model node_modules/mongoose/lib/mongoose.js:610:13
+ ❯ db test/integration/invites.test.js:28:41
+     26|   let recruiter; // an existing recruiter of A (not an administrator)
+     27|   let outsider; // the administrator of another organization
+     28|   const db = (name) => harness.mongoose.model(name).collection;
+       |                                         ^
+     29|   const invite = (session, email, role = 'recruiter') => session.reque…
+     30|
+ ❯ test/integration/invites.test.js:251:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/16]⎯
+
+ FAIL  test/integration/invites.test.js > invitations (TD: invited members could never become active) > an address with no account > an expired link is refused and creates no account
+MissingSchemaError: Schema hasn't been registered for model "OrgInvite".
+Use mongoose.model(name, schema)
+ ❯ Mongoose.model node_modules/mongoose/lib/mongoose.js:610:13
+ ❯ db test/integration/invites.test.js:28:41
+     26|   let recruiter; // an existing recruiter of A (not an administrator)
+     27|   let outsider; // the administrator of another organization
+     28|   const db = (name) => harness.mongoose.model(name).collection;
+       |                                         ^
+     29|   const invite = (session, email, role = 'recruiter') => session.reque…
+     30|
+ ❯ test/integration/invites.test.js:261:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯
+
+ FAIL  test/integration/invites.test.js > invitations (TD: invited members could never become active) > an address with no account > a link used for another address, a malformed link and an unknown link all give the same refusal and spend nothing
+AssertionError: expected 2 to be 1 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 2[39m
+
+ ❯ test/integration/invites.test.js:276:68
+    274|         refusals.push([r.status, r.body.code, r.body.message]);
+    275|       }
+    276|       expect(new Set(refusals.map((r) => JSON.stringify(r))).size).toB…
+       |                                                                    ^
+    277|       expect(refusals[0][0]).toBe(400);
+    278|       // the wrong attempts did not use the link up
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/16]⎯
+
+ FAIL  test/integration/invites.test.js > invitations (TD: invited members could never become active) > an address with no account > two sign-ups with the same link at once make one account and one membership
+AssertionError: expected 1 to be 2 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 1[39m
+
+ ❯ test/integration/invites.test.js:289:114
+    287|       expect(results.every((r) => r.status < 500)).toBe(true);
+    288|       expect(await db('User').countDocuments({ email: 'new-hire@invite…
+    289|       expect(await db('Membership').countDocuments({ orgId: new Object…
+       |                                                                                                                  ^
+    290|     });
+    291|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/16]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  16 failed | 1 passed (17)
+   Start at  22:17:18
+   Duration  8.45s (tests 97%, worker 1%, environment 1%)
+

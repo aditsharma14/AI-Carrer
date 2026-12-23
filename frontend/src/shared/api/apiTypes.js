@@ -11,7 +11,7 @@
 /** @typedef {{ email: string }} PostAuthForgotPasswordBody Request body of POST /auth/forgot-password. */
 /** @typedef {{ email: string; password: string }} PostAuthLoginBody Request body of POST /auth/login. */
 /** @typedef {{ token: string; password: string }} PostAuthResetPasswordBody Request body of POST /auth/reset-password. */
-/** @typedef {{ name: string; email: string; password: string; organizationName: string; role: "org_admin" | "seeker" }} PostAuthSignupBody Request body of POST /auth/signup. */
+/** @typedef {{ name: string; email: string; password: string; organizationName: string; role: "org_admin" | "seeker"; inviteToken?: string }} PostAuthSignupBody Request body of POST /auth/signup. */
 /** @typedef {{ token: string }} PostAuthVerifyEmailBody Request body of POST /auth/verify-email. */
 /** @typedef {{ message: string }} PostCoachingSessionsSessionIdMessagesBody Request body of POST /coaching/sessions/{sessionId}/messages. */
 /** @typedef {{ message: string }} PostCoachingSessionsSessionIdMessagesStreamBody Request body of POST /coaching/sessions/{sessionId}/messages/stream. */

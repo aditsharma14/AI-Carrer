@@ -1,6 +1,7 @@
 {
   "note": "written by scripts/api-snapshot.js --write; see docs/API_EVOLUTION.md",
   "routes": [
+    "DELETE /organizations/invites/:inviteId",
     "DELETE /organizations/members/:membershipId",
     "DELETE /resumes/:resumeId",
     "DELETE /users/me",
@@ -20,6 +21,7 @@
     "GET /feedback",
     "GET /interviews/mock-sessions",
     "GET /interviews/mock-sessions/:sessionId",
+    "GET /invites",
     "GET /jobs",
     "GET /jobs/:jobId",
     "GET /jobs/:jobId/candidates",
@@ -27,6 +29,7 @@
     "GET /jobs/matches",
     "GET /learning/recommendations",
     "GET /learning/recommendations/latest",
+    "GET /organizations/invites",
     "GET /organizations/members",
     "GET /organizations/my-memberships",
     "GET /organizations/settings",
@@ -56,6 +59,8 @@
     "POST /interviews/generate",
     "POST /interviews/mock-sessions",
     "POST /interviews/mock-sessions/:sessionId/respond",
+    "POST /invites/:inviteId/accept",
+    "POST /invites/:inviteId/decline",
     "POST /jobs",
     "POST /jobs/:jobId/apply",
     "POST /jobs/:jobId/candidates/:candidateId/summary",

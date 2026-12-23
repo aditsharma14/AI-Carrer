@@ -42,6 +42,7 @@ our minds**. The code shows what was built; these show what was rejected and why
 | [0034](0034-a-heartbeat-renews-the-job-lease-and-every-claim-has-its-own-token.md) | A heartbeat renews the job lease, every claim has its own token, a job reclaimed too often stops for review | Accepted |
 | [0035](0035-one-function-masks-every-resume-field-a-run-has-a-maximum-time-and-the-claim-that-completed-a-parse-deletes-its-file.md) | One function masks every resume field and the account name; a run has a maximum time; the claim that completed a parse deletes its file | Accepted |
 | [0036](0036-a-job-is-published-closed-and-reopened-and-never-goes-back-to-draft.md) | A job is published, closed and reopened, and never goes back to draft; closing keeps the applications | Accepted |
+| [0037](0037-an-invitation-is-answered-by-the-person-it-is-for-and-only-accepting-makes-them-active.md) | An invitation is answered by the person it is for, and only accepting makes them active | Accepted |
 
 ## Template
 

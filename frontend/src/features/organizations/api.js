@@ -8,6 +8,14 @@ export const organizationsApi = {
   listMembers: () => axiosClient.get('/organizations/members').then((r) => r.data),
   inviteMember: (/** @type {any} */ payload) =>
     axiosClient.post('/organizations/invites', payload).then((r) => r.data),
+  listInvites: () => axiosClient.get('/organizations/invites').then((r) => r.data),
+  cancelInvite: (/** @type {any} */ inviteId) =>
+    axiosClient.delete(`/organizations/invites/${inviteId}`).then((r) => r.data),
+  listMyInvites: () => axiosClient.get('/invites').then((r) => r.data),
+  acceptInvite: (/** @type {any} */ inviteId) =>
+    axiosClient.post(`/invites/${inviteId}/accept`).then((r) => r.data),
+  declineInvite: (/** @type {any} */ inviteId) =>
+    axiosClient.post(`/invites/${inviteId}/decline`).then((r) => r.data),
   removeMember: (/** @type {any} */ membershipId) =>
     axiosClient.delete(`/organizations/members/${membershipId}`).then((r) => r.data),
 };

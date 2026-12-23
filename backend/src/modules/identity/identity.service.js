@@ -13,17 +13,21 @@ const auditService = require('../audit/audit.service');
 const accountRecoveryService = require('./accountRecovery.service');
 
 const { BCRYPT_COST, DUMMY_PASSWORD_HASH, hashToken, labelOf, refreshExpiry, signAccessToken, signRefreshToken, startSession, toPublicUser } = require('./identityTokens');
-const { getOrgSettings, inviteMember, listMembers, listMyMemberships, removeMember, updateOrgSettings } = require('./identityTeam');
+const { getOrgSettings, listMembers, listMyMemberships, removeMember, updateOrgSettings } = require('./identityTeam');
+const orgInviteService = require('./orgInvite.service');
 
 /**
- * @param {{ name: any, email: any, password: any, organizationName: any, role: any }} param0
+ * @param {{ name: any, email: any, password: any, organizationName: any, role: any, inviteToken?: string }} param0
  */
-async function signup({ name, email, password, organizationName, role }, context = {}) {
+async function signup({ name, email, password, organizationName, role, inviteToken }, context = {}) {
   // Hash first, whether or not the email is taken, so a taken email costs the same time
   // as a new one. The refusal below is as generic as it can be, but a 409 versus a 201
   // still tells a caller the address is taken: closing that fully needs an email
   // verification step (finding AUTH-01), which does not exist yet.
   const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
+  // A signup link (ADR 0037) is checked before anything is written; a link that is not usable for this address is refused as one
+  // error whatever is wrong with it. It is spent inside the transaction below.
+  const invitation = inviteToken ? await orgInviteService.resolveForSignup(inviteToken, email) : null;
   const existing = await userRepository.existsByEmail(email);
   if (existing) throw ApiError.conflict('We could not create an account with these details. If you already have an account, sign in instead.');
 
@@ -37,16 +41,18 @@ async function signup({ name, email, password, organizationName, role }, context
   // all (DATA-03): before this, a failure after the user was saved left an account with
   // no organization, which could never sign in to anything and could not sign up again.
   const result = await transaction.run(async (session) => {
-    const user = await userRepository.create({ name, email, passwordHash }, { session });
+    // Opening the invitation's link proves the mailbox, so that address counts as verified.
+    const user = await userRepository.create({ name, email, passwordHash, ...(invitation ? { emailVerifiedAt: new Date() } : {}) }, { session });
     const organization = await organizationRepository.create({ name: organizationName }, { session });
     await membershipRepository.create({ orgId: organization._id, userId: user._id, role }, { session });
+    if (invitation) await orgInviteService.joinInTransaction(invitation, user._id, { session });
 
     const tokens = await startSession(user, context, { session });
     return { created: user, response: { user: toPublicUser(user), ...tokens } };
   });
   // After the commit, and never an error: the account exists whether or not the email could be queued.
   await auditService.record(null, result.created._id, 'auth.signup', { targetType: 'User', targetId: result.created._id }); // R7: the one sign-up route had no event
-  await accountRecoveryService.sendVerificationFor(result.created);
+  if (!invitation) await accountRecoveryService.sendVerificationFor(result.created);
   return result.response;
 }
 
@@ -185,6 +191,5 @@ module.exports = {
   getOrgSettings,
   updateOrgSettings,
   listMembers,
-  inviteMember,
   removeMember,
 };

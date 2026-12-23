@@ -1,7 +1,7 @@
 const { errorMessage } = require('../../lib/errorMessage');
 const env = require('../../config/env');
 const logger = require('../../config/logger');
-const { orgInvite } = require('../../lib/emailTemplates');
+const { orgInvite, orgInviteSignup } = require('../../lib/emailTemplates');
 
 // Queues the "you were invited" email. Kept out of identity.service.js so the
 // service stays free of queue plumbing, and so this is testable without Redis:
@@ -11,7 +11,10 @@ const { orgInvite } = require('../../lib/emailTemplates');
  */
 function defaultEnqueue(data) {
   const { enqueueJob, QUEUE_NAMES } = require('../../queue/queues');
-  return enqueueJob(QUEUE_NAMES.EMAIL, 'send', data);
+  // A signup invitation carries a live token in its link, so (like the account emails) the queued job is dropped as soon as it is sent.
+  const options = data.carriesToken ? { removeOnComplete: true, removeOnFail: { age: 3600 } } : undefined;
+  const { carriesToken: _flag, ...message } = data;
+  return enqueueJob(QUEUE_NAMES.EMAIL, 'send', message, options);
 }
 
 // Never throws: the membership has already been created, and a mail problem
@@ -31,4 +34,20 @@ async function sendInviteEmail({ to, inviterName, orgName, role }, { enqueue = d
   }
 }
 
-module.exports = { sendInviteEmail };
+// The signup-link variant, for an address with no account (ADR 0037). Same rule: never throws.
+/**
+ * @param {{ to?: any, inviterName?: any, orgName?: any, role?: any, token?: any }} param0
+ */
+async function sendSignupInviteEmail({ to, inviterName, orgName, role, token }, { enqueue = defaultEnqueue } = {}) {
+  try {
+    const link = `${env.clientOrigin}/signup#invite=${encodeURIComponent(token)}`;
+    const days = Math.max(1, Math.round(env.invites.ttlMs / (24 * 3600 * 1000)));
+    await enqueue({ to, ...orgInviteSignup({ inviterName, orgName, role, link, days }), carriesToken: true });
+    return true;
+  } catch (err) {
+    logger.error('signup invite email could not be queued', { error: errorMessage(err) });
+    return false;
+  }
+}
+
+module.exports = { sendInviteEmail, sendSignupInviteEmail };

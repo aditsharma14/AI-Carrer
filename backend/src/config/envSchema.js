@@ -56,6 +56,7 @@ const VARS = [
   int('VERIFY_TOKEN_TTL_MS', 1),
   int('RESET_TOKEN_TTL_MS', 1),
   int('ACCOUNT_TOKEN_MAX_PER_HOUR', 1),
+  int('INVITE_TTL_MS', 1),
   int('AUTH_TOKEN_RESPONSE_FLOOR_MS'),
   secret('METRICS_TOKEN'),
   str('SENTRY_ENVIRONMENT'),

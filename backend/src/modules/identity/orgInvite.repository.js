@@ -1,0 +1,66 @@
+const OrgInvite = require('./orgInvite.model');
+
+module.exports = {
+  // Puts the (single) pending invitation for this address in place: a new one, or the existing one with a new secret, role and
+  // expiry. One atomic upsert, so two invites at once end as one row.
+  /**
+   * @param {any} orgId
+   * @param {{ email: string, role: string, invitedBy: any, tokenHash: string, expiresAt: Date }} invite
+   */
+  async replacePending(orgId, { email, role, invitedBy, tokenHash, expiresAt }) {
+    try {
+      return await OrgInvite.findOneAndUpdate(
+        { orgId, email, status: 'pending' },
+        { $set: { role, invitedBy, tokenHash, expiresAt, decidedAt: null } },
+        { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
+      );
+    } catch (err) {
+      // Lost the race to create it: the other request's row is the pending one; take it over.
+      if (/** @type {any} */ (err).code !== 11000) throw err;
+      return OrgInvite.findOneAndUpdate({ orgId, email, status: 'pending' }, { $set: { role, invitedBy, tokenHash, expiresAt } }, { returnDocument: 'after' });
+    }
+  },
+
+  /**
+   * @param {any} orgId
+   * @param {Date} now
+   */
+  listPending(orgId, now) {
+    return OrgInvite.find({ orgId, status: 'pending', expiresAt: { $gt: now } }).sort({ createdAt: -1 }).lean();
+  },
+
+  // Cancels one pending invitation of this organization. Null when it is not pending here (used, cancelled, unknown, or another org's).
+  /**
+   * @param {any} orgId
+   * @param {any} inviteId
+   */
+  cancel(orgId, inviteId) {
+    return OrgInvite.findOneAndUpdate({ _id: inviteId, orgId, status: 'pending' }, { $set: { status: 'cancelled', decidedAt: new Date() } }, { returnDocument: 'after' });
+  },
+
+  // The pending invitation a signup link names, found WITHOUT knowing the organization: the person holding the link has no
+  // session yet. The id and the hash of the secret must both match, so a guess finds nothing. Cross-tenant on purpose, narrow.
+  /**
+   * @param {any} inviteId
+   * @param {string} tokenHash
+   * @param {Date} now
+   */
+  findUsableByToken(inviteId, tokenHash, now) {
+    return OrgInvite.findOne({ _id: inviteId, tokenHash, status: 'pending', expiresAt: { $gt: now } }, null, { allowCrossTenant: true });
+  },
+
+  // Spends the invitation: one compare-and-set, so of two sign-ups with the same link exactly one gets the row.
+  /**
+   * @param {any} inviteId
+   * @param {string} tokenHash
+   * @param {Date} now
+   * @param {{ session?: any }} options
+   */
+  consume(inviteId, tokenHash, now, { session } = {}) {
+    return OrgInvite.findOneAndUpdate(
+      { _id: inviteId, tokenHash, status: 'pending', expiresAt: { $gt: now } },
+      { $set: { status: 'accepted', decidedAt: now } },
+      { returnDocument: 'after', session, allowCrossTenant: true }
+    );
+  },
+};

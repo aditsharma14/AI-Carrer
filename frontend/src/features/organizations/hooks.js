@@ -33,6 +33,67 @@ export function useOrgMembers() {
   });
 }
 
+// What is still waiting for an answer, for the people who manage the organization (the server refuses anyone else).
+export function useOrgInvites() {
+  const { activeOrgId, role } = useOrg();
+  return useQuery({
+    queryKey: ['org', activeOrgId, 'invites'],
+    queryFn: organizationsApi.listInvites,
+    enabled: !!activeOrgId && role === 'org_admin',
+  });
+}
+
+export function useCancelInvite() {
+  const { activeOrgId } = useOrg();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: organizationsApi.cancelInvite,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['org', activeOrgId, 'invites'] });
+      toast.success('Invitation cancelled');
+    },
+  });
+}
+
+// The signed-in person's own invitations. Not tied to the active organization: they come from organizations the person is not in yet.
+export function useMyInvites() {
+  return useQuery({ queryKey: ['invites'], queryFn: organizationsApi.listMyInvites });
+}
+
+export function useAcceptInvite() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (/** @type {{ id: string; orgName: string }} */ invite) =>
+      organizationsApi.acceptInvite(invite.id),
+    // Accepting changes which organizations the person belongs to, so the list the whole app reads from is fetched again.
+    onSuccess: (_data, invite) => {
+      queryClient.invalidateQueries({ queryKey: ['memberships'] });
+      queryClient.invalidateQueries({ queryKey: ['invites'] });
+      toast.success(`You joined ${invite.orgName}`);
+    },
+    onError: () => {
+      queryClient.invalidateQueries({ queryKey: ['invites'] });
+      toast.error('That invitation is no longer available.');
+    },
+  });
+}
+
+export function useDeclineInvite() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (/** @type {{ id: string; orgName: string }} */ invite) =>
+      organizationsApi.declineInvite(invite.id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['invites'] });
+      toast.success('Invitation declined');
+    },
+    onError: () => {
+      queryClient.invalidateQueries({ queryKey: ['invites'] });
+      toast.error('That invitation is no longer available.');
+    },
+  });
+}
+
 export function useInviteMember() {
   const { activeOrgId } = useOrg();
   const queryClient = useQueryClient();
@@ -40,6 +101,7 @@ export function useInviteMember() {
     mutationFn: organizationsApi.inviteMember,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['org', activeOrgId, 'members'] });
+      queryClient.invalidateQueries({ queryKey: ['org', activeOrgId, 'invites'] });
       toast.success('Invite sent');
     },
   });

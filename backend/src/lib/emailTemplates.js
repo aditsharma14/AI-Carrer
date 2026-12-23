@@ -43,6 +43,28 @@ function orgInvite({ inviterName, orgName, role, loginUrl }) {
   };
 }
 
+// The invitation to an address with no account yet: a signup link whose fragment carries the single-use token (ADR 0037).
+/**
+ * @param {{ inviterName: any, orgName: any, role: any, link: any, days: any }} param0
+ */
+function orgInviteSignup({ inviterName, orgName, role, link, days }) {
+  const who = oneLine(inviterName || 'A colleague');
+  const org = oneLine(orgName || 'an organization');
+  const as = roleLabel(role);
+
+  return {
+    subject: oneLine(`${who} invited you to join ${org}`),
+    text:
+      `${who} invited you to join ${org} as ${as}.\n\n` +
+      `Create your account with this address to accept (the link works once and expires in ${days} days):\n${link}\n\n` +
+      'If you were not expecting this, you can ignore this email.',
+    html:
+      `<p><strong>${escapeHtml(who)}</strong> invited you to join <strong>${escapeHtml(org)}</strong> as ${escapeHtml(as)}.</p>` +
+      `<p><a href="${escapeHtml(link)}">Create your account to accept the invitation</a> (the link works once and expires in ${escapeHtml(days)} days)</p>` +
+      '<p style="color:#666">If you were not expecting this, you can ignore this email.</p>',
+  };
+}
+
 // Account emails (AUTH-01). The link carries the token in the URL fragment (after #), which a browser
 // never sends to a server or in a Referer header, so the token does not land in an access log.
 /**
@@ -89,4 +111,4 @@ function passwordChanged({ name }) {
   };
 }
 
-module.exports = { orgInvite, verifyEmail, passwordReset, passwordChanged, escapeHtml };
+module.exports = { orgInvite, orgInviteSignup, verifyEmail, passwordReset, passwordChanged, escapeHtml };
