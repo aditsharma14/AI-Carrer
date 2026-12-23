@@ -9,6 +9,7 @@ import { ErrorState } from '../../shared/components/ErrorState';
 import { EmptyState } from '../../shared/components/EmptyState';
 import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
 import { fadeUp } from '../../shared/lib/motion';
+import { useAuth } from '../auth/AuthContext';
 import { useMyInvites, useAcceptInvite, useDeclineInvite } from './hooks';
 
 const ROLE_LABEL = {
@@ -23,6 +24,9 @@ export function InvitationsPage() {
   const { data, isLoading, isError, refetch } = useMyInvites();
   const accept = useAcceptInvite();
   const decline = useDeclineInvite();
+  const { user } = useAuth();
+  // The server shows invitations only to a verified address (ADR 0042), so for an unverified one an empty list needs this explanation.
+  const unverified = !(/** @type {any} */ (user)?.emailVerified);
   const [declining, setDeclining] = useState(/** @type {any} */ (null));
 
   if (isLoading) return <Skeleton className="h-40 w-full max-w-2xl mx-auto" />;
@@ -42,7 +46,11 @@ export function InvitationsPage() {
         <EmptyState
           icon={Mail}
           title="No invitations"
-          description="When an organization invites you, it shows up here."
+          description={
+            unverified
+              ? 'Invitations to your address appear here once you confirm your email. Check your inbox for the confirmation link.'
+              : 'When an organization invites you, it shows up here.'
+          }
         />
       ) : (
         invites.map((/** @type {any} */ invite) => (

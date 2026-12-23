@@ -10,6 +10,7 @@ const sessionRepository = require('./session.repository');
 const accountTokenService = require('./accountToken.service');
 const accountMail = require('./accountMail');
 const auditService = require('../audit/audit.service');
+const orgInviteService = require('./orgInvite.service');
 
 // Email verification and password reset (AUTH-01).
 //
@@ -112,6 +113,13 @@ async function verifyEmail({ token }) {
     throw invalidLink();
   }
   await auditService.record(null, user._id, 'auth.email_verified', { targetType: 'User', targetId: user._id });
+  // The address is proven, so invitations sent to it before they had an account become theirs to answer. A failure here must not undo
+  // the verification; the invitations are handed over the next time they open their invitations.
+  try {
+    await orgInviteService.handOverPending(user);
+  } catch (err) {
+    logger.error('invitations were not handed over after verification', { userId: String(user._id), error: errorMessage(err) });
+  }
   return { verified: true };
 }
 

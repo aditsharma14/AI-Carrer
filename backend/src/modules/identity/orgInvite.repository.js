@@ -49,6 +49,26 @@ module.exports = {
     return OrgInvite.findOne({ _id: inviteId, tokenHash, status: 'pending', expiresAt: { $gt: now } }, null, { allowCrossTenant: true });
   },
 
+  // The pending, unexpired invitations addressed to this (verified) address, in every organization. Cross-tenant on purpose and narrow:
+  // keyed by the caller's own verified address.
+  /**
+   * @param {string} email
+   * @param {Date} now
+   */
+  listPendingForEmail(email, now) {
+    return OrgInvite.find({ email, status: 'pending', expiresAt: { $gt: now } }, null, { allowCrossTenant: true }).lean();
+  },
+
+  // pending -> handed_over, once: of two requests that hand over the same invitation exactly one gets the row.
+  /**
+   * @param {any} inviteId
+   * @param {Date} now
+   * @param {{ session?: any }} options
+   */
+  markHandedOver(inviteId, now, { session } = {}) {
+    return OrgInvite.findOneAndUpdate({ _id: inviteId, status: 'pending' }, { $set: { status: 'handed_over', decidedAt: now } }, { returnDocument: 'after', session, allowCrossTenant: true });
+  },
+
   // Spends the invitation: one compare-and-set, so of two sign-ups with the same link exactly one gets the row.
   /**
    * @param {any} inviteId

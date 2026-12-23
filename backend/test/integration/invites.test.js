@@ -32,6 +32,8 @@ describe('invitations (TD: invited members could never become active)', () => {
   async function person(name = 'Pat') {
     counter += 1;
     const seed = await createUserWithOrg(harness.mongoose, { role: 'seeker', password: PASSWORD, name: `${name} ${counter}`, email: `pat${counter}@invites.test` });
+    // An invitation is for a verified address (ADR 0042): these people have proven theirs.
+    await db('User').updateOne({ _id: seed.user.id }, { $set: { emailVerifiedAt: new Date() } });
     return { ...(await login(harness, seed)), email: seed.user.email, seed };
   }
   // Runs the queued invite email the way a worker would and returns the signup token in its link (null: none queued).

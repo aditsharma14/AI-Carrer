@@ -1,0 +1,54 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+[0mPOST /api/v1/auth/login [32m200[0m 55.561 ms - 355[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 49.488 ms - 97[0m
+[0mPOST /api/v1/auth/signup [32m201[0m 298.431 ms - 348[0m
+[0mGET /api/v1/invites [32m200[0m 6.914 ms - 12[0m
+[0mPOST /api/v1/auth/verify-email [32m200[0m 34.570 ms - 17[0m
+[0mGET /api/v1/invites [32m200[0m 14.077 ms - 198[0m
+[0mPOST /api/v1/invites/6b2c30e027f15ea7e40d0459/accept [32m200[0m 18.539 ms - 60[0m
+[0mGET /api/v1/organizations/my-memberships [32m200[0m 8.527 ms - 162[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.194 ms - 355[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 29.016 ms - 97[0m
+[0mPOST /api/v1/auth/signup [32m201[0m 286.858 ms - 347[0m
+[0mPOST /api/v1/auth/verify-email [32m200[0m 33.183 ms - 17[0m
+[0mGET /api/v1/organizations/invites [32m200[0m 16.992 ms - 172[0m
+{"ts":"2026-12-23T20:36:48.947Z","level":"error","requestId":"e11dc098-7075-47b2-b93f-e00f1ba45bfe","message":"This invitation link is invalid or has expired.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: This invitation link is invalid or has expired.\n    at invalidLink (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:21:27)\n    at Object.resolveForSignup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:194:63)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.signup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\identity.service.js:30:36)\n    at async signup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\identity.controller.js:39:39)"}
+[0mPOST /api/v1/auth/signup [33m400[0m 256.734 ms - 135[0m
+[0mGET /api/v1/invites [32m200[0m 13.883 ms - 193[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.011 ms - 355[0m
+[0mPOST /api/v1/auth/signup [32m201[0m 274.004 ms - 348[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 30.667 ms - 97[0m
+[0mGET /api/v1/invites [32m200[0m 7.609 ms - 12[0m
+{"ts":"2026-12-23T20:36:49.361Z","level":"error","requestId":"a1eb0085-ddc5-446a-9ca5-7bc29bd1ef96","message":"Invitation not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Invitation not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at Object.accept (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:149:56)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async accept (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\invite.controller.js:45:24)"}
+[0mPOST /api/v1/invites/6b2c30e127f15ea7e40d0478/accept [33m404[0m 5.170 ms - 104[0m
+{"ts":"2026-12-23T20:36:49.367Z","level":"error","requestId":"1680761c-4be5-4c5e-9366-6dd40f50ebb4","message":"Invitation not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Invitation not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at Object.decline (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:161:56)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async decline (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\invite.controller.js:53:3)"}
+[0mPOST /api/v1/invites/6b2c30e127f15ea7e40d0478/decline [33m404[0m 5.193 ms - 104[0m
+[0mPOST /api/v1/auth/verify-email [32m200[0m 19.229 ms - 17[0m
+[0mGET /api/v1/invites [32m200[0m 13.312 ms - 193[0m
+[0mPOST /api/v1/invites/6b2c30e127f15ea7e40d0478/accept [32m200[0m 14.216 ms - 55[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.851 ms - 355[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 25.810 ms - 97[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 24.044 ms - 97[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 23.903 ms - 97[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 23.975 ms - 97[0m
+[0mDELETE /api/v1/organizations/invites/6b2c30e155fd65e1218157bb [32m204[0m 18.857 ms - -[0m
+[0mPOST /api/v1/auth/signup [32m201[0m 282.794 ms - 347[0m
+[0mPOST /api/v1/auth/verify-email [32m200[0m 33.686 ms - 17[0m
+[0mGET /api/v1/invites [32m200[0m 16.634 ms - 193[0m
+[0mPOST /api/v1/auth/signup [32m201[0m 269.898 ms - 352[0m
+[0mPOST /api/v1/auth/verify-email [32m200[0m 17.324 ms - 17[0m
+[0mGET /api/v1/invites [32m200[0m 10.478 ms - 12[0m
+[0mPOST /api/v1/auth/signup [32m201[0m 280.219 ms - 350[0m
+[0mPOST /api/v1/auth/verify-email [32m200[0m 19.427 ms - 17[0m
+[0mGET /api/v1/invites [32m200[0m 8.986 ms - 12[0m
+[0mPOST /api/v1/auth/login [32m200[0m 18.107 ms - 355[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 29.956 ms - 97[0m
+[0mPOST /api/v1/auth/signup [32m201[0m 302.831 ms - 347[0m
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  02:06:45
+   Duration  5.91s (tests 97%, worker 1%, environment 1%)
+

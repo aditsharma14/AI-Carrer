@@ -9,6 +9,7 @@ const organizationRepository = require('./organization.repository');
 const membershipRepository = require('./membership.repository');
 const orgInviteRepository = require('./orgInvite.repository');
 const auditService = require('../audit/audit.service');
+const transaction = require('../../lib/transaction');
 const { sendInviteEmail, sendSignupInviteEmail } = require('./inviteEmail');
 
 // Invitations to join an organization (ADR 0037). Two kinds, one answer for whoever sends them:
@@ -89,10 +90,40 @@ async function cancel(orgId, actorUserId, inviteId) {
 
 // ---- the invited person's side ---------------------------------------------------------------------------------------
 
+// An invitation is shown to, and answered by, an address that has been verified: until then anybody could have typed it. A person who signed
+// up without the link and then verified the address is handed the invitations that were sent to it before they had an account (ADR 0042).
+/**
+ * @param {any} userId
+ * @returns {Promise<boolean>} whether this person's address is verified (and so their invitations are theirs to see)
+ */
+async function verifiedAddress(userId) {
+  const user = await userRepository.findById(userId);
+  return Boolean(user?.emailVerifiedAt);
+}
+
+/**
+ * @param {{ _id: any, email: string }} user a person whose address has just been verified
+ */
+async function handOverPending(user) {
+  const rows = await orgInviteRepository.listPendingForEmail(String(user.email).toLowerCase(), new Date());
+  for (const row of rows) {
+    await transaction.run(async (session) => {
+      const spent = await orgInviteRepository.markHandedOver(row._id, new Date(), { session });
+      if (!spent) return; // another request handed it over first
+      const existing = await membershipRepository.findByOrgAndUser(row.orgId, user._id, { session });
+      if (existing) return; // already in (or already invited): nothing to add
+      await membershipRepository.upsertInvited(row.orgId, user._id, { role: row.role, invitedBy: row.invitedBy }, { session });
+    });
+  }
+}
+
 /**
  * @param {any} userId
  */
 async function listMine(userId) {
+  const user = await userRepository.findById(userId);
+  if (!user?.emailVerifiedAt) return { items: [] };
+  await handOverPending(user); // also here, so a hand-over that failed when the address was verified happens the next time they look
   const rows = await membershipRepository.listInvitedForUser(userId, cutoff());
   const inviterIds = [...new Set(rows.map((/** @type {any} */ m) => String(m.invitedBy)).filter((id) => id && id !== 'null'))];
   const inviters = inviterIds.length ? await userRepository.findNamesByIds(inviterIds) : [];
@@ -115,6 +146,7 @@ async function listMine(userId) {
  * @param {any} membershipId
  */
 async function accept(userId, membershipId) {
+  if (!(await verifiedAddress(userId))) throw ApiError.notFound('Invitation');
   const membership = await membershipRepository.acceptInvited(userId, membershipId, cutoff());
   if (!membership) throw ApiError.notFound('Invitation');
   await auditService.record(membership.orgId, userId, 'invite.accepted', { targetType: 'Membership', targetId: membership._id, metadata: { role: membership.role } });
@@ -126,6 +158,7 @@ async function accept(userId, membershipId) {
  * @param {any} membershipId
  */
 async function decline(userId, membershipId) {
+  if (!(await verifiedAddress(userId))) throw ApiError.notFound('Invitation');
   const membership = await membershipRepository.declineInvited(userId, membershipId);
   if (!membership) throw ApiError.notFound('Invitation');
   await auditService.record(membership.orgId, userId, 'invite.declined', { targetType: 'Membership', targetId: membership._id });
@@ -175,4 +208,4 @@ async function joinInTransaction(resolved, userId, { session } = {}) {
   await membershipRepository.create({ orgId: resolved.orgId, userId, role: resolved.role, status: 'active', invitedBy: resolved.invitedBy }, { session });
 }
 
-module.exports = { invite, listPending, cancel, listMine, accept, decline, resolveForSignup, joinInTransaction, parse };
+module.exports = { handOverPending, invite, listPending, cancel, listMine, accept, decline, resolveForSignup, joinInTransaction, parse };

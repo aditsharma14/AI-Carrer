@@ -1,0 +1,131 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+[0mPOST /api/v1/auth/login [32m200[0m 74.729 ms - 355[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 67.926 ms - 97[0m
+[0mPOST /api/v1/auth/signup [32m201[0m 427.619 ms - 348[0m
+[0mGET /api/v1/invites [32m200[0m 10.152 ms - 12[0m
+[0mPOST /api/v1/auth/verify-email [32m200[0m 32.492 ms - 17[0m
+[0mGET /api/v1/invites [32m200[0m 10.419 ms - 12[0m
+[0mPOST /api/v1/auth/login [32m200[0m 23.278 ms - 355[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 42.592 ms - 97[0m
+[0mPOST /api/v1/auth/signup [32m201[0m 563.303 ms - 347[0m
+[0mPOST /api/v1/auth/verify-email [32m200[0m 38.864 ms - 17[0m
+[0mGET /api/v1/organizations/invites [32m200[0m 29.297 ms - 172[0m
+{"ts":"2026-12-23T20:35:53.745Z","level":"error","requestId":"75643b20-cad3-485e-b90c-9da7a274d265","message":"This invitation link is invalid or has expired.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: This invitation link is invalid or has expired.\n    at invalidLink (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:20:27)\n    at Object.resolveForSignup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:161:63)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.signup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\identity.service.js:30:36)\n    at async signup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\identity.controller.js:39:39)"}
+[0mPOST /api/v1/auth/signup [33m400[0m 404.693 ms - 135[0m
+[0mGET /api/v1/invites [32m200[0m 6.387 ms - 12[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.851 ms - 355[0m
+[0mPOST /api/v1/auth/signup [32m201[0m 429.096 ms - 348[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 55.957 ms - 97[0m
+[0mGET /api/v1/invites [32m200[0m 25.344 ms - 193[0m
+[0mPOST /api/v1/auth/login [32m200[0m 33.935 ms - 355[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 52.265 ms - 97[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 55.090 ms - 97[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 52.722 ms - 97[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 40.857 ms - 97[0m
+[0mDELETE /api/v1/organizations/invites/6b2c30aa55fd65e1218152cf [32m204[0m 30.078 ms - -[0m
+[0mPOST /api/v1/auth/signup [32m201[0m 392.386 ms - 347[0m
+[0mPOST /api/v1/auth/verify-email [32m200[0m 14.523 ms - 17[0m
+[0mGET /api/v1/invites [32m200[0m 4.942 ms - 12[0m
+[0mPOST /api/v1/auth/login [32m200[0m 13.195 ms - 355[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 22.700 ms - 97[0m
+[0mPOST /api/v1/auth/signup [32m201[0m 270.734 ms - 347[0m
+stdout | test/integration/inviteAfterVerification.test.js > invitations and a verified address
+◇ injected env (40) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+ ❯ test/integration/inviteAfterVerification.test.js (5 tests | 4 failed) 6734ms
+   ❯ invitations and a verified address (5)
+     × an address with no account: after a normal sign-up and verification the invitation is listed, and accepting makes them active 825ms
+     × the invitation shows once to the administrator, and the signup link no longer works once the invitation was handed over 1272ms
+     × an invitation to an existing account is not shown, accepted or declined until that address is verified 612ms
+     × verifying one address hands over only that address's invitations, never a cancelled or an expired one 866ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/inviteAfterVerification.test.js > invitations and a verified address > an address with no account: after a normal sign-up and verification the invitation is listed, and accepting makes them active
+AssertionError: expected [] to have a length of 1 but got +0
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+ ❯ test/integration/inviteAfterVerification.test.js:79:20
+     77|     expect((await verify(email)).status).toBe(200);
+     78|     const listed = (await mine(person)).body.items;
+     79|     expect(listed).toHaveLength(1);
+       |                    ^
+     80|     expect(listed[0]).toMatchObject({ orgName: orgA.name, role: 'hirin…
+     81|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/integration/inviteAfterVerification.test.js > invitations and a verified address > the invitation shows once to the administrator, and the signup link no longer works once the invitation was handed over
+AssertionError: expected [] to have a length of 1 but got +0
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+ ❯ test/integration/inviteAfterVerification.test.js:98:45
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/integration/inviteAfterVerification.test.js > invitations and a verified address > an invitation to an existing account is not shown, accepted or declined until that address is verified
+AssertionError: expected [ { …(6) } ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "expiresAt": "2026-12-30T20:35:54.305Z",[39m
+[31m+     "id": "6b2c30aa5598185a4aea6a31",[39m
+[31m+     "invitedAt": "2026-12-23T20:35:54.305Z",[39m
+[31m+     "invitedBy": "Ada Admin",[39m
+[31m+     "orgName": "Org-my0lees3-6",[39m
+[31m+     "role": "recruiter",[39m
+[31m+   },[39m
+[31m+ ][39m
+
+ ❯ test/integration/inviteAfterVerification.test.js:105:45
+    103|     const person = await signUp(email); // someone who typed the addre…
+    104|     expect((await invite(email)).status).toBe(201);
+    105|     expect((await mine(person)).body.items).toEqual([]);
+       |                                             ^
+    106|     const membership = await db('Membership').findOne({ status: 'invit…
+    107|     expect(membership).toBeTruthy();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/integration/inviteAfterVerification.test.js > invitations and a verified address > verifying one address hands over only that address's invitations, never a cancelled or an expired one
+AssertionError: expected [] to have a length of 1 but got +0
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+ ❯ test/integration/inviteAfterVerification.test.js:129:45
+    127|     const person = await signUp(mine1);
+    128|     await verify(mine1);
+    129|     expect((await mine(person)).body.items).toHaveLength(1);
+       |                                             ^
+    130|     const cancelledPerson = await signUp(cancelled);
+    131|     await verify(cancelled);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 1 passed (5)
+   Start at  02:05:48
+   Duration  7.26s (tests 96%, worker 2%, environment 1%, transform 1%)
+

@@ -31,9 +31,10 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {import("mongoose").Types.ObjectId} userId
+   * @param {{ session?: any }} options
    */
-  findByOrgAndUser(orgId, userId) {
-    return Membership.findOne({ orgId, userId });
+  findByOrgAndUser(orgId, userId, { session } = {}) {
+    return Membership.findOne({ orgId, userId }, null, { session });
   },
 
   // Members of the organization, not the people still only invited (those are read with listInvited).
@@ -53,16 +54,17 @@ module.exports = {
    * @param {any} orgId
    * @param {any} userId
    * @param {{ role: any, invitedBy: any }} invite
+   * @param {{ session?: any }} options
    */
-  async upsertInvited(orgId, userId, { role, invitedBy }) {
+  async upsertInvited(orgId, userId, { role, invitedBy }, { session } = {}) {
     const result = await Membership.findOneAndUpdate(
       { orgId, userId, status: 'invited' },
       { $set: { role, invitedBy, updatedAt: new Date() } },
-      { returnDocument: 'after' }
+      { returnDocument: 'after', session }
     );
     if (result) return result;
     try {
-      return await Membership.create({ orgId, userId, role, status: 'invited', invitedBy });
+      return (await Membership.create([{ orgId, userId, role, status: 'invited', invitedBy }], { session }))[0];
     } catch (err) {
       if (/** @type {any} */ (err).code === 11000) return null; // became a member (or was invited) between the two steps: nothing to add
       throw err;

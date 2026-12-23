@@ -125,6 +125,23 @@ describe('my invitations', () => {
     expect(await screen.findByText(/no invitations/i)).toBeInTheDocument();
   });
 
+  it('tells a person whose address is not verified that invitations appear once it is', async () => {
+    server.use(
+      http.get(`${API}/auth/me`, () =>
+        HttpResponse.json({
+          id: 'u1',
+          name: 'Sam',
+          email: 'sam@example.test',
+          emailVerified: false,
+        })
+      ),
+      ...signedIn('seeker'),
+      http.get(`${API}/invites`, () => HttpResponse.json({ items: [] }))
+    );
+    renderApp('/app/invitations');
+    expect(await screen.findByText(/confirm your email/i)).toBeInTheDocument();
+  });
+
   it('declining asks first and then removes the invitation', async () => {
     let declined = false;
     server.use(
