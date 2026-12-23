@@ -5,11 +5,13 @@ import { cn } from '../lib/cn';
 // aria-haspopup on the button, arrow-key movement, type-ahead, Escape to close, focus returned to the button, and a click outside.
 //   <Menu trigger={<button>..</button>} align="end"> <MenuItem onSelect={..}>Log out</MenuItem> </Menu>
 /**
- * @param {{ trigger: import('react').ReactElement; children: import('react').ReactNode; align?: 'start' | 'center' | 'end'; className?: string }} props
+ * @param {{ trigger: import('react').ReactElement; children: import('react').ReactNode; align?: 'start' | 'center' | 'end'; className?: string; onOpenChange?: (open: boolean) => void }} props
  */
-export function Menu(/** @type {any} */ { trigger, children, align = 'start', className }) {
+export function Menu(
+  /** @type {any} */ { trigger, children, align = 'start', className, onOpenChange }
+) {
   return (
-    <DropdownMenu.Root>
+    <DropdownMenu.Root onOpenChange={onOpenChange}>
       <DropdownMenu.Trigger asChild>{trigger}</DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content

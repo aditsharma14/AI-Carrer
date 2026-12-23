@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -9,6 +9,8 @@ const jobRepository = require('../src/modules/jobs/job.repository');
 const auditService = require('../src/modules/audit/audit.service');
 const matchingService = require('../src/modules/matching/matching.service');
 const matchingRepository = require('../src/modules/matching/matching.repository');
+const transaction = require('../src/lib/transaction');
+const outboxRepository = require('../src/modules/outbox/outbox.repository');
 const userRepository = require('../src/modules/identity/user.repository');
 const Application = require('../src/modules/jobs/application.model');
 const { updateApplicationStatusSchema } = require('../src/modules/jobs/job.validation');
@@ -52,6 +54,13 @@ describe('changeStatus', () => {
   const orgId = 'org-r';
   const actor = 'recruiter-1';
   const app = (overrides = {}) => ({ _id: 'app-1', jobId: 'job-1', status: 'applied', statusHistory: [], ...overrides });
+  const session = { id: 'session-1' };
+  // The move and its event share one transaction (ADR 0039); no database here, so the transaction just runs the function.
+  beforeEach(() => {
+    vi.spyOn(transaction, 'run').mockImplementation((fn) => fn(session));
+    vi.spyOn(jobRepository, 'findByIdScoped').mockResolvedValue({ title: 'Backend engineer' });
+    vi.spyOn(outboxRepository, 'add').mockResolvedValue({});
+  });
 
   it('moves the application, records who and why in the audit log, and returns the history', async () => {
     vi.spyOn(applicationRepository, 'findByIdScoped').mockResolvedValue(app());
@@ -62,7 +71,7 @@ describe('changeStatus', () => {
 
     const result = await applicationService.changeStatus(orgId, actor, 'job-1', 'app-1', 'screening');
 
-    expect(transition).toHaveBeenCalledWith(orgId, 'app-1', { from: 'applied', to: 'screening', by: actor });
+    expect(transition).toHaveBeenCalledWith(orgId, 'app-1', { from: 'applied', to: 'screening', by: actor }, { session });
     expect(record).toHaveBeenCalledWith(orgId, actor, 'application.status_changed', {
       targetType: 'Application',
       targetId: 'app-1',

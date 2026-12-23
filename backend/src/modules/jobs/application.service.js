@@ -50,7 +50,15 @@ async function changeStatus(orgId, actorUserId, jobId, applicationId, toStatus) 
 
   // Compare-and-set on the status we read: if someone else moved it in between,
   // the update matches nothing and we refuse instead of overwriting their change.
-  const updated = await applicationRepository.transitionStatus(orgId, applicationId, { from, to: toStatus, by: actorUserId });
+  // The status, its history and the event that tells the candidate commit together (ADR 0039).
+  const job = await jobRepository.findByIdScoped(orgId, jobId);
+  const updated = await transaction.run(async (session) => {
+    const moved = await applicationRepository.transitionStatus(orgId, applicationId, { from, to: toStatus, by: actorUserId }, { session });
+    if (moved) {
+      await outboxRepository.add(orgId, 'application.status_changed', { applicationId: String(applicationId), jobId: String(jobId), jobTitle: job?.title ?? 'a job', candidateUserId: String(application.candidateUserId), candidateOrgId: String(application.candidateOrgId), status: toStatus, round: /** @type {any} */ (moved).statusHistory.length }, { session });
+    }
+    return moved;
+  });
   if (!updated) throw ApiError.conflict('This application was changed by someone else. Reload and try again.');
 
   await auditService.record(orgId, actorUserId, 'application.status_changed', {

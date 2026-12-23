@@ -26,4 +26,17 @@ module.exports = {
       link: `/app/jobs/${payload.jobId}`,
       dedupeKey: `application-withdrawn:${payload.applicationId}:${payload.round ?? 0}`,
     }),
+
+  // The candidate is told when a recruiter moves their application. The notification belongs to the candidate's own organization, says
+  // the job and the new status and names nobody; one per move (`round` is how many moves the application has had).
+  /**
+   * @param {{ orgId: any, payload: any }} param0
+   */
+  'application.status_changed': async ({ payload }) =>
+    notificationService.notify(payload.candidateOrgId, payload.candidateUserId, {
+      type: 'application_status',
+      message: `Your application to ${payload.jobTitle} is now ${payload.status.charAt(0).toUpperCase()}${payload.status.slice(1)}.`,
+      link: '/app/applications',
+      dedupeKey: `application-status:${payload.applicationId}:${payload.round}`,
+    }),
 };

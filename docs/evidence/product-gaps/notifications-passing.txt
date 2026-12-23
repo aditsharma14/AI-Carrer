@@ -1,0 +1,81 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+[0mPOST /api/v1/auth/login [32m200[0m 87.004 ms - 355[0m
+[0mPOST /api/v1/auth/login [32m200[0m 25.294 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 22.432 ms - 358[0m
+[0mPOST /api/v1/jobs [32m201[0m 60.012 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c02a273371e777fef53fb/apply [32m201[0m 53.789 ms - 52[0m
+[0mGET /api/v1/notifications [32m200[0m 7.519 ms - 290[0m
+[0mGET /api/v1/notifications/unread-count [32m200[0m 9.463 ms - 11[0m
+[0mGET /api/v1/notifications/unread-count [32m200[0m 8.496 ms - 11[0m
+[0mPOST /api/v1/auth/login [32m200[0m 24.237 ms - 355[0m
+[0mPOST /api/v1/auth/login [32m200[0m 22.135 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.040 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 26.794 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c02a273371e777fef5418/apply [32m201[0m 43.133 ms - 52[0m
+[0mGET /api/v1/notifications [32m200[0m 8.583 ms - 304[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.871 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.302 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 18.471 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 30.041 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c02a273371e777fef5437/apply [32m201[0m 40.420 ms - 52[0m
+{"ts":"2026-12-23T17:19:30.951Z","level":"error","requestId":"ddb79150-70f2-4734-a058-21ac701b1919","message":"Notification not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Notification not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at markRead (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\notifications\\notification.controller.js:32:104)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+[0mPOST /api/v1/notifications/6b2c02a273371e777fef543d/read [33m404[0m 12.204 ms - 106[0m
+[0mGET /api/v1/notifications/unread-count [32m200[0m 8.265 ms - 11[0m
+[0mPOST /api/v1/notifications/6b2c02a273371e777fef543d/read [32m204[0m 17.401 ms - -[0m
+[0mGET /api/v1/notifications/unread-count [32m200[0m 6.395 ms - 11[0m
+[0mPOST /api/v1/notifications/6b2c02a273371e777fef543d/read [32m204[0m 13.246 ms - -[0m
+[0mGET /api/v1/notifications [32m200[0m 8.010 ms - 158[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.231 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 23.326 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 22.157 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 34.497 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c02a373371e777fef5454/apply [32m201[0m 43.834 ms - 52[0m
+[0mPOST /api/v1/notifications/read-all [32m204[0m 13.478 ms - -[0m
+[0mGET /api/v1/notifications/unread-count [32m200[0m 8.669 ms - 11[0m
+[0mGET /api/v1/notifications/unread-count [32m200[0m 6.314 ms - 11[0m
+[0mPOST /api/v1/auth/login [32m200[0m 25.672 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 24.365 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 22.860 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 25.411 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c02a373371e777fef5472/apply [32m201[0m 42.098 ms - 52[0m
+[0mGET /api/v1/notifications [32m200[0m 8.156 ms - 2674[0m
+[0mGET /api/v1/notifications?cursor=eyJjcmVhdGVkQXQiOiIyMDI2LTEyLTAxVDAwOjAxOjAwLjAwMFoiLCJpZCI6IjZiMmMwMmEzNzMzNzFlNzc3ZmVmNTQ3OSJ9 [32m200[0m 12.683 ms - 156[0m
+[0mPOST /api/v1/auth/login [32m200[0m 23.330 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 21.447 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 22.265 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 30.736 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c02a373371e777fef54a1/apply [32m201[0m 50.022 ms - 52[0m
+{"ts":"2026-12-23T17:19:32.020Z","level":"error","requestId":"85bf52f0-f43b-468c-b109-8c9c399ec912","message":"Missing or malformed Authorization header","statusCode":401,"code":"UNAUTHORIZED","stack":"Error: Missing or malformed Authorization header\n    at ApiError.unauthorized (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:27:12)\n    at authenticate (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\auth.middleware.js:20:26)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\route.js:157:13)\n    at Route.dispatch (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\route.js:117:3)\n    at handle (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:435:11)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:295:15\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)"}
+[0mGET /api/v1/notifications [33m401[0m 2.292 ms - 128[0m
+[0mPOST /api/v1/auth/login [32m200[0m 43.226 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 28.100 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 23.158 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 36.879 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c02a473371e777fef54bb/apply [32m201[0m 47.694 ms - 52[0m
+[0mPATCH /api/v1/jobs/6b2c02a473371e777fef54bb/applications/6b2c02a473371e777fef54be/status [32m200[0m 53.064 ms - 300[0m
+[0mGET /api/v1/notifications [32m200[0m 9.788 ms - 237[0m
+[0mPATCH /api/v1/jobs/6b2c02a473371e777fef54bb/applications/6b2c02a473371e777fef54be/status [32m200[0m 51.755 ms - 400[0m
+[0mGET /api/v1/notifications [32m200[0m 10.487 ms - 444[0m
+[0mGET /api/v1/notifications/unread-count [32m200[0m 8.079 ms - 11[0m
+[0mPOST /api/v1/auth/login [32m200[0m 24.218 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 28.104 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.230 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 29.882 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c02a473371e777fef54dc/apply [32m201[0m 46.571 ms - 52[0m
+{"ts":"2026-12-23T17:19:32.896Z","level":"error","requestId":"32ff78c2-7983-4ce4-9319-5c725b7d5908","tenant":"6b2c02a473371e777fef54c9","message":"An application that is 'applied' cannot move to 'hired'. Allowed: screening, rejected.","statusCode":409,"code":"CONFLICT","stack":"Error: An application that is 'applied' cannot move to 'hired'. Allowed: screening, rejected.\n    at ApiError.conflict (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:39:12)\n    at Object.changeStatus (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\application.service.js:44:20)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async updateApplicationStatus (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.controller.js:54:18)"}
+[0mPATCH /api/v1/jobs/6b2c02a473371e777fef54dc/applications/6b2c02a473371e777fef54df/status [33m409[0m 16.706 ms - 169[0m
+[0mGET /api/v1/notifications [32m200[0m 7.938 ms - 30[0m
+[0mPOST /api/v1/auth/login [32m200[0m 21.218 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 21.600 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.941 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 32.580 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c02a573371e777fef54f7/apply [32m201[0m 39.884 ms - 52[0m
+[0mPATCH /api/v1/jobs/6b2c02a573371e777fef54f7/applications/6b2c02a573371e777fef54fa/status [32m200[0m 37.206 ms - 300[0m
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  22:49:26
+   Duration  6.93s (tests 96%, worker 2%, environment 2%)
+

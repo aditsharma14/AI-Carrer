@@ -1,0 +1,245 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+[0mPOST /api/v1/auth/login [32m200[0m 127.834 ms - 355[0m
+[0mPOST /api/v1/auth/login [32m200[0m 32.579 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 36.467 ms - 358[0m
+[0mPOST /api/v1/jobs [32m201[0m 96.397 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c0274bf8330ebdca220a6/apply [32m201[0m 101.314 ms - 52[0m
+{"ts":"2026-12-23T17:18:44.247Z","level":"error","requestId":"5609f77e-ede2-4973-8134-9f6b8b815502","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at Immediate.next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at Immediate._onImmediate (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:688:15)\n    at process.processImmediate (node:internal/timers:506:21)"}
+[0mGET /api/v1/notifications [33m404[0m 3.015 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 28.471 ms - 355[0m
+[0mPOST /api/v1/auth/login [32m200[0m 22.938 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 27.815 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 36.422 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c0274bf8330ebdca220c3/apply [32m201[0m 53.396 ms - 52[0m
+{"ts":"2026-12-23T17:18:44.657Z","level":"error","requestId":"8fd2f1ed-51e1-4635-aaeb-eee9d1483008","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at Immediate.next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at Immediate._onImmediate (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:688:15)\n    at process.processImmediate (node:internal/timers:506:21)"}
+[0mGET /api/v1/notifications [33m404[0m 1.576 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 24.804 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 23.810 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 24.792 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 33.492 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c0274bf8330ebdca220e2/apply [32m201[0m 51.633 ms - 52[0m
+{"ts":"2026-12-23T17:18:44.977Z","level":"error","requestId":"95de8083-1e9c-4d6f-bfb9-b79cf89fd97a","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at Immediate.next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at Immediate._onImmediate (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:688:15)\n    at process.processImmediate (node:internal/timers:506:21)"}
+[0mPOST /api/v1/notifications/6b2c0274bf8330ebdca220e8/read [33m404[0m 1.333 ms - 99[0m
+{"ts":"2026-12-23T17:18:44.982Z","level":"error","requestId":"d2dc5089-5a36-4dc0-8fba-5e65caff0dd8","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at Immediate.next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at Immediate._onImmediate (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:688:15)\n    at process.processImmediate (node:internal/timers:506:21)"}
+[0mGET /api/v1/notifications/unread-count [33m404[0m 0.841 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 29.307 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 24.101 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 27.995 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 38.151 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c0275bf8330ebdca220fd/apply [32m201[0m 56.796 ms - 52[0m
+{"ts":"2026-12-23T17:18:45.327Z","level":"error","requestId":"c0cbc981-f4f7-4e16-8221-f1ebcd6330e6","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at Immediate.next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at Immediate._onImmediate (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:688:15)\n    at process.processImmediate (node:internal/timers:506:21)"}
+[0mPOST /api/v1/notifications/read-all [33m404[0m 1.115 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 26.369 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 26.680 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 27.868 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 39.085 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c0275bf8330ebdca2211a/apply [32m201[0m 51.171 ms - 52[0m
+{"ts":"2026-12-23T17:18:45.766Z","level":"error","requestId":"d9e4c8cb-acb6-4f42-ac86-4ffe2615223c","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at Immediate.next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at Immediate._onImmediate (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:688:15)\n    at process.processImmediate (node:internal/timers:506:21)"}
+[0mGET /api/v1/notifications [33m404[0m 1.022 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.141 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.183 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 18.425 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 32.146 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c0275bf8330ebdca22149/apply [32m201[0m 38.455 ms - 52[0m
+{"ts":"2026-12-23T17:18:45.996Z","level":"error","requestId":"1e846943-6e29-4635-b7d7-868cec89f049","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at Immediate.next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at Immediate._onImmediate (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:688:15)\n    at process.processImmediate (node:internal/timers:506:21)"}
+[0mGET /api/v1/notifications [33m404[0m 0.960 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.084 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.859 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 18.524 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 28.852 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c0276bf8330ebdca22163/apply [32m201[0m 39.321 ms - 52[0m
+[0mPATCH /api/v1/jobs/6b2c0276bf8330ebdca22163/applications/6b2c0276bf8330ebdca22166/status [32m200[0m 31.787 ms - 300[0m
+{"ts":"2026-12-23T17:18:46.300Z","level":"error","requestId":"6eab5f2e-25cf-485e-8ac4-8e80ae652a09","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at Immediate.next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at Immediate._onImmediate (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:688:15)\n    at process.processImmediate (node:internal/timers:506:21)"}
+[0mGET /api/v1/notifications [33m404[0m 0.743 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.644 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 22.617 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.678 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 23.845 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c0276bf8330ebdca2217f/apply [32m201[0m 38.272 ms - 52[0m
+{"ts":"2026-12-23T17:18:46.544Z","level":"error","requestId":"ce7dd73b-4b5f-4e6a-84b8-10deca6e0d11","tenant":"6b2c0276bf8330ebdca2216c","message":"An application that is 'applied' cannot move to 'hired'. Allowed: screening, rejected.","statusCode":409,"code":"CONFLICT","stack":"Error: An application that is 'applied' cannot move to 'hired'. Allowed: screening, rejected.\n    at ApiError.conflict (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:39:12)\n    at Object.changeStatus (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\application.service.js:44:20)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async updateApplicationStatus (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.controller.js:54:18)"}
+[0mPATCH /api/v1/jobs/6b2c0276bf8330ebdca2217f/applications/6b2c0276bf8330ebdca22182/status [33m409[0m 16.239 ms - 169[0m
+{"ts":"2026-12-23T17:18:46.573Z","level":"error","requestId":"730076b8-87f3-4d53-bc4f-0fd73ef2cbd1","message":"Route not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Route not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at C:\\MyCode\\AI-Carrer\\backend\\src\\app.js:88:43\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at trimPrefix (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:342:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:297:9\n    at processParams (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:582:12)\n    at Immediate.next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:291:5)\n    at Immediate._onImmediate (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\index.js:688:15)\n    at process.processImmediate (node:internal/timers:506:21)"}
+[0mGET /api/v1/notifications [33m404[0m 1.243 ms - 99[0m
+[0mPOST /api/v1/auth/login [32m200[0m 18.797 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.164 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.261 ms - 359[0m
+[0mPOST /api/v1/jobs [32m201[0m 37.759 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c0276bf8330ebdca2219a/apply [32m201[0m 38.390 ms - 52[0m
+[0mPATCH /api/v1/jobs/6b2c0276bf8330ebdca2219a/applications/6b2c0276bf8330ebdca2219d/status [32m200[0m 29.509 ms - 300[0m
+stdout | test/integration/notifications.test.js > notifications
+◇ injected env (40) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+ ❯ test/integration/notifications.test.js (9 tests | 9 failed) 6280ms
+   ❯ notifications (9)
+     ❯ reading and marking read (6)
+       × lists only the person's own notifications, newest first, with the unread count 661ms
+       × lists the notifications written under another of the same person’s organizations too 398ms
+       × marks one read, only for its owner 325ms
+       × marks all of the person’s read and nobody else’s 345ms
+       × pages with a cursor, 20 at a time 439ms
+       × needs a signed-in person 230ms
+     ❯ telling the seeker (3)
+       × writes a notification for the candidate when a recruiter moves the application, once per move 301ms
+       × does not name the recruiter and does not notify when the move is refused 274ms
+       × the status and the event commit together 269ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/notifications.test.js > notifications > reading and marking read > lists only the person's own notifications, newest first, with the unread count
+AssertionError: expected 404 to be 200 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+ ❯ test/integration/notifications.test.js:59:26
+     57|       await note(seekerTwo, { message: 'not yours' });
+     58|       const res = await list(seekerOne);
+     59|       expect(res.status).toBe(200);
+       |                          ^
+     60|       expect(res.body.items.map((n) => n.message)).toEqual(['second', …
+     61|       expect(res.body.items[0]).toEqual({ id: expect.any(String), type…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  test/integration/notifications.test.js > notifications > reading and marking read > lists the notifications written under another of the same person’s organizations too
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ test/integration/notifications.test.js:70:49
+     68|       await insertRaw(harness.mongoose, 'Notification', { orgId: other…
+     69|       await note(seekerOne, { message: 'from home' });
+     70|       expect((await list(seekerOne)).body.items.map((n) => n.message).…
+       |                                                 ^
+     71|     });
+     72|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  test/integration/notifications.test.js > notifications > reading and marking read > marks one read, only for its owner
+AssertionError: expected undefined to be 1 // Object.is equality
+
+[32m- Expected:[39m
+1
+
+[31m+ Received:[39m
+undefined
+
+ ❯ test/integration/notifications.test.js:76:39
+     74|       const mine = await note(seekerOne);
+     75|       expect((await seekerTwo.request('POST', `/notifications/${mine._…
+     76|       expect(await unread(seekerOne)).toBe(1);
+       |                                       ^
+     77|       expect((await seekerOne.request('POST', `/notifications/${mine._…
+     78|       expect(await unread(seekerOne)).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  test/integration/notifications.test.js > notifications > reading and marking read > marks all of the person’s read and nobody else’s
+AssertionError: expected 404 to be 204 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 204[39m
+[31m+ 404[39m
+
+ ❯ test/integration/notifications.test.js:87:83
+     85|       await note(seekerOne);
+     86|       await note(seekerTwo);
+     87|       expect((await seekerOne.request('POST', '/notifications/read-all…
+       |                                                                                   ^
+     88|       expect(await unread(seekerOne)).toBe(0);
+     89|       expect(await unread(seekerTwo)).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  test/integration/notifications.test.js > notifications > reading and marking read > pages with a cursor, 20 at a time
+AssertionError: Target cannot be null or undefined.
+ ❯ test/integration/notifications.test.js:95:32
+     93|       for (let i = 0; i < 21; i++) await note(seekerOne, { message: `n…
+     94|       const first = await list(seekerOne);
+     95|       expect(first.body.items).toHaveLength(20);
+       |                                ^
+     96|       expect(first.body.nextCursor).toBeTruthy();
+     97|       const second = await list(seekerOne, `?cursor=${encodeURICompone…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  test/integration/notifications.test.js > notifications > reading and marking read > needs a signed-in person
+AssertionError: expected 404 to be 401 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 401[39m
+[31m+ 404[39m
+
+ ❯ test/integration/notifications.test.js:102:71
+    100|
+    101|     it('needs a signed-in person', async () => {
+    102|       expect((await harness.request('GET', '/notifications')).status).…
+       |                                                                       ^
+    103|     });
+    104|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  test/integration/notifications.test.js > notifications > telling the seeker > writes a notification for the candidate when a recruiter moves the application, once per move
+AssertionError: Target cannot be null or undefined.
+ ❯ test/integration/notifications.test.js:112:21
+    110|       await deliver();
+    111|       let items = (await list(seekerOne)).body.items;
+    112|       expect(items).toHaveLength(1);
+       |                     ^
+    113|       expect(items[0]).toMatchObject({ type: 'application_status', lin…
+    114|       expect(items[0].message).toBe('Your application to Backend engin…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  test/integration/notifications.test.js > notifications > telling the seeker > does not name the recruiter and does not notify when the move is refused
+AssertionError: expected undefined to deeply equal []
+
+[32m- Expected:[39m
+[]
+
+[31m+ Received:[39m
+undefined
+
+ ❯ test/integration/notifications.test.js:126:50
+    124|       expect((await recruiter.request('PATCH', `/jobs/${job.id}/applic…
+    125|       await deliver();
+    126|       expect((await list(seekerOne)).body.items).toEqual([]);
+       |                                                  ^
+    127|       expect(await db('Outbox').countDocuments({ type: 'application.st…
+    128|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  test/integration/notifications.test.js > notifications > telling the seeker > the status and the event commit together
+AssertionError: expected +0 to be 1 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+ ❯ test/integration/notifications.test.js:132:108
+    130|     it('the status and the event commit together', async () => {
+    131|       await recruiter.request('PATCH', `/jobs/${job.id}/applications/$…
+    132|       expect(await db('Outbox').countDocuments({ type: 'application.st…
+       |                                                                                                            ^
+    133|     });
+    134|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 failed (9)
+   Start at  22:48:40
+   Duration  6.84s (tests 95%, worker 2%, environment 1%, transform 1%)
+

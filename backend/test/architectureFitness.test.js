@@ -46,6 +46,8 @@ describe('repositories take the tenant first', () => {
     // The candidate's own applications (ADR 0038): the rows are in the employer's organization, every filter holds the candidate's user id.
     'jobs/application.repository.js: listByCandidate', 'jobs/application.repository.js: findOwn', 'jobs/application.repository.js: withdraw', 'jobs/application.repository.js: reopen',
     'jobs/job.repository.js: findOpenByIdAnyOrg', 'jobs/job.repository.js: listOpenAcrossOrgs', 'jobs/job.repository.js: findSummariesAnyOrg',
+    // A person's own notifications (ADR 0039): written under the organization that caused them, read as one list, every filter holds the user id.
+    'notifications/notification.repository.js: listForUser', 'notifications/notification.repository.js: countUnread', 'notifications/notification.repository.js: markRead', 'notifications/notification.repository.js: markAllRead',
     'outbox/outbox.repository.js: claimDue', 'outbox/outbox.repository.js: markSent', 'outbox/outbox.repository.js: retryLater', 'outbox/outbox.repository.js: markDead', 'outbox/outbox.repository.js: countByStatus',
     'resumes/resume.repository.js: findCurrentVersionRefs', 'resumes/resume.repository.js: findVersionsForSearch',
   ];

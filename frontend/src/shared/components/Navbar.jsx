@@ -1,5 +1,6 @@
-import { Bell, ChevronDown, LogOut, Menu as MenuIcon, Search } from 'lucide-react';
+import { ChevronDown, LogOut, Menu as MenuIcon, Search } from 'lucide-react';
 import { useAuth } from '../../features/auth/AuthContext';
+import { NotificationBell } from '../../features/notifications/NotificationBell';
 import { useOrg } from '../../features/organizations/OrgContext';
 import { ThemeToggle } from '../theme/ThemeToggle';
 import { Menu, MenuItem, MenuLabel } from './Menu';
@@ -62,14 +63,7 @@ export function Navbar(/** @type {any} */ { onMenuClick }) {
           </button>
         </Tooltip>
         <ThemeToggle />
-        <Tooltip label="Notifications">
-          <button
-            aria-label="Notifications"
-            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
-          >
-            <Bell size={18} strokeWidth={1.75} aria-hidden="true" />
-          </button>
-        </Tooltip>
+        <NotificationBell />
 
         <Menu
           align="end"

@@ -8,6 +8,9 @@ const require = createRequire(import.meta.url);
 const repo = require('../src/modules/jobs/application.repository');
 const audit = require('../src/modules/audit/audit.service');
 const service = require('../src/modules/jobs/application.service');
+const transaction = require('../src/lib/transaction');
+const jobRepo = require('../src/modules/jobs/job.repository');
+const outbox = require('../src/modules/outbox/outbox.repository');
 const { createRng } = require('../eval/lib/rng');
 
 const ALL = ['applied', 'screening', 'interviewing', 'offered', 'hired', 'rejected'];
@@ -17,7 +20,7 @@ const modelAllows = (from, to) => (to === 'rejected' ? !['hired', 'rejected'].in
 let store;
 let audits;
 let interfere; // a hook that runs between the read and the compare-and-set, to simulate another recruiter
-const saved = { find: repo.findByIdScoped, cas: repo.transitionStatus, record: audit.record };
+const saved = { find: repo.findByIdScoped, cas: repo.transitionStatus, record: audit.record, run: transaction.run, job: jobRepo.findByIdScoped, add: outbox.add };
 
 beforeEach(() => {
   store = new Map();
@@ -33,8 +36,12 @@ beforeEach(() => {
     return { ...a, _id: id, statusHistory: [...a.statusHistory] };
   };
   audit.record = async (orgId, actor, action, extra) => { audits.push({ orgId, action, extra }); };
+  // The move and its event share one transaction (ADR 0039); no database here, so the transaction just runs the function.
+  transaction.run = (fn) => fn({});
+  jobRepo.findByIdScoped = async () => ({ title: 'A job' });
+  outbox.add = async () => ({});
 });
-afterEach(() => { repo.findByIdScoped = saved.find; repo.transitionStatus = saved.cas; audit.record = saved.record; });
+afterEach(() => { repo.findByIdScoped = saved.find; repo.transitionStatus = saved.cas; audit.record = saved.record; transaction.run = saved.run; jobRepo.findByIdScoped = saved.job; outbox.add = saved.add; });
 
 const seed = (id, orgId = 'org1', jobId = 'job1') => store.set(id, { _id: id, orgId, jobId, status: 'applied', statusHistory: [] });
 

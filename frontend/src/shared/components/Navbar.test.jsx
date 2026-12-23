@@ -10,6 +10,8 @@ let memberships = [{ orgId: 'o1', orgName: 'Acme' }];
 vi.mock('../../features/auth/AuthContext', () => ({
   useAuth: () => ({ user: { name: 'Priya Rao', email: 'priya@example.com' }, logout }),
 }));
+// The bell has its own queries and links; src/test/notifications.integration.test.jsx covers it in the real app.
+vi.mock('../../features/notifications/NotificationBell', () => ({ NotificationBell: () => null }));
 vi.mock('../../features/organizations/OrgContext', () => ({
   useOrg: () => ({ orgName: 'Acme', memberships, activeOrgId: 'o1', switchOrg }),
 }));

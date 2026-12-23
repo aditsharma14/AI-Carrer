@@ -120,12 +120,13 @@ module.exports = {
    * @param {any} orgId
    * @param {any} applicationId
    * @param {{ from: string, to: any, by: any }} param2
+   * @param {{ session?: any }} options
    */
-  transitionStatus(orgId, applicationId, { from, to, by }) {
+  transitionStatus(orgId, applicationId, { from, to, by }, { session } = {}) {
     return Application.findOneAndUpdate(
       /** @type {any} */ ({ _id: applicationId, orgId, status: from }),
       { $set: { status: to }, $push: { statusHistory: { from, to, by, at: new Date() } } },
-      { returnDocument: 'after' }
+      { returnDocument: 'after', session }
     );
   },
 
