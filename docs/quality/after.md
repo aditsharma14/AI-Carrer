@@ -10,7 +10,7 @@ Every figure cites a saved output. A row marked **to re-measure** has no fresh n
 | Backend coverage, unit and integration together | not measured | 92.67 / 87.16 / 91.07 / 94.03 (gate 92 / 86 / 90 / 93, in CI) | `docs/measurements/backend-coverage-merged-2026-12-21.json` |
 | Frontend coverage | 59.92 / 59.59 / 44.77 / 63.68 | 94.23 / 88.7 / 91.93 / 95.16 (gate 93 / 87 / 91 / 94, unchanged) | `docs/evidence/round-1-fixes/frontend-coverage.txt` |
 | Frontend tests | 26 files, 217 passed, 12 skipped | 54 files, 490 passed, 12 skipped (the 12 skipped were already there; none added; after audit round 2) | `docs/evidence/round-2-fixes/verify.txt` |
-| Frontend bundle (gzip) | entry 125.2 kB, largest other 105.2, total 373.3 | entry 106.4, largest other 105.2, total 393.1 (budgets 110 / 112 / 400; re-measured after audit round 2) | `frontend/scripts/check-bundle.mjs` output |
+| Frontend bundle (gzip) | entry 125.2 kB, largest other 105.2, total 373.3 | entry 106.4, largest other 105.2, total 393.2 (budgets 110 / 112 / 400; re-measured after audit round 2, `docs/evidence/round-2-fixes/frontend-final.txt`) | `frontend/scripts/check-bundle.mjs` output |
 | axe in a real browser | none | zero violations on 19 pages, light and dark, no allow-list | `docs/evidence/browser-checks-2026-12-20.txt` (104 passed) |
 | Lighthouse (mobile, median of 3) | none | landing performance 98, accessibility 100, best practices 96, SEO 100, LCP 960 ms, CLS 0 | `docs/measurements/lighthouse-2026-12-20.json` |
 | Visual regression | none | 24 baselines made in the CI Linux image | `e2e/browser/__screenshots__/` |

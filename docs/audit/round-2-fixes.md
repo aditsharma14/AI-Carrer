@@ -43,6 +43,13 @@ Said plainly: phone masking is now good on the formats in both sets, and **addre
 | **m10** `new: true` | `returnDocument: 'after'` in all of `backend/src` (13 files), pinned by `mongooseOptions.test.js` | `mongooseOptions.test.js` | `minors-failing-before.txt` |
 | **m11** advisories | mongoose 9.12.3 to 9.13.6 (in range, exact pin kept). `npm audit` in `backend/`: the mongodb OIDC advisory is gone; 3 moderate advisories remain, all through bullmq 5 (cron-parser, semver), fixed only by bullmq 6, a major upgrade: KNOWN_LIMITATIONS 12 (reason, risk, workaround) and TECHNICAL_DEBT SEC-A1. Nothing is ignored | the integration suite on the new mongoose | `m11-npm-audit-after.txt` |
 
+## Fixed forward after the first CI run on the pushed commit
+
+CI on the first push (the commit after the held-out set) failed in two steps that are not about this round's code, and both were fixed in the next commit:
+
+- **`npm audit --omit=dev --audit-level=high` (frontend) and the audit ratchet**: an advisory for `es-toolkit` (high, GHSA-mc5p-3gj7-h877) was published after the last green run and reached the frontend through `recharts`. `npm audit fix` raised `es-toolkit` from 1.48.1 to 1.54.0 inside the declared range (lockfile only); the audit then reports 0 high in the frontend and the ratchet holds (`docs/evidence/round-2-fixes/audit-ratchet-after.txt`). The frontend tests, build and bundle budget were re-run on it (`frontend-final.txt`).
+- **`screens.test.jsx`**, the first Dashboard test, waited 5 s on the cold import of its lazy chunk in one full run (the same cause as m7). Each screen's module is now imported once in a `beforeAll` before its tests (the hook returns nothing: a function returned from a hook runs as its teardown, which is what the first attempt got wrong). No timeout was raised.
+
 ## Item 5: what the wire shows now
 
 | flow | captured by | result |
@@ -70,8 +77,8 @@ Said plainly: phone masking is now good on the formats in both sets, and **addre
 |---|---|---|---|---|
 | backend unit tests | 170 files, 1680 passed | 1675 | **174 files, 1740 passed** (the 60 new tests are this round's) | `docs/evidence/round-2-fixes/backend-unit-coverage.txt` |
 | backend unit coverage (statements / branches / functions / lines) | 77.82 / 75.42 / 66.48 / 78.58 | 76.95 / 75.4 / 66.25 / 77.55 | **78.16 / 75.94 / 67.22 / 78.99** (gate 75 / 74 / 63 / 76, unchanged) | same file |
-| frontend tests | n/a (one flaky failure per run) | 489 passed, 12 skipped | **54 files, 490 passed, 12 skipped** (the 12 were already skipped) | `docs/evidence/round-2-fixes/verify.txt` |
-| bundle total (gzip) | 392.9 kB | 392.5 | **393.1 kB**, entry 106.4, largest other 105.2 (budgets 110 / 112 / 400) | `verify.txt` |
+| frontend tests | n/a (one flaky failure per run) | 489 passed, 12 skipped | **54 files, 490 passed, 12 skipped** (the 12 were already skipped) | `docs/evidence/round-2-fixes/frontend-final.txt` |
+| bundle total (gzip) | 392.9 kB | 392.5 | **393.2 kB**, entry 106.4, largest other 105.3 (budgets 110 / 112 / 400); 393.1 before the es-toolkit fix below | `frontend-final.txt` |
 | ai_service tests | 605 passed | 605 | **607 passed, 1 skipped, 1 deselected** | `docs/evidence/round-2-fixes/ai-service-pytest.txt` |
 | integration, locally, each pass | n/a | CI: 650 | **445 passed, 3 skipped** (46 files, 1 skipped) in each of the 3 passes; the Redis outage test 6 passed. Why fewer than CI: `concurrency.test.js` repeats 5 times locally and 50 times in CI | `integration-pass1-flags-off.txt`, `integration-pass2-service-up.txt`, `integration-pass3-service-down.txt`, `integration-redis-down.txt` |
 | API routes | 67 | 60 in the saved table | **67** | `docs/evidence/route-table-after-round-2.txt` |

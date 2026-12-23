@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor, cleanup } from '@testing-library/react';
 import axe from 'axe-core';
 
@@ -216,6 +216,12 @@ describe.each(SCREENS)('%s', (...entry) => {
 
   const fetches = !NO_MOUNT_FETCH.includes(/** @type {any} */ (name));
   const itF = fetches ? it : it.skip;
+
+  // The first test of a screen used to pay for importing and transforming its lazy chunk (several seconds on a cold or busy run, and the
+  // screen's first test failed once at its 5 s limit in CI), which is not what the test is about. Import it once, before the tests.
+  beforeAll(async () => {
+    await loadPage(entry); // nothing is returned: a function returned from a hook is run as its teardown
+  }, 60_000);
 
   it('opens without a request exactly when it is on the no-fetch list', async () => {
     calls.length = 0;
