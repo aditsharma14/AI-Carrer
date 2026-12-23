@@ -7,7 +7,9 @@
 | Spec | Steps (all in the browser unless marked) |
 |---|---|
 | `seeker.spec.js` | (API) a hiring account opens a job; sign up as a job seeker; upload the PDF; wait for the worker to parse it (status "parsed"); the open job appears under Job Matching; ask the coach "Save my goal: ..."; approve the goal; the coach confirms |
-| `recruiter.spec.js` | Sign up as a hiring account; create a job in the form; (API, marked in the spec) open the draft and let a candidate sign up, upload the synthetic resume and apply; run candidate matching and wait for "Matching complete"; the candidate is in the ranked list |
+| `recruiter.spec.js` | Sign up as a hiring account; create and publish a job in the form; (API, marked in the spec) let a candidate sign up, upload the synthetic resume and apply; run candidate matching and wait for "Matching complete"; the candidate is in the ranked list |
+| `journeys.spec.js`, journey 1 | Two browsers, no API step except waiting for the parse. A recruiter signs up and publishes a job; a seeker signs up, uploads the PDF, finds the job under Job Matching and applies; the recruiter runs matching, finds the candidate and moves the application to Screening; the seeker opens My applications and sees the new status in the history |
+| `journeys.spec.js`, journey 2 | Two browsers. An administrator signs up and invites a teammate (who already has an account) on the Team page; the teammate sees the invitation, accepts it, switches to the new workspace from the menu and sees the team there |
 
 Run locally against a running stack: `cd e2e && npm ci && npx playwright install chromium && npx playwright test` (set `E2E_WEB_URL` and `E2E_API_URL` if the ports differ). CI job **End-to-end (Playwright)**: starts `mongo redis api worker web` (not the Python service), waits for readiness, runs both specs with workers 1 and at most one retry, and uploads `test-results` (a trace per failed attempt, plus screenshots) and the HTML report on failure.
 
@@ -26,7 +28,7 @@ The centralized `careerCoach.v2` stub fixture proposes the coach's `saveGoal` to
 ### Two things the specs had to work around (found while writing them)
 
 1. **The stub coach never proposed a write.** The centralized `careerCoach.v2` stub fixture recognizes a message of the form `Save my goal: <title>` and proposes `saveGoal`; after the approved write it replies "Done. I saved that goal." It touches no real provider and is covered by `test/coachStub.test.js`.
-2. **No screen opens a draft job.** The job form always saves status `draft`, and the seeker feed and applying need `open`. The recruiter spec opens the job with one `PATCH /jobs/:id` (marked in the spec). That is a product gap, not a test shortcut to hide; it is listed in the register of debt (TD-46).
+2. **No screen opened a draft job (TD-46, closed).** The job form used to save only `draft`, and the seeker feed and applying need `open`, so the recruiter spec opened the job with one `PATCH /jobs/:id`. The form now has "Publish" and the job page has publish, close and reopen (ADR 0036); the PATCH is gone from the spec and `journeys.spec.js` runs the whole path in two browsers. Green in CI run [51425494669](https://github.com/aditsharma14/AI-Carrer/actions/runs/51425494669).
 
 ## Coverage gates
 
