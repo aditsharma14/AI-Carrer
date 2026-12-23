@@ -1,0 +1,203 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+[0mPOST /api/v1/auth/login [32m200[0m 49.570 ms - 355[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.047 ms - 359[0m
+[0mPOST /api/v1/auth/login [32m200[0m 11.880 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.543 ms - 339[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.983 ms - 341[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 39.737 ms - 97[0m
+[0mGET /api/v1/invites [32m200[0m 13.242 ms - 193[0m
+[0mGET /api/v1/invites [32m200[0m 7.899 ms - 12[0m
+{"ts":"2026-12-23T20:55:30.807Z","level":"error","requestId":"93cbbdcd-e87e-44b4-b645-8eec57a0d43d","message":"User is not a member of the requested organization","statusCode":403,"code":"FORBIDDEN","stack":"Error: User is not a member of the requested organization\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\tenant.middleware.js:43:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+[0mGET /api/v1/organizations/settings [33m403[0m 7.331 ms - 134[0m
+[0mGET /api/v1/organizations/my-memberships [32m200[0m 11.449 ms - 81[0m
+[0mPOST /api/v1/auth/login [32m200[0m 16.416 ms - 355[0m
+[0mPOST /api/v1/auth/login [32m200[0m 12.255 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 13.890 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 11.155 ms - 339[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 29.913 ms - 97[0m
+[0mGET /api/v1/invites [32m200[0m 17.334 ms - 198[0m
+[0mPOST /api/v1/invites/6b2c354227f25abc6aa70aaf/accept [32m200[0m 15.069 ms - 60[0m
+[0mGET /api/v1/organizations/my-memberships [32m200[0m 8.718 ms - 170[0m
+[0mGET /api/v1/organizations/settings [32m200[0m 10.016 ms - 215[0m
+[0mGET /api/v1/invites [32m200[0m 8.629 ms - 12[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.773 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.467 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 13.958 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.411 ms - 339[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 23.493 ms - 97[0m
+[0mGET /api/v1/invites [32m200[0m 16.577 ms - 194[0m
+[0mPOST /api/v1/invites/6b2c354327f25abc6aa70ac9/decline [32m204[0m 15.981 ms - -[0m
+[0mGET /api/v1/invites [32m200[0m 7.952 ms - 12[0m
+{"ts":"2026-12-23T20:55:31.323Z","level":"error","requestId":"d2156241-66ae-4e9a-b4b8-04d101d5642b","message":"Invitation not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Invitation not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at Object.accept (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:151:35)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async accept (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\invite.controller.js:45:24)"}
+[0mPOST /api/v1/invites/6b2c354327f25abc6aa70ac9/accept [33m404[0m 6.912 ms - 104[0m
+{"ts":"2026-12-23T20:55:31.330Z","level":"error","requestId":"17c0f90a-8892-49f2-8a63-9b816bebabef","message":"User is not a member of the requested organization","statusCode":403,"code":"FORBIDDEN","stack":"Error: User is not a member of the requested organization\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\tenant.middleware.js:43:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+[0mGET /api/v1/organizations/settings [33m403[0m 6.515 ms - 134[0m
+[0mPOST /api/v1/auth/login [32m200[0m 12.120 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.859 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 12.806 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.659 ms - 339[0m
+[0mPOST /api/v1/auth/login [32m200[0m 12.053 ms - 341[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 24.793 ms - 97[0m
+[0mGET /api/v1/invites [32m200[0m 16.662 ms - 194[0m
+{"ts":"2026-12-23T20:55:31.561Z","level":"error","requestId":"492d57a1-3305-4ba9-91ba-ff6d9837c0c1","message":"Invitation not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Invitation not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at Object.accept (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:151:35)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async accept (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\invite.controller.js:45:24)"}
+[0mPOST /api/v1/invites/6b2c354327f25abc6aa70ae9/accept [33m404[0m 7.607 ms - 104[0m
+{"ts":"2026-12-23T20:55:31.569Z","level":"error","requestId":"e0facf05-4ed4-4502-97b0-31e459ce52f3","message":"Invitation not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Invitation not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at Object.decline (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:163:35)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async decline (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\invite.controller.js:53:3)"}
+[0mPOST /api/v1/invites/6b2c354327f25abc6aa70ae9/decline [33m404[0m 7.606 ms - 104[0m
+{"ts":"2026-12-23T20:55:31.577Z","level":"error","requestId":"f4f94915-7ffd-40a0-b3b4-49a3ed8128e8","message":"User is not a member of the requested organization","statusCode":403,"code":"FORBIDDEN","stack":"Error: User is not a member of the requested organization\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\tenant.middleware.js:43:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+[0mGET /api/v1/organizations/settings [33m403[0m 6.663 ms - 134[0m
+[0mGET /api/v1/invites [32m200[0m 11.162 ms - 194[0m
+[0mPOST /api/v1/invites/6b2c354327f25abc6aa70ae9/accept [32m200[0m 11.811 ms - 55[0m
+[0mPOST /api/v1/auth/login [32m200[0m 13.393 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 12.721 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 13.824 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.011 ms - 339[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 29.428 ms - 97[0m
+[0mGET /api/v1/invites [32m200[0m 14.445 ms - 194[0m
+[0mGET /api/v1/invites [32m200[0m 12.011 ms - 12[0m
+{"ts":"2026-12-23T20:55:31.832Z","level":"error","requestId":"bd1c5017-ab31-47b3-806a-3294836e60b3","message":"Invitation not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Invitation not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at Object.accept (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:151:35)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async accept (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\invite.controller.js:45:24)"}
+[0mPOST /api/v1/invites/6b2c354327f25abc6aa70b03/accept [33m404[0m 6.956 ms - 104[0m
+{"ts":"2026-12-23T20:55:31.839Z","level":"error","requestId":"1de62957-02d2-4677-ada5-4ff21141ec44","message":"User is not a member of the requested organization","statusCode":403,"code":"FORBIDDEN","stack":"Error: User is not a member of the requested organization\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\tenant.middleware.js:43:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+[0mGET /api/v1/organizations/settings [33m403[0m 6.783 ms - 134[0m
+[0mPOST /api/v1/auth/login [32m200[0m 15.741 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.854 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.387 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 15.351 ms - 339[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 27.647 ms - 97[0m
+[0mGET /api/v1/invites [32m200[0m 12.225 ms - 194[0m
+{"ts":"2026-12-23T20:55:32.061Z","level":"error","requestId":"1b079e64-53f4-4dab-879b-1092e8f9d273","message":"Invitation not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Invitation not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at Object.accept (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:151:35)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async accept (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\invite.controller.js:45:24)"}
+[0mPOST /api/v1/invites/6b2c354427f25abc6aa70b1c/accept [33m404[0m 9.867 ms - 104[0m
+[0mPOST /api/v1/invites/6b2c354427f25abc6aa70b1c/accept [32m200[0m 15.160 ms - 55[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.511 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 15.180 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 15.975 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 15.812 ms - 339[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 27.922 ms - 97[0m
+[0mGET /api/v1/invites [32m200[0m 13.458 ms - 194[0m
+{"ts":"2026-12-23T20:55:32.277Z","level":"error","requestId":"079acd60-dd9e-40a9-9550-e4b1433b0815","message":"Invitation not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Invitation not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at Object.decline (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:163:35)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async decline (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\invite.controller.js:53:3)"}
+[0mPOST /api/v1/invites/6b2c354427f25abc6aa70b36/decline [33m404[0m 8.616 ms - 104[0m
+[0mPOST /api/v1/invites/6b2c354427f25abc6aa70b36/accept [32m200[0m 14.364 ms - 55[0m
+[0mPOST /api/v1/auth/login [32m200[0m 18.546 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 13.166 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 13.079 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.353 ms - 341[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 28.729 ms - 97[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 23.551 ms - 97[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 11.091 ms - 97[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 9.229 ms - 97[0m
+[0mPOST /api/v1/auth/login [32m200[0m 13.191 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 12.606 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 11.262 ms - 358[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 21.385 ms - 97[0m
+[0mPOST /api/v1/auth/login [32m200[0m 13.047 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 16.488 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 15.881 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.206 ms - 341[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 24.279 ms - 97[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 27.609 ms - 97[0m
+[0mGET /api/v1/organizations/invites [32m200[0m 13.621 ms - 336[0m
+[0mGET /api/v1/organizations/members [32m200[0m 14.924 ms - 349[0m
+[0mPOST /api/v1/auth/login [32m200[0m 13.647 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 10.655 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 16.097 ms - 358[0m
+[0mPOST /api/v1/auth/login [32m200[0m 11.981 ms - 341[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 22.535 ms - 97[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 23.868 ms - 97[0m
+[0mGET /api/v1/organizations/invites [32m200[0m 12.290 ms - 334[0m
+{"ts":"2026-12-23T20:55:33.120Z","level":"error","requestId":"1e1853e7-69ea-4141-9930-09441c35476e","tenant":"6b2c354427f25abc6aa70b82","message":"Role 'recruiter' lacks capability 'org:manage'","statusCode":403,"code":"FORBIDDEN","stack":"Error: Role 'recruiter' lacks capability 'org:manage'\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\rbac.middleware.js:67:28)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\route.js:157:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\express-rate-limit\\dist\\index.cjs:999:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async C:\\MyCode\\AI-Carrer\\backend\\node_modules\\express-rate-limit\\dist\\index.cjs:854:5"}
+[0mDELETE /api/v1/organizations/invites/6b2c354555fd65e12181979f [33m403[0m 7.528 ms - 130[0m
+{"ts":"2026-12-23T20:55:33.132Z","level":"error","requestId":"51a7d888-5f88-4c40-81f2-ed8a37e6f906","tenant":"6b2c354427f25abc6aa70b8d","message":"Invitation not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Invitation not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at Object.cancel (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:87:43)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async cancel (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\invite.controller.js:27:3)"}
+[0mDELETE /api/v1/organizations/invites/6b2c354555fd65e12181979f [33m404[0m 10.209 ms - 104[0m
+[0mGET /api/v1/organizations/invites [32m200[0m 9.986 ms - 12[0m
+[0mDELETE /api/v1/organizations/invites/6b2c354555fd65e12181979f [32m204[0m 15.374 ms - -[0m
+[0mDELETE /api/v1/organizations/invites/6b2c354527f25abc6aa70b98 [32m204[0m 15.781 ms - -[0m
+[0mGET /api/v1/organizations/invites [32m200[0m 8.577 ms - 12[0m
+[0mGET /api/v1/invites [32m200[0m 8.423 ms - 12[0m
+{"ts":"2026-12-23T20:55:33.441Z","level":"error","requestId":"6cad934f-d180-4681-9b61-f3b327affe6b","message":"This invitation link is invalid or has expired.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: This invitation link is invalid or has expired.\n    at invalidLink (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:21:27)\n    at Object.resolveForSignup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:194:63)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.signup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\identity.service.js:30:36)\n    at async signup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\identity.controller.js:39:39)"}
+[0mPOST /api/v1/auth/signup [33m400[0m 244.267 ms - 135[0m
+{"ts":"2026-12-23T20:55:33.457Z","level":"error","requestId":"e77f57f7-bb7a-42b3-9544-a4c576ec9ee9","tenant":"6b2c354427f25abc6aa70b82","message":"Invitation not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Invitation not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at Object.cancel (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:87:43)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async cancel (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\invite.controller.js:27:3)"}
+[0mDELETE /api/v1/organizations/invites/6b2c354555fd65e12181979f [33m404[0m 11.866 ms - 104[0m
+[0mPOST /api/v1/auth/login [32m200[0m 10.921 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.120 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 11.526 ms - 358[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 24.096 ms - 97[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 22.788 ms - 97[0m
+[0mGET /api/v1/organizations/invites [32m200[0m 9.261 ms - 179[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.651 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 13.189 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 12.697 ms - 358[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 23.141 ms - 97[0m
+[0mPOST /api/v1/auth/signup [32m201[0m 291.346 ms - 350[0m
+[0mGET /api/v1/organizations/my-memberships [32m200[0m 7.002 ms - 170[0m
+{"ts":"2026-12-23T20:55:34.300Z","level":"error","requestId":"637101db-f9a8-4edd-bf0a-4a15995aba76","message":"This invitation link is invalid or has expired.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: This invitation link is invalid or has expired.\n    at invalidLink (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:21:27)\n    at Object.resolveForSignup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:194:63)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.signup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\identity.service.js:30:36)\n    at async signup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\identity.controller.js:39:39)"}
+[0mPOST /api/v1/auth/signup [33m400[0m 237.487 ms - 135[0m
+[0mPOST /api/v1/auth/login [32m200[0m 13.992 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 12.833 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 10.926 ms - 358[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 19.309 ms - 97[0m
+[0mPOST /api/v1/auth/login [32m200[0m 15.064 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 12.131 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 11.483 ms - 358[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 22.595 ms - 97[0m
+{"ts":"2026-12-23T20:55:34.810Z","level":"error","requestId":"1d8aefe1-2a36-4ad5-ad10-21b42a923f51","message":"This invitation link is invalid or has expired.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: This invitation link is invalid or has expired.\n    at invalidLink (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:21:27)\n    at Object.resolveForSignup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:194:63)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.signup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\identity.service.js:30:36)\n    at async signup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\identity.controller.js:39:39)"}
+[0mPOST /api/v1/auth/signup [33m400[0m 242.593 ms - 135[0m
+[0mPOST /api/v1/auth/login [32m200[0m 11.690 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.597 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 11.666 ms - 358[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 19.803 ms - 97[0m
+{"ts":"2026-12-23T20:55:35.197Z","level":"error","requestId":"984e0421-e766-4b12-a225-829d6e486301","message":"This invitation link is invalid or has expired.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: This invitation link is invalid or has expired.\n    at invalidLink (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:21:27)\n    at Object.resolveForSignup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:194:63)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.signup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\identity.service.js:30:36)\n    at async signup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\identity.controller.js:39:39)"}
+[0mPOST /api/v1/auth/signup [33m400[0m 248.809 ms - 135[0m
+{"ts":"2026-12-23T20:55:35.448Z","level":"error","requestId":"927f74ae-47c7-4e05-a41e-57d6324c239c","message":"This invitation link is invalid or has expired.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: This invitation link is invalid or has expired.\n    at invalidLink (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:21:27)\n    at Object.resolveForSignup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:192:22)\n    at Object.signup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\identity.service.js:30:59)\n    at async signup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\identity.controller.js:39:39)"}
+[0mPOST /api/v1/auth/signup [33m400[0m 249.921 ms - 135[0m
+{"ts":"2026-12-23T20:55:35.700Z","level":"error","requestId":"1edc0519-74e9-4d66-add9-1cdbafaeb2ee","message":"This invitation link is invalid or has expired.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: This invitation link is invalid or has expired.\n    at invalidLink (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:21:27)\n    at Object.resolveForSignup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\orgInvite.service.js:194:63)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.signup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\identity.service.js:30:36)\n    at async signup (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\identity.controller.js:39:39)"}
+[0mPOST /api/v1/auth/signup [33m400[0m 250.331 ms - 135[0m
+[0mPOST /api/v1/auth/signup [32m201[0m 276.000 ms - 350[0m
+[0mPOST /api/v1/auth/login [32m200[0m 13.740 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 15.119 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 13.513 ms - 358[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 19.031 ms - 97[0m
+[0mPOST /api/v1/auth/signup [32m201[0m 515.267 ms - 350[0m
+{"ts":"2026-12-23T20:55:36.630Z","level":"error","requestId":"a9852418-7b06-472d-b1ee-95464e85e2af","message":"Duplicate resource","statusCode":409,"code":"CONFLICT","stack":"MongoServerError: E11000 duplicate key error collection: ai_career_integration.users index: email_1 dup key: { email: \"[email]\" }\n    at InsertOneOperation.handleOk (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\mongodb\\lib\\operations\\insert.js:55:19)\n    at executeOperationWithRetries (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\mongodb\\lib\\operations\\execute_operation.js:218:34)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async executeOperation (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\mongodb\\lib\\operations\\execute_operation.js:85:16)\n    at async Collection.insertOne (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\mongodb\\lib\\collection.js:155:16)\n    at async model.$__save (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\mongoose\\lib\\model.js:444:16)\n    at async maybeTracedSave (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\mongoose\\lib\\model.js:685:7)\n    at async C:\\MyCode\\AI-Carrer\\backend\\node_modules\\mongoose\\lib\\model.js:2895:9\n    at async Promise.all (index 0)\n    at async model.create (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\mongoose\\lib\\model.js:2880:11)"}
+[0mPOST /api/v1/auth/signup [33m409[0m 518.859 ms - 101[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.510 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 12.952 ms - 361[0m
+[0mPOST /api/v1/auth/login [32m200[0m 13.648 ms - 359[0m
+[0mPOST /api/v1/organizations/invites [32m201[0m 23.936 ms - 97[0m
+[0mPOST /api/v1/auth/signup [32m201[0m 280.315 ms - 351[0m
+[0mGET /api/v1/organizations/my-memberships [32m200[0m 7.772 ms - 81[0m
+stdout | test/integration/invites.test.js > invitations (TD: invited members could never become active)
+◇ injected env (40) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+ ❯ test/integration/invites.test.js (18 tests | 1 failed) 8225ms
+   ❯ invitations (TD: invited members could never become active) (18)
+     ❯ the inviter (5)
+       × says what happened: the address is invited, unless the person already belongs, and not that an account may exist 133ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/invites.test.js > invitations (TD: invited members could never become active) > the inviter > says what happened: the address is invited, unless the person already belongs, and not that an account may exist
+AssertionError: expected 'Invite processed. If an account exist…' not to match /account exists/i
+
+[32m- Expected:[39m
+/account exists/i
+
+[31m+ Received:[39m
+"Invite processed. If an account exists for that email, the person has been invited."
+
+ ❯ test/integration/invites.test.js:189:36
+    187|       const res = await invite(admin, 'someone-new@invites.test');
+    188|       expect(res.status).toBe(201);
+    189|       expect(res.body.message).not.toMatch(/account exists/i); // an a…
+       |                                    ^
+    190|       expect(res.body.message).toMatch(/invited/i);
+    191|       expect(res.body.message).toMatch(/already belongs/i);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+   Start at  02:25:28
+   Duration  8.56s (tests 98%, worker 1%, environment 1%)
+

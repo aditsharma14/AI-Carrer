@@ -183,6 +183,14 @@ describe('invitations (TD: invited members could never become active)', () => {
       expect((await db('Membership').findOne({ userId: new ObjectId(recruiter.userId), orgId: new ObjectId(String(orgA.id)) })).status).toBe('active');
     });
 
+    it('says what happened: the address is invited, unless the person already belongs, and not that an account may exist', async () => {
+      const res = await invite(admin, 'someone-new@invites.test');
+      expect(res.status).toBe(201);
+      expect(res.body.message).not.toMatch(/account exists/i); // an address with no account is invited too, by a signup link
+      expect(res.body.message).toMatch(/invited/i);
+      expect(res.body.message).toMatch(/already belongs/i);
+    });
+
     it('sees pending invitations by address and role, with nothing that tells an account from none', async () => {
       const pat = await person();
       await invite(admin, pat.email, 'interviewer');
