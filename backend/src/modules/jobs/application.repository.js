@@ -91,6 +91,18 @@ module.exports = {
     return Application.find({ orgId, jobId, status: { $ne: 'withdrawn' } }).lean(); // a withdrawn candidate is not scored or ranked
   },
 
+  // Of these applications, the ids that have not been withdrawn (as this session sees them).
+  /**
+   * @param {any} orgId
+   * @param {any} jobId
+   * @param {any[]} applicationIds
+   * @param {{ session?: any }} options
+   */
+  async liveIds(orgId, jobId, applicationIds, { session } = {}) {
+    const rows = await Application.find({ orgId, jobId, _id: { $in: applicationIds }, status: { $ne: 'withdrawn' } }, '_id', { session }).lean();
+    return new Set(rows.map((row) => String(row._id)));
+  },
+
   // Same "backs a queue processor, not a user-facing endpoint" exemption as
   // listAllByJob — used by analytics.service.js's org-wide aggregation.
   /**

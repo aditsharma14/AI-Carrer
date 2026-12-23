@@ -11,6 +11,7 @@ const { resumeTextForMatching } = require('../../modules/matching/resumeText');
 const { namesByUserId } = require('../../modules/retrieval/accountNames');
 const { maskSkills } = require('../../ai/privacy/maskAttributes');
 const logger = require('../../config/logger');
+const transaction = require('../../lib/transaction');
 
 // Invoked by queue/workers/aiWorker.js for a 'job-matching' job — the other
 // half of matching.service.js's triggerMatching(). One embedding call per
@@ -55,17 +56,21 @@ module.exports = runAiJob(
     });
 
     const candidateByApplication = new Map(withResumeContent.map((a) => [a.applicationId, a.candidateUserId]));
-    await matchingRepository.upsertMany(
-      orgId,
-      jobId,
-      results.map((/** @type {{ applicationId: string; score: any; matchedSkills: any; gapSkills: any; }} */ r) => ({
-        applicationId: r.applicationId,
-        candidateUserId: candidateByApplication.get(r.applicationId),
-        score: r.score,
-        matchedSkills: r.matchedSkills,
-        gapSkills: r.gapSkills,
-      }))
-    );
+    const scored = results.map((/** @type {{ applicationId: string; score: any; matchedSkills: any; gapSkills: any; }} */ r) => ({
+      applicationId: r.applicationId,
+      candidateUserId: candidateByApplication.get(r.applicationId),
+      score: r.score,
+      matchedSkills: r.matchedSkills,
+      gapSkills: r.gapSkills,
+    }));
+    // Scoring took a while: someone may have withdrawn since the applications were loaded. A withdrawal deleted that person's score, and
+    // writing it again would bring them back into the ranking. So the write is one transaction that first writes the job (it conflicts with
+    // a withdrawal's counter write, which then runs again and is seen), and stores only the scores of applications that are still live.
+    await transaction.run(async (session) => {
+      await jobRepository.lockApplicants(orgId, jobId, { session });
+      const live = await applicationRepository.liveIds(orgId, jobId, scored.map((/** @type {any} */ r) => r.applicationId), { session });
+      await matchingRepository.upsertMany(orgId, jobId, scored.filter((/** @type {any} */ r) => live.has(String(r.applicationId))), { session });
+    });
 
     return { jobId, matchedCount: results.length };
   },

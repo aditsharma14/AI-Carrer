@@ -12,8 +12,9 @@ module.exports = {
    * @param {any} orgId
    * @param {any} jobId
    * @param {any[]} results
+   * @param {{ session?: any }} options
    */
-  async upsertMany(orgId, jobId, results) {
+  async upsertMany(orgId, jobId, results, { session } = {}) {
     if (results.length === 0) return [];
     const ops = results.map((/** @type {{ applicationId: any; }} */ r) => ({
       updateOne: {
@@ -22,8 +23,8 @@ module.exports = {
         upsert: true,
       },
     }));
-    await MatchResult.bulkWrite(ops);
-    return MatchResult.find({ orgId, jobId }).sort({ score: -1 });
+    await MatchResult.bulkWrite(ops, { session });
+    return MatchResult.find({ orgId, jobId }, null, { session }).sort({ score: -1 });
   },
 
   // The score of an application that was withdrawn: derived data, rebuilt by the next matching run if the candidate applies again.

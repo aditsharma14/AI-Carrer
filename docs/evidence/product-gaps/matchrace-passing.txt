@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+[0mPOST /api/v1/auth/login [32m200[0m 90.313 ms - 355[0m
+[0mPOST /api/v1/jobs [32m201[0m 62.045 ms - 339[0m
+[0mPOST /api/v1/auth/login [32m200[0m 32.106 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 28.806 ms - 358[0m
+[0mPOST /api/v1/jobs/6b2c3067c4e674cb4c43f1d0/apply [32m201[0m 85.995 ms - 52[0m
+[0mPOST /api/v1/jobs/6b2c3067c4e674cb4c43f1d0/apply [32m201[0m 50.136 ms - 52[0m
+[0mPOST /api/v1/jobs/6b2c3067c4e674cb4c43f1d0/match [32m202[0m 30.357 ms - 54[0m
+[0mPOST /api/v1/applications/6b2c3067c4e674cb4c43f1e1/withdraw [32m200[0m 67.235 ms - 364[0m
+[0mGET /api/v1/jobs/6b2c3067c4e674cb4c43f1d0/candidates [32m200[0m 120.312 ms - 194[0m
+{"ts":"2026-12-23T20:34:48.140Z","level":"error","requestId":"d77d4c89-8d7e-4c7b-9a8c-b85a79d6756e","tenant":"6b2c3066c4e674cb4c43f1cb","message":"Candidate not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Candidate not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at Object.getCandidateDetail (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\matching\\matching.service.js:191:36)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async getCandidate (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\matching\\matching.controller.js:55:18)"}
+[0mGET /api/v1/candidates/6b2c3067c4e674cb4c43f1d3?jobId=6b2c3067c4e674cb4c43f1d0 [33m404[0m 47.930 ms - 103[0m
+[0mPOST /api/v1/auth/login [32m200[0m 49.397 ms - 355[0m
+[0mPOST /api/v1/jobs [32m201[0m 71.531 ms - 339[0m
+[0mPOST /api/v1/auth/login [32m200[0m 39.211 ms - 356[0m
+[0mPOST /api/v1/jobs/6b2c3068c4e674cb4c43f1f4/apply [32m201[0m 84.120 ms - 52[0m
+[0mPOST /api/v1/jobs/6b2c3068c4e674cb4c43f1f4/match [32m202[0m 44.700 ms - 54[0m
+[0mPOST /api/v1/applications/6b2c3068c4e674cb4c43f1fe/withdraw [32m200[0m 98.983 ms - 364[0m
+[0mGET /api/v1/jobs/6b2c3068c4e674cb4c43f1f4/candidates [32m200[0m 27.840 ms - 30[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.999 ms - 356[0m
+[0mPOST /api/v1/jobs [32m201[0m 43.965 ms - 339[0m
+[0mPOST /api/v1/auth/login [32m200[0m 21.989 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 15.644 ms - 359[0m
+[0mPOST /api/v1/jobs/6b2c3069c4e674cb4c43f20e/apply [32m201[0m 32.648 ms - 52[0m
+[0mPOST /api/v1/jobs/6b2c3069c4e674cb4c43f20e/apply [32m201[0m 27.897 ms - 52[0m
+[0mPOST /api/v1/jobs/6b2c3069c4e674cb4c43f20e/match [32m202[0m 16.769 ms - 54[0m
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  02:04:43
+   Duration  6.07s (tests 94%, worker 3%, environment 2%, transform 1%, import 1%)
+

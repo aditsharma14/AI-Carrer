@@ -92,6 +92,17 @@ module.exports = {
     return Job.findOneAndUpdate({ _id: jobId, orgId }, { $inc: { applicantCount: 1 } }, { session });
   },
 
+  // Writes the job's own document, for one reason: a transaction that does so conflicts with every other transaction that moves this job's
+  // applicant counter (an application, a withdrawal), so the two cannot both commit on a stale view of who has applied (ADR 0038).
+  /**
+   * @param {any} orgId
+   * @param {any} jobId
+   * @param {{ session?: import('mongoose').ClientSession }} param2
+   */
+  lockApplicants(orgId, jobId, { session } = {}) {
+    return Job.findOneAndUpdate({ _id: jobId, orgId }, { $set: { updatedAt: new Date() } }, { session, timestamps: false });
+  },
+
   // Moves the counter down when a candidate withdraws (never below zero), in the same transaction as the application.
   /**
    * @param {import("mongoose").Types.ObjectId} orgId

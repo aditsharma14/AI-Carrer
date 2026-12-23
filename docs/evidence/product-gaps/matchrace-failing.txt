@@ -1,0 +1,78 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+[0mPOST /api/v1/auth/login [32m200[0m 75.878 ms - 355[0m
+[0mPOST /api/v1/jobs [32m201[0m 60.251 ms - 339[0m
+[0mPOST /api/v1/auth/login [32m200[0m 21.719 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 23.237 ms - 358[0m
+[0mPOST /api/v1/jobs/6b2c2f4810f1240afbd02aea/apply [32m201[0m 52.724 ms - 52[0m
+[0mPOST /api/v1/jobs/6b2c2f4810f1240afbd02aea/apply [32m201[0m 38.546 ms - 52[0m
+[0mPOST /api/v1/jobs/6b2c2f4810f1240afbd02aea/match [32m202[0m 29.846 ms - 54[0m
+[0mPOST /api/v1/applications/6b2c2f4810f1240afbd02afb/withdraw [32m200[0m 45.345 ms - 364[0m
+[0mPOST /api/v1/auth/login [32m200[0m 23.509 ms - 355[0m
+[0mPOST /api/v1/jobs [32m201[0m 31.151 ms - 339[0m
+[0mPOST /api/v1/auth/login [32m200[0m 22.500 ms - 356[0m
+[0mPOST /api/v1/jobs/6b2c2f4810f1240afbd02b0d/apply [32m201[0m 48.847 ms - 52[0m
+[0mPOST /api/v1/jobs/6b2c2f4810f1240afbd02b0d/match [32m202[0m 28.252 ms - 54[0m
+[0mPOST /api/v1/applications/6b2c2f4810f1240afbd02b17/withdraw [32m200[0m 46.380 ms - 364[0m
+[0mPOST /api/v1/auth/login [32m200[0m 23.962 ms - 356[0m
+[0mPOST /api/v1/jobs [32m201[0m 34.697 ms - 339[0m
+[0mPOST /api/v1/auth/login [32m200[0m 23.534 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.575 ms - 359[0m
+[0mPOST /api/v1/jobs/6b2c2f4910f1240afbd02b26/apply [32m201[0m 52.324 ms - 52[0m
+[0mPOST /api/v1/jobs/6b2c2f4910f1240afbd02b26/apply [32m201[0m 60.025 ms - 52[0m
+[0mPOST /api/v1/jobs/6b2c2f4910f1240afbd02b26/match [32m202[0m 35.400 ms - 54[0m
+stdout | test/integration/matchingWithdrawRace.test.js > a withdrawal while matching is running
+◇ injected env (40) from .env // tip: ⌘ enable debugging { debug: true }
+
+ ❯ test/integration/matchingWithdrawRace.test.js (3 tests | 2 failed) 4229ms
+   ❯ a withdrawal while matching is running (3)
+     × does not give the withdrawn candidate a score or a place in the ranking, and still scores the others 708ms
+     × does not bring back a score when the only application is withdrawn during the run 401ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/matchingWithdrawRace.test.js > a withdrawal while matching is running > does not give the withdrawn candidate a score or a place in the ranking, and still scores the others
+AssertionError: expected 1 to be +0 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ 1[39m
+
+ ❯ test/integration/matchingWithdrawRace.test.js:71:104
+     69|     });
+     70|
+     71|     expect(await db('MatchResult').countDocuments({ applicationId: new…
+       |                                                                                                        ^
+     72|     expect(await db('MatchResult').countDocuments({ applicationId: new…
+     73|     const shown = (await recruiter.request('GET', `/jobs/${job.id}/can…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/matchingWithdrawRace.test.js > a withdrawal while matching is running > does not bring back a score when the only application is withdrawn during the run
+AssertionError: expected 1 to be +0 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ 1[39m
+
+ ❯ test/integration/matchingWithdrawRace.test.js:84:85
+     82|       await sam.request('POST', `/applications/${application.id}/withd…
+     83|     });
+     84|     expect(await db('MatchResult').countDocuments({ jobId: new ObjectI…
+       |                                                                                     ^
+     85|     expect((await recruiter.request('GET', `/jobs/${job.id}/candidates…
+     86|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  01:59:56
+   Duration  4.70s (tests 94%, worker 3%, environment 1%, transform 1%)
+

@@ -15,6 +15,8 @@ A seeker could apply but never see the application again or take it back. The pi
 5. **Re-applying:** while the job is open, applying again after a withdrawal reopens the same application (`withdrawn` to `applied`, newest resume, `applicantCount` up by one, a new `application.created` event whose dedupe key includes the round). A live, hired or rejected application is still a 409; a closed job is a 404.
 6. **The seeker sees** their own applications newest first, 20 a page, with status and history (without who made each change).
 
+A matching run that was scoring while someone withdrew stores nothing for them: its write is one transaction that first writes the job's own document (which conflicts with the withdrawal's counter write, so the later one runs again and sees the other) and stores only the scores of applications that are still not withdrawn. The withdrawal's own deletion of the score stays as it was.
+
 ## Consequences
 
 - Ranks of the remaining candidates have a gap until the next matching run; the ordering is unchanged. Noted in `docs/KNOWN_LIMITATIONS.md`.
