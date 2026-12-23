@@ -156,7 +156,7 @@ async function eraseInTransaction(user, session) {
 
   // 1. Which organizations: erased with the person (they are the only member), or only left.
   const memberships = await model('Membership').find({ userId }, null, X(session)).lean();
-  for (const m of memberships) await model('Organization').updateOne({ _id: m.orgId }, { $inc: { membershipRevision: 1 } }, { session }); // two admins deleting at once conflict here and the second re-checks (ADR 0040)
+  await model('Organization').updateMany({ _id: { $in: memberships.map((m) => m.orgId) } }, { $inc: { membershipRevision: 1 } }, { session }); // two admins deleting at once conflict here and the second re-checks (ADR 0040)
   const erasedOrgIds = [];
   const blockers = [];
   for (const m of memberships) {
