@@ -1,0 +1,8 @@
+PASS [1/8] backend lint
+PASS [2/8] backend types (strict checkJs ratchet)
+PASS [3/8] backend tests
+PASS [4/8] frontend format
+PASS [5/8] frontend lint
+PASS [6/8] frontend types (strict checkJs ratchet)
+PASS [7/8] frontend tests
+PASS [8/8] frontend build and bundle budget

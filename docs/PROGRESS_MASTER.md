@@ -121,5 +121,5 @@ Run rules (summary): commit as aditsharma14, no trailers or AI mentions; push on
 | 6 gates | done: merged backend coverage gate, mutation break 90, Schemathesis job (found and fixed a 500), frontend property tests | docs/PROPERTY_TESTS.md, docs/MUTATION_TESTING.md |
 | 7 operations | done: five drills with postmortems; the worker-kill drill found lost jobs, fixed | docs/DRILLS.md |
 | 8 docs and story | done: docs index, link check as a test, after.md drafted | docs/README.md, docs/quality/after.md |
-| 9 audit | prompt written; waiting for the owner to run it in a fresh session | docs/quality/audit-prompt.md |
-| 10 final report | after the audit rounds | |
+| 9 audit | done: two independent rounds and a closing pass, each fixed with failing-first tests | docs/audit/round-1-fixes.md, docs/audit/round-2-fixes.md |
+| 10 final report | done | docs/quality/after.md |

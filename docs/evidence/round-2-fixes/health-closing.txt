@@ -1,0 +1,9 @@
+{"circular":1,"unusedFiles":0,"complexFunctions":13,"duplicateBlocks":0}
+code health ratchet holds
+file size gate holds: no file over 300 lines in backend/src or ai_service/src
+ok: every relative link in 127 Markdown files points at something that exists
+secret scan: 1558 tracked files, 0 findings
+{"backend":{"info":0,"low":0,"moderate":9,"high":0,"critical":0},"frontend":{"info":0,"low":2,"moderate":0,"high":0,"critical":0}}
+audit ratchet holds
+(node:47908) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

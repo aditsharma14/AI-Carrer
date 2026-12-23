@@ -49,5 +49,5 @@
 - [x] 6 gates: backend coverage unit+integration merged and gated (measured 92.67 / 87.16 / 91.07 / 94.03, CI run 50672068267 green), mutation break 90 (test-enforced), Schemathesis fuzz job (found and fixed a 500 on interview targetRole), frontend property tests (src/shared/lib/properties.test.js)
 - [x] 7 operations: alerts, runbooks and SLOs exist (ops/alerts, docs/RUNBOOK.md, docs/SLOS.md); five drills with postmortems in docs/DRILLS.md (game day, backup+restore, JWT rotation, worker kill which found and fixed lost jobs, Mongo step-down); email through Mailpit green in CI
 - [x] 8 docs and story: docs index (docs/README.md), link check as a test (backend/test/docsLinks.test.js), readme updated, after.md drafted (re-measured at Phase 10)
-- [~] 9 audit prompt written (docs/quality/audit-prompt.md); owner runs audit rounds in a fresh session
-- [ ] 10 final report
+- [x] 9 audit prompt written (docs/quality/audit-prompt.md); two independent audit rounds run, each fixed and written up (docs/audit/round-1-fixes.md, docs/audit/round-2-fixes.md), then a closing pass on masking (docs/audit/round-2-fixes.md, closing-pass section)
+- [x] 10 final report: docs/quality/after.md (before vs after, each figure with its source, both audit rounds, what is not proven); README, docs/PROGRESS_MASTER.md updated

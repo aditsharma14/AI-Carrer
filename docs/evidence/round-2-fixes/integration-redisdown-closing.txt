@@ -1,0 +1,15 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+[0mPOST /api/v1/auth/login [32m200[0m 88.289 ms - 354[0m
+[0mGET /api/v1/jobs/6b2bb0b2b3d3dd7b2b110f80/match [32m200[0m 81.891 ms - 244[0m
+[0mPOST /api/v1/resumes/6b2bb0b1b3d3dd7b2b110f7f/ats-score [32m202[0m 41.922 ms - 36[0m
+[0mGET /api/v1/jobs/6b2bb0b2b3d3dd7b2b110f81/match [32m200[0m 46.483 ms - 248[0m
+{"ts":"2026-12-23T11:29:56.070Z","level":"error","requestId":"a0cf6e27-59c5-4462-b53c-994b6011a44a","tenant":"6b2bb0b1b3d3dd7b2b110f7c","message":"Background processing is temporarily unavailable. Please try again shortly.","statusCode":503,"code":"SERVICE_UNAVAILABLE","stack":"Error: Background processing is temporarily unavailable. Please try again shortly.\n    at ApiError.serviceUnavailable (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:45:12)\n    at addBounded (C:\\MyCode\\AI-Carrer\\backend\\src\\queue\\queues.js:104:58)\n    at enqueueAiJob (C:\\MyCode\\AI-Carrer\\backend\\src\\queue\\queues.js:145:11)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.requestAtsScore (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\resumes\\resume.service.js:176:21)\n    at async atsScore (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\resumes\\resume.controller.js:73:18)"}
+[0mPOST /api/v1/resumes/6b2bb0b1b3d3dd7b2b110f7f/ats-score [31m503[0m 41.191 ms - 115[0m
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  16:59:50
+   Duration  13.95s (tests 98%, worker 1%, environment 1%)
+
