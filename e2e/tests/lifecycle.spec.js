@@ -44,6 +44,7 @@ async function world(browser, page, suffix) {
   await seekerPage.getByRole('link', { name: 'Resumes', exact: true }).first().click();
   await expect.poll(() => seeker.token).not.toBe('');
   unwrap(await call(seekerPage.request, 'POST', '/resumes', { token: seeker.token, data: MANUAL_RESUME }));
+  await seekerPage.reload(); // the page read the resume list before the resume existed
   return { title, job, recruiter, seeker, seekerPage, seekerContext };
 }
 

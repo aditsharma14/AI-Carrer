@@ -1,0 +1,32 @@
+
+ RUN  v4.1.12 C:/MyCode/AI-Carrer/frontend
+
+ ❯ src/features/auth/linkToken.test.js (4 tests | 4 failed) 44ms
+     × returns the token and takes it out of the address bar 23ms
+     × gives the same token to a render that runs again after the first was thrown away 2ms
+     × forgets it once the page has committed, so a later visit without a link gets none 1ms
+     × a new link replaces an older one that was never released 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/auth/linkToken.test.js > taking a token from the address bar > returns the token and takes it out of the address bar
+ FAIL  src/features/auth/linkToken.test.js > taking a token from the address bar > gives the same token to a render that runs again after the first was thrown away
+ FAIL  src/features/auth/linkToken.test.js > taking a token from the address bar > forgets it once the page has committed, so a later visit without a link gets none
+ FAIL  src/features/auth/linkToken.test.js > taking a token from the address bar > a new link replaces an older one that was never released
+TypeError: releaseToken is not a function
+ ❯ src/features/auth/linkToken.test.js:8:5
+      6| describe('taking a token from the address bar', () => {
+      7|   beforeEach(() => {
+      8|     releaseToken('token');
+       |     ^
+      9|     releaseToken('invite');
+     10|     window.history.replaceState(null, '', '/verify-email');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  4 failed | 16 passed (20)
+   Start at  02:36:31
+   Duration  12.96s (transform 1.09s, setup 4.71s, import 4.48s, tests 7.01s, environment 17.97s)
+

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '../../shared/components/Button';
 import { AuthShell } from './AuthShell';
 import { authApi } from './api';
-import { takeTokenFromHash } from './linkToken';
+import { takeTokenFromHash, releaseToken } from './linkToken';
 
 // Opened from the link in the verification email: confirms the address on arrival and says what happened.
 export function VerifyEmailPage() {
@@ -11,6 +11,8 @@ export function VerifyEmailPage() {
   const [status, setStatus] = useState(token ? 'working' : 'invalid'); // working | verified | invalid | error
   const headingRef = useRef(/** @type {any} */ (null));
   const started = useRef(false);
+
+  useEffect(() => releaseToken(), []);
 
   useEffect(() => {
     if (!token || started.current) return;

@@ -7,11 +7,12 @@ import { Input } from '../../shared/components/Input';
 import { Button } from '../../shared/components/Button';
 import { AuthShell } from './AuthShell';
 import { authApi } from './api';
-import { takeTokenFromHash } from './linkToken';
+import { takeTokenFromHash, releaseToken } from './linkToken';
 
 export function ResetPasswordPage() {
   // Read once, on the first render, and kept in state: the address bar no longer holds it afterwards.
   const [token] = useState(takeTokenFromHash);
+  useEffect(() => releaseToken(), []);
   const [status, setStatus] = useState('form'); // form | done | invalid
   const [problem, setProblem] = useState('');
   const headingRef = useRef(/** @type {any} */ (null));

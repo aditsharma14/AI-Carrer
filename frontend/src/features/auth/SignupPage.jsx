@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm, useWatch, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate } from 'react-router-dom';
@@ -9,7 +9,7 @@ import { signupSchema } from '../../shared/lib/schemas/auth.schema';
 import { Input } from '../../shared/components/Input';
 import { Button } from '../../shared/components/Button';
 import { useSignup } from './hooks';
-import { takeTokenFromHash } from './linkToken';
+import { takeTokenFromHash, releaseToken } from './linkToken';
 
 const ROLE_OPTIONS = [
   { value: 'seeker', label: "I'm job seeking" },
@@ -47,6 +47,7 @@ function SignupForm() {
   const signup = useSignup();
   // The link in an invitation email carries a single-use token after the # (ADR 0037). Read once and removed from the address bar.
   const [inviteToken] = useState(() => takeTokenFromHash('invite'));
+  useEffect(() => releaseToken('invite'), []);
 
   const {
     register,
