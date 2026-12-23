@@ -89,6 +89,37 @@ describe('the job form', () => {
     expect(patch.status).toBeUndefined();
     expect(patch.employmentType).toBe('contract');
   });
+
+  it('a save the server could not apply keeps what was typed and says to reload', async () => {
+    server.use(
+      ...shell([
+        http.get(`${API}/jobs/j1`, () => HttpResponse.json({ ...JOB, status: 'open' })),
+        http.patch(`${API}/jobs/j1`, () =>
+          HttpResponse.json(
+            {
+              error: {
+                code: 'CONFLICT',
+                message: 'This job was changed by someone else. Reload and try again.',
+              },
+            },
+            { status: 409 }
+          )
+        ),
+      ])
+    );
+    const user = userEvent.setup();
+    renderApp('/app/jobs/j1/edit');
+    const title = await screen.findByLabelText('Job title');
+    await waitFor(() => expect(title).toHaveValue('Platform Engineer'));
+    await user.clear(title);
+    await user.type(title, 'Staff Platform Engineer');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/reload/i);
+    expect(alert).toHaveTextContent(/not saved/i);
+    expect(screen.getByLabelText('Job title')).toHaveValue('Staff Platform Engineer');
+    expect(screen.queryByRole('heading', { name: 'Platform Engineer' })).not.toBeInTheDocument();
+  });
 });
 
 describe('the job page', () => {

@@ -1,0 +1,164 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+[0mPOST /api/v1/auth/login [32m200[0m 88.903 ms - 355[0m
+[0mPOST /api/v1/auth/login [32m200[0m 22.877 ms - 351[0m
+[0mPOST /api/v1/auth/login [32m200[0m 26.925 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 22.719 ms - 352[0m
+[0mPOST /api/v1/auth/login [32m200[0m 21.238 ms - 352[0m
+[0mPOST /api/v1/jobs [32m201[0m 47.470 ms - 340[0m
+{"ts":"2026-12-23T20:16:44.240Z","level":"error","requestId":"88989809-b42d-46a2-b33f-2425fc64b2a9","tenant":"6b2c2c2cc5b684fd37b7a7b4","message":"Job not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Job not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at getOpenJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.service.js:120:28)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.applyToJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.service.js:134:15)\n    at async applyToJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.controller.js:45:18)"}
+[0mPOST /api/v1/jobs/6b2c2c2cc5b684fd37b7a7c1/apply [33m404[0m 23.603 ms - 97[0m
+[0mPATCH /api/v1/jobs/6b2c2c2cc5b684fd37b7a7c1 [32m200[0m 52.903 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c2c2cc5b684fd37b7a7c1/apply [32m201[0m 49.214 ms - 52[0m
+[0mPOST /api/v1/jobs [32m201[0m 28.789 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c2c2cc5b684fd37b7a7c9/apply [32m201[0m 34.799 ms - 52[0m
+[0mPATCH /api/v1/jobs/6b2c2c2cc5b684fd37b7a7c9 [32m200[0m 37.312 ms - 341[0m
+{"ts":"2026-12-23T20:16:44.477Z","level":"error","requestId":"b36fa694-6844-4f82-8f11-c4690c486406","tenant":"6b2c2c2cc5b684fd37b7a7bb","message":"Job not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Job not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at getOpenJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.service.js:120:28)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.applyToJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.service.js:134:15)\n    at async applyToJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.controller.js:45:18)"}
+[0mPOST /api/v1/jobs/6b2c2c2cc5b684fd37b7a7c9/apply [33m404[0m 13.368 ms - 97[0m
+[0mPATCH /api/v1/jobs/6b2c2c2cc5b684fd37b7a7c9/applications/6b2c2c2cc5b684fd37b7a7cc/status [32m200[0m 33.647 ms - 300[0m
+[0mGET /api/v1/jobs/6b2c2c2cc5b684fd37b7a7c9 [32m200[0m 10.551 ms - 341[0m
+[0mPOST /api/v1/jobs [32m201[0m 19.465 ms - 339[0m
+[0mPATCH /api/v1/jobs/6b2c2c2cc5b684fd37b7a7d3 [32m200[0m 30.405 ms - 341[0m
+[0mPATCH /api/v1/jobs/6b2c2c2cc5b684fd37b7a7d3 [32m200[0m 26.444 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2c2c2cc5b684fd37b7a7d3/apply [32m201[0m 24.604 ms - 52[0m
+[0mPOST /api/v1/jobs [32m201[0m 20.956 ms - 339[0m
+{"ts":"2026-12-23T20:16:44.672Z","level":"error","requestId":"cfbbf9d9-9d0f-4ecc-8199-d2e0f0030ee1","tenant":"6b2c2c2bc5b684fd37b7a7a3","message":"A job that is 'open' cannot become 'draft'. Allowed: closed.","statusCode":409,"code":"CONFLICT","stack":"Error: A job that is 'open' cannot become 'draft'. Allowed: closed.\n    at ApiError.conflict (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:39:12)\n    at Object.updateJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.service.js:78:20)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async updateJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.controller.js:36:15)"}
+[0mPATCH /api/v1/jobs/6b2c2c2cc5b684fd37b7a7dd [33m409[0m 11.759 ms - 143[0m
+[0mPATCH /api/v1/jobs/6b2c2c2cc5b684fd37b7a7dd [32m200[0m 26.592 ms - 341[0m
+{"ts":"2026-12-23T20:16:44.713Z","level":"error","requestId":"7a93765f-613f-4341-8dc1-888244cef571","tenant":"6b2c2c2bc5b684fd37b7a7a3","message":"A job that is 'closed' cannot become 'draft'. Allowed: open.","statusCode":409,"code":"CONFLICT","stack":"Error: A job that is 'closed' cannot become 'draft'. Allowed: open.\n    at ApiError.conflict (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:39:12)\n    at Object.updateJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.service.js:78:20)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async updateJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.controller.js:36:15)"}
+[0mPATCH /api/v1/jobs/6b2c2c2cc5b684fd37b7a7dd [33m409[0m 11.861 ms - 143[0m
+[0mGET /api/v1/jobs/6b2c2c2cc5b684fd37b7a7dd [32m200[0m 10.060 ms - 341[0m
+[0mPOST /api/v1/jobs [32m201[0m 18.362 ms - 339[0m
+[0mPATCH /api/v1/jobs/6b2c2c2cc5b684fd37b7a7e2 [32m200[0m 21.604 ms - 339[0m
+[0mPOST /api/v1/jobs [32m201[0m 15.815 ms - 339[0m
+[0mPATCH /api/v1/jobs/6b2c2c2cc5b684fd37b7a7e7 [32m200[0m 19.843 ms - 333[0m
+[0mGET /api/v1/jobs/6b2c2c2cc5b684fd37b7a7e7 [32m200[0m 8.665 ms - 333[0m
+{"ts":"2026-12-23T20:16:44.827Z","level":"error","requestId":"af5f33c9-9002-40e9-80f5-57ebf7843a24","tenant":"6b2c2c2bc5b684fd37b7a7a3","message":"Validation failed","statusCode":400,"code":"BAD_REQUEST","stack":"Error: Validation failed\n    at ApiError.badRequest (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:24:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\validate.middleware.js:46:28)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\route.js:157:13)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\rbac.middleware.js:69:5)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\route.js:157:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\express-rate-limit\\dist\\index.cjs:999:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async C:\\MyCode\\AI-Carrer\\backend\\node_modules\\express-rate-limit\\dist\\index.cjs:854:5"}
+[0mPATCH /api/v1/jobs/6b2c2c2cc5b684fd37b7a7e7 [33m400[0m 6.775 ms - 277[0m
+[0mPATCH /api/v1/jobs/6b2c2c2cc5b684fd37b7a7e7 [32m200[0m 21.816 ms - 340[0m
+[0mPOST /api/v1/jobs [32m201[0m 16.914 ms - 340[0m
+[0mPATCH /api/v1/jobs/6b2c2c2cc5b684fd37b7a7ee [32m200[0m 25.493 ms - 339[0m
+[0mPOST /api/v1/jobs [32m201[0m 23.102 ms - 339[0m
+{"ts":"2026-12-23T20:16:44.935Z","level":"error","requestId":"a04f2a2b-40e7-4a71-987b-08d88466303d","tenant":"6b2c2c2bc5b684fd37b7a7a8","message":"Job not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Job not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at Object.updateJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.service.js:66:33)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async updateJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.controller.js:36:15)"}
+[0mPATCH /api/v1/jobs/6b2c2c2cc5b684fd37b7a7f3 [33m404[0m 8.490 ms - 97[0m
+{"ts":"2026-12-23T20:16:44.943Z","level":"error","requestId":"aff96a20-004a-4159-aa68-3001d546cdf4","tenant":"6b2c2c2cc5b684fd37b7a7b4","message":"Role 'seeker' lacks capability 'job:edit:own'","statusCode":403,"code":"FORBIDDEN","stack":"Error: Role 'seeker' lacks capability 'job:edit:own'\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\rbac.middleware.js:67:28)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\route.js:157:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\express-rate-limit\\dist\\index.cjs:999:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async C:\\MyCode\\AI-Carrer\\backend\\node_modules\\express-rate-limit\\dist\\index.cjs:854:5"}
+[0mPATCH /api/v1/jobs/6b2c2c2cc5b684fd37b7a7f3 [33m403[0m 6.367 ms - 129[0m
+[0mGET /api/v1/jobs/6b2c2c2cc5b684fd37b7a7f3 [32m200[0m 7.356 ms - 339[0m
+[0mPOST /api/v1/jobs [32m201[0m 17.723 ms - 340[0m
+[0mPATCH /api/v1/jobs/6b2c2c2cc5b684fd37b7a7f6 [32m200[0m 25.314 ms - 339[0m
+[0mPOST /api/v1/jobs [32m201[0m 21.191 ms - 339[0m
+{"ts":"2026-12-23T20:16:45.045Z","level":"error","requestId":"cd074992-202e-42f9-8c88-e78d65585a1b","tenant":"6b2c2c2bc5b684fd37b7a7a3","message":"This job was changed by someone else. Reload and try again.","statusCode":409,"code":"CONFLICT","stack":"Error: This job was changed by someone else. Reload and try again.\n    at ApiError.conflict (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:39:12)\n    at settleLostRace (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.service.js:103:18)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async updateJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.controller.js:36:15)"}
+[0mPATCH /api/v1/jobs/6b2c2c2dc5b684fd37b7a7fb [33m409[0m 17.435 ms - 142[0m
+[0mPATCH /api/v1/jobs/6b2c2c2dc5b684fd37b7a7fb [32m200[0m 26.487 ms - 341[0m
+[0mGET /api/v1/jobs/6b2c2c2dc5b684fd37b7a7fb [32m200[0m 9.061 ms - 341[0m
+[0mPOST /api/v1/jobs [32m201[0m 16.785 ms - 339[0m
+[0mPATCH /api/v1/jobs/6b2c2c2dc5b684fd37b7a800 [32m200[0m 16.835 ms - 341[0m
+[0mPOST /api/v1/jobs [32m201[0m 23.965 ms - 339[0m
+[0mPATCH /api/v1/jobs/6b2c2c2dc5b684fd37b7a804 [32m200[0m 18.831 ms - 341[0m
+[0mPOST /api/v1/jobs [32m201[0m 23.319 ms - 339[0m
+{"ts":"2026-12-23T20:16:45.219Z","level":"error","requestId":"465117c0-7322-4ce6-856f-caa117407d15","tenant":"6b2c2c2bc5b684fd37b7a7a3","message":"This job was changed by someone else. Reload and try again.","statusCode":409,"code":"CONFLICT","stack":"Error: This job was changed by someone else. Reload and try again.\n    at ApiError.conflict (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:39:12)\n    at settleLostRace (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.service.js:103:18)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async updateJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.controller.js:36:15)"}
+[0mPATCH /api/v1/jobs/6b2c2c2dc5b684fd37b7a808 [33m409[0m 22.394 ms - 142[0m
+[0mPOST /api/v1/jobs [32m201[0m 24.004 ms - 340[0m
+{"ts":"2026-12-23T20:16:45.272Z","level":"error","requestId":"1516cff4-29d9-4d3b-b595-61581d310c6f","tenant":"6b2c2c2bc5b684fd37b7a7a3","message":"This job was changed by someone else. Reload and try again.","statusCode":409,"code":"CONFLICT","stack":"Error: This job was changed by someone else. Reload and try again.\n    at ApiError.conflict (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:39:12)\n    at settleLostRace (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.service.js:103:18)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async updateJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.controller.js:36:15)"}
+[0mPATCH /api/v1/jobs/6b2c2c2dc5b684fd37b7a80b [33m409[0m 24.169 ms - 142[0m
+[0mPOST /api/v1/jobs [32m201[0m 22.865 ms - 339[0m
+{"ts":"2026-12-23T20:16:45.327Z","level":"error","requestId":"ade8ad73-17ea-4a5b-a2c6-8a25d0b16cae","tenant":"6b2c2c2bc5b684fd37b7a7a3","message":"This job was changed by someone else. Reload and try again.","statusCode":409,"code":"CONFLICT","stack":"Error: This job was changed by someone else. Reload and try again.\n    at ApiError.conflict (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:39:12)\n    at settleLostRace (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.service.js:103:18)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async updateJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.controller.js:36:15)"}
+[0mPATCH /api/v1/jobs/6b2c2c2dc5b684fd37b7a80e [33m409[0m 25.563 ms - 142[0m
+[0mPOST /api/v1/jobs [32m201[0m 20.946 ms - 339[0m
+[0mPATCH /api/v1/jobs/6b2c2c2dc5b684fd37b7a811 [32m200[0m 28.710 ms - 341[0m
+stdout | test/integration/jobPublishing.test.js > job publishing: draft, open, closed, reopen (TD-46)
+◇ injected env (40) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+ ❯ test/integration/jobPublishing.test.js (16 tests | 4 failed) 5335ms
+   ❯ job publishing: draft, open, closed, reopen (TD-46) (16)
+     ❯ an edit that races a status change (6)
+       × saves the new title even though the job was closed under it, and leaves it closed 47ms
+       × saves the title and the close when both were asked and someone else closed it first 53ms
+       × does not reopen a job because the same request named the status it already had 53ms
+       × retries a publish against the new status: a draft opened and closed meanwhile is reopened with the new text 54ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/jobPublishing.test.js > job publishing: draft, open, closed, reopen (TD-46) > an edit that races a status change > saves the new title even though the job was closed under it, and leaves it closed
+AssertionError: expected 'Backend engineer' to be 'New title' // Object.is equality
+
+Expected: [32m"New title"[39m
+Received: [31m"Backend engineer"[39m
+
+ ❯ test/integration/jobPublishing.test.js:169:30
+    167|       const res = await recruiter.request('PATCH', `/jobs/${job.id}`, …
+    168|       expect(res.status).toBe(200);
+    169|       expect(res.body.title).toBe('New title');
+       |                              ^
+    170|       const row = await stored(job.id);
+    171|       expect([row.title, row.status]).toEqual(['New title', 'closed']);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/integration/jobPublishing.test.js > job publishing: draft, open, closed, reopen (TD-46) > an edit that races a status change > saves the title and the close when both were asked and someone else closed it first
+AssertionError: expected [ 'Backend engineer', 'closed' ] to deeply equal [ 'Closing title', 'closed' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "Closing title",[39m
+[31m+   "Backend engineer",[39m
+[2m    "closed",[22m
+[2m  ][22m
+
+ ❯ test/integration/jobPublishing.test.js:180:39
+    178|       expect(res.status).toBe(200);
+    179|       const row = await stored(job.id);
+    180|       expect([row.title, row.status]).toEqual(['Closing title', 'close…
+       |                                       ^
+    181|     });
+    182|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/integration/jobPublishing.test.js > job publishing: draft, open, closed, reopen (TD-46) > an edit that races a status change > does not reopen a job because the same request named the status it already had
+AssertionError: expected 409 to be 200 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 409[39m
+
+ ❯ test/integration/jobPublishing.test.js:188:26
+    186|       const res = await recruiter.request('PATCH', `/jobs/${job.id}`, …
+    187|       // the read said open, so "open" was no change; the close that l…
+    188|       expect(res.status).toBe(200);
+       |                          ^
+    189|       const row = await stored(job.id);
+    190|       expect([row.title, row.status]).toEqual(['Still closed', 'closed…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/integration/jobPublishing.test.js > job publishing: draft, open, closed, reopen (TD-46) > an edit that races a status change > retries a publish against the new status: a draft opened and closed meanwhile is reopened with the new text
+AssertionError: expected 409 to be 200 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 409[39m
+
+ ❯ test/integration/jobPublishing.test.js:197:26
+    195|       raceTo(job.id, 'closed');
+    196|       const res = await recruiter.request('PATCH', `/jobs/${job.id}`, …
+    197|       expect(res.status).toBe(200);
+       |                          ^
+    198|       const row = await stored(job.id);
+    199|       expect([row.title, row.status]).toEqual(['Publish title', 'open'…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 12 passed (16)
+   Start at  01:46:39
+   Duration  5.90s (tests 94%, worker 3%, environment 1%, transform 1%)
+

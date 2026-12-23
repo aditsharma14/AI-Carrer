@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -142,5 +142,77 @@ describe('job publishing: draft, open, closed, reopen (TD-46)', () => {
     expect(['open', 'closed']).toContain(finalStatus);
     const changes = (await auditCollection.find({ action: 'job.status_changed', targetId: new harness.mongoose.Types.ObjectId(job.id) }).sort({ _id: 1 }).toArray()).map((r) => `${r.metadata.from}>${r.metadata.to}`);
     expect(changes).toEqual(finalStatus === 'closed' ? ['open>closed'] : ['open>closed', 'closed>open']);
+  });
+
+  // LOST EDIT (review of 184ddf5): a request that loses the status race must never answer 200 without saving what it asked for.
+  describe('an edit that races a status change', () => {
+    afterEach(() => vi.restoreAllMocks());
+    const jobRepository = () => require('../../src/modules/jobs/job.repository');
+    const oid = (id) => new harness.mongoose.Types.ObjectId(id);
+    // The service reads the job; then, before it writes, another request moves the job to `to` (written straight to the database).
+    const raceTo = (jobId, to) => {
+      const repo = jobRepository();
+      const original = repo.findByIdScoped.bind(repo);
+      vi.spyOn(repo, 'findByIdScoped').mockImplementationOnce(async (...args) => {
+        const stale = await original(...args);
+        await harness.mongoose.connection.collection('jobs').updateOne({ _id: oid(jobId) }, { $set: { status: to } });
+        return stale;
+      });
+    };
+    const stored = (id) => harness.mongoose.connection.collection('jobs').findOne({ _id: oid(id) });
+
+    it('saves the new title even though the job was closed under it, and leaves it closed', async () => {
+      const job = await newJob({ status: 'open' });
+      raceTo(job.id, 'closed');
+      const res = await recruiter.request('PATCH', `/jobs/${job.id}`, { body: { title: 'New title' } });
+      expect(res.status).toBe(200);
+      expect(res.body.title).toBe('New title');
+      const row = await stored(job.id);
+      expect([row.title, row.status]).toEqual(['New title', 'closed']);
+    });
+
+    it('saves the title and the close when both were asked and someone else closed it first', async () => {
+      const job = await newJob({ status: 'open' });
+      raceTo(job.id, 'closed');
+      const res = await recruiter.request('PATCH', `/jobs/${job.id}`, { body: { title: 'Closing title', status: 'closed' } });
+      expect(res.status).toBe(200);
+      const row = await stored(job.id);
+      expect([row.title, row.status]).toEqual(['Closing title', 'closed']);
+    });
+
+    it('does not reopen a job because the same request named the status it already had', async () => {
+      const job = await newJob({ status: 'open' });
+      raceTo(job.id, 'closed');
+      const res = await recruiter.request('PATCH', `/jobs/${job.id}`, { body: { title: 'Still closed', status: 'open' } });
+      // the read said open, so "open" was no change; the close that landed meanwhile must stay
+      expect(res.status).toBe(200);
+      const row = await stored(job.id);
+      expect([row.title, row.status]).toEqual(['Still closed', 'closed']);
+    });
+
+    it('retries a publish against the new status: a draft opened and closed meanwhile is reopened with the new text', async () => {
+      const job = await newJob({ status: 'draft' });
+      raceTo(job.id, 'closed');
+      const res = await recruiter.request('PATCH', `/jobs/${job.id}`, { body: { title: 'Publish title', status: 'open' } });
+      expect(res.status).toBe(200);
+      const row = await stored(job.id);
+      expect([row.title, row.status]).toEqual(['Publish title', 'open']);
+    });
+
+    it('answers 409 and saves nothing when the move is no longer allowed from the new status', async () => {
+      const job = await newJob({ status: 'open' });
+      raceTo(job.id, 'draft'); // not reachable through the API; forces "closed from draft", which is not a move
+      const res = await recruiter.request('PATCH', `/jobs/${job.id}`, { body: { title: 'Nope', status: 'closed' } });
+      expect(res.status).toBe(409);
+      expect((await stored(job.id)).title).not.toBe('Nope');
+    });
+
+    it('a request whose only change is a status that is already set stays a harmless no-op', async () => {
+      const job = await newJob({ status: 'open' });
+      raceTo(job.id, 'closed');
+      const res = await setStatus(recruiter, job.id, 'closed');
+      expect(res.status).toBe(200);
+      expect((await stored(job.id)).status).toBe('closed');
+    });
   });
 });

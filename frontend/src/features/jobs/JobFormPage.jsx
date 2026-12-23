@@ -1,6 +1,6 @@
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { m as motion } from 'framer-motion';
 import { jobPostingSchema } from '../../shared/lib/schemas/job.schema';
@@ -29,6 +29,7 @@ export function JobFormPage() {
   const navigate = useNavigate();
   const createJob = useCreateJob();
   const updateJob = useUpdateJob(jobId);
+  const [saveError, setSaveError] = useState(/** @type {string | null} */ (null));
   const {
     register,
     control,
@@ -73,7 +74,17 @@ export function JobFormPage() {
       employmentType: values.employmentType,
       description: values.description,
     };
-    await updateJob.mutateAsync(fields);
+    setSaveError(null);
+    try {
+      await updateJob.mutateAsync(fields);
+    } catch (error) {
+      // The typed text stays in the form; nothing was saved, so say so and what to do.
+      const reason = error instanceof Error && error.message ? ` ${error.message}` : '';
+      setSaveError(
+        `Your changes were not saved.${reason} Copy your text if you need it, then reload the page.`
+      );
+      return;
+    }
     navigate(`/app/jobs/${jobId}`);
   }
 
@@ -93,6 +104,15 @@ export function JobFormPage() {
           Requirements and seniority are extracted from the description automatically once saved.
         </p>
       </motion.div>
+
+      {saveError && (
+        <p
+          role="alert"
+          className="rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-sm text-rose-700"
+        >
+          {saveError}
+        </p>
+      )}
 
       <Card>
         <CardHeader title="Details" />

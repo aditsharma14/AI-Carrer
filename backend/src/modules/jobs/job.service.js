@@ -72,34 +72,43 @@ async function updateJob(orgId, userId, role, jobId, updates) {
     throw ApiError.forbidden('You can only edit jobs you created');
   }
 
-  const from = existing.status;
-  const changesStatus = updates.status !== undefined && updates.status !== from;
-  if (changesStatus && !canMoveJob(from, updates.status)) {
-    throw ApiError.conflict(`A job that is '${from}' cannot become '${updates.status}'. Allowed: ${allowedJobNext(from).join(', ')}.`);
-  }
-
   if (updates.description) updates.requirements = { skills: extractSkillsFromDescription(updates.description) };
-  // Compare-and-set on the status we read, so two requests that change the status at once cannot both win.
-  const updated = await jobRepository.updateJob(orgId, jobId, updates, { expectedStatus: from });
-  if (!updated) return settleLostRace(orgId, jobId, updates);
+  const { updated, from, changesStatus, to } = await writeAgainstCurrentStatus(orgId, jobId, existing.status, updates);
   if (changesStatus) {
-    await auditService.record(orgId, userId, 'job.status_changed', { targetType: 'Job', targetId: updated._id, metadata: { from, to: updates.status } });
+    await auditService.record(orgId, userId, 'job.status_changed', { targetType: 'Job', targetId: updated._id, metadata: { from, to } });
   }
   await embeddingJobs.requestJobEmbedding(orgId, jobId, userId); // follows the new text; stale chunks are pruned
   return shapeJob(updated);
 }
 
-// Someone else changed the status between our read and our write. If they moved it where this request wanted it, there is nothing
-// left to do; otherwise the caller works from a stale page and is told to reload.
+const STATUS_RACE_RETRIES = 3;
+
+// Saves every field that was asked for, or says it did not (409), never "success" with something dropped. A request that changes the
+// status writes only while the job still has the status it was judged against; if someone else moved it first, the request is judged
+// again against the new status (publish a job that was closed meanwhile is a reopen, a close of a job already closed is already done)
+// and written again. A request that does not change the status carries no status and so cannot undo anyone else's move. Only a request
+// whose ONLY change is a status the job already has may end without a write.
 /**
  * @param {any} orgId
  * @param {any} jobId
+ * @param {string} from the status the caller read
  * @param {any} updates
  */
-async function settleLostRace(orgId, jobId, updates) {
-  const now = await jobRepository.findByIdScoped(orgId, jobId);
-  if (!now) throw ApiError.notFound('Job');
-  if (updates.status === undefined || now.status === updates.status) return shapeJob(now);
+async function writeAgainstCurrentStatus(orgId, jobId, from, updates) {
+  const { status: to, ...fields } = updates;
+  for (let attempt = 0; attempt < STATUS_RACE_RETRIES; attempt++) {
+    const changesStatus = to !== undefined && to !== from;
+    if (changesStatus && !canMoveJob(from, to)) {
+      throw ApiError.conflict(`A job that is '${from}' cannot become '${to}'. Allowed: ${allowedJobNext(from).join(', ') || 'none'}.`);
+    }
+    const body = changesStatus ? updates : fields;
+    const updated = await jobRepository.updateJob(orgId, jobId, body, changesStatus ? { expectedStatus: from } : {});
+    if (updated) return { updated, from, changesStatus, to };
+    const now = await jobRepository.findByIdScoped(orgId, jobId);
+    if (!now) throw ApiError.notFound('Job');
+    if (Object.keys(fields).length === 0 && now.status === to) return { updated: now, from, changesStatus: false, to };
+    from = now.status;
+  }
   throw ApiError.conflict('This job was changed by someone else. Reload and try again.');
 }
 
