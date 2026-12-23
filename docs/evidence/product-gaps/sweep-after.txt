@@ -1,0 +1,18 @@
+ROUTES with no caller in the web app (4 of 78)
+GET /coaching/sessions  :: The caller's coaching sessions.
+POST /coaching/sessions/{sessionId}/messages/stream  :: Send a message and stream the reply (server-sent events).
+POST /learning/plans  :: Create a learning plan (queued).
+GET /agent-runs/{runId}  :: State of an agent run and what it is waiting for.
+
+FUNCTIONS with no caller anywhere (0)
+
+
+FUNCTIONS called by tests only (8)
+BE backend/src/ai/services/candidateRanker.service.js :: explainRanking
+BE backend/src/ai/services/resumeParser.service.js :: structureResume
+BE backend/src/lib/errorReporter.js :: resetCounters
+BE backend/src/lib/mailer.js :: devOutbox
+BE backend/src/lib/orgQueueFairness.js :: priorityFor
+BE backend/src/lib/orgQueueFairness.js :: resetMemory
+BE backend/src/modules/coaching/coaching.service.js :: cacheStats
+FE frontend/src/features/resumes/hooks.js :: parsePollInterval

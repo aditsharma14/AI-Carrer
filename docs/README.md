@@ -62,6 +62,7 @@ Every document in this folder, by what you want to do. Decision records are in [
 - [ARCHITECTURE_FITNESS.md](ARCHITECTURE_FITNESS.md): Architecture fitness checks
 - [CODE_HEALTH.md](CODE_HEALTH.md): Code health ratchets
 - [ROUTE_COVERAGE.md](ROUTE_COVERAGE.md): Route coverage matrix
+- [UNUSED_CODE_SWEEP.md](UNUSED_CODE_SWEEP.md): Routes no screen calls and functions nothing calls, and what was done about each
 - [PERFORMANCE.md](PERFORMANCE.md): Performance evidence
 - [PERF_CASE_STUDY.md](PERF_CASE_STUDY.md): The tokenizer case study
 

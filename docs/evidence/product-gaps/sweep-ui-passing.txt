@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 C:/MyCode/AI-Carrer/frontend
+
+
+ Test Files  3 passed (3)
+      Tests  13 passed (13)
+   Start at  23:12:39
+   Duration  15.37s (transform 2.36s, setup 2.55s, import 10.66s, tests 13.29s, environment 13.69s)
+

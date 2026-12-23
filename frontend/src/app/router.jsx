@@ -155,6 +155,14 @@ const MyApplicationsPage = lazy(() =>
 const AuditLogPage = lazy(() =>
   import('../features/audit/AuditLogPage').then((m) => ({ default: m.AuditLogPage }))
 );
+const CandidateSearchPage = lazy(() =>
+  import('../features/candidate-search/CandidateSearchPage').then((m) => ({
+    default: m.CandidateSearchPage,
+  }))
+);
+const FeedbackListPage = lazy(() =>
+  import('../features/feedback/FeedbackListPage').then((m) => ({ default: m.FeedbackListPage }))
+);
 const InvitationsPage = lazy(() =>
   import('../features/organizations/InvitationsPage').then((m) => ({ default: m.InvitationsPage }))
 );
@@ -215,6 +223,7 @@ export function AppRouter() {
                   <Route path="jobs/:jobId" element={<JobPostingDetailPage />} />
                   <Route path="jobs/:jobId/edit" element={<JobFormPage />} />
                   <Route path="candidates" element={<CandidateRankingPage />} />
+                  <Route path="candidate-search" element={<CandidateSearchPage />} />
                   <Route path="candidates/compare" element={<CandidateComparisonPage />} />
                   <Route path="candidates/:candidateId" element={<CandidateDetailsPage />} />
                   <Route path="screening" element={<AiScreeningPage />} />
@@ -225,6 +234,7 @@ export function AppRouter() {
                 </Route>
                 <Route element={<RequireRole roles={['org_admin']} />}>
                   <Route path="audit-log" element={<AuditLogPage />} />
+                  <Route path="feedback" element={<FeedbackListPage />} />
                 </Route>
               </Route>
             </Route>

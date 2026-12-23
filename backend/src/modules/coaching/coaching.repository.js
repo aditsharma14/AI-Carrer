@@ -52,14 +52,6 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {any} userId
-   */
-  listGoalsByUser(orgId, userId) {
-    return CoachingGoal.find({ orgId, userId }).sort({ createdAt: -1 });
-  },
-
-  /**
-   * @param {any} orgId
-   * @param {any} userId
    * @param {Partial<{ orgId: import("mongoose").Types.ObjectId; userId: import("mongoose").Types.ObjectId; targetRole: string; gaps: import("mongoose").Types.DocumentArray<{ skill?: string | null | undefined; priority?: "high" | "medium" | "low" | null | undefined; }, import("mongoose").Types.Subdocument<import("mongodb").ObjectId, unknown, { skill?: string | null | undefined; priority?: "high" | "medium" | "low" | null | undefined; }, {}, {}> & { skill?: string | null | undefined; priority?: "high" | "medium" | "low" | null | undefined; }>; strengths: string[]; explanation?: string | null | undefined; } & import("mongoose").DefaultTimestampProps>} data
    */
   createSkillGapReport(orgId, userId, data) {

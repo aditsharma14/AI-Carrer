@@ -78,11 +78,4 @@ module.exports = {
     sessionCache.clear();
     return result;
   },
-
-  /**
-   * @param {any} userId
-   */
-  listActiveForUser(userId) {
-    return Session.find({ userId, revokedAt: null }).sort({ lastUsedAt: -1 }).lean();
-  },
 };

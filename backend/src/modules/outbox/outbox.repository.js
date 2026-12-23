@@ -47,7 +47,4 @@ module.exports = {
   markDead(id, error) {
     return Outbox.updateOne(/** @type {any} */ ({ _id: id, status: 'pending' }), { $set: { status: 'dead', lastError: String(error).slice(0, 300) } }, /** @type {any} */ (SYSTEM));
   },
-  countByStatus() {
-    return Outbox.aggregate([{ $group: { _id: '$status', n: { $sum: 1 } } }]).option(SYSTEM);
-  },
 };

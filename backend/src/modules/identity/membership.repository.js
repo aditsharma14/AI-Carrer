@@ -29,14 +29,6 @@ module.exports = {
   // Every membership of this person in any organization and any status (account export and deletion).
   // Cross-tenant on purpose, like findActiveByUserId: the filter is the person's own userId.
   /**
-   * @param {any} userId
-   * @param {{ session?: any }} param1
-   */
-  findAllByUserId(userId, { session } = {}) {
-    return Membership.find({ userId }, null, { allowCrossTenant: true, session }).lean();
-  },
-
-  /**
    * @param {any} orgId
    * @param {import("mongoose").Types.ObjectId} userId
    */
