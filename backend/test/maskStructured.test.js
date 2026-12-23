@@ -83,4 +83,30 @@ describe('M1: what must NOT be masked', () => {
   it('maskResumeText still masks a text with the names it is given', () => {
     expect(maskResumeText('Dear team, Priya Natarajan here.', { enabled: true, names: ['Priya Natarajan'] })).toBe('Dear team, [NAME] here.');
   });
+  // Closing pass, item 3: a phone number in a skill, a title, a school or a degree, and the account's name in a degree, went to the provider.
+  describe('phone numbers and the account name in the name-a-thing fields (closing pass)', () => {
+    const data = () => ({
+      skills: ['Python', 'call +44 7700 900123', 'ISO 27001', 'S3'],
+      experience: [{ title: 'Engineer, mobile 9876543210', company: 'Reddy Foods 9876543210', startDate: '2020-02', endDate: '2024-06', description: '' }],
+      education: [{ school: 'Leeds University (212) 555-0187', degree: 'BSc Priya Natarajan (class of 2016)', year: '2016' }],
+    });
+    it('masks phone numbers in skills, titles, schools and degrees, and the name in a degree', () => {
+      const out = maskStructuredData(data(), { enabled: true, names: ['Priya Natarajan'] });
+      expect(out.skills).toEqual(['Python', 'call [PHONE]', 'ISO 27001', 'S3']);
+      expect(out.experience[0].title).toBe('Engineer, mobile [PHONE]');
+      expect(out.education[0].school).toBe('Leeds University [PHONE]');
+      expect(out.education[0].degree).not.toContain('Priya');
+      expect(out.education[0].degree).toContain('[NAME]');
+    });
+    it('leaves the employer unchanged', () => {
+      expect(maskStructuredData(data(), { enabled: true }).experience[0].company).toBe('Reddy Foods 9876543210');
+    });
+    it('leaves real skills, titles and degrees unchanged', () => {
+      const real = { skills: ['Python 3.11', 'ISO 27001', 'Kubernetes 1.28', 'PostgreSQL 16'], experience: [{ title: 'Senior Engineer 2', company: 'Acme' }], education: [{ school: 'MIT', degree: 'BSc Computer Science', year: '2016' }] };
+      const out = maskStructuredData(real, { enabled: true, names: ['Priya Natarajan'] });
+      expect(out.skills).toEqual(real.skills);
+      expect(out.experience[0].title).toBe('Senior Engineer 2');
+      expect(out.education[0].degree).toBe('BSc Computer Science');
+    });
+  });
 });

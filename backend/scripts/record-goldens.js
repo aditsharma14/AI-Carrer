@@ -113,6 +113,8 @@ const maskingVersions = [
   { rawText: 'Dev Reddy\nQA', structuredData: {} }, {},
   // audit round 2, M1: contact details and the name inside the free-text structured fields
   { rawText: null, structuredData: { summary: 'Priya Natarajan, data engineer. Write to priya.natarajan@example.org or call +44 7700 900123. I live at 17 Elm Grove Road, Leeds.', skills: ['Python', 'contact: priya.natarajan@example.org'], experience: [{ title: 'Data Engineer', company: 'Reddy Foods', startDate: '2017-07', endDate: '2020-01', description: 'Reference: Priya Natarajan, (212) 555-0187, https://www.linkedin.com/in/priya-natarajan-synth' }], education: [{ school: 'University of Leeds', degree: 'BSc (class of 2016)', year: '2016' }] } },
+  // closing pass, item 3: phones in skills, titles, schools and degrees, the name in a degree, the employer unchanged
+  { rawText: null, structuredData: { skills: ['Python', 'call +44 7700 900123', 'ISO 27001'], experience: [{ title: 'Engineer, mobile 9876543210', company: 'Reddy Foods 9876543210', startDate: '2020-02', endDate: '2024-06', description: '' }], education: [{ school: 'Leeds University (212) 555-0187', degree: 'BSc Priya Natarajan (class of 2016)', year: '2016' }] } },
   { rawText: 'Priya Natarajan\nData engineer', structuredData: { summary: 'Priya Natarajan builds pipelines.\nMobile 9876543210', skills: ['SQL'], experience: [], education: [] } },
 ];
 const maskingNames = ['Priya Natarajan'];

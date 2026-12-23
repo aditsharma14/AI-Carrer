@@ -1,0 +1,5 @@
+       × masks phone numbers in skills, titles, schools and degrees, and the name in a degree 12ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+- Expected
++ Received
+      Tests  1 failed | 13 passed (14)

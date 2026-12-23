@@ -18,6 +18,7 @@
 const { EMAIL, EMAIL_RE, NAME, PROFILE_URL_RE, URL_TOKEN, YEAR, foldAscii } = require('./maskChars');
 const { maskHeaderName, maskNameOccurrences } = require('./maskName');
 const { maskContactDetails } = require('./maskContact');
+const { maskPhones } = require('./maskPhone');
 const { maskGraduationYears, maskYears } = require('./maskYears');
 
 function isMaskingEnabled(env = process.env) {
@@ -142,6 +143,16 @@ function maskIdentifiers(text) {
   return typeof text === 'string' ? text.replace(EMAIL_RE, EMAIL).replace(PROFILE_URL_RE, URL_TOKEN) : text;
 }
 
+// Skills, titles, schools and degrees: an email, a profile link and a phone number as well (closing pass). Addresses and names are still not
+// looked for (a school or a skill can read like either); the degree field also loses the account's own name. An employer keeps its digits.
+/**
+ * @param {any} text
+ */
+function maskNamedThing(text) {
+  const out = maskIdentifiers(text);
+  return typeof out === 'string' ? maskPhones(out) : out;
+}
+
 /**
  * @param {any} entry
  * @param {string[]} fields
@@ -165,17 +176,17 @@ function maskStructuredData(data, { enabled = isMaskingEnabled(), names = [] } =
   if (!enabled || !data || typeof data !== 'object') return data;
   const next = { ...data };
   if (typeof next.summary === 'string') next.summary = maskFreeText(next.summary, names);
-  if (Array.isArray(next.skills)) next.skills = next.skills.map((/** @type {any} */ s) => maskIdentifiers(s));
+  if (Array.isArray(next.skills)) next.skills = next.skills.map((/** @type {any} */ s) => maskNamedThing(s));
   if (Array.isArray(next.experience)) {
     next.experience = next.experience.map((/** @type {any} */ e) => {
-      const masked = maskFields(e, ['title', 'company', 'startDate', 'endDate'], maskIdentifiers);
+      const masked = maskFields(maskFields(e, ['company', 'startDate', 'endDate'], maskIdentifiers), ['title'], maskNamedThing);
       return maskFields(masked, ['description'], (value) => maskFreeText(value, names));
     });
   }
   if (Array.isArray(next.education)) {
     next.education = next.education.map((/** @type {any} */ e) => {
       if (!e || typeof e !== 'object') return e;
-      const masked = maskFields(e, ['school', 'degree', 'year'], (value) => maskYears(maskIdentifiers(value)));
+      const masked = maskFields(maskFields(e, ['school', 'year'], (value) => maskYears(maskNamedThing(value))), ['degree'], (value) => maskYears(maskNamedThing(maskKnownNames(value, names))));
       if (typeof masked.year === 'number') masked.year = YEAR;
       return masked;
     });

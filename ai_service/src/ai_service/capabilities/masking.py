@@ -17,6 +17,7 @@ from typing import Any
 from ai_service.capabilities.masking_chars import _EMAIL_RE, _PROFILE_URL_RE, EMAIL, URL_TOKEN, YEAR, _fold
 from ai_service.capabilities.masking_contact import mask_contact_details
 from ai_service.capabilities.masking_name import _mask_header_name, _mask_name_occurrences
+from ai_service.capabilities.masking_phone import mask_phones
 from ai_service.capabilities.masking_years import _mask_graduation_years, _mask_years
 
 # ruff: noqa: E501  (the word lists and regexes mirror the JavaScript one to one; wrapping them would hide a divergence)
@@ -86,6 +87,13 @@ def _mask_identifiers(text: Any) -> Any:
     return _PROFILE_URL_RE.sub(URL_TOKEN, _EMAIL_RE.sub(EMAIL, text)) if isinstance(text, str) else text
 
 
+def _mask_named_thing(text: Any) -> Any:
+    """Skills, titles, schools and degrees: an email, a profile link and a phone number as well. Addresses and names are not looked for
+    (a school or a skill can read like either); the degree field also loses the account's own name. An employer keeps its digits."""
+    out = _mask_identifiers(text)
+    return mask_phones(out) if isinstance(out, str) else out
+
+
 def _mask_fields(entry: Any, fields: tuple[str, ...], mask: Any) -> Any:
     if not isinstance(entry, dict):
         return entry
@@ -106,11 +114,11 @@ def mask_structured_data(data: Any, enabled: bool | None = None, names: list[str
     if isinstance(nxt.get("summary"), str):
         nxt["summary"] = _mask_free_text(nxt["summary"], known)
     if isinstance(nxt.get("skills"), list):
-        nxt["skills"] = [_mask_identifiers(s) for s in nxt["skills"]]
+        nxt["skills"] = [_mask_named_thing(s) for s in nxt["skills"]]
     if isinstance(nxt.get("experience"), list):
         nxt["experience"] = [
             _mask_fields(
-                _mask_fields(e, ("title", "company", "startDate", "endDate"), _mask_identifiers),
+                _mask_fields(_mask_fields(e, ("company", "startDate", "endDate"), _mask_identifiers), ("title",), _mask_named_thing),
                 ("description",),
                 lambda v: _mask_free_text(v, known),
             )
@@ -122,7 +130,8 @@ def mask_structured_data(data: Any, enabled: bool | None = None, names: list[str
             if not isinstance(e, dict):
                 education.append(e)
                 continue
-            masked = _mask_fields(e, ("school", "degree", "year"), lambda v: _mask_years(_mask_identifiers(v)))
+            masked = _mask_fields(e, ("school", "year"), lambda v: _mask_years(_mask_named_thing(v)))
+            masked = _mask_fields(masked, ("degree",), lambda v: _mask_years(_mask_named_thing(_mask_known_names(v, known))))
             if isinstance(masked.get("year"), int) and not isinstance(masked.get("year"), bool):
                 masked["year"] = YEAR
             education.append(masked)
