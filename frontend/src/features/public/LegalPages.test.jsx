@@ -48,8 +48,9 @@ describe('privacy page', () => {
     const section = screen.getByRole('heading', { name: /ai providers/i }).parentElement;
     const text = /** @type {any} */ (section).textContent;
     expect(text).toMatch(/0 of 37 phone numbers/i);
-    expect(text).toMatch(/5 of 19 street addresses/i);
+    expect(text).toMatch(/4 of 19 street addresses/i);
     expect(text).toMatch(/0 of 34/i);
+    expect(text).toMatch(/20 of 40 achievement lines[\s\S]{0,200}?0 of 40/i);
     expect(text).toMatch(/small set/i);
     // what leaves with a name: the review reads the text as written, and a recruiter's match run also asks for summaries
     expect(text).toMatch(/review sends[^.]*a name written in your summary/i);

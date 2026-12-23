@@ -37,12 +37,14 @@ export function PrivacyPage() {
           because the model needs the whole text to read your experience and education. The masking
           is a best-effort pattern match and misses some formats, so anything it misses is sent. On
           a small set of 62 texts that we wrote and froze before writing the newest phone and
-          address rules, it left 0 of 37 phone numbers and 5 of 19 street addresses unmasked (16 of
+          address rules, it left 0 of 37 phone numbers and 4 of 19 street addresses unmasked (16 of
           37 and 12 of 19 before those rules), and changed 0 of 34 strings it should have left
-          alone. That set is small and was written by the people who wrote the rules, so it is not a
-          rate for real resumes. An independent probe still found street addresses written in
-          Chinese, Japanese, Russian and Polish, and phone numbers written out in words, getting
-          through.
+          alone. On 40 more resume lines with numbers in them, the previous rules changed 20 of 40
+          achievement lines wrongly (a count before a word such as Drive or Lane read as an
+          address); the current rules change 0 of 40. That set is small and was written by the
+          people who wrote the rules, so it is not a rate for real resumes. An independent probe
+          still found street addresses written in Chinese, Japanese, Russian and Polish, and phone
+          numbers written out in words, getting through.
         </p>
         <p>
           Reviewing a resume sends its parsed fields, with the same contact details replaced; the

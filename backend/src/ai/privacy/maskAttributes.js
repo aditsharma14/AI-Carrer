@@ -166,7 +166,7 @@ function maskFields(entry, fields, mask) {
 }
 
 // Every free-text field of the structured data, in one place (the one function the embedding, the scoring and the coach's retrieval all
-// go through): summary and descriptions get the whole treatment, skills, titles, employers and schools only emails and links, education
+// go through): summary and descriptions get the whole treatment, skills, titles, schools and degrees emails, links and phones (a degree the account's name too), employers only emails and links, education
 // years the year rule. Returns a copy; the input is never changed.
 /**
  * @param {any} data

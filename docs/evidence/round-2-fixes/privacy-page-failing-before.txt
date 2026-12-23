@@ -1,33 +1,3 @@
-
- RUN  v4.1.12 C:/MyCode/AI-Carrer/frontend
-
- ❯ src/features/public/LegalPages.test.jsx (7 tests | 1 failed) 485ms
-     × gives the measured misses of the masking, not just that it can miss (audit round 2) 34ms
-
+     × gives the measured misses of the masking, not just that it can miss (audit round 2) 44ms
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  src/features/public/LegalPages.test.jsx > privacy page > gives the measured misses of the masking, not just that it can miss (audit round 2)
-AssertionError: expected 'AI providers and what they receivePar…' to match /0 of 37 phone numbers/i
-
-- Expected:
-/0 of 37 phone numbers/i
-
-+ Received:
-"AI providers and what they receiveParsing a resume sends the whole text of it to the AI provider the deployment is configured to use (a free-tier hosted model service, or a model running on the operator's own machine). Before that, email addresses, profile links, phone numbers and street addresses are replaced by placeholders. Your name and your dates are not, because the model needs the whole text to read your experience and education. The masking is a best-effort pattern match and misses some formats, so anything it misses is sent.Reviewing a resume sends its parsed fields, with the same contact details replaced. Matching and search send text with your name, contact details and graduation years replaced. Score explanations, interview questions and skill-gap explanations send skills, roles and scores, not your resume. A recruiter's candidate summary sends the candidate's name. What you type to the coach or in a mock interview is sent as you typed it. Text that reads like instructions to an AI is removed from a resume before a model sees it, but that check is easy to get around and is not a safeguard for your data.Nothing is used to train a model by us. The provider's own terms apply to what it receives. The full list is in the project's PRIVACY_FLOWS document."
-
- ❯ src/features/public/LegalPages.test.jsx:50:18
-     48|     const section = screen.getByRole('heading', { name: /ai providers/…
-     49|     const text = /** @type {any} */ (section).textContent;
-     50|     expect(text).toMatch(/0 of 37 phone numbers/i);
-       |                  ^
-     51|     expect(text).toMatch(/5 of 19 street addresses/i);
-     52|     expect(text).toMatch(/0 of 34/i);
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
       Tests  1 failed | 6 passed (7)
-   Start at  11:58:23
-   Duration  4.99s (transform 200ms, setup 930ms, import 1.22s, tests 485ms, environment 2.04s)
-

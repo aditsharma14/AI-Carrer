@@ -1,0 +1,123 @@
+resumes: 42
+
+== maskResumeText
+name: 7/20 survived
+email: 5/14 survived
+phone: 1/31 survived
+address: 8/19 survived
+date: 4/6 survived
+year: 3/8 survived
+url: 6/8 survived
+attr: 3/3 survived
+id: 2/3 survived
+survivors:
+  email: kwame [at] example [dot] org
+  email: jose.nunez(at)example.com
+  name: 李伟
+  address: 建国路88号
+  email: priya dot n at example dot org
+  phone: five five five, zero one four two
+  address: Via Giuseppe Garibaldi
+  address: Banjara Hills
+  date: 14th of March 1994
+  date: 03/14/94
+  date: 1994-03-14
+  year: nineteen ninety-four
+  year: two thousand sixteen
+  url: priya.dev/~me
+  url: priya-n-synth
+  url: @priya_synth
+  email: p r i y a @ e x a m p l e . o r g
+  name: 田中 愛子
+  address: 渋谷2-1-1
+  address: ул. Ленина, д. 5
+  name: Samantha "Sam" Okafor
+  name: Tobias Wren
+  address: Marszałkowska 10/12
+  name: ngo thi minh khai
+  address: 12 Nguyen Hue
+  year: 1991
+  attr: Marital status: married
+  attr: female
+  attr: she/her
+  name: Deborah Lindqvist
+  date: 02.11.1988
+  url: t.me/priya_synth
+  email: omar . haddad @ example . com
+  name: Emeka Obi
+  address: Greenfield Estate
+  id: A1234567
+  id: 1234 5678 9012
+  url: synth-person
+  url: www.synth-person.example
+
+== maskForProvider (the parse path)
+name: 20/20 survived
+email: 5/14 survived
+phone: 1/31 survived
+address: 8/19 survived
+date: 6/6 survived
+year: 8/8 survived
+url: 6/8 survived
+attr: 3/3 survived
+id: 2/3 survived
+survivors:
+  name: Ananya Iyer-Rao
+  name: KWAME OSEI-BONSU
+  email: kwame [at] example [dot] org
+  name: José Ángel Núñez
+  email: jose.nunez(at)example.com
+  name: 李伟
+  address: 建国路88号
+  email: priya dot n at example dot org
+  phone: five five five, zero one four two
+  name: Mohammed Al-Farsi
+  name: Sofia Rossi
+  address: Via Giuseppe Garibaldi
+  name: Hans Müller
+  name: Rahul Verma
+  address: Banjara Hills
+  name: Chloe O'Brien-Smith
+  date: 14th of March 1994
+  date: 03/14/94
+  date: 1994-03-14
+  date: '16
+  year: 2012
+  year: 2016
+  year: 2018
+  year: '14
+  year: nineteen ninety-four
+  year: two thousand sixteen
+  url: priya.dev/~me
+  url: priya-n-synth
+  url: @priya_synth
+  email: p r i y a @ e x a m p l e . o r g
+  name: Aiko Tanaka
+  name: 田中 愛子
+  address: 渋谷2-1-1
+  name: Алексей Иванов
+  address: ул. Ленина, д. 5
+  name: Samantha "Sam" Okafor
+  name: Tobias Wren
+  name: SANDRA KOWALSKI
+  address: Marszałkowska 10/12
+  name: ngo thi minh khai
+  address: 12 Nguyen Hue
+  year: 1991
+  attr: Marital status: married
+  attr: female
+  attr: she/her
+  name: Deborah Lindqvist
+  date: 02.11.1988
+  url: t.me/priya_synth
+  name: Omar   Haddad
+  email: omar . haddad @ example . com
+  name: Emeka Obi
+  year: 2013
+  date: 2015-01-15
+  address: Greenfield Estate
+  name: Françoise Dupont-Lefèvre
+  id: A1234567
+  id: 1234 5678 9012
+  url: synth-person
+  url: www.synth-person.example

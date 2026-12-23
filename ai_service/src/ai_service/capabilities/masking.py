@@ -106,7 +106,7 @@ def _mask_fields(entry: Any, fields: tuple[str, ...], mask: Any) -> Any:
 
 def mask_structured_data(data: Any, enabled: bool | None = None, names: list[str] | None = None) -> Any:
     """A copy of the structured data with every free-text field masked (summary and descriptions fully; skills, titles, employers and
-    schools only emails and links; education years by the year rule). The input is not changed."""
+    schools emails, links and phones, employers only emails and links; education years by the year rule). The input is not changed."""
     if not (is_masking_enabled() if enabled is None else enabled) or not isinstance(data, dict):
         return data
     known = names or []

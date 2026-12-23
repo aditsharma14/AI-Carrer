@@ -21,7 +21,7 @@ All from saved runs. The **probe** is the auditor's `docs/audit/round-2/raw/mask
 | probe, address | 11 of 19 | **8 of 19** |
 | probe, email / url / name | 5 of 14 / 6 of 8 / 7 of 20 | unchanged (5 of 14 / 6 of 8 / 7 of 20) |
 | held-out, phone | 16 of 37 | **0 of 37** |
-| held-out, address | 12 of 19 | **5 of 19** (`Flat 302`, `12/B, Gandhi Road`, `Plot 12`, `House No. 7`, `Sector 5`) |
+| held-out, address | 12 of 19 | **5 of 19** (4 of 19 after the closing pass, see below) (`Flat 302`, `12/B, Gandhi Road`, `Plot 12`, `House No. 7`, `Sector 5`) |
 | held-out, email | 0 of 2 | 0 of 2 |
 | held-out, strings that must stay unchanged but were changed (false positives) | 0 of 34 | **0 of 34** (`maskResumeText` and `maskForProvider` both) |
 
