@@ -1,18 +1,55 @@
 {
   "note": "Closing pass after audit round 2, item 1. Real achievement lines that masking changed (a street word or a bare 10-digit number read as an address or a phone). Every input must come out unchanged, from both maskers. The 'masked' list is item 2: addresses that must be masked, kept only while 'untouched' stays green.",
   "untouched": [
-    { "input": "Led 5 Google Drive integrations" },
-    { "input": "Integrated 3 Google Drive APIs" },
-    { "input": "Trained 3 Lane detection models" },
-    { "input": "Analysed 5 Street View datasets" },
-    { "input": "built 4 Road safety models" },
-    { "input": "Built a 3 Way merge tool" },
-    { "input": "Top 10 Place finish" },
-    { "input": "Implemented 4 Way handshake simulator" },
-    { "input": "Ran 2 Court booking apps" },
-    { "input": "Processed 8500000000 rows in Spark" },
-    { "input": "Handled 9000000000 events per month" },
-    { "input": "Reached 7500000000 INR in GMV" }
+    {
+      "input": "Led 5 Google Drive integrations"
+    },
+    {
+      "input": "Integrated 3 Google Drive APIs"
+    },
+    {
+      "input": "Trained 3 Lane detection models"
+    },
+    {
+      "input": "Analysed 5 Street View datasets"
+    },
+    {
+      "input": "built 4 Road safety models"
+    },
+    {
+      "input": "Built a 3 Way merge tool"
+    },
+    {
+      "input": "Top 10 Place finish"
+    },
+    {
+      "input": "Implemented 4 Way handshake simulator"
+    },
+    {
+      "input": "Ran 2 Court booking apps"
+    },
+    {
+      "input": "Processed 8500000000 rows in Spark"
+    },
+    {
+      "input": "Handled 9000000000 events per month"
+    },
+    {
+      "input": "Reached 7500000000 INR in GMV"
+    }
   ],
-  "masked": []
+  "masked": [
+    {
+      "input": "42, MG Road, Bengaluru",
+      "output": "[ADDRESS], [ADDRESS], Bengaluru"
+    },
+    {
+      "input": "Plot No 45, Sector 62, Noida",
+      "output": "[ADDRESS], [ADDRESS], Noida"
+    },
+    {
+      "input": "H.No. 12-3/4, Kondapur, Hyderabad",
+      "output": "[ADDRESS], Kondapur, Hyderabad"
+    }
+  ]
 }

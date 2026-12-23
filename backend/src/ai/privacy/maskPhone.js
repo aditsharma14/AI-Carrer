@@ -99,6 +99,28 @@ function looksLikePhone(m, labelled) {
   return !NOT_A_PHONE.some((rule) => rule(shape));
 }
 
+// A bare run of digits is a quantity, not a phone, when it is not labelled and a currency or a counted noun sits next to it: "8500000000 rows",
+// "7500000000 INR", "INR 7500000000", "$9000000000". Real content wins over a masked number: a missed phone is a miss, a changed GMV is a bug.
+const CURRENCY_WORDS = ['inr', 'usd', 'eur', 'gbp', 'rs', 'cad', 'aud', 'jpy', 'cny', 'sgd', 'aed', 'rupees', 'dollars', 'euros', 'crore', 'lakh'];
+const PHONE_CONNECTORS = ['or', 'and', 'anytime', 'after', 'before', 'between', 'on', 'at', 'daily', 'only', 'any', 'all', 'during', 'till', 'until', 'if', 'then', 'also', 'for', 'to', 'from', 'whatsapp', 'preferred', 'mobile', 'cell', 'office', 'home', 'work', 'is', 'in', 'ext'];
+/**
+ * @param {string} text
+ * @param {number} off
+ * @param {number} end
+ */
+function isQuantity(text, off, end) {
+  const next = /^[ \t]+([A-Za-z]+)(?![A-Za-z0-9])/.exec(text.slice(end, end + 30));
+  if (next) {
+    const w = next[1];
+    if (CURRENCY_WORDS.includes(foldAscii(w))) return true;
+    if (w[0] >= 'a' && w[0] <= 'z' && !PHONE_CONNECTORS.includes(w)) return true;
+  }
+  const head = text.slice(Math.max(0, off - 8), off);
+  if (/[$\u20b9\u00a3\u20ac][ \t]*$/.test(head)) return true;
+  const word = /([A-Za-z]+)[ \t]+$/.exec(head);
+  return word !== null && CURRENCY_WORDS.includes(foldAscii(word[1]));
+}
+
 /**
  * @param {string} text
  */
@@ -114,7 +136,9 @@ function maskPhones(text) {
     // a number that starts with + or ( is masked even right after a digit: the first pass would otherwise leave it, and the second would not (idempotence)
     if (before && ((isAlnum(before) && m[0] !== '+' && m[0] !== '(') || INSIDE_WORD_BEFORE.includes(before))) continue;
     if (after && (isAlnum(after) || INSIDE_WORD_AFTER.includes(after))) continue;
-    if (!looksLikePhone(m, hasPhoneLabel(folded, off))) continue;
+    const labelled = hasPhoneLabel(folded, off);
+    if (!labelled && /^[0-9]{10,12}$/.test(m) && isQuantity(folded, off, off + m.length)) continue;
+    if (!looksLikePhone(m, labelled)) continue;
     out += text.slice(last, off) + PHONE;
     last = off + m.length;
   }

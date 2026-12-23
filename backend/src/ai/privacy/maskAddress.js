@@ -21,8 +21,21 @@ const COMMON_STREET_WORDS = new Set([
 // Street words that come BEFORE the street's name, so the house number may follow a longer name ("Calle de Alcalá 120").
 const NAME_AFTER_STREET_WORDS = new Set(['rue', 'via', 'calle', 'avenida', 'rua', 'strada']);
 const STREET_SUFFIXES = ['straße', 'strasse', 'gasse', 'allee', 'platz'];
-const UNIT_WORDS = new Set(['flat', 'apt', 'apartment', 'unit', 'suite', 'ste', 'plot', 'door', 'floor', 'block', 'sector', 'room', 'house', 'no', 'hno']);
+const UNIT_WORDS = new Set(['flat', 'apt', 'apartment', 'unit', 'suite', 'ste', 'plot', 'door', 'floor', 'block', 'sector', 'room', 'house', 'no', 'hno', 'h.no', 'dno', 'd.no']);
+// A house label with a compound number ("H.No. 12-3/4", "D.No 5-9-12") is an address by itself when a locality follows it.
+const HOUSE_LABELS = new Set(['house', 'hno', 'h.no', 'dno', 'd.no', 'door']);
 const DIRECTIONS = new Set(['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']);
+// A street word inside a sentence is an address only after a cue ("lives at 12 Baker Street") and before the end of the clause, a
+// connector or a capitalised word (the city). "Led 5 Google Drive integrations" has neither, so it is left alone (closing pass).
+const CUE_WORDS = new Set([
+  'at', 'on', 'in', 'to', 'from', 'near', 'address', 'lives', 'live', 'living', 'located', 'off', 'behind', 'opposite', 'beside', 'by', 'of', 'c/o',
+  'moved', 'relocated', 'shipped', 'send', 'sent', 'reside', 'resides', 'residing', 'based', 'visit', 'visited',
+]);
+const CONNECTOR_WORDS = new Set([
+  'and', 'in', 'near', 'on', 'at', 'to', 'for', 'or', 'with', 'the', 'from', 'is', 'was', 'since', 'until', 'by', 'off', 'next', 'opposite', 'behind',
+]);
+// Lowercase particles inside a street name ("Rue de la Paix").
+const NAME_PARTICLES = new Set(['de', 'la', 'le', 'del', 'du', 'des', 'di', 'da', 'el', 'los', 'las', 'von', 'van']);
 const SEGMENT_BREAK = /([,|•·;])/;
 const MAX_SEGMENT_WORDS = 8;
 
@@ -111,6 +124,19 @@ function isUnitSegment(words) {
   return isUnitWord(words[0]) && words.slice(1, -1).every(isUnitWord) && isHouseNumber(words[words.length - 1]);
 }
 
+// "42" on its own between commas: a house number when a bare street segment follows ("42, MG Road, Bengaluru").
+/**
+ * @param {string[]} words
+ */
+const isPlainNumberSegment = (words) => words.length === 1 && /^[0-9]{1,5}$/.test(words[0]) && !isYearLike(words[0]);
+
+/**
+ * @param {string[]} words
+ */
+function isCompoundHouseSegment(words) {
+  return words.length >= 2 && HOUSE_LABELS.has(foldAscii(stripDots(words[0]))) && /^[0-9]+(?:[/-][0-9A-Za-z]{1,3}){1,3}$/.test(words[words.length - 1]);
+}
+
 // "12/B", "221B", "7-4": a house number that stands in a segment of its own ("12/B, Gandhi Road"). A plain number does not count.
 /**
  * @param {string[]} words
@@ -126,12 +152,28 @@ function isBareStreetSegment(words) {
   return words.every((w) => isUpper([...w][0]) && !/[0-9]/.test(w));
 }
 
+const isNumberish = (/** @type {string} */ w) => /^[0-9][0-9/-]*[A-Za-z]?[.,]?$/.test(w);
+
+// Every word outside the street word and its house number is a unit word, a number, a direction or a capitalised name (city, state):
+// then the whole segment is an address. Anything else (a verb before it, a lowercase noun after it) makes it a sentence.
+/**
+ * @param {string[]} words
+ */
+function isWholeAddress(words) {
+  const spans = addressSpans(words, false);
+  if (spans.length !== 1) return false;
+  const [lo, hi] = spans[0];
+  const unit = (/** @type {string} */ w) => UNIT_WORDS.has(foldAscii(stripDots(w))) || isNumberish(w);
+  const after = (/** @type {string} */ w) => unit(w) || DIRECTIONS.has(foldAscii(stripDots(w))) || NAME_PARTICLES.has(foldAscii(w)) || isUpper([...w][0]);
+  return words.slice(0, lo).every((w) => unit(w) || w.endsWith(':')) && words.slice(hi + 1).every(after);
+}
+
 /**
  * @param {string} segment
  */
 function isAddressSegment(segment) {
   const words = trim(segment).split(' ').filter(Boolean);
-  return isStreetSegment(words) || isPostalSegment(words) || isPostBox(words);
+  return (isStreetSegment(words) && isWholeAddress(words)) || isPostalSegment(words) || isPostBox(words);
 }
 
 /**
@@ -140,9 +182,11 @@ function isAddressSegment(segment) {
 function segmentKind(segment) {
   if (isAddressSegment(segment)) return 'address';
   const words = trim(segment).split(' ').filter(Boolean);
-  if (words.length > MAX_SEGMENT_WORDS) return 'long';
+  if (words.length > MAX_SEGMENT_WORDS || isStreetSegment(words)) return 'long';
   if (isUnitSegment(words)) return 'unit';
   if (isHouseOnlySegment(words)) return 'house';
+  if (isPlainNumberSegment(words)) return 'num';
+  if (isCompoundHouseSegment(words)) return 'compound';
   return isBareStreetSegment(words) ? 'bare' : '';
 }
 
@@ -151,12 +195,12 @@ function segmentKind(segment) {
  * @param {string[]} words
  * @returns {Array<[number, number]>}
  */
-function addressSpans(words) {
+function addressSpans(words, strict = true) {
   /** @type {Array<[number, number]>} */
   const spans = [];
   words.forEach((w, s) => {
     if (!isStreetWord(w)) return;
-    const near = words.map((x, n) => (isHouseNumber(x) && numberBelongsToStreet(words, s, n, true) ? n : -1)).filter((n) => n >= 0);
+    const near = words.map((x, n) => (isHouseNumber(x) && numberBelongsToStreet(words, s, n, strict) ? n : -1)).filter((n) => n >= 0);
     if (near.length === 0) return;
     const n = near.reduce((a, b) => (Math.abs(a - s) <= Math.abs(b - s) ? a : b));
     let end = Math.max(n, s);
@@ -171,12 +215,35 @@ function addressSpans(words) {
   }, []);
 }
 
+// Does the span [a, b] read as an address inside a sentence: a cue (or the start) before it, the end, a connector or a name after it?
+/**
+ * @param {string[]} words
+ * @param {[number, number]} span
+ */
+function spanReadsAsAddress(words, span) {
+  const [a, b] = span;
+  const prior = a === 0 ? '' : foldAscii(words[a - 1]).toLowerCase();
+  // "and" cues only a street word that is not also an ordinary word ("and 350 5th Avenue", not "and 3 Drive connectors")
+  const plain = prior === 'and' && !words.slice(a, b + 1).some((w) => COMMON_STREET_WORDS.has(foldAscii(stripDots(w))));
+  // a full name right before it ("Priya Menon 9 Mill Road Cambridge") also stands for a cue
+  const named = a >= 2 && isUpper([...words[a - 1]][0]) && isUpper([...words[a - 2]][0]) && !/[0-9]/.test(words[a - 1] + words[a - 2]);
+  const cued = a === 0 || plain || named || prior.endsWith(':') || CUE_WORDS.has(prior.replace(/[^a-z/]/g, ''));
+  const next = words[b + 1];
+  if (!cued) return false;
+  if (next === undefined || /[.,;:!?)"']$/.test(words[b])) return true;
+  if (CONNECTOR_WORDS.has(foldAscii(next).toLowerCase())) return true;
+  // a capitalised word is a city only when the clause then ends or goes on with a name, a number, a connector ("Analytics dashboards" is not)
+  const after = words[b + 2];
+  if (!isUpper([...next][0])) return false;
+  return after === undefined || /[.,;:!?)"']$/.test(next) || /^[0-9]/.test(after) || isUpper([...after][0]) || CONNECTOR_WORDS.has(foldAscii(after).toLowerCase());
+}
+
 /**
  * @param {string} segment
  */
 function maskLongSegment(segment) {
   const words = segment.split(' ');
-  const spans = addressSpans(words.map((w) => w));
+  const spans = addressSpans(words.map((w) => w)).filter((span) => spanReadsAsAddress(words, span));
   if (spans.length === 0) return segment;
   const out = [];
   let i = 0;
@@ -213,8 +280,11 @@ function maskSegment(segment, kinds, k) {
   if (kind === 'address') return replaceCore(segment);
   if (kind === 'long') return maskLongSegment(segment);
   const near = (/** @type {number} */ reach, /** @type {string[]} */ wanted) => kinds.slice(Math.max(0, k - reach), k + reach + 1).some((x, j) => j + Math.max(0, k - reach) !== k && wanted.includes(x));
-  if (kind === 'bare' && near(2, ['address', 'unit', 'house'])) return replaceCore(segment);
+  if (kind === 'bare' && (near(2, ['address', 'unit', 'house']) || kinds[k - 1] === 'num')) return replaceCore(segment);
   if (kind === 'house' && near(1, ['bare'])) return replaceCore(segment);
+  if (kind === 'num' && kinds[k + 1] === 'bare') return replaceCore(segment);
+  if (kind === 'unit' && near(1, ['unit'])) return replaceCore(segment);
+  if (kind === 'compound' && kinds[k + 1] !== undefined) return replaceCore(segment);
   return segment;
 }
 

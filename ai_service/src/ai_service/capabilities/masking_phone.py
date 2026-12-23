@@ -138,6 +138,81 @@ def _looks_like_phone(m: str, labelled: bool) -> bool:
     return not any(rule(groups, plus, paren, dash, dot) for rule in _NOT_A_PHONE)
 
 
+# A bare run of digits is a quantity, not a phone, when it is not labelled and a currency or a counted noun sits next to it:
+# "8500000000 rows",
+# "7500000000 INR", "INR 7500000000", "$9000000000". Mirrors isQuantity in maskPhone.js.
+_CURRENCY_WORDS = {
+    "inr",
+    "usd",
+    "eur",
+    "gbp",
+    "rs",
+    "cad",
+    "aud",
+    "jpy",
+    "cny",
+    "sgd",
+    "aed",
+    "rupees",
+    "dollars",
+    "euros",
+    "crore",
+    "lakh",
+}
+_PHONE_CONNECTORS = {
+    "or",
+    "and",
+    "anytime",
+    "after",
+    "before",
+    "between",
+    "on",
+    "at",
+    "daily",
+    "only",
+    "any",
+    "all",
+    "during",
+    "till",
+    "until",
+    "if",
+    "then",
+    "also",
+    "for",
+    "to",
+    "from",
+    "whatsapp",
+    "preferred",
+    "mobile",
+    "cell",
+    "office",
+    "home",
+    "work",
+    "is",
+    "in",
+    "ext",
+}
+_NEXT_WORD = re.compile(r"^[ \t]+([A-Za-z]+)(?![A-Za-z0-9])")
+_CURRENCY_BEFORE = re.compile("[$\u20b9\u00a3\u20ac][ \\t]*$")
+_WORD_BEFORE = re.compile(r"([A-Za-z]+)[ \t]+$")
+_BARE_MOBILE = re.compile(r"[0-9]{10,12}")
+
+
+def _is_quantity(text: str, off: int, end: int) -> bool:
+    nxt = _NEXT_WORD.match(text[end : end + 30])
+    if nxt:
+        w = nxt.group(1)
+        if _fold(w) in _CURRENCY_WORDS:
+            return True
+        if "a" <= w[0] <= "z" and w not in _PHONE_CONNECTORS:
+            return True
+    head = text[max(0, off - 8) : off]
+    if _CURRENCY_BEFORE.search(head):
+        return True
+    word = _WORD_BEFORE.search(head)
+    return word is not None and _fold(word.group(1)) in _CURRENCY_WORDS
+
+
 def mask_phones(text: str) -> str:
     folded = _fold_digits(text)
     out: list[str] = []
@@ -151,7 +226,10 @@ def mask_phones(text: str) -> str:
             continue
         if after and (_is_alnum(after) or after in _INSIDE_WORD_AFTER):
             continue
-        if not _looks_like_phone(m, _has_phone_label(folded, off)):
+        labelled = _has_phone_label(folded, off)
+        if not labelled and _BARE_MOBILE.fullmatch(m) and _is_quantity(folded, off, off + len(m)):
+            continue
+        if not _looks_like_phone(m, labelled):
             continue
         out.append(text[last:off] + PHONE)
         last = off + len(m)
