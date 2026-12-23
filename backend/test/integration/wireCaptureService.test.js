@@ -27,6 +27,18 @@ let proxy;
 let groq;
 let callback;
 
+// This file overrides process.env (and sets AI_SERVICE_URL to its own proxy and GROQ_BASE_URL to its fake model). Under a pool where
+// several files share one worker process (vmForks) those would leak into later files, so every key it touches is saved here and put
+// back in afterAll, unset keys included.
+const OVERRIDDEN = ['AI_PROVIDER', 'GROQ_API_KEY', 'GROQ_BASE_URL', 'AI_SERVICE_URL', 'RATE_LIMIT_AI_MAX', 'RATE_LIMIT_GENERAL_MAX'];
+const savedEnv = Object.fromEntries(OVERRIDDEN.map((k) => [k, process.env[k]]));
+const restoreEnv = () => {
+  for (const [k, v] of Object.entries(savedEnv)) {
+    if (v === undefined) delete process.env[k];
+    else process.env[k] = v;
+  }
+};
+
 // The app reads these when it is first required, which is inside startHarness below.
 process.env.AI_PROVIDER = 'groq';
 process.env.GROQ_API_KEY = 'node-side-groq-key';
@@ -106,9 +118,13 @@ describe('what the AI calls send on the wire when the Python AI service does the
       const saved = toService.map((c) => (c.body && typeof c.body === 'object' && 'callbackToken' in c.body ? { ...c, body: { ...c.body, callbackToken: '[redacted run token]' } } : c));
       fs.writeFileSync(process.env.WIRE_CAPTURE_SERVICE_OUT, `${JSON.stringify({ expected, toService: saved, toModel }, null, 1)}\n`);
     }
-    await Promise.all((workers || []).map((w) => w.close(true).catch(() => {})));
-    for (const server of [callback, groq, proxy]) if (server) await new Promise((resolve) => server.close(resolve));
-    await harness.stop();
+    try {
+      await Promise.all((workers || []).map((w) => w.close(true).catch(() => {})));
+      for (const server of [callback, groq, proxy]) if (server) await new Promise((resolve) => server.close(resolve));
+      await harness.stop();
+    } finally {
+      restoreEnv();
+    }
   });
 
   const settle = async (ms = 40000) => {

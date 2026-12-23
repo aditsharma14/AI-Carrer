@@ -14,6 +14,18 @@ let fake;
 const captured = [];
 let phase = 'boot';
 
+// This file overrides process.env for its own run. Under a pool where several files share one worker process (vmForks), the override
+// would leak into later files (AI_SERVICE_URL='' made the service-pass files see no service), so every key it touches is saved here
+// and put back in afterAll, unset keys included.
+const OVERRIDDEN = ['AI_PROVIDER', 'GROQ_API_KEY', 'EMBEDDING_PROVIDER', 'HF_TOKEN', 'AI_SERVICE_URL', ...['MATCH', 'RETRIEVAL', 'LLM', 'PARSE', 'COACH', 'AGENT'].map((f) => `AI_SERVICE_${f}`), 'RATE_LIMIT_AI_MAX', 'RATE_LIMIT_GENERAL_MAX'];
+const savedEnv = Object.fromEntries(OVERRIDDEN.map((k) => [k, process.env[k]]));
+const restoreEnv = () => {
+  for (const [k, v] of Object.entries(savedEnv)) {
+    if (v === undefined) delete process.env[k];
+    else process.env[k] = v;
+  }
+};
+
 // Order matters: the app reads these when it is first required, which is inside startHarness below.
 process.env.AI_PROVIDER = 'groq';
 process.env.GROQ_API_KEY = 'fake-not-a-key';
@@ -73,10 +85,14 @@ describe('what the AI calls send on the wire', () => {
   }, 120000);
 
   afterAll(async () => {
-    if (process.env.WIRE_CAPTURE_OUT) fs.writeFileSync(process.env.WIRE_CAPTURE_OUT, `${JSON.stringify(captured, null, 1)}\n`);
-    await Promise.all((workers || []).map((w) => w.close(true).catch(() => {})));
-    await new Promise((resolve) => fake.close(resolve));
-    await harness.stop();
+    try {
+      if (process.env.WIRE_CAPTURE_OUT) fs.writeFileSync(process.env.WIRE_CAPTURE_OUT, `${JSON.stringify(captured, null, 1)}\n`);
+      await Promise.all((workers || []).map((w) => w.close(true).catch(() => {})));
+      await new Promise((resolve) => fake.close(resolve));
+      await harness.stop();
+    } finally {
+      restoreEnv();
+    }
   });
 
   const settle = async (ms = 30000) => {

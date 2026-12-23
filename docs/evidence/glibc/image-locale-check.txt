@@ -1,0 +1,21 @@
+glibc CVE-2026-146838: what the built images contain (2026-12-23). Built with: docker build -t scan-api backend; docker build -t scan-single -f Dockerfile.single . ; files listed with docker create + docker export + tar -t.
+
+== scan-api
+usr/lib/locale entries: 0   (no locale definitions at all, so no yi_US)
+usr/share/i18n entries: 0
+paths containing yi_US: 0
+paths containing CP1255 or CP1258:
+usr/lib/x86_64-linux-gnu/gconv/CP1255.so
+usr/lib/x86_64-linux-gnu/gconv/CP1258.so
+gconv modules in image: 253
+
+== scan-single
+usr/lib/locale entries: 0   (no locale definitions at all, so no yi_US)
+usr/share/i18n entries: 0
+paths containing yi_US: 0
+paths containing CP1255 or CP1258:
+usr/lib/x86_64-linux-gnu/gconv/CP1255.so
+usr/lib/x86_64-linux-gnu/gconv/CP1258.so
+gconv modules in image: 253
+
+Result: yi_US locale ABSENT; CP1255 charset module PRESENT. The condition for a Trivy ignore was both absent, so no ignore was added.
