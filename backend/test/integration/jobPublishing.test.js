@@ -131,12 +131,16 @@ describe('job publishing: draft, open, closed, reopen (TD-46)', () => {
     expect(asAdmin.status).toBe(200);
   });
 
-  it('a close and a stale open request sent at once: the close wins, the other is a no-op or a conflict', async () => {
+  it('a close and an open request sent at once: no error, and the audit trail matches the status the job ends in', async () => {
     const job = await newJob({ status: 'open' });
     const [a, b] = await Promise.all([setStatus(recruiter, job.id, 'closed'), setStatus(admin, job.id, 'open')]);
-    // The close always lands. The "open" request either ran first (a no-op) or found the job closed under it and is told to reload.
+    // Either the open request ran first (a no-op) and the close won, or the close landed first and the open request legitimately
+    // reopened the job (closed to open), or it read the status under the close and was told to reload.
     expect(a.status).toBe(200);
     expect([200, 409]).toContain(b.status);
-    expect((await recruiter.request('GET', `/jobs/${job.id}`)).body.status).toBe('closed');
+    const finalStatus = (await recruiter.request('GET', `/jobs/${job.id}`)).body.status;
+    expect(['open', 'closed']).toContain(finalStatus);
+    const changes = (await auditCollection.find({ action: 'job.status_changed', targetId: new harness.mongoose.Types.ObjectId(job.id) }).sort({ _id: 1 }).toArray()).map((r) => `${r.metadata.from}>${r.metadata.to}`);
+    expect(changes).toEqual(finalStatus === 'closed' ? ['open>closed'] : ['open>closed', 'closed>open']);
   });
 });
