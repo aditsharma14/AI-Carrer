@@ -65,7 +65,7 @@ module.exports = {
     return MockInterviewSession.findOneAndUpdate(
       { _id: sessionId, orgId },
       { transcript, currentQuestionIndex },
-      { new: true }
+      { returnDocument: 'after' }
     );
   },
 
@@ -78,7 +78,7 @@ module.exports = {
     return MockInterviewSession.findOneAndUpdate(
       { _id: sessionId, orgId },
       { transcript, feedback, status: 'completed' },
-      { new: true }
+      { returnDocument: 'after' }
     );
   },
 };

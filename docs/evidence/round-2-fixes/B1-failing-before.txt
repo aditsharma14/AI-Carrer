@@ -1,0 +1,114 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+[0mPOST /api/v1/auth/login [32m200[0m 77.300 ms - 361[0m
+[0mPOST /api/v1/auth/login [32m200[0m 39.300 ms - 355[0m
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[0mPOST /api/v1/resumes [32m201[0m 168.515 ms - 803[0m
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+[0mPOST /api/v1/resumes/6b2ac99e5cd1a91744b8ec3f/review [31m500[0m 93.012 ms - 104[0m
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+[0mPOST /api/v1/resumes [32m201[0m 79.227 ms - 481[0m
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+[0mPOST /api/v1/resumes/6b2ac99e5cd1a91744b8ec49/review [31m500[0m 49.446 ms - 104[0m
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+[0mPOST /api/v1/resumes [32m201[0m 50.041 ms - 914[0m
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+[0mPOST /api/v1/resumes/6b2ac99e5cd1a91744b8ec50/review [31m500[0m 64.496 ms - 104[0m
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+[0mPOST /api/v1/resumes [32m201[0m 76.047 ms - 914[0m
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+[0mPOST /api/v1/resumes/6b2ac99e5cd1a91744b8ec5d/review [31m500[0m 72.029 ms - 104[0m
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+[0mPOST /api/v1/jobs [32m201[0m 58.783 ms - 285[0m
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+[0mPOST /api/v1/resumes/6b2ac99e5cd1a91744b8ec5d/ats-score [32m202[0m 30.772 ms - 36[0m
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+[0mPOST /api/v1/jobs/6b2ac99e5cd1a91744b8ec6a/apply [32m201[0m 55.486 ms - 52[0m
+[0mPOST /api/v1/jobs/6b2ac99e5cd1a91744b8ec6a/match [32m202[0m 26.004 ms - 54[0m
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+[0mGET /api/v1/jobs/6b2ac99e5cd1a91744b8ec6a/candidates [32m200[0m 27.570 ms - 238[0m
+[0mGET /api/v1/candidates/search?q=python%20engineer&jobId=6b2ac99e5cd1a91744b8ec6a [32m200[0m 78.585 ms - 1162[0m
+[0mGET /api/v1/matches [33m404[0m 3.873 ms - 99[0m
+[0mGET /api/v1/coaching/skill-gap?targetRole=Senior%20Data%20Engineer [32m200[0m 67.567 ms - 462[0m
+[0mGET /api/v1/learning/recommendations [32m200[0m 91.728 ms - 591[0m
+[0mPOST /api/v1/learning/plans [32m200[0m 65.759 ms - 748[0m
+[0mPOST /api/v1/interviews/generate [32m200[0m 31.414 ms - 885[0m
+[0mPOST /api/v1/coaching/sessions [32m201[0m 31.870 ms - 86[0m
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:31832) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+[0mPOST /api/v1/coaching/sessions/6b2ac9a05cd1a91744b8ecb0/messages [32m200[0m 128.247 ms - 288[0m
+stdout | test/integration/realisticResume.test.js > a realistic resume through every AI feature (audit round 2, B1)
+◇ injected env (40) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+ ❯ test/integration/realisticResume.test.js (4 tests | 4 failed) 6442ms
+   ❯ a realistic resume through every AI feature (audit round 2, B1) (4)
+     ❯ POST /resumes/:id/review (3)
+       × answers 200 with suggestions for a resume with an experience entry 345ms
+       × answers 200 with suggestions for a resume with an education entry 170ms
+       × answers 200 with suggestions for a resume with both 155ms
+     × no AI feature answers 5xx for a full resume, and every queued job ends done 1506ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/realisticResume.test.js > a realistic resume through every AI feature (audit round 2, B1) > POST /resumes/:id/review > answers 200 with suggestions for a resume with an experience entry
+ FAIL  test/integration/realisticResume.test.js > a realistic resume through every AI feature (audit round 2, B1) > POST /resumes/:id/review > answers 200 with suggestions for a resume with an education entry
+ FAIL  test/integration/realisticResume.test.js > a realistic resume through every AI feature (audit round 2, B1) > POST /resumes/:id/review > answers 200 with suggestions for a resume with both
+AssertionError: expected 500 to be 200 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+ ❯ test/integration/realisticResume.test.js:69:26
+     67|       const id = await create({ ...REALISTIC, ...parts });
+     68|       const res = await seeker.request('POST', `/resumes/${id}/review`…
+     69|       expect(res.status).toBe(200);
+       |                          ^
+     70|       expect(Array.isArray(res.body.suggestions)).toBe(true);
+     71|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/realisticResume.test.js > a realistic resume through every AI feature (audit round 2, B1) > no AI feature answers 5xx for a full resume, and every queued job ends done
+AssertionError: {"review":500,"job":201,"ats-score":202,"apply":201,"match":202,"candidates":200,"candidate-search":200,"seeker-matches":404,"skill-gap":200,"learning-recommendations":200,"learning-plan":200,"interview":200,"coach-session":201,"coach-message":200}: expected [ [ 'review', 500 ] ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   [[39m
+[31m+     "review",[39m
+[31m+     500,[39m
+[31m+   ],[39m
+[31m+ ][39m
+
+ ❯ test/integration/realisticResume.test.js:106:52
+    104|
+    105|     const fiveHundreds = Object.entries(statuses).filter(([, status]) …
+    106|     expect(fiveHundreds, JSON.stringify(statuses)).toEqual([]);
+       |                                                    ^
+    107|     const failed = await harness.mongoose.connection.collection('aijob…
+    108|     expect(failed, JSON.stringify(failed)).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  00:33:53
+   Duration  7.07s (tests 94%, worker 4%, environment 1%)
+

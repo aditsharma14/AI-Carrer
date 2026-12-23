@@ -1,0 +1,611 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ test/integration/finalFailure.test.js (12 tests | 4 failed) 37902641ms
+   ❯ the uploaded file is deleted by the claim that completed the parse (2)
+     × a stale handler that finishes after its claim was taken over leaves the file for the newer claim, which then parses and deletes it 433ms
+   ❯ a job that runs longer than the maximum run time is stopped (3)
+     × a handler that never returns ends failed_needs_review with a message that names the limit, and is not retried 7568661ms
+     × runs the job type's cleanup: a resume parse that hangs leaves the resume failed and its file deleted 1617ms
+     × a job that finishes within the limit is unaffected, and its timer does not outlive it 30310301ms
+stdout | test/integration/repositoryTransitions.test.js > job and agent-run repositories: every transition, on a real database
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+ ❯ test/integration/repositoryTransitions.test.js (16 tests | 2 failed) 4520ms
+   ❯ job and agent-run repositories: every transition, on a real database (16)
+     ❯ jobs: expired leases (findExpiredProcessing, reclaimExpired) (12)
+       × an object, a number or an empty string is never a claim token 106ms
+       × reclaimExpired counts the reclaim, drops the token and stops at the limit; failExhausted takes over exactly there 265ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/finalFailure.test.js > the uploaded file is deleted by the claim that completed the parse > a stale handler that finishes after its claim was taken over leaves the file for the newer claim, which then parses and deletes it
+AssertionError: expected false to be true // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ test/integration/finalFailure.test.js:219:36
+    217|     });
+    218|     await processResumeParse(job);
+    219|     expect(await fileExists(file)).toBe(true); // before the fix the s…
+       |                                    ^
+    220|     expect(await coll('aijobs').findOne({ _id: row._id })).toMatchObje…
+    221|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  test/integration/finalFailure.test.js > a job that runs longer than the maximum run time is stopped > a handler that never returns ends failed_needs_review with a message that names the limit, and is not retried
+TestTimeoutError: Test timed out in 120000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ test/integration/finalFailure.test.js:282:3
+    280|   });
+    281|
+    282|   it('a handler that never returns ends failed_needs_review with a mes…
+       |   ^
+    283|     env.queue.leaseMs = 900;
+    284|     env.queue.heartbeatMs = 200;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  test/integration/finalFailure.test.js > a job that runs longer than the maximum run time is stopped > runs the job type's cleanup: a resume parse that hangs leaves the resume failed and its file deleted
+MongoPoolClearedError: Connection pool for localhost:27117 was cleared because another operation failed with: "connection <monitor> to 127.0.0.1:27117 timed out"
+ ❯ ConnectionPool.processWaitQueue node_modules/mongodb/src/cmap/connection_pool.ts:744:65
+ ❯ ConnectionPool.clear node_modules/mongodb/src/cmap/connection_pool.ts:467:10
+ ❯ updateServers node_modules/mongodb/src/sdam/topology.ts:880:21
+ ❯ Topology.serverUpdateHandler node_modules/mongodb/src/sdam/topology.ts:742:5
+ ❯ Server.<anonymous> node_modules/mongodb/src/sdam/topology.ts:856:66
+ ❯ markServerUnknown node_modules/mongodb/src/sdam/server.ts:542:10
+ ❯ Monitor.<anonymous> node_modules/mongodb/src/sdam/server.ts:186:65
+ ❯ onHeartbeatFailed node_modules/mongodb/src/sdam/monitor.ts:291:13
+
+Caused by: MongoNetworkTimeoutError: connection <monitor> to 127.0.0.1:27117 timed out
+ ❯ Timeout._onTimeout node_modules/mongodb/lib/cmap/connection.js:142:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errorLabelSet: { constructor: 'Function<Set>', has: 'Function<has>', add: 'Function<add>', delete: 'Function<delete>', difference: 'Function<difference>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', intersection: 'Function<intersection>', isSubsetOf: 'Function<isSubsetOf>', isSupersetOf: 'Function<isSupersetOf>', isDisjointFrom: 'Function<isDisjointFrom>', size: 2, symmetricDifference: 'Function<symmetricDifference>', union: 'Function<union>', values: 'Function<values>', keys: 'Function<values>' }, beforeHandshake: false, errorLabels: [ 'ResetPool', 'InterruptInUseConnections' ], errmsg: 'connection <monitor> to 127.0.0.1:27117 timed out', hasErrorLabel: 'Function<hasErrorLabel>', addErrorLabel: 'Function<addErrorLabel>' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  test/integration/finalFailure.test.js > a job that runs longer than the maximum run time is stopped > a job that finishes within the limit is unaffected, and its timer does not outlive it
+TestTimeoutError: Test timed out in 120000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ test/integration/finalFailure.test.js:313:3
+    311|   });
+    312|
+    313|   it('a job that finishes within the limit is unaffected, and its time…
+       |   ^
+    314|     env.queue.maxRunMs = 60_000;
+    315|     const row = await jobs.create({ orgId: owner.organization.id, type…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  test/integration/repositoryTransitions.test.js > job and agent-run repositories: every transition, on a real database > jobs: expired leases (findExpiredProcessing, reclaimExpired) > an object, a number or an empty string is never a claim token
+AssertionError: {"$ne":"x"}: expected { error: null, lastError: null, …(13) } to be null
+
+[32m- Expected:[39m
+null
+
+[31m+ Received:[39m
+model {
+  "$__": InternalCache {
+    "activePaths": ctor {
+      "paths": {
+        "_id": "init",
+        "attempts": "default",
+        "claimToken": "init",
+        "createdAt": "init",
+        "createdBy": "init",
+        "error": "default",
+        "expiresAt": "default",
+        "heartbeatAt": "init",
+        "lastError": "default",
+        "orgId": "init",
+        "payload": "init",
+        "reclaims": "default",
+        "status": "init",
+        "type": "init",
+        "updatedAt": "init",
+      },
+      "states": {
+        "default": {
+          "attempts": true,
+          "error": true,
+          "expiresAt": true,
+          "lastError": true,
+          "reclaims": true,
+        },
+        "init": {
+          "_id": true,
+          "claimToken": true,
+          "createdAt": true,
+          "createdBy": true,
+          "heartbeatAt": true,
+          "orgId": true,
+          "payload": true,
+          "status": true,
+          "type": true,
+          "updatedAt": true,
+        },
+        "require": {},
+      },
+    },
+    "skipId": true,
+  },
+  "$isNew": false,
+  "_doc": {
+    "_id": ObjectId {
+      "i0": 7023460,
+      "i1": 1177095,
+      "i2": 7093681,
+      "i3": 15408719,
+    },
+    "attempts": 0,
+    "claimToken": "tok-1",
+    "createdAt": 2026-12-23T06:02:57.759Z,
+    "createdBy": ObjectId {
+      "i0": 7023460,
+      "i1": 1177095,
+      "i2": 7093681,
+      "i3": 15408716,
+    },
+    "error": null,
+    "expiresAt": 2027-01-22T06:02:57.778Z,
+    "heartbeatAt": 2026-12-23T06:02:57.766Z,
+    "lastError": null,
+    "orgId": ObjectId {
+      "i0": 7023460,
+      "i1": 1177095,
+      "i2": 7093681,
+      "i3": 15408717,
+    },
+    "payload": {
+      "n": 1,
+    },
+    "reclaims": 0,
+    "status": "processing",
+    "type": "resume-parse",
+    "updatedAt": 2026-12-23T06:02:57.766Z,
+  },
+}
+
+ ❯ test/integration/repositoryTransitions.test.js:224:98
+    222|       for (const token of bad) {
+    223|         const row = await newJob(u, { status: 'processing', claimToken…
+    224|         expect(await jobs().heartbeat(u.organization.id, row._id, toke…
+       |                                                                                                  ^
+    225|         expect(await jobs().complete(u.organization.id, row._id, { ok:…
+    226|         expect(await jobs().release(u.organization.id, row._id, 'x', t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  test/integration/repositoryTransitions.test.js > job and agent-run repositories: every transition, on a real database > jobs: expired leases (findExpiredProcessing, reclaimExpired) > reclaimExpired counts the reclaim, drops the token and stops at the limit; failExhausted takes over exactly there
+AssertionError: expected 'the worker running this job was lost …' to match /lost 4 times.*since the job was creat…/
+
+[32m- Expected:[39m
+/lost 4 times.*since the job was created or last replayed.*needs review/
+
+[31m+ Received:[39m
+"the worker running this job was lost 3 times (its lease ran out each time, counted since the job was created or last replayed), so it was stopped and needs review; it may crash the worker"
+
+ ❯ test/integration/repositoryTransitions.test.js:278:29
+    276|       const stopped = await jobs().failExhausted(u.organization.id, ro…
+    277|       expect(stopped).toMatchObject({ status: 'failed_needs_review', c…
+    278|       expect(stopped.error).toMatch(/lost 4 times.*since the job was c…
+       |                             ^
+    279|       expect(await coll('aijobs').findOne({ _id: row._id })).toMatchOb…
+    280|       expect(await jobs().failExhausted(u.organization.id, row._id, cu…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  6 failed | 22 passed (28)
+   Start at  01:01:08
+   Duration  37910.67s (tests 100%)
+
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+ ❯ test/mongooseOptions.test.js (1 test | 1 failed) 199ms
+   ❯ Mongoose update options (1)
+     × no source file asks for the updated document with the deprecated `new` option 195ms
+ ❯ test/envSchema.test.js (48 tests | 4 failed) 405ms
+   ❯ env schema: the maximum run time of a job against its lease (audit round 2, m1) (4)
+     × refuses a maximum run time that is not longer than the lease: the lease would be the shorter limit 13ms
+     × measures it against the default lease (ten minutes) when no lease is set, and accepts it unset 5ms
+     × is an integer of at least one 2ms
+     × the check applies in production too 4ms
+stdout | test/pipeline.test.js
+◇ injected env (40) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+
+stderr | test/pipeline.test.js
+AggregateError: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:6379
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 6379
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:6379
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 6379
+    }
+  ]
+}
+AggregateError: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:6379
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 6379
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:6379
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 6379
+    }
+  ]
+}
+AggregateError: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:6379
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 6379
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:6379
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 6379
+    }
+  ]
+}
+AggregateError: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:6379
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 6379
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:6379
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 6379
+    }
+  ]
+}
+AggregateError: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:6379
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 6379
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:6379
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 6379
+    }
+  ]
+}
+AggregateError: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:6379
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 6379
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:6379
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 6379
+    }
+  ]
+}
+AggregateError: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:6379
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 6379
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:6379
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 6379
+    }
+  ]
+}
+AggregateError: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:6379
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 6379
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:6379
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 6379
+    }
+  ]
+}
+AggregateError: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:6379
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 6379
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:6379
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 6379
+    }
+  ]
+}
+AggregateError: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:6379
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 6379
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:6379
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 6379
+    }
+  ]
+}
+
+ ❯ test/pipeline.test.js (12 tests | 1 failed) 81ms
+   ❯ transitionStatus (repository) (1)
+     × changes the status only from the expected one, and appends the history in the same write 18ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/envSchema.test.js > env schema: the maximum run time of a job against its lease (audit round 2, m1) > refuses a maximum run time that is not longer than the lease: the lease would be the shorter limit
+AssertionError: expected '' to match /AI_JOB_MAX_RUN_MS.*longer than.*AI_JO…/
+
+[32m- Expected:[39m
+/AI_JOB_MAX_RUN_MS.*longer than.*AI_JOB_LEASE_MS/
+
+[31m+ Received:[39m
+""
+
+ ❯ test/envSchema.test.js:174:86
+    172|   const dev = (over) => validateEnv({ MONGODB_URI: 'mongodb://x', JWT_…
+    173|   it('refuses a maximum run time that is not longer than the lease: th…
+    174|     expect(dev({ AI_JOB_LEASE_MS: '60000', AI_JOB_MAX_RUN_MS: '60000' …
+       |                                                                                      ^
+    175|     expect(dev({ AI_JOB_LEASE_MS: '60000', AI_JOB_MAX_RUN_MS: '30000' …
+    176|     expect(dev({ AI_JOB_LEASE_MS: '60000', AI_JOB_MAX_RUN_MS: '60001' …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  test/envSchema.test.js > env schema: the maximum run time of a job against its lease (audit round 2, m1) > measures it against the default lease (ten minutes) when no lease is set, and accepts it unset
+AssertionError: expected [] to not deeply equal []
+
+[2mCompared values have no visual difference.[22m
+
+ ❯ test/envSchema.test.js:179:54
+    177|   });
+    178|   it('measures it against the default lease (ten minutes) when no leas…
+    179|     expect(dev({ AI_JOB_MAX_RUN_MS: '600000' })).not.toEqual([]);
+       |                                                      ^
+    180|     expect(dev({ AI_JOB_MAX_RUN_MS: '600001' })).toEqual([]);
+    181|     expect(dev({})).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  test/envSchema.test.js > env schema: the maximum run time of a job against its lease (audit round 2, m1) > is an integer of at least one
+AssertionError: expected [] to not deeply equal []
+
+[2mCompared values have no visual difference.[22m
+
+ ❯ test/envSchema.test.js:184:49
+    182|   });
+    183|   it('is an integer of at least one', () => {
+    184|     expect(dev({ AI_JOB_MAX_RUN_MS: '0' })).not.toEqual([]);
+       |                                                 ^
+    185|     expect(dev({ AI_JOB_MAX_RUN_MS: 'soon' })).not.toEqual([]);
+    186|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  test/envSchema.test.js > env schema: the maximum run time of a job against its lease (audit round 2, m1) > the check applies in production too
+AssertionError: expected [Function] to throw an error
+
+[32m- Expected:[39m
+null
+
+[31m+ Received:[39m
+undefined
+
+ ❯ test/envSchema.test.js:188:106
+    186|   });
+    187|   it('the check applies in production too', () => {
+    188|     expect(() => assertValidEnv({ ...GOOD_PROD, AI_JOB_LEASE_MS: '6000…
+       |                                                                                                          ^
+    189|   });
+    190| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  test/mongooseOptions.test.js > Mongoose update options > no source file asks for the updated document with the deprecated `new` option
+AssertionError: expected [ …(14) ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "src\\modules\\aiJobs\\aiJob.repository.js",[39m
+[31m+   "src\\modules\\analytics\\analytics.repository.js",[39m
+[31m+   "src\\modules\\coaching\\coaching.repository.js",[39m
+[31m+   "src\\modules\\idempotency\\idempotency.repository.js",[39m
+[31m+   "src\\modules\\identity\\accountToken.repository.js",[39m
+[31m+   "src\\modules\\identity\\membership.repository.js",[39m
+[31m+   "src\\modules\\identity\\organization.repository.js",[39m
+[31m+   "src\\modules\\identity\\session.repository.js",[39m
+[31m+   "src\\modules\\identity\\user.repository.js",[39m
+[31m+   "src\\modules\\interview\\interview.repository.js",[39m
+[31m+   "src\\modules\\jobs\\application.repository.js",[39m
+[31m+   "src\\modules\\jobs\\job.repository.js",[39m
+[31m+   "src\\modules\\outbox\\outbox.repository.js",[39m
+[31m+   "src\\modules\\resumes\\resume.repository.js",[39m
+[31m+ ][39m
+
+ ❯ test/mongooseOptions.test.js:12:80
+     10|   it('no source file asks for the updated document with the deprecated…
+     11|     const offenders = walk(path.join(__dirname, '..', 'src')).filter((…
+     12|     expect(offenders.map((f) => path.relative(path.join(__dirname, '..…
+       |                                                                                ^
+     13|   });
+     14| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  test/pipeline.test.js > transitionStatus (repository) > changes the status only from the expected one, and appends the history in the same write
+AssertionError: expected { new: true } to deeply equal { returnDocument: 'after' }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "returnDocument": "after",[39m
+[31m+   "new": true,[39m
+[2m  }[22m
+
+ ❯ test/pipeline.test.js:128:21
+    126|     expect(change.$push.statusHistory).toMatchObject({ from: 'applied'…
+    127|     expect(change.$push.statusHistory.at).toBeInstanceOf(Date);
+    128|     expect(options).toEqual({ returnDocument: 'after' }); // the optio…
+       |                     ^
+    129|   });
+    130| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  6 failed | 55 passed (61)
+   Start at  11:33:04
+   Duration  3.75s (import 64%, tests 15%, worker 12%, environment 7%, transform 1%, setup 1%)
+

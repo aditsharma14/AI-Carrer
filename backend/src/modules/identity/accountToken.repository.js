@@ -20,7 +20,7 @@ module.exports = {
     return AccountToken.findOneAndUpdate(
       { userId, purpose, tokenHash, usedAt: null, expiresAt: { $gt: new Date() } },
       { $set: { usedAt: new Date() } },
-      { new: true, session }
+      { returnDocument: 'after', session }
     );
   },
 

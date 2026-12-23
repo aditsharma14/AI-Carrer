@@ -30,6 +30,32 @@ def test_structured_data_and_versions_mask_exactly_like_the_javascript():
         assert chunk_resume_version(case["input"]) == case["chunks"]  # the flag is ON by default, so chunks are of masked text
 
 
+def test_names_given_from_elsewhere_mask_exactly_like_the_javascript():
+    """Audit round 2, M1: the account's name is masked in the structured text; the same outputs as the JavaScript."""
+    g = golden("masking")
+    for case in g["textsWithNames"]:
+        assert mask_resume_text(case["input"], True, case["names"]) == case["masked"], case["input"]
+    for case in g["withNames"]:
+        assert _json_like(mask_resume_version(case["input"], True, case["names"])) == _json_like(case.get("masked"))
+        assert chunk_resume_version(case["input"], case["names"]) == case["chunks"]
+
+
+def test_structured_free_text_is_masked_and_names_of_things_are_not():
+    data = {
+        "summary": "Priya Natarajan. Write to priya@example.org or call 9876543210.",
+        "skills": ["Python", "mail priya@example.org"],
+        "experience": [{"title": "Chef", "company": "Reddy Foods", "description": "Call +44 7700 900123"}],
+        "education": [{"school": "Leeds", "degree": "BSc", "year": 2016}],
+    }
+    out = mask_structured_data(data, True, ["Priya Natarajan"])
+    assert out["summary"] == "[NAME]. Write to [EMAIL] or call [PHONE]."
+    assert out["skills"] == ["Python", "mail [EMAIL]"]
+    assert out["experience"][0]["title"] == "Chef" and out["experience"][0]["company"] == "Reddy Foods"
+    assert "7700" not in out["experience"][0]["description"]
+    assert out["education"][0]["year"] == "[YEAR]"
+    assert data["summary"].startswith("Priya")  # the input is not changed
+
+
 def test_known_answers_without_the_golden():
     assert mask_resume_text("Sahil Reddy | sahil@example.com\nChef", True) == "[NAME] | [EMAIL]\nChef"
     assert mask_resume_text("BCA, Summit University (2014)", True) == "BCA, Summit University ([YEAR])"

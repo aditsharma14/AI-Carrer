@@ -4,6 +4,10 @@ const AiJob = require('./aiJob.model');
 // A reclaim limit that is never reached, for callers that do not pass one.
 const NO_LIMIT = Number.MAX_SAFE_INTEGER;
 
+// A claim token is the string the claim was given. Anything else (an operator object such as { $ne: 'x' }, a number, an empty string) is no
+// token and matches no row: the filters below put the value into a query, so an object would match every claim (audit round 2, m5).
+const isClaimToken = (/** @type {any} */ token) => typeof token === 'string' && token !== '';
+
 module.exports = {
   /**
    * @param {{ orgId: any, type: any, createdBy: any, payload: { v: number; } }} param0
@@ -40,7 +44,7 @@ module.exports = {
     return AiJob.findOneAndUpdate(
       { _id: jobId, orgId, status: 'processing', updatedAt: { $lt: cutoff }, reclaims: { $not: { $gte: maxReclaims } } },
       { $set: { status: 'queued', claimToken: null, lastError: 'the worker holding this job was lost (its lease ran out); queued again' }, $inc: { reclaims: 1 } },
-      { new: true }
+      { returnDocument: 'after' }
     );
   },
 
@@ -48,11 +52,11 @@ module.exports = {
   // delivery. Same compare-and-set as reclaimExpired, with the opposite test on the counter.
   /** @param {any} orgId @param {any} jobId @param {Date} cutoff @param {number} maxReclaims */
   failExhausted(orgId, jobId, cutoff, maxReclaims) {
-    const message = `the worker running this job was lost ${maxReclaims} times (its lease ran out each time, counted since the job was created or last replayed), so it was stopped and needs review; it may crash the worker`;
+    const message = `the worker running this job was lost ${maxReclaims + 1} times (the run and each of ${maxReclaims} reclaims; its lease ran out each time, counted since the job was created or last replayed), so it was stopped and needs review; it may crash the worker`;
     return AiJob.findOneAndUpdate(
       { _id: jobId, orgId, status: 'processing', updatedAt: { $lt: cutoff }, reclaims: { $gte: maxReclaims } },
       { $set: { status: 'failed_needs_review', claimToken: null, error: message } },
-      { new: true }
+      { returnDocument: 'after' }
     );
   },
 
@@ -81,14 +85,14 @@ module.exports = {
     const claimed = await AiJob.findOneAndUpdate(
       { _id: jobId, orgId, status: 'queued' },
       { $set: { status: 'processing', claimToken: randomUUID() }, $inc: { attempts: 1 } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (claimed) return claimed;
     const expired = new Date(Date.now() - leaseMs);
     return AiJob.findOneAndUpdate(
       { _id: jobId, orgId, status: 'processing', updatedAt: { $lt: expired }, reclaims: { $not: { $gte: maxReclaims } } },
       { $set: { claimToken: randomUUID() }, $inc: { attempts: 1, reclaims: 1 } },
-      { new: true }
+      { returnDocument: 'after' }
     );
   },
 
@@ -96,8 +100,8 @@ module.exports = {
   // taken over, or the job finished), which tells the worker it has been replaced.
   /** @param {any} orgId @param {any} jobId @param {any} claimToken */
   heartbeat(orgId, jobId, claimToken) {
-    if (!claimToken) return Promise.resolve(null);
-    return AiJob.findOneAndUpdate({ _id: jobId, orgId, status: 'processing', claimToken }, { $set: { heartbeatAt: new Date() } }, { new: true });
+    if (!isClaimToken(claimToken)) return Promise.resolve(null);
+    return AiJob.findOneAndUpdate({ _id: jobId, orgId, status: 'processing', claimToken }, { $set: { heartbeatAt: new Date() } }, { returnDocument: 'after' });
   },
 
   // processing -> done, by the claim that holds the lease only.
@@ -108,11 +112,11 @@ module.exports = {
    * @param {any} claimToken
    */
   complete(orgId, jobId, result, claimToken) {
-    if (!claimToken) return Promise.resolve(null);
+    if (!isClaimToken(claimToken)) return Promise.resolve(null);
     return AiJob.findOneAndUpdate(
       { _id: jobId, orgId, status: 'processing', claimToken },
       { $set: { status: 'done', result, error: null, lastError: null, claimToken: null } },
-      { new: true }
+      { returnDocument: 'after' }
     );
   },
 
@@ -125,11 +129,11 @@ module.exports = {
    * @param {any} claimToken
    */
   release(orgId, jobId, errorMessage, claimToken) {
-    if (!claimToken) return Promise.resolve(null);
+    if (!isClaimToken(claimToken)) return Promise.resolve(null);
     return AiJob.findOneAndUpdate(
       { _id: jobId, orgId, status: 'processing', claimToken },
       { $set: { status: 'queued', lastError: errorMessage, claimToken: null } },
-      { new: true }
+      { returnDocument: 'after' }
     );
   },
 
@@ -146,7 +150,7 @@ module.exports = {
   // that was already replayed (or finished) is left alone. The attempt counter and the reclaim counter restart: a replay gets a full budget of both.
   /** @param {*} orgId @param {*} jobId */
   requeueFailed(orgId, jobId) {
-    return AiJob.findOneAndUpdate({ _id: jobId, orgId, status: 'failed_needs_review' }, { $set: { status: 'queued', attempts: 0, reclaims: 0, error: null } }, { new: true });
+    return AiJob.findOneAndUpdate({ _id: jobId, orgId, status: 'failed_needs_review' }, { $set: { status: 'queued', attempts: 0, reclaims: 0, error: null } }, { returnDocument: 'after' });
   },
 
   // -> failed_needs_review. With a claim token: the processing row that claim holds. Without one (the job was refused before it was
@@ -159,8 +163,10 @@ module.exports = {
    * @param {any} [claimToken]
    */
   markFailed(orgId, jobId, errorMessage, claimToken) {
+    const withoutToken = claimToken === undefined || claimToken === null;
+    if (!withoutToken && !isClaimToken(claimToken)) return Promise.resolve(null);
     /** @type {Record<string, any>} */
-    const filter = claimToken ? { _id: jobId, orgId, status: 'processing', claimToken } : { _id: jobId, orgId, status: 'queued' };
-    return AiJob.findOneAndUpdate(filter, { $set: { status: 'failed_needs_review', error: errorMessage, claimToken: null } }, { new: true });
+    const filter = withoutToken ? { _id: jobId, orgId, status: 'queued' } : { _id: jobId, orgId, status: 'processing', claimToken };
+    return AiJob.findOneAndUpdate(filter, { $set: { status: 'failed_needs_review', error: errorMessage, claimToken: null } }, { returnDocument: 'after' });
   },
 };

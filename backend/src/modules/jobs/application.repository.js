@@ -123,7 +123,7 @@ module.exports = {
     return Application.findOneAndUpdate(
       /** @type {any} */ ({ _id: applicationId, orgId, status: from }),
       { $set: { status: to }, $push: { statusHistory: { from, to, by, at: new Date() } } },
-      { new: true }
+      { returnDocument: 'after' }
     );
   },
 };

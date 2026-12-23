@@ -23,5 +23,5 @@ describe('route coverage matrix', () => {
     const doc = fs.readFileSync(path.resolve(__dirname, '../../docs/ROUTE_COVERAGE.md'), 'utf8');
     expect(doc).toContain(`Routes: ${rows.length}.`);
     expect((doc.match(/\*\*none\*\*/g) || []).length).toBe(none.length);
-  });
+  }, 30_000); // 2.5 s alone: it loads the whole app and reads every test file, and a full run on a busy machine went past the default 5 s (audit round 2)
 });

@@ -14,7 +14,7 @@ const { QUEUE_NAMES } = require('../queues');
 // failure) is in runAiJob; this is only the parse.
 //
 // The job carries a file id, not the file (DATA-01). The file is read here, parsed,
-// and deleted once the version is saved (roadmap decision D3: uploaded files are not
+// and deleted once the result is recorded (onDone; roadmap decision D3: uploaded files are not
 // kept after parsing). If the job finally fails the file is deleted too; a file whose
 // job never runs is removed by its 24 h TTL.
 //
@@ -76,16 +76,18 @@ module.exports = runAiJob(
     }
 
     await resumeRepository.setCurrentVersion(orgId, resumeId, /** @type {any} */ (version)._id, 'parsed');
-    await deleteFile(orgId, fileId); // parsed: the original is no longer needed
+    // The original is deleted in onDone, not here: onDone runs only for the claim that recorded the result, so a stale handler (its lease taken
+    // over while it ran) cannot delete the file the newer claim is about to read (audit round 2, limitation 10).
     return { resumeId, versionId: String(/** @type {any} */ (version)._id), structuredData: typeof /** @type {any} */ (version).toObject === 'function' ? /** @type {any} */ (version).toObject().structuredData : /** @type {any} */ (version).structuredData };
   },
   {
     // A failed notification must never undo or re-run a parse that already succeeded
     // (runAiJob swallows and logs errors from here). The dedupe key makes a repeat harmless.
     /**
-     * @param {{ aiJobId: any, orgId: any, userId: any, resumeId: any }} param0
+     * @param {{ aiJobId: any, orgId: any, userId: any, resumeId: any, fileId: any }} param0
      */
-    onDone: async ({ aiJobId, orgId, userId, resumeId }, /** @type {{ versionId: any; }} */ result) => {
+    onDone: async ({ aiJobId, orgId, userId, resumeId, fileId }, /** @type {{ versionId: any; }} */ result) => {
+      await deleteFile(orgId, fileId); // parsed: the original is no longer needed (never throws; its TTL removes it otherwise)
       // The new version gets its embeddings in the background (RAG-01); never able to fail the parse.
       if (result?.versionId) await embeddingJobs.requestResumeVersionEmbedding(orgId, result.versionId, userId);
       await notificationService.notify(orgId, userId, {

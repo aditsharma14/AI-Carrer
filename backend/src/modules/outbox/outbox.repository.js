@@ -22,7 +22,7 @@ module.exports = {
     return Outbox.findOneAndUpdate(
       { status: 'pending', availableAt: { $lte: now } },
       { $set: { availableAt: new Date(now.getTime() + leaseMs) }, $inc: { attempts: 1 } },
-      { ...SYSTEM, new: true, sort: { availableAt: 1 } },
+      { ...SYSTEM, returnDocument: 'after', sort: { availableAt: 1 } },
     ).lean();
   },
   /**

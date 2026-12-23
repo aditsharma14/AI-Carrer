@@ -46,7 +46,7 @@ module.exports = {
    * @param {{ session?: any }} param2
    */
   updateById(userId, updates, { session } = {}) {
-    return User.findByIdAndUpdate(userId, updates, { new: true, session });
+    return User.findByIdAndUpdate(userId, updates, { returnDocument: 'after', session });
   },
   // A reset link arrives at the account's own mailbox, so spending it also shows the mailbox is the owner's:
   // the address counts as verified from now on if it was not already. One pipeline update, so both land together.
@@ -57,7 +57,7 @@ module.exports = {
    * @param {{ session?: import('mongoose').ClientSession }} param2
    */
   setPasswordAndConfirmMailbox(userId, passwordHash, { session } = {}) {
-    return User.findByIdAndUpdate(userId, [{ $set: { passwordHash: { $literal: passwordHash }, emailVerifiedAt: { $ifNull: ['$emailVerifiedAt', '$$NOW'] } } }], { new: true, session, updatePipeline: true });
+    return User.findByIdAndUpdate(userId, [{ $set: { passwordHash: { $literal: passwordHash }, emailVerifiedAt: { $ifNull: ['$emailVerifiedAt', '$$NOW'] } } }], { returnDocument: 'after', session, updatePipeline: true });
   },
   // Only when the address is still the one that was verified: a link for an old address verifies nothing.
   /**
@@ -65,7 +65,7 @@ module.exports = {
    * @param {string} email
    */
   markEmailVerified(userId, email) {
-    return User.findOneAndUpdate({ _id: userId, email: email.toLowerCase(), emailVerifiedAt: null }, { $set: { emailVerifiedAt: new Date() } }, { new: true });
+    return User.findOneAndUpdate({ _id: userId, email: email.toLowerCase(), emailVerifiedAt: null }, { $set: { emailVerifiedAt: new Date() } }, { returnDocument: 'after' });
   },
   /**
    * @param {import("mongoose").Types.ObjectId} userId

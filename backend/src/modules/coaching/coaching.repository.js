@@ -28,7 +28,7 @@ module.exports = {
     return CoachingSession.findOneAndUpdate(
       { _id: sessionId, orgId },
       { $push: { messages: message } },
-      { new: true }
+      { returnDocument: 'after' }
     );
   },
 

@@ -44,7 +44,7 @@ module.exports = {
    * @param {import("mongoose").UpdateQuery<{ orgId: import("mongoose").Types.ObjectId; createdBy: import("mongoose").Types.ObjectId; title: string; location: string; employmentType: "full_time" | "part_time" | "contract" | "internship"; description: string; status: "draft" | "open" | "closed"; applicantCount: number; requirements?: { skills: string[]; } | null | undefined; } & import("mongoose").DefaultTimestampProps> | undefined} updates
    */
   updateJob(orgId, jobId, updates) {
-    return Job.findOneAndUpdate({ _id: jobId, orgId }, updates, { new: true });
+    return Job.findOneAndUpdate({ _id: jobId, orgId }, updates, { returnDocument: 'after' });
   },
 
   /**

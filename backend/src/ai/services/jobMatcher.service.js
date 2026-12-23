@@ -51,7 +51,7 @@ async function scoreApplications({ jobDescription, jobSkills, applications }) {
     aiClient.embed(jobDescription, { inputType: 'query' }),
     aiClient.embedMany(
       // masked (name, contact details, graduation year) before it is embedded: the score must not depend on them (R-33)
-      applications.map((/** @type {{ resumeText: string; }} */ app) => maskResumeText(app.resumeText)),
+      applications.map((/** @type {{ resumeText: string; candidateNames?: string[]; }} */ app) => maskResumeText(app.resumeText, { names: app.candidateNames })),
       { inputType: 'document' }
     ),
   ]);

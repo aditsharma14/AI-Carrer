@@ -21,7 +21,7 @@ describe('DOCX extraction limits (SEC-03)', () => {
     zip.file('word/document.xml', '<w:document><w:p><w:t>Senior engineer</w:t></w:p><w:p><w:t>Built APIs</w:t></w:p></w:document>');
     const buffer = await zip.generateAsync({ type: 'nodebuffer' });
 
-    expect(await extractText(buffer)).toBe('Senior engineer Built APIs');
+    expect(await extractText(buffer)).toBe('Senior engineer\nBuilt APIs'); // a paragraph is a line (audit round 2, M2); it was one flattened line before
   });
 
   it('accepts a large but legitimate document just under the limit', async () => {

@@ -1,0 +1,40 @@
+{
+  "note": "Audit round 2, M2. Written by hand from the rules, not copied from the output. masked: input and the exact output. untouched: the input must come out unchanged (years, date ranges, salaries, ids, scores, version numbers).",
+  "masked": [
+    { "input": "Mobile: 9876543210", "output": "Mobile: [PHONE]" },
+    { "input": "Ph 09876543210 or 919876543210", "output": "Ph [PHONE] or [PHONE]" },
+    { "input": "Call 98765 43210", "output": "Call [PHONE]" },
+    { "input": "Tel 020 7946 0958", "output": "Tel [PHONE]" },
+    { "input": "Cell 0412 345 678.", "output": "Cell [PHONE]." },
+    { "input": "415 555 0132 | Pune", "output": "[PHONE] | Pune" },
+    { "input": "Phone: 555 0143", "output": "Phone: [PHONE]" },
+    { "input": "फ़ोन ९८७६५४३२१०", "output": "फ़ोन [PHONE]" },
+    { "input": "Phone ٠٧٧٠٠٩٠٠١٢٦", "output": "Phone [PHONE]" },
+    { "input": "Mob ０９０１２３４５６７８", "output": "Mob [PHONE]" },
+    { "input": "I live at 17 Elm Grove Road. Call me.", "output": "I live at [ADDRESS]. Call me." },
+    { "input": "Lives at 1600 Pennsylvania Ave NW Washington DC 20500 and 350 5th Avenue, New York, NY 10118", "output": "Lives at [ADDRESS] Washington DC 20500 and [ADDRESS], New York, [ADDRESS]" },
+    { "input": "742 Evergreen Terrace, Springfield", "output": "[ADDRESS], Springfield" },
+    { "input": "1 Infinite Loop, Cupertino", "output": "[ADDRESS], Cupertino" },
+    { "input": "PO Box 4821, Nairobi", "output": "[ADDRESS], Nairobi" },
+    { "input": "Calle de Alcalá 120, Madrid", "output": "[ADDRESS], Madrid" },
+    { "input": "Flat 302, Sunrise Apartments, MG Road, Bengaluru 560001", "output": "Flat 302, Sunrise Apartments, [ADDRESS], [ADDRESS]" }
+  ],
+  "untouched": [
+    { "input": "Worked 2015-2019 at Acme, then Jan 2018 – Mar 2021; 2019 - present" },
+    { "input": "Salary: $85,000 per year; previous CTC ₹12,00,000; bonus 15000" },
+    { "input": "CTC 1500000 and 2500000 budget, 482913 employee id" },
+    { "input": "Increased conversion by 37.5% and cut latency from 1200 ms to 340 ms" },
+    { "input": "Built on Python 3.12.4, Node 20.11.1 and v2.0.1 of the SDK" },
+    { "input": "Ticket JIRA-4821, order #774129" },
+    { "input": "Scored 87/100 and 9.1 CGPA, rank 142" },
+    { "input": "Read 1,234,567 rows per day across 4096 partitions" },
+    { "input": "Shipped in Q3 2022, 18 releases, 99.95% uptime" },
+    { "input": "Skills: C++17, ES2020, HTML5, Python 3, S3, EC2" },
+    { "input": "2018 2019 2020 2021" },
+    { "input": "Teams of 12 25 100 and 5000" },
+    { "input": "Tools: Google Drive, Docker, MG Road Studios" },
+    { "input": "Grew 3 teams in a way that scaled" },
+    { "input": "The 100 Days of Code course, 24 hours a day" },
+    { "input": "Flat 4 testing and Unit 5 tests" }
+  ]
+}

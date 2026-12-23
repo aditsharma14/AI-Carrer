@@ -165,12 +165,17 @@ describe('tenant isolation matrix: tenant B cannot read or change tenant A', () 
       expect(await db('AiJob').countDocuments({ orgId: b.organization.id })).toBe(0);
     });
 
-    it('sees no candidates for tenant A\'s job', async () => {
-      // Answers 200 with an empty list (the lookup is scoped to B's org and finds
-      // nothing). The guarantee under test is that no candidate of A is returned.
-      const res = await asB('GET', `/jobs/${data.job._id}/candidates`);
-      expect(res.status).toBe(200);
-      expect(res.body.items).toEqual([]);
+    it('answers the same for tenant A\'s job as for a job that exists nowhere (404 for both)', async () => {
+      // Round 2 audit m9: a 200 with an empty list for another org's job told B that the id
+      // exists somewhere. Both answers must now be identical, and no candidate of A is returned.
+      const other = await asB('GET', `/jobs/${data.job._id}/candidates`);
+      const nowhere = await asB('GET', '/jobs/64b000000000000000000001/candidates');
+      expect(nowhere.status).toBe(404);
+      expect(other.status).toBe(404);
+      const { requestId: _a, ...otherBody } = other.body; // the request id differs per call, by design
+      const { requestId: _b, ...nowhereBody } = nowhere.body;
+      expect(otherBody).toEqual(nowhereBody);
+      expect(leaks(other)).toBe(false);
     });
 
     it('cannot view or summarise tenant A\'s candidate', async () => {

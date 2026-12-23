@@ -23,6 +23,6 @@ module.exports = {
    * @param {import("mongoose").UpdateQuery<{ name: string; plan: "free" | "starter" | "growth" | "enterprise"; settings?: { allowSeekerSelfSignup: boolean; } | null | undefined; } & import("mongoose").DefaultTimestampProps> | undefined} updates
    */
   updateById(orgId, updates) {
-    return Organization.findByIdAndUpdate(orgId, updates, { new: true });
+    return Organization.findByIdAndUpdate(orgId, updates, { returnDocument: 'after' });
   },
 };

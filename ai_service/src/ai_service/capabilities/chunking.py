@@ -93,9 +93,10 @@ def chunk_resume(structured: dict[str, Any]) -> list[dict[str, str]]:
     return chunks
 
 
-def chunk_resume_version(version: dict[str, Any] | None) -> list[dict[str, str]]:
+def chunk_resume_version(version: dict[str, Any] | None, names: list[str] | None = None) -> list[dict[str, str]]:
     # Masked first (name, contact details, graduation year; MASK_PROTECTED_ATTRIBUTES), as in the JavaScript: chunks are what is embedded.
-    version = mask_resume_version(version or {})
+    # `names`: the account's name, masked in the structured text too.
+    version = mask_resume_version(version or {}, None, names)
     structured = chunk_resume(version.get("structuredData") or {})
     if structured:
         return structured

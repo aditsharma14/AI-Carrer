@@ -35,7 +35,7 @@ module.exports = {
     return Session.findOneAndUpdate(
       { _id: sessionId, tokenHash: expectedHash, revokedAt: null },
       { $set: { tokenHash: newHash, lastUsedAt: new Date(), expiresAt } },
-      { new: true }
+      { returnDocument: 'after' }
     );
   },
 

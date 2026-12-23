@@ -5,6 +5,7 @@ const require = createRequire(import.meta.url);
 const { STATUSES, TRANSITIONS, canTransition, allowedNext } = require('../src/modules/jobs/application.transitions');
 const applicationService = require('../src/modules/jobs/application.service');
 const applicationRepository = require('../src/modules/jobs/application.repository');
+const jobRepository = require('../src/modules/jobs/job.repository');
 const auditService = require('../src/modules/audit/audit.service');
 const matchingService = require('../src/modules/matching/matching.service');
 const matchingRepository = require('../src/modules/matching/matching.repository');
@@ -125,7 +126,7 @@ describe('transitionStatus (repository)', () => {
     expect(change.$set).toEqual({ status: 'screening' });
     expect(change.$push.statusHistory).toMatchObject({ from: 'applied', to: 'screening', by: 'u1' });
     expect(change.$push.statusHistory.at).toBeInstanceOf(Date);
-    expect(options).toEqual({ new: true });
+    expect(options).toEqual({ returnDocument: 'after' }); // the option `new` is deprecated in Mongoose (audit round 2, m10)
   });
 });
 
@@ -140,6 +141,7 @@ describe('request validation', () => {
 
 describe('ranked candidate list exposes the application id and status', () => {
   it('adds applicationId and status to every row', async () => {
+    vi.spyOn(jobRepository, 'findByIdScoped').mockResolvedValue({ _id: 'job1' }); // the job exists in this org (a job that does not is a 404: isolation.test.js)
     vi.spyOn(matchingRepository, 'listByJob').mockResolvedValue([
       { applicationId: 'app-a', candidateUserId: 'u1', score: 90, matchedSkills: ['react'] },
       { applicationId: 'app-b', candidateUserId: 'u2', score: 70, matchedSkills: [] },

@@ -1,4 +1,4 @@
-const { dataBlock, DATA_RULE } = require('./dataBlock');
+const { dataBlock, skillList, DATA_RULE } = require('./dataBlock');
 
 // v2: strengths are the user's own resume skills, so they are wrapped as data.
 /**
@@ -17,8 +17,8 @@ module.exports = function buildSkillGapPrompt({ targetRole, gaps, strengths }) {
       content:
         dataBlock(
           'candidate_data',
-          `Target role: ${targetRole}\nGaps: ${gaps.map((/** @type {{ skill: any; }} */ g) => g.skill).join(', ') || 'none'}\n` +
-            `Strengths: ${strengths.join(', ') || 'none'}`
+          `Target role: ${targetRole}\nGaps: ${skillList(gaps.map((/** @type {{ skill: any; }} */ g) => g.skill)) || 'none'}\n` +
+            `Strengths: ${skillList(strengths) || 'none'}`
         ) + '\n\nWrite 2-3 encouraging, specific sentences.',
     },
   ];

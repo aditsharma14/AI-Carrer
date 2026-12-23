@@ -1,4 +1,4 @@
-const { dataBlock, DATA_RULE } = require('./dataBlock');
+const { dataBlock, skillList, DATA_RULE } = require('./dataBlock');
 
 // v2: the getFullResume tool result goes in as tagged user data instead of a
 // system message (it is the candidate's own resume — untrusted text).
@@ -10,7 +10,7 @@ module.exports = function buildCandidateSummaryPrompt({ candidateProfile, matchR
     dataBlock(
       'candidate_data',
       `Name: ${candidateProfile.name}\nMatch score: ${matchResult.score}%\n` +
-        `Matched skills: ${matchResult.matchedSkills.join(', ') || 'none'}\nGaps: ${matchResult.gapSkills.join(', ') || 'none'}`
+        `Matched skills: ${skillList(matchResult.matchedSkills) || 'none'}\nGaps: ${skillList(matchResult.gapSkills) || 'none'}`
     ),
   ];
   if (toolResult) parts.push(`Full resume from the tool you called:\n${dataBlock('tool_result', toolResult)}`);

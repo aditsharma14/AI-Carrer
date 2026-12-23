@@ -80,6 +80,7 @@ const VARS = [
   int('AI_QUEUE_CONCURRENCY', 1),
   int('AI_JOB_LEASE_MS', 1),
   int('AI_JOB_HEARTBEAT_MS', 1),
+  int('AI_JOB_MAX_RUN_MS', 1),
   int('AI_JOB_MAX_RECLAIMS', 1),
   int('QUEUE_ENQUEUE_TIMEOUT_MS', 1),
   int('QUEUE_SWEEP_INTERVAL_MS', 1),
@@ -171,6 +172,22 @@ function heartbeatProblems(get) {
   return [`AI_JOB_HEARTBEAT_MS (${beat}) must be at most a third of AI_JOB_LEASE_MS (${lease}): a lease shorter than three heartbeats runs out between two beats, and a live worker's job is taken from it`];
 }
 
+// A job may run longer than its lease (the heartbeat renews it), but there is a limit (queue/runAiJob.js, AI_JOB_MAX_RUN_MS). A limit that is
+// not longer than the lease would stop jobs that the lease still lets run. Unset, it is thirty minutes (config/env.js).
+/**
+ * @param {(name: string) => string | undefined} get
+ * @returns {string[]}
+ */
+function maxRunProblems(get) {
+  const maxRun = get('AI_JOB_MAX_RUN_MS');
+  const leaseText = get('AI_JOB_LEASE_MS');
+  if (maxRun === undefined || !/^\d+$/.test(maxRun)) return []; // not set, or already reported as not an integer
+  if (leaseText !== undefined && !/^\d+$/.test(leaseText)) return [];
+  const lease = leaseText === undefined ? DEFAULT_LEASE_MS : Number(leaseText);
+  if (Number(maxRun) > lease) return [];
+  return [`AI_JOB_MAX_RUN_MS (${maxRun}) must be longer than AI_JOB_LEASE_MS (${lease}): a job is allowed to run past its lease while its worker renews it, and the limit is how long past`];
+}
+
 // Returns every problem found (an empty list means the configuration is acceptable).
 function validateEnv(source = process.env) {
   /**
@@ -215,7 +232,7 @@ function validateEnv(source = process.env) {
     if (!password) problems.push('DEMO_PASSWORD is required when DEMO_MODE=true');
     else if (password.length < MIN_DEMO_PASSWORD_LENGTH) problems.push(`DEMO_PASSWORD must be at least ${MIN_DEMO_PASSWORD_LENGTH} characters`);
   }
-  problems.push(...heartbeatProblems(get));
+  problems.push(...heartbeatProblems(get), ...maxRunProblems(get));
   return [...new Set(problems)];
 }
 

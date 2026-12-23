@@ -113,6 +113,32 @@ describe('the sweeper re-enqueues stranded AiJobs', () => {
       expect(await bullJobsFor(slow)).toHaveLength(0);
     });
 
+    // Audit round 2 m4 (mutant M11): BullMQ ignores an add whose id it still keeps, so a reclaimed row whose old BullMQ job has finished
+    // is put back on the queue only if the sweeper removes that finished job first. Without the removal the row says queued, the
+    // summary says nothing was reclaimed and the queue holds only the completed job, so nobody would ever run it.
+    it('a reclaimed row whose old BullMQ job already finished is put back as a waiting job, not left behind the finished one', async () => {
+      const { Worker } = require('bullmq');
+      const { queueConnection } = require('../../src/queue/connection');
+      const dead = await processingAiJob(hoursAgo(1));
+      added.push(dead);
+      const id = bullJobId(dead._id);
+      await queues['ats-score'].add('score', { aiJobId: String(dead._id), orgId: String(owner.organization.id) }, { jobId: id });
+      // a bare worker that finishes the BullMQ job and touches nothing else, so the row stays 'processing' with an expired lease
+      const worker = new Worker('ats-score', async (job) => (job.id === id ? 'finished' : new Promise(() => {})), { connection: queueConnection, concurrency: 50 }); // other tests leave waiting jobs; they hang here so only this one finishes
+      try {
+        for (let i = 0; i < 100 && (await (await queues['ats-score'].getJob(id)).getState()) !== 'completed'; i += 1) await new Promise((r) => setTimeout(r, 50));
+      } finally {
+        await worker.close(true);
+      }
+      expect(await (await queues['ats-score'].getJob(id)).getState()).toBe('completed');
+
+      const run = await sweepOnce({ olderThanMs: 5 * 60_000, leaseMs: LEASE_MS });
+
+      expect(run).toMatchObject({ reclaimed: 1, failed: 0 });
+      expect((await rowOf(dead)).status).toBe('queued');
+      expect(await (await queues['ats-score'].getJob(id)).getState()).toBe('waiting');
+    });
+
     it('two sweepers at the same moment reclaim it once', async () => {
       const dead = await processingAiJob(hoursAgo(2));
       added.push(dead);

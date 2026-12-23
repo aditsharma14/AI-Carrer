@@ -10,6 +10,7 @@ const metrics = require('../../lib/metrics');
 const vectorStore = require('./vectorStore.instance');
 const { embedQuery } = require('./queryEmbedding');
 const { chunkResumeVersion } = require('../../ai/rag/chunking');
+const { namesByUserId } = require('./accountNames');
 const { tokenize, termSpans } = require('../../ai/rag/lexical');
 const { rankHybrid } = require('./hybridRank');
 const { findNameMatches } = require('./nameSearch');
@@ -64,13 +65,16 @@ async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
   const versions = await resumeRepository.findVersionsForSearch(refs.map((r) => ({ versionId: r.currentVersionId, orgId: r.orgId })));
   const versionById = new Map(versions.map((v) => [String(v._id), v]));
 
+  // The candidates' account names, masked in the structured text of their resumes (audit round 2, M1).
+  const accountNames = await namesByUserId(scoped.map((a) => a.candidateUserId));
+
   // The pool, keyed by version id: the vector store's owner id for a resume.
   const pool = new Map();
   for (const application of scoped) {
     const ref = refByResume.get(String(application.resumeId));
     const version = ref && versionById.get(String(ref.currentVersionId));
     if (!version) continue;
-    pool.set(String(version._id), { application, version, chunks: chunkResumeVersion(version) });
+    pool.set(String(version._id), { application, version, chunks: chunkResumeVersion(version, { names: accountNames.get(String(application.candidateUserId)) ?? [] }) });
   }
 
   /** @type {any} */

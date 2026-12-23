@@ -6,6 +6,20 @@ import { renderApp } from './harness';
 
 // A recruiter or org admin: dashboard overview, analytics, AI screening, interview generator, team and organization settings.
 beforeAll(() => server.listen(LISTEN));
+// The first test to open a page pays for importing and transforming that page's lazy chunk (2 to 4 s on a cold run), which is not what
+// the test is about and used to eat most of the 4 s a test may wait for the screen. Load the chunks the tests below open, once, before
+// any test starts, so each wait is for the page to render with its data. (Audit round 2, m7.)
+beforeAll(async () => {
+  await Promise.all([
+    import('../app/DashboardLayout'),
+    import('../features/dashboard/Dashboard'),
+    import('../features/analytics/HiringAnalyticsPage'),
+    import('../features/screening/AiScreeningPage'),
+    import('../features/interview/InterviewGeneratorPage'),
+    import('../features/team/TeamManagementPage'),
+    import('../features/organizations/OrgSettingsPage'),
+  ]);
+}, 60_000);
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
@@ -308,11 +322,9 @@ describe('organizations', () => {
     renderApp('/app/dashboard');
     expect(await screen.findByText('Active candidates')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /acme/i }));
-    await user.click(
-      await screen
-        .findByRole('menuitemradio', { name: /globex/i })
-        .catch(() => screen.findByRole('menuitem', { name: /globex/i }))
-    );
+    // The menu's entries are 'menuitem's (Navbar.test.jsx relies on the same). This used to wait for 'menuitemradio' first, which does
+    // not exist, so every run sat out the whole 4 s wait before falling back. (Audit round 2, m7.)
+    await user.click(await screen.findByRole('menuitem', { name: /globex/i }));
     expect(await screen.findByText('No analysis yet')).toBeInTheDocument();
   });
 });

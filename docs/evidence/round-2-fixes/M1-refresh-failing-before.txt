@@ -1,0 +1,76 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | test/integration/refreshStructuredMasking.test.js > backfill --refresh replaces vectors made from unmasked structured text (audit round 2, M1)
+◇ injected env (40) from .env // tip: ⌘ suppress logs { quiet: true }
+
+ ❯ test/integration/refreshStructuredMasking.test.js (5 tests | 2 failed) 2916ms
+   ❯ backfill --refresh replaces vectors made from unmasked structured text (audit round 2, M1) (5)
+     × inline refresh replaces them in every tenant: no old text is left, each chunk is the masked one, a second run does nothing 161ms
+     × the embed job writes masked chunks, with the owner's name known from the account 104ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/refreshStructuredMasking.test.js > backfill --refresh replaces vectors made from unmasked structured text (audit round 2, M1) > inline refresh replaces them in every tenant: no old text is left, each chunk is the masked one, a second run does nothing
+AssertionError: expected [ 'priya.natarajan@example.org', …(7) ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "priya.natarajan@example.org",[39m
+[31m+   "7700 900123",[39m
+[31m+   "555-0187",[39m
+[31m+   "9876543210",[39m
+[31m+   "17 Elm Grove Road",[39m
+[31m+   "linkedin.com/in/priya-natarajan-synth",[39m
+[31m+   "github.com/priyanat",[39m
+[31m+   "Priya Natarajan",[39m
+[31m+ ][39m
+
+ ❯ test/integration/refreshStructuredMasking.test.js:106:27
+    104|     for (const [user, version] of [[a, va], [b, vb]]) {
+    105|       const rows = await rowsOf(version._id);
+    106|       expect(leaks(rows)).toEqual([]);
+       |                           ^
+    107|       const expected = chunkResumeVersion(version, { names: ['Priya Na…
+    108|       expect(rows.map((r) => r.contentHash)).toEqual(expected.map(hash…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/refreshStructuredMasking.test.js > backfill --refresh replaces vectors made from unmasked structured text (audit round 2, M1) > the embed job writes masked chunks, with the owner's name known from the account
+AssertionError: expected [ 'priya.natarajan@example.org', …(7) ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "priya.natarajan@example.org",[39m
+[31m+   "7700 900123",[39m
+[31m+   "555-0187",[39m
+[31m+   "9876543210",[39m
+[31m+   "17 Elm Grove Road",[39m
+[31m+   "linkedin.com/in/priya-natarajan-synth",[39m
+[31m+   "github.com/priyanat",[39m
+[31m+   "Priya Natarajan",[39m
+[31m+ ][39m
+
+ ❯ test/integration/refreshStructuredMasking.test.js:134:46
+    132|     const version = await seed(user);
+    133|     await runWith(user.organization.id, version._id);
+    134|     expect(leaks(await rowsOf(version._id))).toEqual([]);
+       |                                              ^
+    135|   });
+    136|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  00:57:35
+   Duration  3.30s (tests 93%, worker 3%, environment 2%, transform 1%)
+

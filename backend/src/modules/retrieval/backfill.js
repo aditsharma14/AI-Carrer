@@ -6,6 +6,7 @@ const jobRepository = require('../jobs/job.repository');
 const { chunkResumeVersion, chunkJob } = require('../../ai/rag/chunking');
 const { currentEmbeddingModel } = require('../../ai/rag/embeddingModel');
 const { embedOwner } = require('./embedOwner');
+const { namesByUserId } = require('./accountNames');
 const embeddingJobs = require('./embeddingJobs');
 const defaultStore = require('./vectorStore.instance');
 
@@ -109,7 +110,7 @@ async function backfillEmbeddings({ mode = 'enqueue', refresh = false, store = d
         orgId: r.orgId,
         ownerId: /** @type {any} */ (r).currentVersionId,
         createdBy: /** @type {any} */ (r).userId,
-        chunks: async () => chunkResumeVersion(await resumeRepository.findVersionByIdScoped(r.orgId, /** @type {any} */ (r).currentVersionId)),
+        chunks: async () => chunkResumeVersion(await resumeRepository.findVersionByIdScoped(r.orgId, /** @type {any} */ (r).currentVersionId), { names: (await namesByUserId([/** @type {any} */ (r).userId])).get(String(/** @type {any} */ (r).userId)) ?? [] }),
       }))
     );
   }

@@ -41,3 +41,7 @@ Reading the first version turned up three gaps and two loose ends. Each has a te
 3. **`requeueFailed` reset attempts but not reclaims**, so a replayed job was stopped again after one more loss. It resets both.
 4. **Startup check.** The server refuses to start when `AI_JOB_HEARTBEAT_MS` times three is more than `AI_JOB_LEASE_MS`: a lease shorter than three beats can run out between two beats and take a living worker's job.
 5. **"In a row" was wrong.** `reclaims` is a lifetime count, reset only by a replay. The message and the documents now say "counted since the job was created or last replayed".
+
+## Amended in audit round 2
+
+See [ADR 0035](0035-one-function-masks-every-resume-field-a-run-has-a-maximum-time-and-the-claim-that-completed-a-parse-deletes-its-file.md). The stale resume-parse file race noted above is fixed (the file is deleted in `onDone`, by the claim that completed the parse); a job now also has a maximum run time (`AI_JOB_MAX_RUN_MS`); the "lost N times" message counts the run and each reclaim (`AI_JOB_MAX_RECLAIMS + 1`); the claim token must be a string.

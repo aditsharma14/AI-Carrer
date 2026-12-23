@@ -1,0 +1,120 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | test/integration/wireCapture.test.js > what the AI calls send on the wire
+◇ injected env (30) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+
+ ❯ test/integration/wireCapture.test.js (4 tests | 4 failed) 6391ms
+   ❯ what the AI calls send on the wire (4)
+     × an uploaded resume: the parser gets the text with email, phone, address and links replaced, and says what it keeps 425ms
+     × a hand-written resume with contact details in every field: embedding, retrieval and review send none of them 359ms
+     × matching, scoring, summaries, search and the coach send no contact detail and no name 1381ms
+     × skill gap, learning plan and interview generation send no contact detail 149ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/wireCapture.test.js > what the AI calls send on the wire > an uploaded resume: the parser gets the text with email, phone, address and links replaced, and says what it keeps
+AssertionError: expected [ '9876543210' ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "9876543210",[39m
+[31m+ ][39m
+
+ ❯ test/integration/wireCapture.test.js:157:26
+    155|     const parse = sentIn('upload-parse').filter((c) => c.url.includes(…
+    156|     expect(parse.length).toBeGreaterThan(0);
+    157|     expect(leaks(parse)).toEqual([]);
+       |                          ^
+    158|     expect(text(parse)).toContain('Priya Natarajan'); // by design: th…
+    159|     expect(text(parse)).toContain('[ADDRESS]');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/integration/wireCapture.test.js > what the AI calls send on the wire > a hand-written resume with contact details in every field: embedding, retrieval and review send none of them
+AssertionError: expected [ 'priya.natarajan@example.org', …(7) ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "priya.natarajan@example.org",[39m
+[31m+   "7700 900123",[39m
+[31m+   "555-0187",[39m
+[31m+   "9876543210",[39m
+[31m+   "17 Elm Grove Road",[39m
+[31m+   "linkedin.com/in/priya-natarajan-synth",[39m
+[31m+   "github.com/priyanat",[39m
+[31m+   "Priya Natarajan",[39m
+[31m+ ][39m
+
+ ❯ test/integration/wireCapture.test.js:184:51
+    182|     const embeds = sentIn('manual-resume').filter((c) => c.url.startsW…
+    183|     expect(embeds.length).toBeGreaterThan(0);
+    184|     expect(leaks(embeds, [...CONTACT, PII.name])).toEqual([]);
+       |                                                   ^
+    185|     // what is kept is the signal: skills, employer, title
+    186|     expect(text(embeds)).toContain('Northwind Analytics');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/integration/wireCapture.test.js > what the AI calls send on the wire > matching, scoring, summaries, search and the coach send no contact detail and no name
+AssertionError: coach: expected [ 'priya.natarajan@example.org', …(7) ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "priya.natarajan@example.org",[39m
+[31m+   "7700 900123",[39m
+[31m+   "555-0187",[39m
+[31m+   "9876543210",[39m
+[31m+   "17 Elm Grove Road",[39m
+[31m+   "linkedin.com/in/priya-natarajan-synth",[39m
+[31m+   "github.com/priyanat",[39m
+[31m+   "Priya Natarajan",[39m
+[31m+ ][39m
+
+ ❯ test/integration/wireCapture.test.js:223:65
+    221|     await settle();
+    222|     for (const name of ['ats-score', 'seeker-matches', 'candidate-sear…
+    223|       expect(leaks(sentIn(name), [...CONTACT, PII.name]), name).toEqua…
+       |                                                                 ^
+    224|     }
+    225|     // The recruiter's match explanation names the candidate (docs/PRI…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/integration/wireCapture.test.js > what the AI calls send on the wire > skill gap, learning plan and interview generation send no contact detail
+AssertionError: skill-gap: expected [ 'priya.natarajan@example.org' ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "priya.natarajan@example.org",[39m
+[31m+ ][39m
+
+ ❯ test/integration/wireCapture.test.js:246:65
+    244|     for (const name of ['skill-gap', 'learning-plan', 'interview-gener…
+    245|       expect(sentIn(name).length, `${name} made a provider call`).toBe…
+    246|       expect(leaks(sentIn(name), [...CONTACT, PII.name]), name).toEqua…
+       |                                                                 ^
+    247|     }
+    248|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  00:56:16
+   Duration  7.11s (tests 96%, worker 2%, environment 1%)
+

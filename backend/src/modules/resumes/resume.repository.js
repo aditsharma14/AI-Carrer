@@ -49,7 +49,7 @@ module.exports = {
    * @param {{ session?: import('mongoose').ClientSession }} param4
    */
   setCurrentVersion(orgId, resumeId, versionId, status, { session } = {}) {
-    return Resume.findOneAndUpdate({ _id: resumeId, orgId }, { currentVersionId: versionId, status }, { new: true, session });
+    return Resume.findOneAndUpdate({ _id: resumeId, orgId }, { currentVersionId: versionId, status }, { returnDocument: 'after', session });
   },
 
   /**
@@ -59,7 +59,7 @@ module.exports = {
    * @param {{ session?: import('mongoose').ClientSession }} param3
    */
   updateTitle(orgId, resumeId, title, { session } = {}) {
-    return Resume.findOneAndUpdate({ _id: resumeId, orgId }, { title }, { new: true, session });
+    return Resume.findOneAndUpdate({ _id: resumeId, orgId }, { title }, { returnDocument: 'after', session });
   },
 
   /**
@@ -169,7 +169,7 @@ module.exports = {
     return ResumeVersion.findOneAndUpdate(
       { _id: versionId, orgId },
       { latestAtsScore: { .../** @type {any} */ (atsScoreData), computedAt: new Date() } },
-      { new: true }
+      { returnDocument: 'after' }
     );
   },
 

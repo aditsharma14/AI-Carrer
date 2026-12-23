@@ -145,6 +145,10 @@ const FORMER_CANDIDATE_NAME = 'Former candidate';
  * @param {any} actorUserId
  */
 async function listCandidates(orgId, jobId, actorUserId) {
+  // A job of another organization and a job that exists nowhere answer the same way (404), so
+  // the id cannot be used to learn whether a job exists elsewhere (round 2 audit m9).
+  const job = await jobRepository.findByIdScoped(orgId, jobId);
+  if (!job) throw ApiError.notFound('Job');
   const [matchResults, applications] = await Promise.all([
     matchingRepository.listByJob(orgId, jobId),
     applicationRepository.listAllByJob(orgId, jobId),

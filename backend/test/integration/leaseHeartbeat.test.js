@@ -139,7 +139,7 @@ describe('the lease: heartbeat, claim token, reclaim limit', { timeout: 120000 }
     expect(await jobs.reclaimExpired(org, atLimit._id, cutoff, { maxReclaims: 2 })).toBeNull();
     expect(await jobs.failExhausted(other.organization.id, atLimit._id, cutoff, 2)).toBeNull();
     expect(await jobs.failExhausted(org, atLimit._id, new Date(Date.now() - 120000), 2)).toBeNull(); // lease not expired at that cutoff
-    expect(await jobs.failExhausted(org, atLimit._id, cutoff, 2)).toMatchObject({ status: 'failed_needs_review', error: expect.stringMatching(/lost 2 times.*needs review/) });
+    expect(await jobs.failExhausted(org, atLimit._id, cutoff, 2)).toMatchObject({ status: 'failed_needs_review', error: expect.stringMatching(/lost 3 times.*needs review/) });
     expect(await jobs.failExhausted(org, atLimit._id, cutoff, 2)).toBeNull(); // once
     // a takeover by claim() counts too, and is refused at the limit
     const crashed = await newJob({ status: 'processing', claimToken: 't', reclaims: 2, updatedAt: old });
@@ -257,7 +257,7 @@ describe('the lease: heartbeat, claim token, reclaim limit', { timeout: 120000 }
     expect(final).toBeTruthy();
     expect(final.reclaims).toBe(3);
     expect(deliveries).toBe(4); // the first run and three reclaims; then it stops
-    expect(final.error).toMatch(/lost 3 times/);
+    expect(final.error).toMatch(/lost 4 times/); // deliveries 4: the message counts what happened (audit round 2, m2)
     expect(final.error).toMatch(/needs review/);
     // a worker that starts afterwards is not given it again
     const after = spawnWorker('ok');

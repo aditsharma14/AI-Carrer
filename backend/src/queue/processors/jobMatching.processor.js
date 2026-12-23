@@ -8,6 +8,8 @@ const notificationService = require('../../modules/notifications/notification.se
 const { enqueueAiJob, QUEUE_NAMES } = require('../queues');
 const { runAiJob } = require('../runAiJob');
 const { resumeTextForMatching } = require('../../modules/matching/resumeText');
+const { namesByUserId } = require('../../modules/retrieval/accountNames');
+const { maskSkills } = require('../../ai/privacy/maskAttributes');
 const logger = require('../../config/logger');
 
 // Invoked by queue/workers/aiWorker.js for a 'job-matching' job — the other
@@ -31,6 +33,7 @@ module.exports = runAiJob(
 
     const applications = await applicationRepository.listAllByJob(orgId, jobId);
 
+    const accountNames = await namesByUserId(applications.map((application) => application.candidateUserId));
     const withResumeContent = await Promise.all(
       applications.map(async (application) => {
         const resume = await resumeRepository.findByIdScoped(application.candidateOrgId, application.resumeId);
@@ -38,7 +41,8 @@ module.exports = runAiJob(
           applicationId: String(application._id),
           candidateUserId: application.candidateUserId,
           resumeText: resumeTextForMatching(/** @type {any} */ (resume?.currentVersionId)),
-          resumeSkills: /** @type {any} */ (resume?.currentVersionId)?.structuredData.skills || [],
+          resumeSkills: maskSkills(/** @type {any} */ (resume?.currentVersionId)?.structuredData?.skills),
+          candidateNames: accountNames.get(String(application.candidateUserId)) ?? [],
         };
       })
     );

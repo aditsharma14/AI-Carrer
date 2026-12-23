@@ -1,4 +1,4 @@
-const { dataBlock, DATA_RULE } = require('./dataBlock');
+const { dataBlock, skillList, DATA_RULE } = require('./dataBlock');
 
 // v2: output shape is enforced by ai/schemas.js (structured outputs), so the
 // inline JSON example is gone; previous recommendations come back as tagged
@@ -8,7 +8,7 @@ const { dataBlock, DATA_RULE } = require('./dataBlock');
  */
 module.exports = function buildLearningRecommenderPrompt({ targetRole, gaps, toolResult }) {
   const parts = [
-    dataBlock('skill_gaps', gaps.map((/** @type {{ skill: any; priority: any; }} */ g) => `${g.skill} (${g.priority})`).join(', ')),
+    dataBlock('skill_gaps', skillList(gaps.map((/** @type {{ skill: any; priority: any; }} */ g) => `${g.skill} (${g.priority})`))),
     'Recommend one resource per gap, highest priority first. Set url to null if you are not certain of the exact URL.',
   ];
   if (toolResult) {

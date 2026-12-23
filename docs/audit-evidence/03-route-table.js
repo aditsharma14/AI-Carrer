@@ -49,7 +49,9 @@ express.Router = function () {
   return stub;
 };
 
-for (const mod of ['identity', 'resumes', 'coaching', 'matching', 'jobs', 'interview', 'learning', 'analytics', 'aiJobs']) {
+// Every module folder, not a hand-kept list: the list used to name nine of them and the table silently lacked the routes of the others
+// (agentRuns, audit, demo, feedback; audit round 2, m6).
+for (const mod of require('fs').readdirSync(path.join(root, 'src/modules'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort()) {
   for (const f of require('fs').readdirSync(path.join(root, 'src/modules', mod)).filter((f) => f.endsWith('.routes.js'))) req('src/modules/' + mod + '/' + f);
 }
 express.Router = realRouter;

@@ -1,7 +1,8 @@
 const { z } = require('zod');
 const { runAgent } = require('../runtime/runtime');
 const { defineTool } = require('../runtime/tool');
-const { chunkResume, chunkConversation } = require('../rag/chunking');
+const { chunkResumeVersion, chunkConversation } = require('../rag/chunking');
+const { namesByUserId } = require('../../modules/retrieval/accountNames');
 const { retrieveTopChunks } = require('../rag/retriever');
 const { fitHistory } = require('../context/historyWindow');
 const careerCoachService = require('../services/careerCoach.service');
@@ -95,7 +96,9 @@ async function converseDetailed({ orgId, userId, message, history, sessionId }) 
   let resumeChunks = [];
   if (recentResumes[0]) {
     const resume = await resumeRepository.findByIdScoped(orgId, recentResumes[0]._id);
-    if (resume?.currentVersionId) resumeChunks = chunkResume(/** @type {any} */ (resume.currentVersionId).structuredData);
+    // The same masked chunks that are embedded and stored (the name, contact details and years replaced; audit round 2, M1): what the model is
+    // handed from the resume is the signal, not who the person is.
+    if (resume?.currentVersionId) resumeChunks = chunkResumeVersion(resume.currentVersionId, { names: (await namesByUserId([userId])).get(String(userId)) ?? [] });
   }
 
   const conversationChunks = chunkConversation(window.history);

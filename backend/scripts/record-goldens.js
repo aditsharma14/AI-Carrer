@@ -105,16 +105,22 @@ const structuredCases = [
   { experience: [{ title: 'No company' }] }, { summary: '' },
 ];
 // The masking step (R-33): the Python port must produce the same text for every input, flag ON.
-const maskingTexts = [...JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'maskingCases.json'), 'utf8')), ...resumes.map((r) => r.text), ...(({ masked, untouched }) => [...masked, ...untouched].map((c) => c.input))(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'maskingWiderCases.json'), 'utf8'))), ...require('../eval/lib/maskingAdversarial').cases.map((c) => c.text), ...(({ masked, untouched }) => [...masked, ...untouched].map((c) => c.input))(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'maskingContactCases.json'), 'utf8')))];
+const maskingTexts = [...JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'maskingCases.json'), 'utf8')), ...resumes.map((r) => r.text), ...(({ masked, untouched }) => [...masked, ...untouched].map((c) => c.input))(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'maskingWiderCases.json'), 'utf8'))), ...require('../eval/lib/maskingAdversarial').cases.map((c) => c.text), ...(({ masked, untouched }) => [...masked, ...untouched].map((c) => c.input))(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'maskingRound2Cases.json'), 'utf8'))), ...require('../eval/heldout/maskingHeldOut').items.map((i) => i.text), ...(({ masked, untouched }) => [...masked, ...untouched].map((c) => c.input))(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'test', 'fixtures', 'maskingContactCases.json'), 'utf8')))];
 const maskingVersions = [
   { rawText: 'Sahil Reddy\nChef\nBCA, Summit University (2020)', structuredData: { skills: ['Java'], education: [{ school: 'Summit University', degree: 'BCA (2020)', year: '2020' }], experience: [{ title: 'Chef', company: 'Acme', startDate: '2019', endDate: '2021' }] } },
   { rawText: null, structuredData: { summary: 'S', education: [{ degree: 'BSc', school: 'Uni', year: 2019 }, { degree: 'MSc', school: 'Uni2' }] } },
   { rawText: 'Dev Reddy\nQA', structuredData: {} }, {},
+  // audit round 2, M1: contact details and the name inside the free-text structured fields
+  { rawText: null, structuredData: { summary: 'Priya Natarajan, data engineer. Write to priya.natarajan@example.org or call +44 7700 900123. I live at 17 Elm Grove Road, Leeds.', skills: ['Python', 'contact: priya.natarajan@example.org'], experience: [{ title: 'Data Engineer', company: 'Reddy Foods', startDate: '2017-07', endDate: '2020-01', description: 'Reference: Priya Natarajan, (212) 555-0187, https://www.linkedin.com/in/priya-natarajan-synth' }], education: [{ school: 'University of Leeds', degree: 'BSc (class of 2016)', year: '2016' }] } },
+  { rawText: 'Priya Natarajan\nData engineer', structuredData: { summary: 'Priya Natarajan builds pipelines.\nMobile 9876543210', skills: ['SQL'], experience: [], education: [] } },
 ];
+const maskingNames = ['Priya Natarajan'];
 write('masking', {
   texts: maskingTexts.map((t) => ({ input: t, masked: maskResumeText(t, { enabled: true }) })),
   structured: maskingVersions.map((v) => ({ input: v.structuredData ?? null, masked: maskStructuredData(v.structuredData, { enabled: true }) })),
   versions: maskingVersions.map((v) => ({ input: v, masked: maskResumeVersion(v, { enabled: true }), chunks: chunkResumeVersion(v) })),
+  withNames: maskingVersions.map((v) => ({ input: v, names: maskingNames, masked: maskResumeVersion(v, { enabled: true, names: maskingNames }), chunks: chunkResumeVersion(v, { names: maskingNames }) })),
+  textsWithNames: ['Dear team, Priya Natarajan here. Reach priya@example.org', 'PRIYA NATARAJAN signed', 'Priya alone'].map((t) => ({ input: t, names: maskingNames, masked: maskResumeText(t, { enabled: true, names: maskingNames }) })),
 });
 
 write('chunking', {

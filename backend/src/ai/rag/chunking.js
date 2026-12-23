@@ -80,11 +80,12 @@ function chunkText(text, type = 'text', maxChars = MAX_CHUNK_CHARS) {
 // per job, education) or, when it has none, its raw text in paragraph-sized pieces.
 /**
  * @param {any} rawVersion
+ * @param {{ names?: string[] }} [options] `names`: the account's name, masked in the structured text as well
  */
-function chunkResumeVersion(rawVersion) {
+function chunkResumeVersion(rawVersion, { names = [] } = {}) {
   // Masked first (name, contact details, graduation year; MASK_PROTECTED_ATTRIBUTES): the chunks are what is embedded, stored and
   // retrieved, so the stored vectors and chunk texts never carry them. The stored version keeps the raw text for display.
-  const version = maskResumeVersion(rawVersion);
+  const version = maskResumeVersion(rawVersion, { names });
   const structured = chunkResume(version?.structuredData || {});
   if (structured.length > 0) return structured;
   return chunkText(version?.rawText, 'text');

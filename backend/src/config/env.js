@@ -246,6 +246,9 @@ module.exports = {
     leaseMs: Number(process.env.AI_JOB_LEASE_MS) || 10 * 60_000,
     // A worker running a job renews that lease this often (a third of it by default), so only a worker that is really gone lets it run out.
     heartbeatMs: Number(process.env.AI_JOB_HEARTBEAT_MS) || Math.floor((Number(process.env.AI_JOB_LEASE_MS) || 10 * 60_000) / 3),
+    // The longest a handler may run. Past it the job is stopped with a message that says so (queue/runAiJob.js); without it a handler that never
+    // returns would keep its lease alive for ever. No measured job duration exists to choose it from: three leases, to be lowered per deployment.
+    maxRunMs: Number(process.env.AI_JOB_MAX_RUN_MS) || 30 * 60_000,
     // How many times a job whose worker was lost is put back on the queue before it is stopped (failed_needs_review) so it cannot take workers
     // down forever.
     maxReclaims: Number(process.env.AI_JOB_MAX_RECLAIMS) || 3,

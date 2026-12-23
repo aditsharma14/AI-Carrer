@@ -6,6 +6,7 @@ const { resumeTextForMatching } = require('../src/modules/matching/resumeText');
 const matchingService = require('../src/modules/matching/matching.service');
 const jobRepository = require('../src/modules/jobs/job.repository');
 const resumeRepository = require('../src/modules/resumes/resume.repository');
+const userRepository = require('../src/modules/identity/user.repository');
 const vectorStore = require('../src/modules/retrieval/vectorStore.instance');
 const embeddingJobs = require('../src/modules/retrieval/embeddingJobs');
 const aiClient = require('../src/ai/client/aiClient');
@@ -49,6 +50,7 @@ describe('a seeker with a hand-built resume can see a job match (it used to be a
     vi.spyOn(jobRepository, 'findOpenByIdAnyOrg').mockResolvedValue({ _id: 'j1', orgId: 'org9', createdBy: 'u9', title: 'React dev', description: 'react', requirements: { skills: ['react'] } });
     vi.spyOn(resumeRepository, 'listByOrgUser').mockResolvedValue({ items: [{ _id: 'r1' }] });
     vi.spyOn(resumeRepository, 'findByIdScoped').mockResolvedValue({ currentVersionId: { _id: 'v1', ...handBuilt } });
+    vi.spyOn(userRepository, 'findNamesByIds').mockResolvedValue([]); // the account name that masking also looks for
     // No stored vectors yet: the score is keyword-only, and the missing embeddings are requested.
     vi.spyOn(vectorStore, 'listChunks').mockResolvedValue([]);
     vi.spyOn(embeddingJobs, 'requestResumeVersionEmbedding').mockResolvedValue();

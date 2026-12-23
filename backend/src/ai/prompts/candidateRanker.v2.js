@@ -1,4 +1,4 @@
-const { dataBlock, DATA_RULE } = require('./dataBlock');
+const { dataBlock, skillList, DATA_RULE } = require('./dataBlock');
 
 // Ranking itself is a deterministic sort by score (candidateRanker.service.js
 // never calls an LLM for the sort). This prompt only powers the optional
@@ -19,8 +19,8 @@ module.exports = function buildCandidateRankerPrompt(/** @type {{ score: any; ma
       content:
         dataBlock(
           'candidate_data',
-          `Candidate A — score ${candidateA.score}%, matched: ${candidateA.matchedSkills.join(', ') || 'none'}\n` +
-            `Candidate B — score ${candidateB.score}%, matched: ${candidateB.matchedSkills.join(', ') || 'none'}`
+          `Candidate A — score ${candidateA.score}%, matched: ${skillList(candidateA.matchedSkills) || 'none'}\n` +
+            `Candidate B — score ${candidateB.score}%, matched: ${skillList(candidateB.matchedSkills) || 'none'}`
         ) + '\n\nWhich ranked higher and why, in one sentence?',
     },
   ];

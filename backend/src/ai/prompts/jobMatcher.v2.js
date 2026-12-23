@@ -1,4 +1,4 @@
-const { dataBlock, DATA_RULE } = require('./dataBlock');
+const { dataBlock, skillList, DATA_RULE } = require('./dataBlock');
 
 // Like atsScorer.v1.js, this prompt never computes the score itself — the
 // embedding-similarity + keyword-overlap numbers in jobMatcher.service.js
@@ -23,7 +23,7 @@ module.exports = function buildJobMatcherPrompt({ jobTitle, matchedSkills, gapSk
         dataBlock(
           'candidate_data',
           `Job title: ${jobTitle}\nScore: ${score}%\n` +
-            `Matched skills: ${matchedSkills.join(', ') || 'none'}\nGap skills: ${gapSkills.join(', ') || 'none'}`
+            `Matched skills: ${skillList(matchedSkills) || 'none'}\nGap skills: ${skillList(gapSkills) || 'none'}`
         ) + '\n\nWrite one sentence summarizing this match.',
     },
   ];

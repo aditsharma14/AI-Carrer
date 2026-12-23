@@ -1,0 +1,29 @@
+
+ RUN  v4.1.12 C:/MyCode/AI-Carrer/frontend
+
+ ✓ src/test/recruiter.org.integration.test.jsx > recruiter dashboard and analytics > shows the overview on the dashboard 610ms
+ ✓ src/test/recruiter.org.integration.test.jsx > recruiter dashboard and analytics > reports a failed overview with a retry 112ms
+ ✓ src/test/recruiter.org.integration.test.jsx > recruiter dashboard and analytics > shows the four numbers and both charts on the analytics page 406ms
+ ✓ src/test/recruiter.org.integration.test.jsx > recruiter dashboard and analytics > shows dashes for numbers the organization does not have yet, and an error when a request fails 95ms
+ ✓ src/test/recruiter.org.integration.test.jsx > AI screening > asks for a job, then shows a verdict for every candidate and writes summaries on request 704ms
+ ✓ src/test/recruiter.org.integration.test.jsx > AI screening > shows a failed candidate list with a retry, and failed jobs 93ms
+ ✓ src/test/recruiter.org.integration.test.jsx > interview generator > generates questions for a role 824ms
+ ✓ src/test/recruiter.org.integration.test.jsx > interview generator > generates for a job posting when opened from one 107ms
+stderr | src/test/recruiter.org.integration.test.jsx > team > lets an admin invite and remove people
+Each child in a list should have a unique "key" prop.
+
+Check the render method of `DataTable`. See https://react.dev/link/warning-keys for more information.
+
+ ✓ src/test/recruiter.org.integration.test.jsx > team > lets an admin invite and remove people 913ms
+ ✓ src/test/recruiter.org.integration.test.jsx > team > rejects an invalid email before sending 386ms
+ ✓ src/test/recruiter.org.integration.test.jsx > team > shows a recruiter the team without the admin controls 100ms
+ ✓ src/test/recruiter.org.integration.test.jsx > team > shows an error with a retry 104ms
+ ✓ src/test/recruiter.org.integration.test.jsx > organization settings > saves a new name and the self-signup choice 829ms
+ ✓ src/test/recruiter.org.integration.test.jsx > organization settings > shows an error with a retry when the settings cannot be loaded 136ms
+ ✓ src/test/recruiter.org.integration.test.jsx > organizations > switches between organizations from the navbar menu 449ms
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  11:46:25
+   Duration  12.59s (transform 1.39s, setup 696ms, import 1.75s, tests 7.46s, environment 2.42s)
+

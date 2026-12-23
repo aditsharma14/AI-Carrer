@@ -7,7 +7,18 @@ Click-by-click steps are added per phase as the work that needs them lands.
 - [ ] Review the `backend/package-lock.json` working-tree change. It is a line-ending-only difference (no content
   change, see `docs/evidence/baseline/lockfile-diff.txt`) that existed before this run began. It was left unstaged.
 - [ ] (Phase 1) If gitleaks finds a real secret in history: rotate it at the provider, then confirm here.
+- [ ] (Audit round 2) On every deployed database, once: `cd backend && node scripts/backfill-embeddings.js --refresh` (section "Replace old embedding text after the round 2 masking change" below). Not run by the maintainers on any real database.
 - [ ] (Phase 2) VM, domain, Groq key, analytics, uptime monitor, inviting the first 20 users: steps are added when Phase 2 lands.
+
+## Replace old embedding text after the round 2 masking change (once per deployed database)
+
+Before this change the summary, skills, experience and education fields went into embedding chunks without email, phone, address and name masking; chunks already stored may still hold such text. Nothing in the repository runs the fix on a real database. On each deployed environment, once, from `backend/` with that environment's variables set:
+
+```
+cd backend && node scripts/backfill-embeddings.js --refresh
+```
+
+It re-chunks every current resume version with the masking now in force and removes the old rows (details and what to check: docs/RUNBOOK.md, "Stored vectors or chunk texts may hold text that is now masked").
 
 ## Real-model evaluation (optional, free tiers only)
 

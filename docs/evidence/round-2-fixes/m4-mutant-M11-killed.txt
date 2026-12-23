@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+stdout | test/integration/sweeper.test.js > the sweeper re-enqueues stranded AiJobs
+◇ injected env (40) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+ ❯ test/integration/sweeper.test.js (7 tests | 1 failed) 2935ms
+   ❯ the sweeper re-enqueues stranded AiJobs (7)
+     ❯ a job whose worker died while holding it (4)
+       × a reclaimed row whose old BullMQ job already finished is put back as a waiting job, not left behind the finished one 109ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/sweeper.test.js > the sweeper re-enqueues stranded AiJobs > a job whose worker died while holding it > a reclaimed row whose old BullMQ job already finished is put back as a waiting job, not left behind the finished one
+AssertionError: expected { found: 2, requeued: +0, …(4) } to match object { reclaimed: 1, failed: +0 }
+(4 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "failed": 0,[22m
+[32m-   "reclaimed": 1,[39m
+[31m+   "reclaimed": 0,[39m
+[2m  }[22m
+
+ ❯ test/integration/sweeper.test.js:137:19
+    135|       const run = await sweepOnce({ olderThanMs: 5 * 60_000, leaseMs: …
+    136|
+    137|       expect(run).toMatchObject({ reclaimed: 1, failed: 0 });
+       |                   ^
+    138|       expect((await rowOf(dead)).status).toBe('queued');
+    139|       expect(await (await queues['ats-score'].getJob(id)).getState()).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  11:43:23
+   Duration  3.33s (tests 94%, worker 4%, environment 2%)
+

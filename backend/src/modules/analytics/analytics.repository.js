@@ -11,7 +11,7 @@ module.exports = {
     return OrgStats.findOneAndUpdate(
       { orgId },
       { orgId, ...stats, computedAt: new Date() },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
   },
 };

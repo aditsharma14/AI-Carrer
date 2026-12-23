@@ -1,0 +1,28 @@
+== maskResumeText: 62 texts
+phone: 0/37 survived
+email: 0/2 survived
+address: 5/19 survived
+false positives: 0/34 keep-strings changed
+survivors:
+  address: Flat 302
+  address: 12/B, Gandhi Road
+  address: Plot 12
+  address: House No. 7
+  address: Sector 5
+false positives:
+  (none)
+
+== maskForProvider: 62 texts
+phone: 0/37 survived
+email: 0/2 survived
+address: 5/19 survived
+false positives: 0/34 keep-strings changed
+survivors:
+  address: Flat 302
+  address: 12/B, Gandhi Road
+  address: Plot 12
+  address: House No. 7
+  address: Sector 5
+false positives:
+  (none)
+

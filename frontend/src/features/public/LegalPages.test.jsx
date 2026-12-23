@@ -43,6 +43,18 @@ describe('privacy page', () => {
     expect(text).toMatch(/misses some formats/i);
     expect(text).not.toMatch(/scoring and coaching send the masked text/i);
   });
+  it('gives the measured misses of the masking, not just that it can miss (audit round 2)', () => {
+    renderPage(<PrivacyPage />);
+    const section = screen.getByRole('heading', { name: /ai providers/i }).parentElement;
+    const text = /** @type {any} */ (section).textContent;
+    expect(text).toMatch(/0 of 37 phone numbers/i);
+    expect(text).toMatch(/5 of 19 street addresses/i);
+    expect(text).toMatch(/0 of 34/i);
+    expect(text).toMatch(/small set/i);
+    // what leaves with a name: the review reads the text as written, and a recruiter's match run also asks for summaries
+    expect(text).toMatch(/review sends[^.]*a name written in your summary/i);
+    expect(text).toMatch(/candidate's name, and so does a match run/i);
+  });
   it('does not invent a contact address: with none configured it points to the repository', () => {
     renderPage(<PrivacyPage />);
     const contact = screen.getByRole('heading', { name: /contact/i }).parentElement;

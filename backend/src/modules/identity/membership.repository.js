@@ -57,7 +57,7 @@ module.exports = {
    * @param {any} status
    */
   async updateStatus(membershipId, orgId, status) {
-    const updated = await Membership.findOneAndUpdate({ _id: membershipId, orgId }, { status }, { new: true });
+    const updated = await Membership.findOneAndUpdate({ _id: membershipId, orgId }, { status }, { returnDocument: 'after' });
     membershipCache.invalidate();
     return updated;
   },

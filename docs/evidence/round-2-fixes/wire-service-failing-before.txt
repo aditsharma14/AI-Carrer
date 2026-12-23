@@ -1,0 +1,4 @@
+     × review, ATS score, matching, search, the coach, skill gap, learning plan and interview: the model sees no contact detail and no name 1690ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: seeker-matches: what Node sends the service: expected [ 'priya.natarajan@example.org' ] to deeply equal []
+      Tests  1 failed | 2 passed (3)

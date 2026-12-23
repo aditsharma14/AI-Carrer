@@ -1,0 +1,112 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+[0mPOST /api/v1/auth/login [32m200[0m 102.036 ms - 360[0m
+[0mPOST /api/v1/auth/login [32m200[0m 28.508 ms - 360[0m
+[0mGET /api/v1/resumes/6b2b65fbf5fe99f681d6e097 [32m200[0m 44.323 ms - 291[0m
+[0mGET /api/v1/jobs/6b2b65fbf5fe99f681d6e098 [32m200[0m 19.936 ms - 293[0m
+[0mGET /api/v1/ai-jobs/6b2b65fcf5fe99f681d6e09e [32m200[0m 27.389 ms - 64[0m
+[0mGET /api/v1/interviews/mock-sessions/6b2b65fcf5fe99f681d6e09d [32m200[0m 18.464 ms - 275[0m
+[0mGET /api/v1/coaching/sessions [32m200[0m 17.511 ms - 91[0m
+[0mGET /api/v1/jobs/6b2b65fbf5fe99f681d6e098/candidates [32m200[0m 34.827 ms - 215[0m
+{"ts":"2026-12-23T06:11:08.409Z","level":"error","requestId":"0d8f53a0-0b84-4de9-8331-dfdeb9f58ed6","message":"User is not a member of the requested organization","statusCode":403,"code":"FORBIDDEN","stack":"Error: User is not a member of the requested organization\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\tenant.middleware.js:43:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+[0mGET /api/v1/organizations/settings [33m403[0m 17.154 ms - 134[0m
+{"ts":"2026-12-23T06:11:08.435Z","level":"error","requestId":"0d7b387d-abdc-42e1-a432-8819934b791b","message":"User is not a member of the requested organization","statusCode":403,"code":"FORBIDDEN","stack":"Error: User is not a member of the requested organization\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\tenant.middleware.js:43:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+[0mGET /api/v1/organizations/members [33m403[0m 18.540 ms - 134[0m
+{"ts":"2026-12-23T06:11:08.454Z","level":"error","requestId":"7235b692-57fa-4a3d-85c2-a42cfba649b3","message":"User is not a member of the requested organization","statusCode":403,"code":"FORBIDDEN","stack":"Error: User is not a member of the requested organization\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\tenant.middleware.js:43:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+[0mGET /api/v1/resumes [33m403[0m 14.466 ms - 134[0m
+{"ts":"2026-12-23T06:11:08.472Z","level":"error","requestId":"86c13bac-76ae-4e25-91f0-c268e1b5d5cc","message":"User is not a member of the requested organization","statusCode":403,"code":"FORBIDDEN","stack":"Error: User is not a member of the requested organization\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\tenant.middleware.js:43:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+[0mGET /api/v1/resumes/latest-ats-score [33m403[0m 15.904 ms - 134[0m
+{"ts":"2026-12-23T06:11:08.489Z","level":"error","requestId":"407f5d2c-1bb0-459d-909c-347dc1befef2","message":"User is not a member of the requested organization","statusCode":403,"code":"FORBIDDEN","stack":"Error: User is not a member of the requested organization\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\tenant.middleware.js:43:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+[0mGET /api/v1/resumes/6b2b65fbf5fe99f681d6e097 [33m403[0m 14.344 ms - 134[0m
+{"ts":"2026-12-23T06:11:08.507Z","level":"error","requestId":"c6df0783-c0e8-4bc3-9867-1fef68f33c5d","message":"User is not a member of the requested organization","statusCode":403,"code":"FORBIDDEN","stack":"Error: User is not a member of the requested organization\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\tenant.middleware.js:43:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+[0mGET /api/v1/coaching/sessions [33m403[0m 14.751 ms - 134[0m
+{"ts":"2026-12-23T06:11:08.523Z","level":"error","requestId":"0a629409-cd1a-4d1d-a456-fe70af4ad8e8","message":"User is not a member of the requested organization","statusCode":403,"code":"FORBIDDEN","stack":"Error: User is not a member of the requested organization\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\tenant.middleware.js:43:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+[0mGET /api/v1/coaching/skill-gap/latest [33m403[0m 14.573 ms - 134[0m
+{"ts":"2026-12-23T06:11:08.539Z","level":"error","requestId":"12bd9e64-08c2-4858-98a2-9fd89b4673c8","message":"User is not a member of the requested organization","statusCode":403,"code":"FORBIDDEN","stack":"Error: User is not a member of the requested organization\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\tenant.middleware.js:43:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+[0mGET /api/v1/jobs [33m403[0m 13.152 ms - 134[0m
+{"ts":"2026-12-23T06:11:08.555Z","level":"error","requestId":"bd940ac2-1211-4361-9de4-3eea9dae712e","message":"User is not a member of the requested organization","statusCode":403,"code":"FORBIDDEN","stack":"Error: User is not a member of the requested organization\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\tenant.middleware.js:43:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+[0mGET /api/v1/jobs/6b2b65fbf5fe99f681d6e098 [33m403[0m 13.415 ms - 134[0m
+{"ts":"2026-12-23T06:11:08.573Z","level":"error","requestId":"107fa0a4-cab8-4ffd-8cc0-3d74d79c571d","message":"User is not a member of the requested organization","statusCode":403,"code":"FORBIDDEN","stack":"Error: User is not a member of the requested organization\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\tenant.middleware.js:43:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+[0mGET /api/v1/jobs/6b2b65fbf5fe99f681d6e098/candidates [33m403[0m 15.966 ms - 134[0m
+{"ts":"2026-12-23T06:11:08.594Z","level":"error","requestId":"42342b65-f758-460d-9616-0a7f531ec208","message":"User is not a member of the requested organization","statusCode":403,"code":"FORBIDDEN","stack":"Error: User is not a member of the requested organization\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\tenant.middleware.js:43:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+[0mGET /api/v1/interviews/mock-sessions [33m403[0m 16.701 ms - 134[0m
+{"ts":"2026-12-23T06:11:08.610Z","level":"error","requestId":"f0e79ccd-7493-4aa0-8957-3d84e7a5ab34","message":"User is not a member of the requested organization","statusCode":403,"code":"FORBIDDEN","stack":"Error: User is not a member of the requested organization\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\tenant.middleware.js:43:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+[0mGET /api/v1/interviews/mock-sessions/6b2b65fcf5fe99f681d6e09d [33m403[0m 13.612 ms - 134[0m
+{"ts":"2026-12-23T06:11:08.625Z","level":"error","requestId":"9508496d-e814-4aa5-a7eb-bfd0b730719a","message":"User is not a member of the requested organization","statusCode":403,"code":"FORBIDDEN","stack":"Error: User is not a member of the requested organization\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\tenant.middleware.js:43:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+[0mGET /api/v1/learning/recommendations/latest [33m403[0m 13.484 ms - 134[0m
+{"ts":"2026-12-23T06:11:08.648Z","level":"error","requestId":"e7954633-314e-406b-927f-fd38abf1cbb2","message":"User is not a member of the requested organization","statusCode":403,"code":"FORBIDDEN","stack":"Error: User is not a member of the requested organization\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\tenant.middleware.js:43:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+[0mGET /api/v1/analytics/overview [33m403[0m 19.148 ms - 134[0m
+{"ts":"2026-12-23T06:11:08.668Z","level":"error","requestId":"02a6eb55-43a4-411e-a29d-41c7b5c098a5","message":"User is not a member of the requested organization","statusCode":403,"code":"FORBIDDEN","stack":"Error: User is not a member of the requested organization\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\tenant.middleware.js:43:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+[0mGET /api/v1/ai-jobs/6b2b65fcf5fe99f681d6e09e [33m403[0m 16.620 ms - 134[0m
+{"ts":"2026-12-23T06:11:08.686Z","level":"error","requestId":"03f40478-a492-48bf-814e-7d388250852a","message":"User is not a member of the requested organization","statusCode":403,"code":"FORBIDDEN","stack":"Error: User is not a member of the requested organization\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\tenant.middleware.js:43:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+[0mPATCH /api/v1/organizations/settings [33m403[0m 15.039 ms - 134[0m
+[0mGET /api/v1/organizations/members [32m200[0m 19.247 ms - 177[0m
+[0mDELETE /api/v1/organizations/members/6b2b65fbf5fe99f681d6e08f [32m204[0m 40.583 ms - -[0m
+{"ts":"2026-12-23T06:11:08.791Z","level":"error","requestId":"e6e08968-44f0-4d29-8e66-9018dbaa8bb6","tenant":"6b2b65fbf5fe99f681d6e091","message":"Resume not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Resume not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at getOwnedResume (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\resumes\\resume.service.js:38:75)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.getResume (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\resumes\\resume.service.js:148:18)\n    at async getOne (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\resumes\\resume.controller.js:37:18)"}
+[0mGET /api/v1/resumes/6b2b65fbf5fe99f681d6e097 [33m404[0m 19.738 ms - 100[0m
+[0mGET /api/v1/resumes [32m200[0m 17.927 ms - 30[0m
+{"ts":"2026-12-23T06:11:08.838Z","level":"error","requestId":"fafb5cfa-28cb-4d77-97fe-b4581d000cf1","tenant":"6b2b65fbf5fe99f681d6e091","message":"Resume not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Resume not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at getOwnedResume (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\resumes\\resume.service.js:38:75)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.reviewResume (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\resumes\\resume.service.js:160:18)\n    at async review (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\resumes\\resume.controller.js:64:18)"}
+[0mPOST /api/v1/resumes/6b2b65fbf5fe99f681d6e097/review [33m404[0m 21.836 ms - 100[0m
+{"ts":"2026-12-23T06:11:08.865Z","level":"error","requestId":"0c9da7bf-9204-424a-8745-dd657af4643e","tenant":"6b2b65fbf5fe99f681d6e091","message":"Resume not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Resume not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at getOwnedResume (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\resumes\\resume.service.js:38:75)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.requestAtsScore (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\resumes\\resume.service.js:173:18)\n    at async atsScore (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\resumes\\resume.controller.js:73:18)"}
+[0mPOST /api/v1/resumes/6b2b65fbf5fe99f681d6e097/ats-score [33m404[0m 23.102 ms - 100[0m
+{"ts":"2026-12-23T06:11:08.906Z","level":"error","requestId":"c7ab1030-c839-4e58-a972-89e80d7f4574","tenant":"6b2b65fbf5fe99f681d6e091","message":"Job not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Job not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at Object.getJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.service.js:51:28)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async getJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.controller.js:27:15)"}
+[0mGET /api/v1/jobs/6b2b65fbf5fe99f681d6e098 [33m404[0m 22.457 ms - 97[0m
+[0mGET /api/v1/jobs [32m200[0m 23.959 ms - 30[0m
+{"ts":"2026-12-23T06:11:08.972Z","level":"error","requestId":"baac3e95-be76-4aa0-810c-3d6cc1ba16ba","tenant":"6b2b65fbf5fe99f681d6e091","message":"Job not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Job not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at Object.updateJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.service.js:64:33)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async updateJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.controller.js:36:15)"}
+[0mPATCH /api/v1/jobs/6b2b65fbf5fe99f681d6e098 [33m404[0m 32.562 ms - 97[0m
+{"ts":"2026-12-23T06:11:09.009Z","level":"error","requestId":"6d97db45-1a0d-4666-8ac9-3665ae021322","tenant":"6b2b65fbf5fe99f681d6e091","message":"Job not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Job not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at Object.triggerMatching (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\matching\\matching.service.js:52:28)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async triggerMatching (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\matching\\matching.controller.js:8:18)"}
+[0mPOST /api/v1/jobs/6b2b65fbf5fe99f681d6e098/match [33m404[0m 28.498 ms - 97[0m
+[0mGET /api/v1/jobs/6b2b65fbf5fe99f681d6e098/candidates [32m200[0m 40.429 ms - 30[0m
+[0mGET /api/v1/jobs/64b000000000000000000001/candidates [32m200[0m 38.763 ms - 30[0m
+{"ts":"2026-12-23T06:11:09.142Z","level":"error","requestId":"d4b7b3f4-d05f-446e-a93c-cf19db51c5b7","tenant":"6b2b65fbf5fe99f681d6e091","message":"Candidate not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Candidate not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at Object.getCandidateDetail (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\matching\\matching.service.js:187:36)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async getCandidate (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\matching\\matching.controller.js:55:18)"}
+[0mGET /api/v1/candidates/6b2b65fbf5fe99f681d6e093?jobId=6b2b65fbf5fe99f681d6e098 [33m404[0m 22.389 ms - 103[0m
+{"ts":"2026-12-23T06:11:09.169Z","level":"error","requestId":"8bf34c08-03a1-4d02-9bde-7863692bf232","tenant":"6b2b65fbf5fe99f681d6e091","message":"Candidate not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Candidate not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at Object.generateCandidateSummary (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\matching\\matching.service.js:237:36)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async generateCandidateSummary (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\matching\\matching.controller.js:64:18)"}
+[0mPOST /api/v1/jobs/6b2b65fbf5fe99f681d6e098/candidates/6b2b65fbf5fe99f681d6e093/summary [33m404[0m 24.453 ms - 103[0m
+{"ts":"2026-12-23T06:11:09.195Z","level":"error","requestId":"7f863c7b-11eb-4fbb-a74a-4a2030c4d2d0","tenant":"6b2b65fbf5fe99f681d6e091","message":"Coaching session not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Coaching session not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at Object.sendMessage (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\coaching\\coaching.service.js:49:77)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async sendMessage (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\coaching\\coaching.controller.js:26:18)"}
+[0mPOST /api/v1/coaching/sessions/6b2b65fbf5fe99f681d6e09b/messages [33m404[0m 19.614 ms - 110[0m
+[0mGET /api/v1/coaching/sessions [32m200[0m 18.270 ms - 2[0m
+{"ts":"2026-12-23T06:11:09.244Z","level":"error","requestId":"c2e26b9b-3fa9-481b-823f-157f305a049b","tenant":"6b2b65fbf5fe99f681d6e091","message":"Mock interview session not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Mock interview session not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at getOwnedSession (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\interview\\interview.service.js:91:77)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.getSession (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\interview\\interview.service.js:101:23)\n    at async getMockSession (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\interview\\interview.controller.js:35:19)"}
+[0mGET /api/v1/interviews/mock-sessions/6b2b65fcf5fe99f681d6e09d [33m404[0m 20.952 ms - 116[0m
+{"ts":"2026-12-23T06:11:09.269Z","level":"error","requestId":"f206a898-192b-4c9b-acf0-77d13f82f4c8","tenant":"6b2b65fbf5fe99f681d6e091","message":"Mock interview session not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Mock interview session not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at getOwnedSession (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\interview\\interview.service.js:91:77)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.respondToSession (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\interview\\interview.service.js:125:19)\n    at async respond (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\interview\\interview.controller.js:44:19)"}
+[0mPOST /api/v1/interviews/mock-sessions/6b2b65fcf5fe99f681d6e09d/respond [33m404[0m 22.015 ms - 116[0m
+[0mGET /api/v1/interviews/mock-sessions [32m200[0m 22.536 ms - 30[0m
+{"ts":"2026-12-23T06:11:09.322Z","level":"error","requestId":"6fe7bb8d-e10b-416c-ad02-49a4d7eb6278","tenant":"6b2b65fbf5fe99f681d6e091","message":"Interview set not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Interview set not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at Object.startMockSession (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\interview\\interview.service.js:69:28)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async startMockSession (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\interview\\interview.controller.js:26:19)"}
+[0mPOST /api/v1/interviews/mock-sessions [33m404[0m 19.895 ms - 107[0m
+{"ts":"2026-12-23T06:11:09.346Z","level":"error","requestId":"7e1c45f7-371b-4186-9abf-31d6bb2063fe","tenant":"6b2b65fbf5fe99f681d6e091","message":"AI job not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: AI job not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at getStatus (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\aiJobs\\aiJob.controller.js:18:79)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+[0mGET /api/v1/ai-jobs/6b2b65fcf5fe99f681d6e09e [33m404[0m 17.373 ms - 100[0m
+stdout | test/integration/isolation.test.js > tenant isolation matrix: tenant B cannot read or change tenant A
+◇ injected env (40) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+ ❯ test/integration/isolation.test.js (17 tests | 1 failed) 5564ms
+   ❯ tenant isolation matrix: tenant B cannot read or change tenant A (17)
+     ❯ jobs and matching (5)
+       × answers the same for tenant A's job as for a job that exists nowhere (404 for both) 98ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/isolation.test.js > tenant isolation matrix: tenant B cannot read or change tenant A > jobs and matching > answers the same for tenant A's job as for a job that exists nowhere (404 for both)
+AssertionError: expected 200 to be 404 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 404[39m
+[31m+ 200[39m
+
+ ❯ test/integration/isolation.test.js:173:30
+    171|       const other = await asB('GET', `/jobs/${data.job._id}/candidates…
+    172|       const nowhere = await asB('GET', '/jobs/64b000000000000000000001…
+    173|       expect(nowhere.status).toBe(404);
+       |                              ^
+    174|       expect(other.status).toBe(404);
+    175|       expect(other.body).toEqual(nowhere.body);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 passed (17)
+   Start at  11:41:03
+   Duration  6.17s (tests 94%, worker 3%, environment 1%, transform 1%)
+

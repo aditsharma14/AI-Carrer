@@ -1,0 +1,53 @@
+
+> backend@1.0.0 test:coverage
+> vitest run --coverage --testTimeout=30000
+
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+      Coverage enabled with v8
+
+warning: in the working copy of 'backend/src/migrations/versions/0001_first.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/migrations/versions/0001_first.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/migrations/versions/0002_second.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/migrations/versions/0001_first.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/migrations/versions/0002_second.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/migrations/versions/0003_one_way.js', LF will be replaced by CRLF the next time Git touches it
+fatal: Needed a single revision
+GET / 200 50.370 ms - 39
+GET /api/v1/no-such-route 404 29.410 ms - 99
+GET /jobs/42 200 20.738 ms - 39
+GET /dashboard/settings 200 14.293 ms - 39
+POST /api/v1/auth/login 413 16.367 ms - 117
+GET /assets/app-abc123.js 200 16.157 ms - 14
+GET /api/v1/auth/me 401 8.247 ms - 128
+GET /api/v1/nope 404 4.059 ms - 99
+GET /api/nope 404 7.508 ms - 99
+GET /api 404 1.198 ms - 99
+GET /api/ 404 1.086 ms - 99
+GET /api/v1/nope 404 3.407 ms - 99
+GET /assets/gone.js 404 1.533 ms - 99
+POST /jobs/42 404 2.241 ms - 99
+POST /api/v1/auth/login 400 99.028 ms - 108
+GET /..%2f..%2fpackage.json 404 1.453 ms - 99
+(node:49900) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49900) [MONGOOSE] Warning: Mongoose: `Document.prototype.validateSync()` is deprecated and will be removed in Mongoose 10. Use `Document.prototype.validate()` instead.
+
+ Test Files  174 passed (174)
+      Tests  1740 passed (1740)
+   Start at  12:18:05
+   Duration  40.52s (import 53%, tests 41%, worker 4%, setup 1%, transform 1%)
+
+     Import  184 modules were evaluated 357 times · 211.83s total, 53% of tracked time
+             ~6.29s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+ % Coverage report from v8
+
+=============================== Coverage summary ===============================
+Statements   : 78.16% ( 6296/8055 )
+Branches     : 75.94% ( 3328/4382 )
+Functions    : 67.22% ( 1132/1684 )
+Lines        : 78.99% ( 5337/6756 )
+================================================================================
+finished

@@ -97,7 +97,23 @@ async function extractTextFromDocx(buffer) {
   // Any zip passes the magic-byte check; only a real .docx has this entry.
   if (!documentFile) throw ApiError.badRequest('Unsupported file type — please upload a PDF or DOCX file');
   const documentXml = await readZipEntryLimited(documentFile, MAX_DOCX_XML_BYTES);
-  return documentXml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  return documentText(documentXml);
+}
+
+// A paragraph or a line break in the document is a line break in the text; everything else collapses to single spaces. The masking
+// of street addresses reads line by line, and a resume's address sits on a line of its own (audit round 2, M2: one flattened line
+// let a phone number swallow the house number and left the street in the text).
+/**
+ * @param {string} documentXml
+ */
+function documentText(documentXml) {
+  return documentXml
+    .replace(/<\/w:p>|<w:br\b[^>]*>|<w:cr\b[^>]*>/g, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .split('\n')
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .filter((line) => line !== '')
+    .join('\n');
 }
 
 // Below this many characters, a PDF almost certainly has no text layer
@@ -124,7 +140,7 @@ async function extractTextFromPdf(buffer, { maxPages = MAX_PDF_PAGES, maxChars =
       throw ApiError.badRequest(`This PDF has ${total} pages; the limit is ${maxPages}. Please upload a shorter document.`);
     }
     const { text } = await parser.getText({ first: maxPages });
-    const cleaned = (text || '').replace(/\s+/g, ' ').trim();
+    const cleaned = (text || '').split('\n').map((line) => line.replace(/\s+/g, ' ').trim()).filter((line) => line !== '').join('\n'); // lines are kept (see documentText)
     if (cleaned.length > maxChars) {
       throw ApiError.badRequest(`This PDF contains too much text (more than ${maxChars.toLocaleString('en-US')} characters). Please upload a shorter document.`);
     }

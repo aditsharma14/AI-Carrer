@@ -1,0 +1,2 @@
+      Tests  3 passed (3)
+   Duration  5.68s (tests 96%, worker 2%, environment 1%)

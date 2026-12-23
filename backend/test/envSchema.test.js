@@ -167,3 +167,24 @@ describe('env schema: the job heartbeat against the lease', () => {
     expect(() => assertValidEnv({ ...GOOD_PROD, AI_JOB_LEASE_MS: '1000', AI_JOB_HEARTBEAT_MS: '1000' })).toThrow(/AI_JOB_HEARTBEAT_MS/);
   });
 });
+
+describe('env schema: the maximum run time of a job against its lease (audit round 2, m1)', () => {
+  const dev = (over) => validateEnv({ MONGODB_URI: 'mongodb://x', JWT_ACCESS_SECRET: 'a', JWT_REFRESH_SECRET: 'b', ...over });
+  it('refuses a maximum run time that is not longer than the lease: the lease would be the shorter limit', () => {
+    expect(dev({ AI_JOB_LEASE_MS: '60000', AI_JOB_MAX_RUN_MS: '60000' }).join('\n')).toMatch(/AI_JOB_MAX_RUN_MS.*longer than.*AI_JOB_LEASE_MS/);
+    expect(dev({ AI_JOB_LEASE_MS: '60000', AI_JOB_MAX_RUN_MS: '30000' })).not.toEqual([]);
+    expect(dev({ AI_JOB_LEASE_MS: '60000', AI_JOB_MAX_RUN_MS: '60001' })).toEqual([]);
+  });
+  it('measures it against the default lease (ten minutes) when no lease is set, and accepts it unset', () => {
+    expect(dev({ AI_JOB_MAX_RUN_MS: '600000' })).not.toEqual([]);
+    expect(dev({ AI_JOB_MAX_RUN_MS: '600001' })).toEqual([]);
+    expect(dev({})).toEqual([]);
+  });
+  it('is an integer of at least one', () => {
+    expect(dev({ AI_JOB_MAX_RUN_MS: '0' })).not.toEqual([]);
+    expect(dev({ AI_JOB_MAX_RUN_MS: 'soon' })).not.toEqual([]);
+  });
+  it('the check applies in production too', () => {
+    expect(() => assertValidEnv({ ...GOOD_PROD, AI_JOB_LEASE_MS: '60000', AI_JOB_MAX_RUN_MS: '60000' })).toThrow(/AI_JOB_MAX_RUN_MS/);
+  });
+});

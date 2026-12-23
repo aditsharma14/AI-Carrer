@@ -5,7 +5,8 @@ const { withCache } = require('../../ai/cache/aiCache');
 const { cosine } = require('../../ai/rag/vectorCodec');
 const { tokenize, coverage } = require('../../ai/rag/lexical');
 const { diffSkills } = require('../../ai/services/jobMatcher.service');
-const { maskResumeVersion } = require('../../ai/privacy/maskAttributes');
+const { maskResumeVersion, maskSkills } = require('../../ai/privacy/maskAttributes');
+const { namesByUserId } = require('./accountNames');
 const logger = require('../../config/logger');
 const metrics = require('../../lib/metrics');
 const env = require('../../config/env');
@@ -50,7 +51,7 @@ async function scoreJobsForResume({ resumeOrgId, resumeVersion, userId, jobs }) 
 
   if (resumeChunks.length === 0) requestOnce(`resumeVersion:${versionId}`, () => embeddingJobs.requestResumeVersionEmbedding(resumeOrgId, versionId, userId));
 
-  const resumeSkills = resumeVersion.structuredData?.skills || [];
+  const resumeSkills = maskSkills(resumeVersion.structuredData?.skills); // a skill field is free text too: no email or link leaves in it
   const resumeVectors = resumeChunks.map((/** @type {{ vector: any; }} */ c) => c.vector);
   const jobInputs = jobs.map((/** @type {{ _id: any; title: any; description: any; requirements: { skills: any; }; }} */ job) => ({
     id: String(job._id),
@@ -61,7 +62,8 @@ async function scoreJobsForResume({ resumeOrgId, resumeVersion, userId, jobs }) 
   }));
   // The resume's text is only read for a keyword score, so it is only built (and sent) when some job needs one.
   const needsText = resumeVectors.length === 0 || jobInputs.some((/** @type {{ vectors: string | any[]; }} */ j) => j.vectors.length === 0);
-  const maskedVersion = needsText ? maskResumeVersion(resumeVersion) : resumeVersion; // name and graduation year never reach a score
+  const names = needsText ? (await namesByUserId([userId])).get(String(userId)) ?? [] : [];
+  const maskedVersion = needsText ? maskResumeVersion(resumeVersion, { names }) : resumeVersion; // name and graduation year never reach a score
   const resumeText = needsText ? [maskedVersion.rawText, JSON.stringify(maskedVersion.structuredData || {})].filter(Boolean).join(' ') : '';
   const input = { resumeSkills, resumeText, resumeVectors, jobs: jobInputs };
 

@@ -35,16 +35,25 @@ export function PrivacyPage() {
           operator&apos;s own machine). Before that, email addresses, profile links, phone numbers
           and street addresses are replaced by placeholders. Your name and your dates are not,
           because the model needs the whole text to read your experience and education. The masking
-          is a best-effort pattern match and misses some formats, so anything it misses is sent.
+          is a best-effort pattern match and misses some formats, so anything it misses is sent. On
+          a small set of 62 texts that we wrote and froze before writing the newest phone and
+          address rules, it left 0 of 37 phone numbers and 5 of 19 street addresses unmasked (16 of
+          37 and 12 of 19 before those rules), and changed 0 of 34 strings it should have left
+          alone. That set is small and was written by the people who wrote the rules, so it is not a
+          rate for real resumes. An independent probe still found street addresses written in
+          Chinese, Japanese, Russian and Polish, and phone numbers written out in words, getting
+          through.
         </p>
         <p>
-          Reviewing a resume sends its parsed fields, with the same contact details replaced.
-          Matching and search send text with your name, contact details and graduation years
-          replaced. Score explanations, interview questions and skill-gap explanations send skills,
-          roles and scores, not your resume. A recruiter&apos;s candidate summary sends the
-          candidate&apos;s name. What you type to the coach or in a mock interview is sent as you
-          typed it. Text that reads like instructions to an AI is removed from a resume before a
-          model sees it, but that check is easy to get around and is not a safeguard for your data.
+          Reviewing a resume sends its parsed fields, with the same contact details replaced; the
+          review sends a name written in your summary as it is. Matching and search send text with
+          your name, contact details and graduation years replaced. Score explanations, interview
+          questions and skill-gap explanations send skills, roles and scores, not your resume. A
+          recruiter&apos;s candidate summary sends the candidate&apos;s name, and so does a match
+          run, which asks for those summaries. What you type to the coach or in a mock interview is
+          sent as you typed it. Text that reads like instructions to an AI is removed from a resume
+          before a model sees it, but that check is easy to get around and is not a safeguard for
+          your data.
         </p>
         <p>
           Nothing is used to train a model by us. The provider&apos;s own terms apply to what it

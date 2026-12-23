@@ -36,6 +36,22 @@ const { registerFinalFailure } = require('./finalFailure');
 //                             because a follow-up (a notification) failed.
 //   onFinalFailure(data, err) runs once, on the final failed attempt, for cleanup, and only if this claim is the one that recorded the failure
 //                             (a stale worker's cleanup would hurt the newer claim). The sweeper runs it too, when it stops a job that was lost too often.
+// A handler cannot be cancelled, and while it runs the heartbeat keeps its lease alive, so one that never returns would hold its job for ever.
+// Past AI_JOB_MAX_RUN_MS the job is stopped (the error is unrecoverable: a retry of a hang is another hang) and the heartbeat stops with it; the
+// handler is left to finish or not, and its late result is refused at the write, like any stale handler's (ADR 0034).
+/**
+ * @param {Promise<any>} work
+ * @param {number} maxRunMs
+ */
+function withDeadline(work, maxRunMs) {
+  /** @type {NodeJS.Timeout | undefined} */
+  let timer;
+  const deadline = new Promise((_resolve, reject) => {
+    timer = setTimeout(() => reject(new UnrecoverableError(`the job ran longer than ${maxRunMs} ms (AI_JOB_MAX_RUN_MS) and was stopped; it may be hung, so look at the worker log around its id before replaying it`)), maxRunMs);
+  });
+  return Promise.race([work, deadline]).finally(() => clearTimeout(timer));
+}
+
 /**
  * @param {any} queueName
  * @param {(arg0: any, arg1: { aiJobId: any; orgId: any; job: any; }) => any} handler
@@ -83,7 +99,7 @@ function runAiJob(queueName, handler, { onDone, onFinalFailure } = {}) {
     const stopHeartbeat = startHeartbeat(orgId, aiJobId, claimToken, log);
     let result;
     try {
-      result = await handler(data, { aiJobId, orgId, job });
+      result = await withDeadline(handler(data, { aiJobId, orgId, job }), env.queue.maxRunMs);
     } catch (err) {
       stopHeartbeat();
       const attempts = job.opts?.attempts ?? 1; // a bare job object (no queue) counts as one attempt

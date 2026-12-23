@@ -214,6 +214,23 @@ describe('job and agent-run repositories: every transition, on a real database',
       expect(await coll('aijobs').findOne({ _id: row._id })).toMatchObject({ status: 'queued' });
     });
 
+    // Audit round 2, m5: a claim token is a string. An operator object ({ $ne: 'x' }) used as the token matched any claim.
+    it('an object, a number or an empty string is never a claim token', async () => {
+      await harness.reset();
+      const u = await createUserWithOrg(harness.mongoose, { role: 'seeker' });
+      const bad = [{ $ne: 'x' }, { $exists: true }, 7, true, '', [], ['tok-1']];
+      for (const token of bad) {
+        const row = await newJob(u, { status: 'processing', claimToken: 'tok-1' });
+        expect(await jobs().heartbeat(u.organization.id, row._id, token), JSON.stringify(token)).toBeNull();
+        expect(await jobs().complete(u.organization.id, row._id, { ok: 1 }, token), JSON.stringify(token)).toBeNull();
+        expect(await jobs().release(u.organization.id, row._id, 'x', token), JSON.stringify(token)).toBeNull();
+        expect(await jobs().markFailed(u.organization.id, row._id, 'x', token), JSON.stringify(token)).toBeNull();
+        expect(await coll('aijobs').findOne({ _id: row._id })).toMatchObject({ status: 'processing', claimToken: 'tok-1' });
+      }
+      const row = await newJob(u, { status: 'processing', claimToken: 'tok-1' });
+      expect(await jobs().complete(u.organization.id, row._id, { ok: 1 }, 'tok-1')).toMatchObject({ status: 'done' }); // the real token still works
+    });
+
     // Audit round 1 (M1, M2): the heartbeat, the claim token, the reclaim counter and the stop at the limit, each on the stored row.
     it('heartbeat renews the lease of the claim that holds it and of no other', async () => {
       await harness.reset();
@@ -258,7 +275,7 @@ describe('job and agent-run repositories: every transition, on a real database',
       expect(await jobs().failExhausted(u.organization.id, live._id, cutoff, 3)).toBeNull(); // a live lease is left alone
       const stopped = await jobs().failExhausted(u.organization.id, row._id, cutoff, 3);
       expect(stopped).toMatchObject({ status: 'failed_needs_review', claimToken: null });
-      expect(stopped.error).toMatch(/lost 3 times.*since the job was created or last replayed.*needs review/);
+      expect(stopped.error).toMatch(/lost 4 times.*since the job was created or last replayed.*needs review/); // 3 reclaims, then the 4th loss stops it (audit round 2, m2)
       expect(await coll('aijobs').findOne({ _id: row._id })).toMatchObject({ status: 'failed_needs_review' });
       expect(await jobs().failExhausted(u.organization.id, row._id, cutoff, 3)).toBeNull(); // once
     });

@@ -29,7 +29,7 @@ module.exports = {
    * @param {Date} lockedUntil
    */
   takeOver(orgId, userId, key, now, lockedUntil) {
-    return IdempotencyKey.findOneAndUpdate({ orgId, userId, key, state: 'in_progress', lockedUntil: { $lt: now } }, { $set: { lockedUntil } }, { new: true }).lean();
+    return IdempotencyKey.findOneAndUpdate({ orgId, userId, key, state: 'in_progress', lockedUntil: { $lt: now } }, { $set: { lockedUntil } }, { returnDocument: 'after' }).lean();
   },
   /**
    * @param {any} orgId
