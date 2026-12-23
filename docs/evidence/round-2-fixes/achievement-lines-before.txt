@@ -1,0 +1,41 @@
+CHANGED  Shipped 6 Drive sync connectors for the Workspace team
+     =>  Shipped [ADDRESS] sync connectors for the Workspace team
+CHANGED  Migrated 12 Lane keeping microservices to Kubernetes
+     =>  [ADDRESS]
+CHANGED  Delivered 3 Avenue Analytics dashboards used by 40 stores
+     =>  Delivered [ADDRESS] Analytics dashboards used by 40 stores
+CHANGED  Designed 5 Boulevard style design tokens for the web platform
+     =>  Designed [ADDRESS] style design tokens for the web platform
+CHANGED  Scaled the ingestion service to 6000000000 events per month
+     =>  Scaled the ingestion service to [PHONE] events per month
+CHANGED  Owned 2 Highway toll prediction models with 94 percent accuracy
+     =>  Owned [ADDRESS] toll prediction models with 94 percent accuracy
+CHANGED  Launched 4 Street map layers for field agents
+     =>  [ADDRESS]
+CHANGED  Trained 11 Drive train fault classifiers on vibration data
+     =>  Trained [ADDRESS] train fault classifiers on vibration data
+CHANGED  Authored 14 Way finding indoor navigation experiments
+     =>  [ADDRESS]
+CHANGED  Built 6 Close range sensor calibration tools
+     =>  [ADDRESS]
+CHANGED  Optimised 3 Terrace farming yield models with satellite imagery
+     =>  Optimised [ADDRESS] farming yield models with satellite imagery
+CHANGED  Rolled out 2 Square payment integrations in 5 countries
+     =>  Rolled out [ADDRESS] payment integrations in 5 countries
+CHANGED  Moved 7 Row level security policies into Postgres
+     =>  [ADDRESS]
+CHANGED  Implemented 5 Circle of trust permission checks
+     =>  [ADDRESS]
+CHANGED  Served 7000000000 cache hits a day from a 3 node Redis cluster
+     =>  Served [PHONE] cache hits a day from a 3 node Redis cluster
+CHANGED  Taught 6 Lane based workshops to 120 students
+     =>  [ADDRESS]
+CHANGED  Won 1 Place at the 2022 national hackathon among 300 teams
+     =>  Won [ADDRESS] at the 2022 national hackathon among 300 teams
+CHANGED  Fixed 27 Road map rendering defects before the 3.2 release
+     =>  Fixed [ADDRESS] map rendering defects before the 3.2 release
+CHANGED  Added 8 Mews style microfrontends behind a single shell
+     =>  Added [ADDRESS] style microfrontends behind a single shell
+CHANGED  Stored 9500000000 rows in a partitioned ClickHouse table
+     =>  Stored [PHONE] rows in a partitioned ClickHouse table
+achievement lines: 40, changed by masking: 20

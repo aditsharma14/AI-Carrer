@@ -1,0 +1,40 @@
+E         - Stored 9500000000 rows in a partitioned ClickHouse table
+E         ?        ^^^^^^^^^^
+E         + Stored [PHONE] rows in a partitioned ClickHouse table
+E         ?        ^^^^^^^
+
+tests\parity\test_masking_keep.py:25: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Led 5 Google Drive integrations]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Integrated 3 Google Drive APIs]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Trained 3 Lane detection models]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Analysed 5 Street View datasets]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[built 4 Road safety models]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Built a 3 Way merge tool]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Top 10 Place finish]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Implemented 4 Way handshake simulator]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Ran 2 Court booking apps]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Processed 8500000000 rows in Spark]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Handled 9000000000 events per month]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Reached 7500000000 INR in GMV]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Shipped 6 Drive sync connectors for the Workspace team]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Migrated 12 Lane keeping microservices to Kubernetes]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Delivered 3 Avenue Analytics dashboards used by 40 stores]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Designed 5 Boulevard style design tokens for the web platform]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Scaled the ingestion service to 6000000000 events per month]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Owned 2 Highway toll prediction models with 94 percent accuracy]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Launched 4 Street map layers for field agents]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Trained 11 Drive train fault classifiers on vibration data]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Authored 14 Way finding indoor navigation experiments]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Built 6 Close range sensor calibration tools]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Optimised 3 Terrace farming yield models with satellite imagery]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Rolled out 2 Square payment integrations in 5 countries]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Moved 7 Row level security policies into Postgres]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Implemented 5 Circle of trust permission checks]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Served 7000000000 cache hits a day from a 3 node Redis cluster]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Taught 6 Lane based workshops to 120 students]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Won 1 Place at the 2022 national hackathon among 300 teams]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Fixed 27 Road map rendering defects before the 3.2 release]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Added 8 Mews style microfrontends behind a single shell]
+FAILED tests/parity/test_masking_keep.py::test_real_content_is_left_alone[Stored 9500000000 rows in a partitioned ClickHouse table]
+32 failed, 21 passed, 1 skipped in 0.29s

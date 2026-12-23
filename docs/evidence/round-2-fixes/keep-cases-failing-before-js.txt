@@ -1,0 +1,34 @@
+     × leaves alone: Led 5 Google Drive integrations 11ms
+     × leaves alone: Integrated 3 Google Drive APIs 2ms
+     × leaves alone: Trained 3 Lane detection models 1ms
+     × leaves alone: Analysed 5 Street View datasets 1ms
+     × leaves alone: built 4 Road safety models 1ms
+     × leaves alone: Built a 3 Way merge tool 1ms
+     × leaves alone: Top 10 Place finish 1ms
+     × leaves alone: Implemented 4 Way handshake simulator 1ms
+     × leaves alone: Ran 2 Court booking apps 1ms
+     × leaves alone: Processed 8500000000 rows in Spark 1ms
+     × leaves alone: Handled 9000000000 events per month 1ms
+     × leaves alone: Reached 7500000000 INR in GMV 1ms
+     × leaves alone (frozen set of 40): Shipped 6 Drive sync connectors for the Workspace team 1ms
+     × leaves alone (frozen set of 40): Migrated 12 Lane keeping microservices to Kubernetes 1ms
+     × leaves alone (frozen set of 40): Delivered 3 Avenue Analytics dashboards used by 40 stores 1ms
+     × leaves alone (frozen set of 40): Designed 5 Boulevard style design tokens for the web platform 1ms
+     × leaves alone (frozen set of 40): Scaled the ingestion service to 6000000000 events per month 0ms
+     × leaves alone (frozen set of 40): Owned 2 Highway toll prediction models with 94 percent accuracy 0ms
+     × leaves alone (frozen set of 40): Launched 4 Street map layers for field agents 0ms
+     × leaves alone (frozen set of 40): Trained 11 Drive train fault classifiers on vibration data 1ms
+     × leaves alone (frozen set of 40): Authored 14 Way finding indoor navigation experiments 0ms
+     × leaves alone (frozen set of 40): Built 6 Close range sensor calibration tools 2ms
+     × leaves alone (frozen set of 40): Optimised 3 Terrace farming yield models with satellite imagery 1ms
+     × leaves alone (frozen set of 40): Rolled out 2 Square payment integrations in 5 countries 1ms
+     × leaves alone (frozen set of 40): Moved 7 Row level security policies into Postgres 0ms
+     × leaves alone (frozen set of 40): Implemented 5 Circle of trust permission checks 0ms
+     × leaves alone (frozen set of 40): Served 7000000000 cache hits a day from a 3 node Redis cluster 1ms
+     × leaves alone (frozen set of 40): Taught 6 Lane based workshops to 120 students 1ms
+     × leaves alone (frozen set of 40): Won 1 Place at the 2022 national hackathon among 300 teams 0ms
+     × leaves alone (frozen set of 40): Fixed 27 Road map rendering defects before the 3.2 release 1ms
+     × leaves alone (frozen set of 40): Added 8 Mews style microfrontends behind a single shell 1ms
+     × leaves alone (frozen set of 40): Stored 9500000000 rows in a partitioned ClickHouse table 0ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 32 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  32 failed | 20 passed (52)
