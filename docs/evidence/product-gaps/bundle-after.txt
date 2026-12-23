@@ -1,0 +1,4 @@
+JS files: 68
+entry: 109.5 kB gzip (budget 110 kB)
+largestOtherChunk: 105.3 kB gzip (budget 112 kB)  [HiringAnalyticsPage-CmvnXJsI.js]
+totalJs: 380.6 kB gzip (budget 385 kB)

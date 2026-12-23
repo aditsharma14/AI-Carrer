@@ -7,7 +7,7 @@
 | Accessibility (axe-core, zero serious or critical) | same file, error state of every screen, the three seeker widgets together | any serious/critical axe violation. Colour contrast is checked in a real browser instead (docs/FRONTEND.md, ADR 0030), because jsdom has no layout |
 | Offline state | `frontend/src/test/offline.test.jsx` | the banner missing when the browser starts offline or goes offline, or staying after it is back |
 | Coverage floors | `frontend/vite.config.js` | statements 93, branches 87, functions 91, lines 94 (measured 93.81 / 87.93 / 91.67 / 94.69 in `docs/measurements/frontend-coverage-2026-12-20.json`; ADR 0032) |
-| Bundle budget (gzip) | `frontend/scripts/check-bundle.mjs`, CI step "Bundle budget" | entry over 110 kB, largest other chunk over 112 kB, total JS over 400 kB (measured 106.4 / 105.3 / 393.2 on 2026-12-23, `docs/evidence/round-2-fixes/frontend-final.txt`) |
+| Bundle budget (gzip) | `frontend/scripts/check-bundle.mjs`, CI step "Bundle budget" | entry over 110 kB, largest other chunk over 112 kB, total JS over 385 kB (measured 109.5 / 105.3 / 380.6 on 2026-12-23 after the product-gap pages; the small pages of each side share one lazy file, `frontend/src/app/pages/`. Before: 106.4 / 105.3 / 393.2, `docs/evidence/round-2-fixes/frontend-final.txt`) |
 
 ## Defects the tests found and the fixes
 - `usePagination.flattenPages` dropped `isLoading`, `isError` and `refetch`, so every cursor list (jobs, resumes, candidates, mock sessions...) showed "Nothing here yet" while loading and when the request failed. Now returned.

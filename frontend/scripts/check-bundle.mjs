@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 
-const BUDGET_KB = { entry: 110, largestOtherChunk: 112, totalJs: 400 };
+const BUDGET_KB = { entry: 110, largestOtherChunk: 112, totalJs: 385 };
 const dir = path.resolve(import.meta.dirname, '../dist/assets');
 const files = fs.readdirSync(dir).filter((f) => f.endsWith('.js'));
 const gzipKb = (f) => zlib.gzipSync(fs.readFileSync(path.join(dir, f))).length / 1024;

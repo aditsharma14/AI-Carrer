@@ -34,7 +34,7 @@ Inter is served from our own origin; the CSP has no font hosts. Public pages sta
 | Lint, format, strict types | `npm run lint`, `npm run format:check`, `npm run typecheck` | CI "Frontend lint, test and build" | strict `checkJs` over all of `src`, 0 errors |
 | Unit and page-level tests | `npm test` | same | ADR 0032; MSW fake API in `src/test/msw.js` |
 | Coverage gate | `npm run test:coverage` | same | thresholds in `vite.config.js` (93 / 87 / 91 / 94), measured in `docs/measurements/frontend-coverage-2026-12-20.json` |
-| Bundle budget (gzip) | `npm run check:bundle` | same | entry 110, largest other chunk 112, total JS 400 kB |
+| Bundle budget (gzip) | `npm run check:bundle` | same | entry 110, largest other chunk 112, total JS 385 kB |
 | Layout, axe, keyboard, journeys in a browser | `cd e2e && npm run test:browser` | CI "Browser checks" | ADR 0030 |
 | Lighthouse | `node lighthouse/run.mjs` (needs `vite preview` running) | same job | budgets in `e2e/lighthouse/budgets.json` |
 | Visual regression | `npm run test:browser -- visual` | CI "Visual regression" (Playwright Linux image) | 24 baselines |

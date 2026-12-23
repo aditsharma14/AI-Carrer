@@ -41,7 +41,7 @@ export const NAV_BY_ROLE = {
     { to: '/app/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/app/jobs', label: 'Jobs', icon: Briefcase },
     { to: '/app/candidates', label: 'Candidates', icon: Users },
-    { to: '/app/candidate-search', label: 'Search candidates', icon: Search },
+    { to: '/app/candidate-search', label: 'Candidate search', icon: Search },
     { to: '/app/screening', label: 'AI Screening', icon: Sparkles },
     { to: '/app/interview-generator', label: 'Interview Generator', icon: Mic },
     { to: '/app/analytics', label: 'Hiring Analytics', icon: BarChart3 },
