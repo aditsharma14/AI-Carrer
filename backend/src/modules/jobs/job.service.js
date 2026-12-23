@@ -6,6 +6,8 @@ const ApiError = require('../../lib/ApiError');
 const transaction = require('../../lib/transaction');
 const { skillsIn } = require('../../lib/knownSkills');
 const embeddingJobs = require('../retrieval/embeddingJobs');
+const auditService = require('../audit/audit.service');
+const { canMoveJob, allowedJobNext } = require('./job.transitions');
 
 // Pulling known skill names out of free text is plain string matching, not model inference,
 // so the list is shared (lib/knownSkills.js) rather than owned by the AI layer.
@@ -70,10 +72,35 @@ async function updateJob(orgId, userId, role, jobId, updates) {
     throw ApiError.forbidden('You can only edit jobs you created');
   }
 
+  const from = existing.status;
+  const changesStatus = updates.status !== undefined && updates.status !== from;
+  if (changesStatus && !canMoveJob(from, updates.status)) {
+    throw ApiError.conflict(`A job that is '${from}' cannot become '${updates.status}'. Allowed: ${allowedJobNext(from).join(', ')}.`);
+  }
+
   if (updates.description) updates.requirements = { skills: extractSkillsFromDescription(updates.description) };
-  const updated = await jobRepository.updateJob(orgId, jobId, updates);
+  // Compare-and-set on the status we read, so two requests that change the status at once cannot both win.
+  const updated = await jobRepository.updateJob(orgId, jobId, updates, { expectedStatus: from });
+  if (!updated) return settleLostRace(orgId, jobId, updates);
+  if (changesStatus) {
+    await auditService.record(orgId, userId, 'job.status_changed', { targetType: 'Job', targetId: updated._id, metadata: { from, to: updates.status } });
+  }
   await embeddingJobs.requestJobEmbedding(orgId, jobId, userId); // follows the new text; stale chunks are pruned
   return shapeJob(updated);
+}
+
+// Someone else changed the status between our read and our write. If they moved it where this request wanted it, there is nothing
+// left to do; otherwise the caller works from a stale page and is told to reload.
+/**
+ * @param {any} orgId
+ * @param {any} jobId
+ * @param {any} updates
+ */
+async function settleLostRace(orgId, jobId, updates) {
+  const now = await jobRepository.findByIdScoped(orgId, jobId);
+  if (!now) throw ApiError.notFound('Job');
+  if (updates.status === undefined || now.status === updates.status) return shapeJob(now);
+  throw ApiError.conflict('This job was changed by someone else. Reload and try again.');
 }
 
 /**

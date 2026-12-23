@@ -38,12 +38,14 @@ export function useCreateJob() {
 }
 
 export function useUpdateJob(/** @type {any} */ jobId) {
+  const { activeOrgId } = useOrg();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (/** @type {import('../../shared/api/apiTypes').PatchJobsJobIdBody} */ payload) =>
       jobsApi.update(jobId, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['job', jobId] });
+      queryClient.invalidateQueries({ queryKey: ['org', activeOrgId, 'jobs'] });
       toast.success('Job posting updated');
     },
   });

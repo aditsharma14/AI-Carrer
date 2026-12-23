@@ -1,0 +1,102 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+[0mPOST /api/v1/auth/login [32m200[0m 65.290 ms - 355[0m
+[0mPOST /api/v1/auth/login [32m200[0m 25.253 ms - 351[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.453 ms - 357[0m
+[0mPOST /api/v1/auth/login [32m200[0m 14.689 ms - 352[0m
+[0mPOST /api/v1/auth/login [32m200[0m 16.821 ms - 352[0m
+[0mPOST /api/v1/jobs [32m201[0m 46.904 ms - 340[0m
+{"ts":"2026-12-23T16:33:17.403Z","level":"error","requestId":"3cfd3f3a-5574-4a9a-8e78-cfb58698e776","tenant":"6b2bf7cd469c1a93fdbb4fb2","message":"Job not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Job not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at getOpenJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.service.js:93:28)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.applyToJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.service.js:107:15)\n    at async applyToJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.controller.js:45:18)"}
+[0mPOST /api/v1/jobs/6b2bf7cd469c1a93fdbb4fbf/apply [33m404[0m 13.340 ms - 97[0m
+[0mPATCH /api/v1/jobs/6b2bf7cd469c1a93fdbb4fbf [32m200[0m 33.212 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2bf7cd469c1a93fdbb4fbf/apply [32m201[0m 38.771 ms - 52[0m
+[0mPOST /api/v1/jobs [32m201[0m 21.713 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2bf7cd469c1a93fdbb4fc7/apply [32m201[0m 33.345 ms - 52[0m
+[0mPATCH /api/v1/jobs/6b2bf7cd469c1a93fdbb4fc7 [32m200[0m 25.460 ms - 341[0m
+{"ts":"2026-12-23T16:33:17.592Z","level":"error","requestId":"a723901d-b9e7-4b67-9e91-a05a051a1d6c","tenant":"6b2bf7cd469c1a93fdbb4fb9","message":"Job not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Job not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at getOpenJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.service.js:93:28)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.applyToJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.service.js:107:15)\n    at async applyToJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.controller.js:45:18)"}
+[0mPOST /api/v1/jobs/6b2bf7cd469c1a93fdbb4fc7/apply [33m404[0m 11.595 ms - 97[0m
+[0mPATCH /api/v1/jobs/6b2bf7cd469c1a93fdbb4fc7/applications/6b2bf7cd469c1a93fdbb4fca/status [32m200[0m 23.968 ms - 300[0m
+[0mGET /api/v1/jobs/6b2bf7cd469c1a93fdbb4fc7 [32m200[0m 12.669 ms - 341[0m
+[0mPOST /api/v1/jobs [32m201[0m 19.421 ms - 339[0m
+[0mPATCH /api/v1/jobs/6b2bf7cd469c1a93fdbb4fd0 [32m200[0m 26.526 ms - 341[0m
+[0mPATCH /api/v1/jobs/6b2bf7cd469c1a93fdbb4fd0 [32m200[0m 23.338 ms - 339[0m
+[0mPOST /api/v1/jobs/6b2bf7cd469c1a93fdbb4fd0/apply [32m201[0m 33.404 ms - 52[0m
+[0mPOST /api/v1/jobs [32m201[0m 27.177 ms - 339[0m
+[0mPATCH /api/v1/jobs/6b2bf7cd469c1a93fdbb4fda [32m200[0m 24.947 ms - 340[0m
+[0mPOST /api/v1/jobs [32m201[0m 22.563 ms - 339[0m
+[0mPATCH /api/v1/jobs/6b2bf7cd469c1a93fdbb4fdf [32m200[0m 22.611 ms - 339[0m
+[0mPOST /api/v1/jobs [32m201[0m 23.337 ms - 339[0m
+[0mPATCH /api/v1/jobs/6b2bf7cd469c1a93fdbb4fe4 [32m200[0m 26.942 ms - 333[0m
+[0mGET /api/v1/jobs/6b2bf7cd469c1a93fdbb4fe4 [32m200[0m 10.058 ms - 333[0m
+{"ts":"2026-12-23T16:33:17.950Z","level":"error","requestId":"059be337-262c-48df-a75d-d0611bade5f2","tenant":"6b2bf7cd469c1a93fdbb4fa1","message":"Validation failed","statusCode":400,"code":"BAD_REQUEST","stack":"Error: Validation failed\n    at ApiError.badRequest (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:24:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\validate.middleware.js:46:28)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\route.js:157:13)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\rbac.middleware.js:69:5)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\route.js:157:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\express-rate-limit\\dist\\index.cjs:999:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async C:\\MyCode\\AI-Carrer\\backend\\node_modules\\express-rate-limit\\dist\\index.cjs:854:5"}
+[0mPATCH /api/v1/jobs/6b2bf7cd469c1a93fdbb4fe4 [33m400[0m 10.887 ms - 277[0m
+[0mPATCH /api/v1/jobs/6b2bf7cd469c1a93fdbb4fe4 [32m200[0m 30.409 ms - 340[0m
+[0mPOST /api/v1/jobs [32m201[0m 20.804 ms - 340[0m
+[0mPATCH /api/v1/jobs/6b2bf7cd469c1a93fdbb4feb [32m200[0m 28.744 ms - 339[0m
+[0mPOST /api/v1/jobs [32m201[0m 22.170 ms - 339[0m
+{"ts":"2026-12-23T16:33:18.085Z","level":"error","requestId":"de89652b-ca08-4c04-8862-2f7e77696453","tenant":"6b2bf7cd469c1a93fdbb4fa6","message":"Job not found","statusCode":404,"code":"NOT_FOUND","stack":"Error: Job not found\n    at ApiError.notFound (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:33:12)\n    at Object.updateJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.service.js:64:33)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async updateJob (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\jobs\\job.controller.js:36:15)"}
+[0mPATCH /api/v1/jobs/6b2bf7ce469c1a93fdbb4ff0 [33m404[0m 12.090 ms - 97[0m
+{"ts":"2026-12-23T16:33:18.099Z","level":"error","requestId":"3f8245c7-0b78-4353-9511-0d7a2ac2384a","tenant":"6b2bf7cd469c1a93fdbb4fb2","message":"Role 'seeker' lacks capability 'job:edit:own'","statusCode":403,"code":"FORBIDDEN","stack":"Error: Role 'seeker' lacks capability 'job:edit:own'\n    at ApiError.forbidden (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:30:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\rbac.middleware.js:67:28)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\route.js:157:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\express-rate-limit\\dist\\index.cjs:999:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async C:\\MyCode\\AI-Carrer\\backend\\node_modules\\express-rate-limit\\dist\\index.cjs:854:5"}
+[0mPATCH /api/v1/jobs/6b2bf7ce469c1a93fdbb4ff0 [33m403[0m 11.864 ms - 129[0m
+[0mGET /api/v1/jobs/6b2bf7ce469c1a93fdbb4ff0 [32m200[0m 13.830 ms - 339[0m
+[0mPOST /api/v1/jobs [32m201[0m 24.819 ms - 340[0m
+[0mPATCH /api/v1/jobs/6b2bf7ce469c1a93fdbb4ff3 [32m200[0m 22.174 ms - 339[0m
+[0mPOST /api/v1/jobs [32m201[0m 19.929 ms - 339[0m
+[0mPATCH /api/v1/jobs/6b2bf7ce469c1a93fdbb4ff8 [32m200[0m 21.342 ms - 341[0m
+[0mPATCH /api/v1/jobs/6b2bf7ce469c1a93fdbb4ff8 [32m200[0m 21.184 ms - 339[0m
+[0mGET /api/v1/jobs/6b2bf7ce469c1a93fdbb4ff8 [32m200[0m 13.900 ms - 339[0m
+stdout | test/integration/jobPublishing.test.js > job publishing: draft, open, closed, reopen (TD-46)
+◇ injected env (40) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+
+ ❯ test/integration/jobPublishing.test.js (10 tests | 2 failed) 3267ms
+   ❯ job publishing: draft, open, closed, reopen (TD-46) (10)
+     × no job goes back to draft once it has been open 69ms
+     × a status change is written to the audit log with from and to 60ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/jobPublishing.test.js > job publishing: draft, open, closed, reopen (TD-46) > no job goes back to draft once it has been open
+AssertionError: expected 200 to be 409 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 409[39m
+[31m+ 200[39m
+
+ ❯ test/integration/jobPublishing.test.js:90:25
+     88|     const job = await newJob({ status: 'open' });
+     89|     const back = await setStatus(recruiter, job.id, 'draft');
+     90|     expect(back.status).toBe(409);
+       |                         ^
+     91|     expect(back.body.error.code).toBe('CONFLICT');
+     92|     await setStatus(recruiter, job.id, 'closed');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/jobPublishing.test.js > job publishing: draft, open, closed, reopen (TD-46) > a status change is written to the audit log with from and to
+AssertionError: expected [] to have a length of 1 but got +0
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+ ❯ test/integration/jobPublishing.test.js:117:18
+    115|     await setStatus(recruiter, job.id, 'open');
+    116|     const rows = await auditCollection.find({ action: 'job.status_chan…
+    117|     expect(rows).toHaveLength(1);
+       |                  ^
+    118|     expect(rows[0].metadata).toMatchObject({ from: 'draft', to: 'open'…
+    119|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 8 passed (10)
+   Start at  22:03:14
+   Duration  3.70s (tests 93%, worker 4%, environment 2%)
+

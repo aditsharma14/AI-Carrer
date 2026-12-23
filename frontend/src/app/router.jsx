@@ -200,6 +200,7 @@ export function AppRouter() {
                   <Route path="jobs" element={<JobsListPage />} />
                   <Route path="jobs/new" element={<JobFormPage />} />
                   <Route path="jobs/:jobId" element={<JobPostingDetailPage />} />
+                  <Route path="jobs/:jobId/edit" element={<JobFormPage />} />
                   <Route path="candidates" element={<CandidateRankingPage />} />
                   <Route path="candidates/compare" element={<CandidateComparisonPage />} />
                   <Route path="candidates/:candidateId" element={<CandidateDetailsPage />} />

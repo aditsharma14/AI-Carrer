@@ -128,9 +128,10 @@ describe('creating and running a job', () => {
       screen.getByLabelText('Description'),
       'Build pipelines and keep them running. Python and SQL required.'
     );
-    await user.click(screen.getByRole('button', { name: 'Save job posting' }));
+    await user.click(screen.getByRole('button', { name: 'Save as draft' }));
     expect(await screen.findByRole('heading', { name: 'Data Engineer' })).toBeInTheDocument();
     expect(body.employmentType).toBe('full_time');
+    expect(body.status).toBe('draft');
   });
 
   it('checks the description before sending', async () => {
@@ -139,7 +140,7 @@ describe('creating and running a job', () => {
     renderApp('/app/jobs/new');
     await user.type(await screen.findByLabelText('Job title'), 'Data Engineer');
     await user.type(screen.getByLabelText('Description'), 'short');
-    await user.click(screen.getByRole('button', { name: 'Save job posting' }));
+    await user.click(screen.getByRole('button', { name: 'Save as draft' }));
     expect(await screen.findByText(/at least|too short|20/i)).toBeInTheDocument();
   });
 

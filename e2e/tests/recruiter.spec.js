@@ -36,7 +36,7 @@ test('a recruiter creates a job and ranks the candidates who applied', async ({ 
     await expect(page).toHaveURL(/\/app\/jobs\/new$/);
     await page.getByLabel('Job title').fill(title);
     await page.getByLabel('Description').fill(jobDef.description);
-    await page.getByRole('button', { name: 'Save job posting' }).click();
+    await page.getByRole('button', { name: 'Save as draft' }).click();
     await expect(page).toHaveURL(/\/app\/jobs\/[0-9a-f]{24}$/);
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
     jobId = page.url().split('/').pop();

@@ -42,9 +42,12 @@ module.exports = {
    * @param {any} orgId
    * @param {any} jobId
    * @param {import("mongoose").UpdateQuery<{ orgId: import("mongoose").Types.ObjectId; createdBy: import("mongoose").Types.ObjectId; title: string; location: string; employmentType: "full_time" | "part_time" | "contract" | "internship"; description: string; status: "draft" | "open" | "closed"; applicantCount: number; requirements?: { skills: string[]; } | null | undefined; } & import("mongoose").DefaultTimestampProps> | undefined} updates
+   * @param {{ expectedStatus?: string }} [options] when given, the write applies only while the job still has this status
    */
-  updateJob(orgId, jobId, updates) {
-    return Job.findOneAndUpdate({ _id: jobId, orgId }, updates, { returnDocument: 'after' });
+  updateJob(orgId, jobId, updates, { expectedStatus } = {}) {
+    const filter = /** @type {any} */ ({ _id: jobId, orgId });
+    if (expectedStatus) filter.status = expectedStatus;
+    return Job.findOneAndUpdate(filter, updates, { returnDocument: 'after' });
   },
 
   /**
