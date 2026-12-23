@@ -63,16 +63,18 @@ async function listMembers(orgId) {
 async function removeMember(orgId, actorUserId, membershipId) {
   // One transaction that first writes the organization's revision: two removals at once conflict there, the second runs again after
   // the first has committed, and then counts the administrators that are really left (ADR 0040).
-  await transaction.run(async (session) => {
+  const removed = await transaction.run(async (session) => {
     await organizationRepository.lockMembership(orgId, { session });
     const membership = await membershipRepository.findInOrg(orgId, membershipId, { session });
-    if (!membership) throw ApiError.notFound('Member');
+    if (!membership) return false; // not in this organization (or already gone): nothing to remove, and nothing to report
     if (membership.role === 'org_admin' && membership.status === 'active' && (await membershipRepository.countOtherActiveAdmins(orgId, membership._id, { session })) === 0) {
       throw new ApiError(409, 'LAST_ADMIN', 'This is the only active administrator. Make someone else an administrator first.');
     }
     await membershipRepository.deleteById(membershipId, orgId, { session });
+    return true;
   });
   membershipRepository.invalidateCache();
+  if (!removed) return;
   await auditService.record(orgId, actorUserId, 'member.removed', { targetType: 'Membership', targetId: membershipId });
 }
 

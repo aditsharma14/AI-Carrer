@@ -49,11 +49,11 @@ describe('removing a member', () => {
     expect(await db('AuditLog').countDocuments({ action: 'member.removed' })).toBe(1);
   });
 
-  it('is a 404, with no audit entry, for a membership that is not in this organization', async () => {
+  it('is a 204 that removes nothing, with no audit entry, for a membership that is not in this organization (the isolation matrix expects the same)', async () => {
     const other = await createUserWithOrg(harness.mongoose, { role: 'org_admin', password: PASSWORD, name: 'Elsewhere' });
     const theirs = String((await db('Membership').findOne({ userId: other.user.id }))._id);
-    expect((await remove(adminOne, theirs)).status).toBe(404);
-    expect((await remove(adminOne, '6b2c02a473371e777fef0000')).status).toBe(404);
+    expect((await remove(adminOne, theirs)).status).toBe(204);
+    expect((await remove(adminOne, '6b2c02a473371e777fef0000')).status).toBe(204);
     expect(await db('Membership').countDocuments({ _id: harness.mongoose.Types.ObjectId.createFromHexString(theirs) })).toBe(1);
     expect(await db('AuditLog').countDocuments({ action: 'member.removed' })).toBe(0);
   });
