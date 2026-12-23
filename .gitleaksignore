@@ -17,3 +17,8 @@ f94c16e90a9dca8fa830bd833cd81ccd4b588fd1:backend/scripts/record-agent-goldens.js
 f94c16e90a9dca8fa830bd833cd81ccd4b588fd1:ai_service/tests/goldens/agent_loop.golden.json:generic-api-key:2992
 f94c16e90a9dca8fa830bd833cd81ccd4b588fd1:ai_service/tests/goldens/agent_loop.golden.json:generic-api-key:3006
 9060e2944db4c0b5db0852209929b379c75940a4:backend/test/agentRuntime.test.js:generic-api-key:297
+# Audit round 2: the auditor's own grep listing (docs/audit/round-2/F-secret-grep.txt, committed unchanged and now part of history) quotes the same
+# fake key 'gsk_abcdef...' that the agent golden contains (see the entry for record-agent-goldens.js above). Three lines, three fingerprints.
+fae1fdcf7ed339108462c23a022edef290b825bc:docs/audit/round-2/F-secret-grep.txt:generic-api-key:4
+fae1fdcf7ed339108462c23a022edef290b825bc:docs/audit/round-2/F-secret-grep.txt:generic-api-key:8
+fae1fdcf7ed339108462c23a022edef290b825bc:docs/audit/round-2/F-secret-grep.txt:generic-api-key:9

@@ -8,6 +8,7 @@ Click-by-click steps are added per phase as the work that needs them lands.
   change, see `docs/evidence/baseline/lockfile-diff.txt`) that existed before this run began. It was left unstaged.
 - [ ] (Phase 1) If gitleaks finds a real secret in history: rotate it at the provider, then confirm here.
 - [ ] (Audit round 2) On every deployed database, once: `cd backend && node scripts/backfill-embeddings.js --refresh` (section "Replace old embedding text after the round 2 masking change" below). Not run by the maintainers on any real database.
+- [ ] (Audit round 2) The Security workflow is red on Trivy (glibc `libc6` CVE-2026-146838 in the API image, Debian 13.8) and pip-audit (`pillow` 13.0.0 CVE-2026-137940, lab requirements only); neither has a fixed version yet (docs/KNOWN_LIMITATIONS.md item 13). Decide: wait for the fixes (the scans then pass unchanged), or change the base image / drop the lab's matplotlib. No ignore was added.
 - [ ] (Phase 2) VM, domain, Groq key, analytics, uptime monitor, inviting the first 20 users: steps are added when Phase 2 lands.
 
 ## Replace old embedding text after the round 2 masking change (once per deployed database)
