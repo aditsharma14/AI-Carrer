@@ -131,13 +131,39 @@ module.exports = {
     return Membership.find({ orgId, status: 'invited', updatedAt: { $gt: cutoff } }).populate('userId', 'email').sort({ updatedAt: -1 }).lean();
   },
 
+  // One membership of this organization, whatever its status.
+  /**
+   * @param {any} orgId
+   * @param {any} membershipId
+   * @param {{ session?: import('mongoose').ClientSession }} param2
+   */
+  findInOrg(orgId, membershipId, { session } = {}) {
+    return Membership.findOne({ _id: membershipId, orgId }, null, { session }).lean();
+  },
+
+  // How many ACTIVE administrators the organization has besides this membership (invited and suspended ones do not count).
+  /**
+   * @param {any} orgId
+   * @param {any} exceptMembershipId
+   * @param {{ session?: import('mongoose').ClientSession }} param2
+   */
+  countOtherActiveAdmins(orgId, exceptMembershipId, { session } = {}) {
+    return Membership.countDocuments({ orgId, role: 'org_admin', status: 'active', _id: { $ne: exceptMembershipId } }, { session });
+  },
+
   /**
    * @param {any} membershipId
    * @param {any} orgId
+   * @param {{ session?: import('mongoose').ClientSession }} param2
    */
-  async deleteById(membershipId, orgId) {
-    const result = await Membership.deleteOne({ _id: membershipId, orgId });
+  async deleteById(membershipId, orgId, { session } = {}) {
+    const result = await Membership.deleteOne({ _id: membershipId, orgId }, { session });
     membershipCache.invalidate();
     return result;
+  },
+
+  // For a caller that deleted inside a transaction: the cache must be dropped again once it has committed.
+  invalidateCache() {
+    membershipCache.invalidate();
   },
 };

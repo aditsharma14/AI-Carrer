@@ -1,0 +1,144 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+[0mPOST /api/v1/auth/login [32m200[0m 69.585 ms - 355[0m
+[0mPOST /api/v1/auth/login [32m200[0m 22.514 ms - 354[0m
+[0mDELETE /api/v1/organizations/members/6b2c048a05a8c1dead09c576 [32m204[0m 36.942 ms - -[0m
+[0mPOST /api/v1/auth/login [32m200[0m 22.382 ms - 355[0m
+[0mPOST /api/v1/auth/login [32m200[0m 18.788 ms - 354[0m
+[0mDELETE /api/v1/organizations/members/6b2c048a05a8c1dead09c587 [32m204[0m 26.210 ms - -[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.581 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.484 ms - 355[0m
+[0mDELETE /api/v1/organizations/members/6b2c048a05a8c1dead09c590 [32m204[0m 31.690 ms - -[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.088 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 22.006 ms - 355[0m
+[0mDELETE /api/v1/organizations/members/6b2c048a05a8c1dead09c59e [32m204[0m 29.617 ms - -[0m
+[0mDELETE /api/v1/organizations/members/6b2c048a05a8c1dead09c599 [32m204[0m 27.091 ms - -[0m
+[0mPOST /api/v1/auth/login [32m200[0m 21.173 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 21.082 ms - 355[0m
+[0mDELETE /api/v1/organizations/members/6b2c048a05a8c1dead09c5a8 [32m204[0m 29.440 ms - -[0m
+[0mPOST /api/v1/auth/login [32m200[0m 23.971 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 22.446 ms - 355[0m
+[0mPOST /api/v1/auth/login [32m200[0m 16.360 ms - 349[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.334 ms - 349[0m
+[0mDELETE /api/v1/organizations/members/6b2c048b05a8c1dead09c5c6 [32m204[0m 19.788 ms - -[0m
+[0mDELETE /api/v1/organizations/members/6b2c048b05a8c1dead09c5c4 [32m204[0m 18.853 ms - -[0m
+[0mPOST /api/v1/auth/login [32m200[0m 19.137 ms - 356[0m
+[0mPOST /api/v1/auth/login [32m200[0m 17.186 ms - 355[0m
+[0mPOST /api/v1/auth/login [32m200[0m 20.538 ms - 352[0m
+[0mPOST /api/v1/auth/login [32m200[0m 16.600 ms - 352[0m
+[0mDELETE /api/v1/users/me [32m200[0m 141.163 ms - 400[0m
+[0mDELETE /api/v1/users/me [32m200[0m 148.820 ms - 400[0m
+stdout | test/integration/teamRemoval.test.js > removing a member
+◇ injected env (40) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+ ❯ test/integration/teamRemoval.test.js (7 tests | 5 failed) 4396ms
+   ❯ removing a member (7)
+     × is a 404, with no audit entry, for a membership that is not in this organization 209ms
+     × refuses to remove the last active administrator, including themselves, and changes nothing 192ms
+     × does not count an invited or suspended administrator as one who is left 187ms
+     × two administrators removing each other at the same moment: one succeeds, one is refused, one administrator is left 251ms
+     × two administrators deleting their own accounts at the same moment leave one administrator 330ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/teamRemoval.test.js > removing a member > is a 404, with no audit entry, for a membership that is not in this organization
+AssertionError: expected 204 to be 404 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 404[39m
+[31m+ 204[39m
+
+ ❯ test/integration/teamRemoval.test.js:57:53
+     55|     const other = await createUserWithOrg(harness.mongoose, { role: 'o…
+     56|     const theirs = String((await db('Membership').findOne({ userId: ot…
+     57|     expect((await remove(adminOne, theirs)).status).toBe(404);
+       |                                                     ^
+     58|     expect((await remove(adminOne, '6b2c02a473371e777fef0000')).status…
+     59|     expect(await db('Membership').countDocuments({ _id: harness.mongoo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  test/integration/teamRemoval.test.js > removing a member > refuses to remove the last active administrator, including themselves, and changes nothing
+AssertionError: expected 204 to be 409 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 409[39m
+[31m+ 204[39m
+
+ ❯ test/integration/teamRemoval.test.js:71:24
+     69|     expect((await remove(adminOne, memberships['Bo Admin'])).status).t…
+     70|     const res = await remove(adminOne, memberships.one);
+     71|     expect(res.status).toBe(409);
+       |                        ^
+     72|     expect(res.body.code).toBe('LAST_ADMIN');
+     73|     expect(await activeAdmins()).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  test/integration/teamRemoval.test.js > removing a member > does not count an invited or suspended administrator as one who is left
+TypeError: Cannot read properties of null (reading 'code')
+ ❯ test/integration/teamRemoval.test.js:81:34
+     79|     await join('Ivy Invited', 'org_admin', 'invited');
+     80|     const res = await remove(adminOne, memberships.one);
+     81|     expect([res.status, res.body.code]).toEqual([409, 'LAST_ADMIN']);
+       |                                  ^
+     82|   });
+     83|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  test/integration/teamRemoval.test.js > removing a member > two administrators removing each other at the same moment: one succeeds, one is refused, one administrator is left
+AssertionError: expected [ 204, 204 ] to deeply equal [ 204, 409 ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    204,[22m
+[32m-   409,[39m
+[31m+   204,[39m
+[2m  ][22m
+
+ ❯ test/integration/teamRemoval.test.js:92:51
+     90|       const sessionB = await login(harness, b);
+     91|       const results = await Promise.all([remove(sessionA, memberships[…
+     92|       expect(results.map((r) => r.status).sort()).toEqual([204, 409]);
+       |                                                   ^
+     93|       expect(await activeAdmins()).toBe(1);
+     94|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  test/integration/teamRemoval.test.js > removing a member > two administrators deleting their own accounts at the same moment leave one administrator
+AssertionError: expected [ 200, 200 ] to deeply equal [ 200, 409 ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    200,[22m
+[32m-   409,[39m
+[31m+   200,[39m
+[2m  ][22m
+
+ ❯ test/integration/teamRemoval.test.js:107:49
+    105|       sessionB.request('DELETE', '/users/me', { body: { password: PASS…
+    106|     ]);
+    107|     expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+       |                                                 ^
+    108|     expect(await activeAdmins()).toBe(1);
+    109|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 2 passed (7)
+   Start at  22:57:34
+   Duration  4.88s (tests 94%, worker 3%, environment 2%, transform 1%)
+

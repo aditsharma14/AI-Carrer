@@ -141,9 +141,8 @@ function orgScopedModelNames() {
 
 const escapeRegex = (/** @type {string} */ s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// Deletes everything of the person's inside one transaction and returns what to clean up afterwards
-// (the work still queued in Redis). Throws 409 LAST_ADMIN, changing nothing, if the person is the only
-// administrator of an organization that has other members.
+// Deletes everything of the person's inside one transaction and returns what to clean up afterwards (the work still queued in Redis).
+// Throws 409 LAST_ADMIN, changing nothing, if the person is the only administrator of an organization that has other members.
 /**
  * @param {Record<string, any>} user
  * @param {import('mongoose').ClientSession} session
@@ -157,6 +156,7 @@ async function eraseInTransaction(user, session) {
 
   // 1. Which organizations: erased with the person (they are the only member), or only left.
   const memberships = await model('Membership').find({ userId }, null, X(session)).lean();
+  for (const m of memberships) await model('Organization').updateOne({ _id: m.orgId }, { $inc: { membershipRevision: 1 } }, { session }); // two admins deleting at once conflict here and the second re-checks (ADR 0040)
   const erasedOrgIds = [];
   const blockers = [];
   for (const m of memberships) {

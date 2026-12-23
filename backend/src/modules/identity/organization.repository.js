@@ -25,4 +25,13 @@ module.exports = {
   updateById(orgId, updates) {
     return Organization.findByIdAndUpdate(orgId, updates, { returnDocument: 'after' });
   },
+  // Serializes membership changes for one organization: inside a transaction, a second caller's write to the same document conflicts,
+  // and the driver runs that transaction again after the first has committed.
+  /**
+   * @param {any} orgId
+   * @param {{ session?: import('mongoose').ClientSession }} param1
+   */
+  lockMembership(orgId, { session } = {}) {
+    return Organization.updateOne({ _id: orgId }, { $inc: { membershipRevision: 1 } }, { session });
+  },
 };

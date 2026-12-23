@@ -71,3 +71,4 @@ Decisions are never edited away. When one changes, write a new record and mark t
 superseded, so the history of the reasoning stays readable.
 | [0038](0038-withdrawn-is-a-final-status-only-the-candidate-sets-and-it-leaves-the-rankings.md) | Withdrawn is a final status only the candidate sets, and it takes the application out of counts and rankings | Accepted |
 | [0039](0039-a-person-reads-their-own-notifications-across-organizations-and-a-seeker-is-told-when-a-recruiter-moves-their-application.md) | A person reads their own notifications across organizations, and a seeker is told when a recruiter moves their application | Accepted |
+| [0040](0040-the-last-active-administrator-cannot-be-removed-and-two-removals-at-once-are-serialized-on-the-organization.md) | The last active administrator cannot be removed, and two removals at once are serialized on the organization | Accepted |

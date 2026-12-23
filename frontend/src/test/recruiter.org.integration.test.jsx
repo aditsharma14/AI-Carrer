@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterEach, afterAll } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { server, http, HttpResponse, API, signedIn, apiError, LISTEN } from './msw';
 import { renderApp } from './harness';
@@ -229,6 +229,10 @@ describe('team', () => {
     expect(await screen.findByText('Invite sent')).toBeInTheDocument();
     expect(invited).toEqual({ email: 'new@example.test', role: 'recruiter' });
     await user.click(screen.getByRole('button', { name: 'Remove Pat Interviewer' }));
+    // Removing someone asks first (ADR 0040).
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Remove member' })
+    );
     expect(await screen.findByText('Member removed')).toBeInTheDocument();
     expect(removed).toBe('m2');
   });

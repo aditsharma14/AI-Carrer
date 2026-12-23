@@ -14,6 +14,7 @@ import {
   MessageSquare,
   Mail,
   ClipboardList,
+  ScrollText,
 } from 'lucide-react';
 
 // One nav list per role — Sidebar just renders whichever list matches
@@ -49,5 +50,10 @@ export const NAV_BY_ROLE = {
 // hiring_manager and org_admin reuse the recruiter nav — capability
 // differences within those pages are enforced by RBAC, not by hiding nav items.
 /** @type {any} */ (NAV_BY_ROLE).hiring_manager = NAV_BY_ROLE.recruiter;
-/** @type {any} */ (NAV_BY_ROLE).org_admin = NAV_BY_ROLE.recruiter;
+// Only an administrator can read the audit log, so only their menu has it.
+/** @type {any} */ (NAV_BY_ROLE).org_admin = [
+  ...NAV_BY_ROLE.recruiter.slice(0, 7),
+  { to: '/app/audit-log', label: 'Audit log', icon: ScrollText },
+  ...NAV_BY_ROLE.recruiter.slice(7),
+];
 /** @type {any} */ (NAV_BY_ROLE).interviewer = NAV_BY_ROLE.recruiter;

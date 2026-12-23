@@ -42,6 +42,7 @@ export function TeamManagementPage() {
   const { data: invites } = useOrgInvites();
   const cancelInvite = useCancelInvite();
   const [cancelling, setCancelling] = useState(/** @type {any} */ (null));
+  const [removing, setRemoving] = useState(/** @type {any} */ (null));
 
   const {
     register,
@@ -82,7 +83,7 @@ export function TeamManagementPage() {
             header: '',
             render: (/** @type {any} */ m) => (
               <button
-                onClick={() => removeMember.mutate(m.membershipId)}
+                onClick={() => setRemoving(m)}
                 aria-label={`Remove ${m.name}`}
                 className="rounded-md p-1 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
               >
@@ -166,6 +167,24 @@ export function TeamManagementPage() {
           </ul>
         </Card>
       )}
+
+      <ConfirmDialog
+        open={Boolean(removing)}
+        title="Remove this member?"
+        confirmLabel="Remove member"
+        cancelLabel="Keep member"
+        destructive
+        loading={removeMember.isPending}
+        onCancel={() => setRemoving(null)}
+        onConfirm={() =>
+          removeMember.mutate(removing.membershipId, { onSettled: () => setRemoving(null) })
+        }
+      >
+        <p>
+          {removing?.name} loses access to this organization at once. They can be invited again
+          later.
+        </p>
+      </ConfirmDialog>
 
       <ConfirmDialog
         open={Boolean(cancelling)}

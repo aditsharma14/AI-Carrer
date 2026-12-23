@@ -28,6 +28,7 @@ const NOTES = [
   },
 ];
 
+/** @param {{ onRead?: (id: string) => void, onReadAll?: () => void }} [handlers] */
 function stub({ onRead = () => {}, onReadAll = () => {} } = {}) {
   const state = { read: new Set(/** @type {string[]} */ ([])), all: false };
   server.use(
@@ -72,7 +73,7 @@ describe('the notification bell', () => {
 
   it('marks one read when it is opened and takes me to its page', async () => {
     const reads = /** @type {string[]} */ ([]);
-    stub({ onRead: (id) => reads.push(id) });
+    stub({ onRead: (/** @type {string} */ id) => void reads.push(id) });
     const user = userEvent.setup();
     renderApp('/app/dashboard');
     await user.click(await screen.findByRole('button', { name: 'Notifications, 1 unread' }));
@@ -86,7 +87,7 @@ describe('the notification bell', () => {
 
   it('marks everything read in one step', async () => {
     let all = 0;
-    stub({ onReadAll: () => (all += 1) });
+    stub({ onReadAll: () => void (all += 1) });
     const user = userEvent.setup();
     renderApp('/app/applications');
     await user.click(await screen.findByRole('button', { name: 'Notifications, 1 unread' }));

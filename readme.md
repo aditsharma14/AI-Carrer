@@ -110,7 +110,7 @@ Each provider has a default model; set `AI_MODEL` / `EMBEDDING_MODEL` to overrid
 | [`docs/README.md`](docs/README.md) | Index of every document, by what you want to do |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | The system design |
 | [`docs/FRONTEND.md`](docs/FRONTEND.md) | The frontend: design system, browser and visual checks, how to update screenshots |
-| [`docs/adr/`](docs/adr/) | Why it is built this way: 39 decision records ([E-1](docs/EVIDENCE.md#evidence)) with the options rejected and when to revisit |
+| [`docs/adr/`](docs/adr/) | Why it is built this way: 40 decision records ([E-1](docs/EVIDENCE.md#evidence)) with the options rejected and when to revisit |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Taking it to production: configuration, domains and cookies, verification, rollback |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | What to check and do when something fails, with the metrics and alerts to use |
 | [`backend/eval/README.md`](backend/eval/README.md) | The AI accuracy evaluation, what it measures and where it is weak |

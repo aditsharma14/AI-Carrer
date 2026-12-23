@@ -152,6 +152,9 @@ const MyApplicationsPage = lazy(() =>
     default: m.MyApplicationsPage,
   }))
 );
+const AuditLogPage = lazy(() =>
+  import('../features/audit/AuditLogPage').then((m) => ({ default: m.AuditLogPage }))
+);
 const InvitationsPage = lazy(() =>
   import('../features/organizations/InvitationsPage').then((m) => ({ default: m.InvitationsPage }))
 );
@@ -219,6 +222,9 @@ export function AppRouter() {
                   <Route path="analytics" element={<HiringAnalyticsPage />} />
                   <Route path="team" element={<TeamManagementPage />} />
                   <Route path="settings/organization" element={<OrgSettingsPage />} />
+                </Route>
+                <Route element={<RequireRole roles={['org_admin']} />}>
+                  <Route path="audit-log" element={<AuditLogPage />} />
                 </Route>
               </Route>
             </Route>

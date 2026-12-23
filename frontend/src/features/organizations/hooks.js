@@ -116,5 +116,9 @@ export function useRemoveMember() {
       queryClient.invalidateQueries({ queryKey: ['org', activeOrgId, 'members'] });
       toast.success('Member removed');
     },
+    // The server says why (for example that this is the only active administrator).
+    onError: (/** @type {any} */ error) => {
+      toast.error(error?.message || 'Could not remove this member.');
+    },
   });
 }

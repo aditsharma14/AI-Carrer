@@ -6,7 +6,7 @@ Numbers from a CI runner or a laptop are labelled SIMULATED or local: none is a 
 
 | ID | Claim | Number | Script | CI run | NOT measured |
 |---|---|---|---|---|---|
-| E-1 | Architecture decision records | **39** (live) | `ls docs/adr/0*.md` | n/a | whether every ADR still matches the code |
+| E-1 | Architecture decision records | **40** (live) | `ls docs/adr/0*.md` | n/a | whether every ADR still matches the code |
 | E-2 | Integration test files and tests, per pass (flags off, AI service up, AI service down) | 34 files, 599 tests in each of 3 passes | `npm run test:integration` (CI) | [49277533824](https://github.com/aditsharma14/AI-Carrer/actions/runs/49277533824) | not run locally (no Redis, no Docker on the author's machine) |
 | E-3 | Frontend coverage (statements, branches, functions, lines), floors in `frontend/vite.config.js` | 59.92, 59.59, 44.77, 63.68 percent; floors 58, 58, 43, 62 | `cd frontend && npx vitest run --coverage` | local | statement coverage is not test quality |
 | E-4 | Frontend entry bundle, gzip | 125.2 kB (budget 135) | `cd frontend && npm run build && npm run check:bundle` | [49277533824](https://github.com/aditsharma14/AI-Carrer/actions/runs/49277533824) (budget held) | real-network load time, runtime performance |
