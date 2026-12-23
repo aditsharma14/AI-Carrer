@@ -7,7 +7,7 @@ that is only called through a dynamic name). The output before and after is save
 
 ## Routes with no caller in the web app
 
-Before: 5 of 78. After: 4 of 78.
+Before: the script reported 5 of 78; six routes really had no caller. `GET /coaching/sessions` was counted as called only because of a client function (`listSessions`) that no screen used, so the script took the function for a caller. Deleting the function (below) made the script report the sixth, and the table lists all six. After: 4 (the two built ones now have a screen, and the script reports 4 of 79; the 79th route, `PATCH /organizations/members/:membershipId`, has a caller on the Team page).
 
 | Route | Decision | Why |
 | --- | --- | --- |
