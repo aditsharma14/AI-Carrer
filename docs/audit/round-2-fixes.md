@@ -104,4 +104,13 @@ CI on the first push (the commit after the held-out set) failed in two steps tha
 
 ## Runs on the final code commit
 
-(see the next commit)
+The final code commit is the one whose subject starts "gitleaks: three fingerprints" (its backend source is identical to the commit before it, "fix forward: es-toolkit advisory..."; only `.gitleaksignore` and documents changed between them).
+
+| workflow | run | result |
+|---|---|---|
+| CI | [51291510635](https://github.com/aditsharma14/AI-Carrer/actions/runs/51291510635) | **success**, every job; the integration job: 46 files, 673 passed in each of its 3 passes |
+| CodeQL | [51291510661](https://github.com/aditsharma14/AI-Carrer/actions/runs/51291510661) | **success** |
+| Mutation (manual, `gh workflow run mutation.yml --ref main`) | [51290570525](https://github.com/aditsharma14/AI-Carrer/actions/runs/51290570525) and [51291191908](https://github.com/aditsharma14/AI-Carrer/actions/runs/51291191908), on the "fix forward" commit; [51288086244](https://github.com/aditsharma14/AI-Carrer/actions/runs/51288086244) on the first push | **success**; `aiJob.repository.js` 95.24 (floor 92, unchanged), all files in the claims set at or above their floors |
+| Security scans | [51291510559](https://github.com/aditsharma14/AI-Carrer/actions/runs/51291510559) | **failure: Trivy and pip-audit only**, on the two advisories with no fixed version (KNOWN_LIMITATIONS 13, OWNER-TASKS). gitleaks and npm-audit pass |
+
+The first push's CI run ([51288073747](https://github.com/aditsharma14/AI-Carrer/actions/runs/51288073747)) failed on the frontend `npm audit` and the audit ratchet (the es-toolkit advisory, fixed forward) and was cancelled by the next push's run; the first Security run failed on gitleaks (the three fingerprints) as well as the two advisories.
