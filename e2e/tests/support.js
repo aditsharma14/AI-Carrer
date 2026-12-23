@@ -55,8 +55,8 @@ async function call(request, method, url, { token, data: json, multipart } = {})
 }
 const unwrap = (b) => (b && b.data !== undefined ? b.data : b);
 
-// A hiring account made through the API, with one OPEN job taken from the synthetic set. The product has no screen that opens a draft
-// (the job form always saves a draft), so a spec that needs an open job opens it here.
+// A hiring account made through the API, with one OPEN job taken from the synthetic set, for a spec that is not about creating a job
+// (journeys.spec.js creates and publishes one on screen).
 async function seedOpenJob(request, titleSuffix) {
   const job = syntheticJob();
   const email = uniqueEmail('recruiter-seed');

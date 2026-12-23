@@ -1,23 +1,16 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { API, PASSWORD, tag, uniqueEmail, syntheticResume, syntheticJob, buildPdf, call, unwrap } = require('./support');
+const { PASSWORD, tag, uniqueEmail, syntheticResume, syntheticJob, buildPdf, call, unwrap } = require('./support');
 
-// The recruiter path: sign up as a hiring account, create a job in the form, then rank the candidates who applied. A candidate has to
-// exist for ranking to show anything, so one is made through the API (sign up, upload the synthetic resume, apply); the recruiter's own
-// steps are all in the browser. The product has no screen that opens a draft, so that one step is a PATCH, marked below.
+// The recruiter path: sign up as a hiring account, create and publish a job in the form, then rank the candidates who applied. A
+// candidate has to exist for ranking to show anything, so one is made through the API (sign up, upload the synthetic resume, apply);
+// the recruiter's own steps are all in the browser. (journeys.spec.js has the seeker's side in a browser too.)
 test('a recruiter creates a job and ranks the candidates who applied', async ({ page, request }) => {
   const suffix = tag();
   const jobDef = syntheticJob();
   const title = `${jobDef.title} ${suffix}`;
   const resume = syntheticResume();
   const candidateName = `Cand ${suffix}`;
-  // The access token lives only in the page's memory; take it from the app's own authenticated requests.
-  let recruiterToken = '';
-  page.on('request', (r) => {
-    const auth = r.headers().authorization;
-    if (auth && r.url().startsWith(API)) recruiterToken = auth.replace(/^Bearer /, '');
-  });
-
   await test.step('sign up as a hiring account', async () => {
     await page.goto('/signup');
     await page.getByRole('button', { name: "I'm hiring" }).click();
@@ -30,22 +23,19 @@ test('a recruiter creates a job and ranks the candidates who applied', async ({ 
   });
 
   let jobId;
-  await test.step('create a job in the form', async () => {
+  await test.step('create and publish a job in the form', async () => {
     await page.getByRole('link', { name: 'Jobs', exact: true }).first().click();
     await page.getByRole('link', { name: /new job/i }).click();
     await expect(page).toHaveURL(/\/app\/jobs\/new$/);
     await page.getByLabel('Job title').fill(title);
     await page.getByLabel('Description').fill(jobDef.description);
-    await page.getByRole('button', { name: 'Save as draft' }).click();
+    await page.getByRole('button', { name: 'Publish' }).click();
     await expect(page).toHaveURL(/\/app\/jobs\/[0-9a-f]{24}$/);
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
     jobId = page.url().split('/').pop();
   });
 
-  await test.step('(through the API) open the job and let a candidate apply with the synthetic resume', async () => {
-    expect(recruiterToken, 'the page made no authenticated API call to take the token from').toBeTruthy();
-    await call(request, 'PATCH', `/jobs/${jobId}`, { token: recruiterToken, data: { status: 'open' } });
-
+  await test.step('(through the API) let a candidate apply with the synthetic resume', async () => {
     const seeker = unwrap(await call(request, 'POST', '/auth/signup', { data: { name: candidateName, email: uniqueEmail('candidate'), password: PASSWORD, organizationName: `Cand Workspace ${suffix}`, role: 'seeker' } }));
     const uploaded = unwrap(await call(request, 'POST', '/resumes/upload', { token: seeker.accessToken, multipart: { resume: { name: `${resume.id}.pdf`, mimeType: 'application/pdf', buffer: buildPdf(resume.text) } } }));
     expect(uploaded).toBeTruthy();
