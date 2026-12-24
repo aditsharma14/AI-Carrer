@@ -1,0 +1,453 @@
+[
+ {
+  "route": "/app/dashboard",
+  "landed": "/app/dashboard",
+  "h": [
+   "Welcome back, Ada"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A Welcome back, Ada Here's what's happening today. Open jobs 0 Active candidates 0 Avg. time to hire — Feedback",
+  "file": "admin-360-_app_dashboard.png"
+ },
+ {
+  "route": "/app/invitations",
+  "landed": "/app/invitations",
+  "h": [
+   "Invitations"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A Invitations Organizations that invited you. You join one only when you accept. No invitations Invitations to your addre",
+  "file": "admin-360-_app_invitations.png"
+ },
+ {
+  "route": "/app/settings/profile",
+  "landed": "/app/settings/profile",
+  "h": [
+   "Profile Settings",
+   "Profile",
+   "Change password",
+   "Sessions"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A Profile Settings Manage your personal account details. Profile Name Email Save changes Change password Current password",
+  "file": "admin-360-_app_settings_profile.png"
+ },
+ {
+  "route": "/app/settings/account",
+  "landed": "/app/settings/account",
+  "h": [
+   "Account & data",
+   "Email address",
+   "Download your data",
+   "Delete your account"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A Account & data Confirm your email, download your data, or delete your account. Email address ada-0b15dc@p2.example.com ",
+  "file": "admin-360-_app_settings_account.png"
+ },
+ {
+  "route": "/app/applications",
+  "landed": "/app/applications",
+  "h": [
+   "My applications"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A My applications Where each application stands. You can withdraw one until it is hired or rejected. No applications yet ",
+  "file": "admin-360-_app_applications.png"
+ },
+ {
+  "route": "/app/jobs",
+  "landed": "/app/jobs",
+  "h": [
+   "Jobs"
+  ],
+  "overflowX": false,
+  "log": [
+   "[http 400] GET /api/v1/jobs?search=&status=",
+   "[console.error] Failed to load resource: the server responded with a status of 400 (Bad Request)",
+   "[http 400] GET /api/v1/jobs?search=&status=",
+   "[console.error] Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  ],
+  "unlabeled": [
+   "input[name=Search jobs...]"
+  ],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A Jobs Manage open roles and trigger AI candidate matching. New job All statuses Open Draft Closed Something went wrong T",
+  "file": "admin-360-_app_jobs.png"
+ },
+ {
+  "route": "/app/jobs/new",
+  "landed": "/app/jobs/new",
+  "h": [
+   "New job posting",
+   "Details"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A New job posting Requirements and seniority are extracted from the description automatically once saved. Details Job tit",
+  "file": "admin-360-_app_jobs_new.png"
+ },
+ {
+  "route": "/app/candidates",
+  "landed": "/app/candidates",
+  "h": [
+   "Candidates"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A Candidates Ranked by AI match score for the selected job. Select a job Backend Engineer (Node.js) Select a job to view ",
+  "file": "admin-360-_app_candidates.png"
+ },
+ {
+  "route": "/app/candidate-search",
+  "landed": "/app/candidate-search",
+  "h": [
+   "Search candidates"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 2,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A Search candidates Find people who applied to you by skills or experience, for example “node.js backend”. Search candida",
+  "file": "admin-360-_app_candidate-search.png"
+ },
+ {
+  "route": "/app/screening",
+  "landed": "/app/screening",
+  "h": [
+   "AI Screening"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A AI Screening Triage applicants by AI match score before a human review pass. Select a job Backend Engineer (Node.js) Se",
+  "file": "admin-360-_app_screening.png"
+ },
+ {
+  "route": "/app/interview-generator",
+  "landed": "/app/interview-generator",
+  "h": [
+   "Interview Generator",
+   "Generate questions"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [
+   "input[name=Target role, e.g. Staff Backend Engineer]"
+  ],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 2,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A Interview Generator Generate interview questions for any role. Generate questions Choose a question type and let AI dra",
+  "file": "admin-360-_app_interview-generator.png"
+ },
+ {
+  "route": "/app/analytics",
+  "landed": "/app/analytics",
+  "h": [
+   "Hiring Analytics",
+   "Hiring funnel",
+   "Time to hire"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A Hiring Analytics Funnel health and hiring velocity across your organization. Open jobs 1 Active candidates 0 Avg. time ",
+  "file": "admin-360-_app_analytics.png"
+ },
+ {
+  "route": "/app/team",
+  "landed": "/app/team",
+  "h": [
+   "Team",
+   "Invite a teammate"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [
+   "input[name=email]",
+   "select[name=undefined]"
+  ],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 6,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A Team Manage who has access to this organization. Invite a teammate Recruiter Hiring Manager Interviewer Org Admin Send ",
+  "file": "admin-360-_app_team.png"
+ },
+ {
+  "route": "/app/settings/organization",
+  "landed": "/app/settings/organization",
+  "h": [
+   "Organization Settings",
+   "General"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 2,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A Organization Settings Manage your organization's profile and access policy. General free plan Organization name Allow s",
+  "file": "admin-360-_app_settings_organization.png"
+ },
+ {
+  "route": "/app/audit-log",
+  "landed": "/app/audit-log",
+  "h": [
+   "Audit log"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [
+   "hiring_manager"
+  ],
+  "wide": [],
+  "small": 2,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A Audit log Who did what in this organization. Entries cannot be edited or deleted. Filter by action Apply filter 12/24/2",
+  "file": "admin-360-_app_audit-log.png"
+ },
+ {
+  "route": "/app/feedback",
+  "landed": "/app/feedback",
+  "h": [
+   "Feedback"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A Feedback Notes people left from inside the app. No feedback yet Feedback",
+  "file": "admin-360-_app_feedback.png"
+ },
+ {
+  "route": "/app/resumes",
+  "landed": "/app/resumes",
+  "h": [
+   "Resumes"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A Resumes Upload a resume or build one from scratch. Build manually Drop your resume here, or click to browse PDF or DOCX",
+  "file": "admin-360-_app_resumes.png"
+ },
+ {
+  "route": "/app/resumes/new",
+  "landed": "/app/resumes/new",
+  "h": [
+   "Build a resume",
+   "Basics",
+   "Experience",
+   "Education"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A Build a resume Fill in your details — you can edit this anytime. Basics Resume name Summary Skills (comma separated) Ex",
+  "file": "admin-360-_app_resumes_new.png"
+ },
+ {
+  "route": "/app/coach",
+  "landed": "/app/coach",
+  "h": [
+   "Career coach"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A Career coach Ask about your resume, a role you want, or how to prepare. Answers are AI-generated. Start a conversation ",
+  "file": "admin-360-_app_coach.png"
+ },
+ {
+  "route": "/app/job-matching",
+  "landed": "/app/job-matching",
+  "h": [
+   "Job Matching"
+  ],
+  "overflowX": false,
+  "log": [
+   "[http 400] GET /api/v1/jobs/matches?search=",
+   "[console.error] Failed to load resource: the server responded with a status of 400 (Bad Request)",
+   "[http 400] GET /api/v1/jobs/matches?search=",
+   "[console.error] Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  ],
+  "unlabeled": [
+   "input[name=Search by title or company...]"
+  ],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A Job Matching Open roles, ranked by how well they match your resume. Something went wrong Try again Feedback",
+  "file": "admin-360-_app_job-matching.png"
+ },
+ {
+  "route": "/app/skill-gap",
+  "landed": "/app/skill-gap",
+  "h": [
+   "Skill Gap Analysis"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [
+   "input[name=Target role, e.g. Senior Frontend Engineer]"
+  ],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A Skill Gap Analysis See how your current skills compare to a target role. Analyze Enter a target role to get started Fee",
+  "file": "admin-360-_app_skill-gap.png"
+ },
+ {
+  "route": "/app/career-roadmap",
+  "landed": "/app/career-roadmap",
+  "h": [
+   "Career Roadmap"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A Career Roadmap Your skill gaps, ordered by priority, with resources to close each one. No roadmap yet Run a skill gap a",
+  "file": "admin-360-_app_career-roadmap.png"
+ },
+ {
+  "route": "/app/learning",
+  "landed": "/app/learning",
+  "h": [
+   "Learning Recommendations"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [
+   "button.inline-flex items-center justify-center "
+  ],
+  "small": 1,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A Learning Recommendations Based on your most recent skill gap analysis. Get recommendations No recommendations yet Run a",
+  "file": "admin-360-_app_learning.png"
+ },
+ {
+  "route": "/app/interview/mock",
+  "landed": "/app/interview/mock",
+  "h": [
+   "Mock Interview",
+   "Past sessions"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [
+   "input[name=Target role, e.g. Product Manager]"
+  ],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 2,
+  "bodyStart": "Skip to main content Walk Org 0b15dc 2 A Mock Interview Practice with AI-generated questions tailored to a role, then get structured feedback. Technical Behavio",
+  "file": "admin-360-_app_interview_mock.png"
+ }
+]

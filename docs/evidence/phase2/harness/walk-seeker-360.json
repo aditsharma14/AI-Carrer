@@ -1,0 +1,245 @@
+[
+ {
+  "route": "/app/dashboard",
+  "landed": "/app/dashboard",
+  "h": [
+   "Welcome back, Sam",
+   "Latest ATS Score",
+   "Skill Gaps",
+   "Learning Recommendations"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 3,
+  "bodyStart": "Skip to main content Sam space 5 S Welcome back, Sam Here's what's happening today. Latest ATS Score No score yet Upload a resume to get your ATS score. Skill G",
+  "file": "seeker-360-_app_dashboard.png"
+ },
+ {
+  "route": "/app/invitations",
+  "landed": "/app/invitations",
+  "h": [
+   "Invitations"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Sam space 5 S Invitations Organizations that invited you. You join one only when you accept. No invitations Invitations to your address app",
+  "file": "seeker-360-_app_invitations.png"
+ },
+ {
+  "route": "/app/settings/profile",
+  "landed": "/app/settings/profile",
+  "h": [
+   "Profile Settings",
+   "Profile",
+   "Change password",
+   "Sessions"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Sam space 5 S Profile Settings Manage your personal account details. Profile Name Email Save changes Change password Current password New p",
+  "file": "seeker-360-_app_settings_profile.png"
+ },
+ {
+  "route": "/app/settings/account",
+  "landed": "/app/settings/account",
+  "h": [
+   "Account & data",
+   "Email address",
+   "Download your data",
+   "Delete your account"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Sam space 5 S Account & data Confirm your email, download your data, or delete your account. Email address sam-0b15dc@p2.example.com (not c",
+  "file": "seeker-360-_app_settings_account.png"
+ },
+ {
+  "route": "/app/applications",
+  "landed": "/app/applications",
+  "h": [
+   "My applications"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 2,
+  "bodyStart": "Skip to main content Sam space 5 S My applications Where each application stands. You can withdraw one until it is hired or rejected. Backend Engineer (Node.js)",
+  "file": "seeker-360-_app_applications.png"
+ },
+ {
+  "route": "/app/resumes",
+  "landed": "/app/resumes",
+  "h": [
+   "Resumes"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Sam space 5 S Resumes Upload a resume or build one from scratch. Build manually Drop your resume here, or click to browse PDF or DOCX, up t",
+  "file": "seeker-360-_app_resumes.png"
+ },
+ {
+  "route": "/app/resumes/new",
+  "landed": "/app/resumes/new",
+  "h": [
+   "Build a resume",
+   "Basics",
+   "Experience",
+   "Education"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Sam space 5 S Build a resume Fill in your details — you can edit this anytime. Basics Resume name Summary Skills (comma separated) Experien",
+  "file": "seeker-360-_app_resumes_new.png"
+ },
+ {
+  "route": "/app/coach",
+  "landed": "/app/coach",
+  "h": [
+   "Career coach"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Sam space 5 S Career coach Ask about your resume, a role you want, or how to prepare. Answers are AI-generated. Start a conversation For ex",
+  "file": "seeker-360-_app_coach.png"
+ },
+ {
+  "route": "/app/job-matching",
+  "landed": "/app/job-matching",
+  "h": [
+   "Job Matching",
+   "Backend Engineer (Node.js)"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [
+   "input[name=Search by title or company...]"
+  ],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Sam space 5 S Job Matching Open roles, ranked by how well they match your resume. Backend Engineer (Node.js) Remote open 93% match 1 applic",
+  "file": "seeker-360-_app_job-matching.png"
+ },
+ {
+  "route": "/app/skill-gap",
+  "landed": "/app/skill-gap",
+  "h": [
+   "Skill Gap Analysis"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [
+   "input[name=Target role, e.g. Senior Frontend Engineer]"
+  ],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Sam space 5 S Skill Gap Analysis See how your current skills compare to a target role. Analyze Enter a target role to get started Feedback",
+  "file": "seeker-360-_app_skill-gap.png"
+ },
+ {
+  "route": "/app/career-roadmap",
+  "landed": "/app/career-roadmap",
+  "h": [
+   "Career Roadmap"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 1,
+  "bodyStart": "Skip to main content Sam space 5 S Career Roadmap Your skill gaps, ordered by priority, with resources to close each one. No roadmap yet Run a skill gap analysi",
+  "file": "seeker-360-_app_career-roadmap.png"
+ },
+ {
+  "route": "/app/learning",
+  "landed": "/app/learning",
+  "h": [
+   "Learning Recommendations"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [
+   "button.inline-flex items-center justify-center "
+  ],
+  "small": 1,
+  "bodyStart": "Skip to main content Sam space 5 S Learning Recommendations Based on your most recent skill gap analysis. Get recommendations No recommendations yet Run a skill",
+  "file": "seeker-360-_app_learning.png"
+ },
+ {
+  "route": "/app/interview/mock",
+  "landed": "/app/interview/mock",
+  "h": [
+   "Mock Interview",
+   "Past sessions"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [
+   "input[name=Target role, e.g. Product Manager]"
+  ],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 2,
+  "bodyStart": "Skip to main content Sam space 5 S Mock Interview Practice with AI-generated questions tailored to a role, then get structured feedback. Technical Behavioral Sc",
+  "file": "seeker-360-_app_interview_mock.png"
+ }
+]
