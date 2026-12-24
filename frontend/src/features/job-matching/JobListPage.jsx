@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { m as motion } from 'framer-motion';
-import { Briefcase } from 'lucide-react';
+import { Briefcase, FileUp } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { SearchInput } from '../../shared/components/SearchInput';
 import { JobCard } from '../../shared/components/JobCard';
 import { CardSkeleton } from '../../shared/components/Skeleton';
@@ -13,6 +14,10 @@ import { fadeUp, staggerContainer } from '../../shared/lib/motion';
 import { useJobMatches } from './hooks';
 import { jobMatchingApi } from './api';
 
+// The server's own sentence (400) when the person has no resume yet: not a failure, so no retry button (P2-08).
+const needsResume = (/** @type {any} */ error) =>
+  error?.status === 400 && /upload a resume/i.test(error?.message || '');
+
 export function JobListPage() {
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search);
@@ -20,6 +25,7 @@ export function JobListPage() {
     items: jobs,
     isLoading,
     isError,
+    error,
     refetch,
     hasMore,
     loadMore,
@@ -58,7 +64,22 @@ export function JobListPage() {
         className="max-w-sm"
       />
 
-      {isError && <ErrorState onRetry={refetch} />}
+      {isError && needsResume(error) && (
+        <EmptyState
+          icon={FileUp}
+          title="Upload a resume first"
+          description="Matches are ranked against your resume, so there is nothing to show until you add one."
+          action={
+            <Link
+              to="/app/resumes"
+              className="text-sm font-medium text-indigo-600 hover:text-indigo-700"
+            >
+              Upload a resume
+            </Link>
+          }
+        />
+      )}
+      {isError && !needsResume(error) && <ErrorState onRetry={refetch} />}
 
       {isLoading && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

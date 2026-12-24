@@ -1,0 +1,40 @@
+ RUN  v4.1.12 C:/MyCode/AI-Carrer/frontend
+node.exe : stderr | src/test/needsResume.test.jsx > job matching without a resume > says to upload a resume first and 
+links to Resumes
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (stderr | src/te...inks to Resumes:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  ΓÇó GET /api/v1/notifications/unread-count
+ Γ¥» src/test/needsResume.test.jsx (2 tests | 1 failed) 4252ms
+     ├ù says to upload a resume first and links to Resumes 4046ms
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 1 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ FAIL  src/test/needsResume.test.jsx > job matching without a resume > says to upload a resume first and links to 
+Resumes
+TestingLibraryElementError: Unable to find an element with the text: Upload a resume first. This could be because the 
+text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your 
+matcher more flexible.
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="flex h-screen bg-canvas"
+    >
+      <a
+        class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 
+focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        href="#main-content"
+      >
+        Skip to main content
+      </a>
+      <aside
+        class="hidden h-screen w-60 flex-col border-r border-slate-200 bg-white px-3 py-4 md:flex"
+      >
+        <div
+          class="mb-6 flex items-center gap-2 px-2"
+        >
+          <div
+            class="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br 
+from-indigo-600 to-violet-600 text-white"
