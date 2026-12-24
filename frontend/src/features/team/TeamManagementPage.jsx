@@ -48,8 +48,12 @@ export function TeamManagementPage() {
   const cancelInvite = useCancelInvite();
   const [cancelling, setCancelling] = useState(/** @type {any} */ (null));
   // The pending invitations a member sent: they are withdrawn when that member is demoted from administrator or removed (server rule, ADR 0041).
-  const sentBy = (/** @type {any} */ member) => (invites?.items ?? []).filter((/** @type {any} */ i) => member && String(i.invitedById) === String(member.id)).length;
-  const withdrawNote = (/** @type {number} */ n) => `${n} pending invitation${n === 1 ? '' : 's'} they sent will be withdrawn.`;
+  const sentBy = (/** @type {any} */ member) =>
+    (invites?.items ?? []).filter(
+      (/** @type {any} */ i) => member && String(i.invitedById) === String(member.id)
+    ).length;
+  const withdrawNote = (/** @type {number} */ n) =>
+    `${n} pending invitation${n === 1 ? '' : 's'} they sent will be withdrawn.`;
   const [removing, setRemoving] = useState(/** @type {any} */ (null));
   // A role chosen in a select but not yet confirmed: the member as listed (so the role they have now) and the role picked.
   const [changing, setChanging] = useState(/** @type {any} */ (null));
@@ -247,7 +251,9 @@ export function TeamManagementPage() {
           {removing?.name} loses access to this organization at once. They can be invited again
           later.
         </p>
-        {sentBy(removing) > 0 && <p className="font-medium text-rose-700">{withdrawNote(sentBy(removing))}</p>}
+        {sentBy(removing) > 0 && (
+          <p className="font-medium text-rose-700">{withdrawNote(sentBy(removing))}</p>
+        )}
       </ConfirmDialog>
 
       <ConfirmDialog
