@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -41,7 +41,18 @@ function renderButtons(onSignedIn = vi.fn()) {
 }
 
 describe('DemoLoginButtons', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('does not ask the server for demo accounts unless the build is the demo', async () => {
+    vi.stubEnv('VITE_DEMO_MODE', '');
+    vi.stubEnv('VITE_SIGNUP_CLOSED', '');
+    renderButtons();
+    await new Promise((r) => setTimeout(r, 30));
+    expect(authApi.demoAccounts).not.toHaveBeenCalled();
+  });
+
   beforeEach(() => {
+    vi.stubEnv('VITE_DEMO_MODE', 'true');
     /** @type {any} */ (authApi.refresh).mockRejectedValue(new Error('no session'));
     /** @type {any} */ (authApi.demoAccounts).mockReset();
     /** @type {any} */ (authApi.demoLogin).mockReset();

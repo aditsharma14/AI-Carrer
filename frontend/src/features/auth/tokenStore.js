@@ -18,3 +18,31 @@ export function setAccessToken(/** @type {any} */ token) {
 export function clearAccessToken() {
   accessToken = null;
 }
+
+// Not a secret and not a token: only "this browser has signed in here before", so the page asks the server whether the session is still
+// there (POST /auth/refresh) only when it can be. A first-time visitor's browser console stays quiet instead of showing a 401 (P2-19).
+const HINT = 'sessionHint';
+
+export function hasSessionHint() {
+  try {
+    return localStorage.getItem(HINT) === '1';
+  } catch {
+    return true; // storage blocked: ask the server, as before
+  }
+}
+
+export function setSessionHint() {
+  try {
+    localStorage.setItem(HINT, '1');
+  } catch {
+    // storage blocked: nothing to remember
+  }
+}
+
+export function clearSessionHint() {
+  try {
+    localStorage.removeItem(HINT);
+  } catch {
+    // storage blocked
+  }
+}

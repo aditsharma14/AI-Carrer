@@ -18,9 +18,11 @@ const USERS = {
  * Answers every API call the app makes. Signed in as `role`, or anonymous when role is null. Unknown endpoints get an empty page of results so a
  * page shows its empty state instead of an error.
  * @param {import('@playwright/test').Page} page
- * @param {'seeker' | 'recruiter' | null} role
+ * @param {'seeker' | 'recruiter' | 'org_admin' | null} role
  */
 async function mockApi(page, role) {
+  // The page asks the server whether a session exists only in a browser that has signed in before (P2-19): this one has.
+  if (role) await page.addInitScript(() => localStorage.setItem('sessionHint', '1'));
   await page.route('**/api/v1/**', async (route) => {
     const url = new URL(route.request().url());
     const p = url.pathname.replace(/^.*\/api\/v1/, '');
@@ -30,7 +32,7 @@ async function mockApi(page, role) {
     // Public: the demo list answers 404 when the demo is off (anything else here would be a 401 and send the page back to /login).
     if (p === '/demo/accounts') return json(404, { error: { code: 'NOT_FOUND', message: 'Not found' } });
     if (!role) return json(401, { error: { code: 'UNAUTHENTICATED', message: 'No session' } });
-    if (p === '/auth/me') return json(200, USERS[role]);
+    if (p === '/auth/me') return json(200, role === 'org_admin' ? USERS.recruiter : USERS[role]);
     if (p === '/organizations/my-memberships') return json(200, [{ orgId: 'o1', orgName: 'Acme', role }]);
     if (p === '/organizations/members') return json(200, []);
     // Lists come as { items, nextCursor }. One resume and one job carry long titles, the usual cause of a page that scrolls sideways.

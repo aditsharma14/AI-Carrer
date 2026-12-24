@@ -1,0 +1,40 @@
+ RUN  v4.1.12 C:/MyCode/AI-Carrer/frontend
+node.exe : stderr | src/test/quietLoad.test.jsx > a browser that has signed in before > remembers after signing in, 
+and forgets after signing out
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (stderr | src/te...ter signing out:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  ΓÇó GET /api/v1/demo/accounts
+ Γ¥» src/test/quietLoad.test.jsx (4 tests | 3 failed) 5338ms
+     ├ù opening the login page makes neither call 490ms
+     ├ù is sent to the login page from a private page, again without a call 33ms
+     ├ù remembers after signing in, and forgets after signing out 4774ms
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 3 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ FAIL  src/test/quietLoad.test.jsx > a visitor who has never signed in on this browser > opening the login page makes 
+neither call
+AssertionError: expected { refresh: 1, demoAccounts: 1 } to deeply equal { refresh: +0, demoAccounts: +0 }
+- Expected
++ Received
+  {
+-   "demoAccounts": 0,
+-   "refresh": 0,
++   "demoAccounts": 1,
++   "refresh": 1,
+  }
+ Γ¥» src/test/quietLoad.test.jsx:38:19
+     36|     expect(await screen.findByRole('button', { name: /log in/i })).toBΓÇª
+     37|     await new Promise((r) => setTimeout(r, 50));
+     38|     expect(calls).toEqual({ refresh: 0, demoAccounts: 0 });
+       |                   ^
+     39|   });
+     40|
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[1/3]ΓÄ»
+ FAIL  src/test/quietLoad.test.jsx > a visitor who has never signed in on this browser > is sent to the login page 
+from a private page, again without a call
+AssertionError: expected 1 to be +0 // Object.is equality
+- Expected
++ Received
+- 0

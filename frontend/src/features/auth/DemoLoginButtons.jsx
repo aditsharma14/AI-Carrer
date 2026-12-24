@@ -6,6 +6,11 @@ import { useDemoLogin } from './hooks';
 
 // One-click sign-in for the public demo. The server answers 404 on /demo/accounts unless it runs with DEMO_MODE=true, so on a normal
 // deployment this renders nothing at all. No password is typed or stored: the server opens a session for the named seeded account.
+// The demo build says so (VITE_DEMO_MODE, or VITE_SIGNUP_CLOSED, which every demo build already sets): other deployments do not ask the
+// server for accounts it will answer 404 to, so their browser console stays quiet (P2-19).
+const demoUi = () =>
+  import.meta.env.VITE_DEMO_MODE === 'true' || import.meta.env.VITE_SIGNUP_CLOSED === 'true';
+
 /**
  * @param {{ onSignedIn: () => void | Promise<void> }} props
  */
@@ -13,6 +18,7 @@ export function DemoLoginButtons(/** @type {any} */ { onSignedIn }) {
   const accounts = useQuery({
     queryKey: ['demo', 'accounts'],
     queryFn: authApi.demoAccounts,
+    enabled: demoUi(),
     retry: false,
     staleTime: Infinity,
   });

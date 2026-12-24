@@ -2,7 +2,14 @@ import { createContext, useContext, useEffect, useState, useCallback } from 'rea
 import { authApi } from './api';
 import { announceJoinedOrg, rememberOrgId } from '../organizations/orgStore';
 import { clearDraftsOf } from '../../shared/lib/drafts';
-import { getAccessToken, setAccessToken, clearAccessToken } from './tokenStore';
+import {
+  getAccessToken,
+  setAccessToken,
+  clearAccessToken,
+  hasSessionHint,
+  setSessionHint,
+  clearSessionHint,
+} from './tokenStore';
 
 const AuthContext = createContext(/** @type {any} */ (null));
 
@@ -17,6 +24,12 @@ export function AuthProvider(/** @type {any} */ { children }) {
   const [status, setStatus] = useState('loading'); // loading | authenticated | anonymous
 
   useEffect(() => {
+    // A browser that never signed in here has no session to restore: do not ask (the answer is a 401 in the console, P2-19).
+    if (!hasSessionHint()) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one state change at start-up, nothing to wait for
+      setStatus('anonymous');
+      return;
+    }
     authApi
       .refresh()
       .then(async (data) => {
@@ -26,6 +39,7 @@ export function AuthProvider(/** @type {any} */ { children }) {
         setStatus('authenticated');
       })
       .catch(() => {
+        clearSessionHint();
         setStatus('anonymous');
       });
   }, []);
@@ -33,6 +47,7 @@ export function AuthProvider(/** @type {any} */ { children }) {
   const login = useCallback(async (/** @type {any} */ credentials) => {
     const data = await authApi.login(credentials);
     setAccessToken(data.accessToken);
+    setSessionHint();
     setUser(data.user);
     setStatus('authenticated');
     return data.user;
@@ -41,6 +56,7 @@ export function AuthProvider(/** @type {any} */ { children }) {
   const demoLogin = useCallback(async (/** @type {any} */ account) => {
     const data = await authApi.demoLogin(account);
     setAccessToken(data.accessToken);
+    setSessionHint();
     setUser(data.user);
     setStatus('authenticated');
     return data.user;
@@ -54,6 +70,7 @@ export function AuthProvider(/** @type {any} */ { children }) {
       announceJoinedOrg(data.joinedOrgId);
     }
     setAccessToken(data.accessToken);
+    setSessionHint();
     setUser(data.user);
     setStatus('authenticated');
     return data.user;
@@ -63,6 +80,7 @@ export function AuthProvider(/** @type {any} */ { children }) {
     await authApi.logout().catch(() => {});
     clearDraftsOf(user?.id); // the next person on this computer must not see what this one typed (P2-07)
     clearAccessToken();
+    clearSessionHint();
     setUser(null);
     setStatus('anonymous');
   }, [user?.id]);

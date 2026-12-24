@@ -21,7 +21,7 @@ Backend (`backend/.env.example` lists them):
 - `DEMO_PASSWORD`: 12 or more characters, set only in the environment. The server refuses to start in demo mode without it. It is the password the seeded accounts get and the re-authentication the reset presents to account erasure; no visitor ever types or sees it.
 - `DEMO_RESET_HOUR_UTC` (optional, 0 to 23, default 3)
 
-Frontend build: `VITE_SIGNUP_CLOSED=true`, optionally `VITE_CONTACT_EMAIL` (shown on the privacy page), `VITE_ANALYTICS_SRC` and `VITE_ANALYTICS_DOMAIN` (analytics are off unless a source is set; Do Not Track is respected; see [the privacy page](../frontend/src/features/public/PrivacyPage.jsx)).
+Frontend build: `VITE_SIGNUP_CLOSED=true` (this also tells the login page to look for the one-click demo accounts; `VITE_DEMO_MODE=true` does the same without closing sign-up; any other build never asks the server for them), optionally `VITE_CONTACT_EMAIL` (shown on the privacy page), `VITE_ANALYTICS_SRC` and `VITE_ANALYTICS_DOMAIN` (analytics are off unless a source is set; Do Not Track is respected; see [the privacy page](../frontend/src/features/public/PrivacyPage.jsx)).
 
 ## How it is tested
 
