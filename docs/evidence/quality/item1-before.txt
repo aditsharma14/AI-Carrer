@@ -1,0 +1,247 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+POST /api/v1/auth/signup 201 560.698 ms - 346
+POST /api/v1/auth/forgot-password 202 251.487 ms - 78
+POST /api/v1/users/me/email 202 477.365 ms - 93
+POST /api/v1/auth/reset-password 200 469.115 ms - 76
+POST /api/v1/auth/verify-email 200 13.291 ms - 17
+POST /api/v1/auth/signup 201 478.994 ms - 346
+POST /api/v1/auth/forgot-password 202 263.679 ms - 78
+POST /api/v1/users/me/email 202 462.346 ms - 93
+POST /api/v1/auth/reset-password 200 499.722 ms - 76
+POST /api/v1/auth/confirm-email-change 200 32.211 ms - 75
+POST /api/v1/auth/signup 201 487.524 ms - 346
+POST /api/v1/auth/forgot-password 202 258.937 ms - 78
+POST /api/v1/users/me/email 202 461.436 ms - 93
+POST /api/v1/users/me/password 204 951.261 ms - -
+POST /api/v1/auth/verify-email 200 35.361 ms - 17
+POST /api/v1/auth/signup 201 492.443 ms - 346
+POST /api/v1/auth/forgot-password 202 261.305 ms - 78
+POST /api/v1/users/me/email 202 521.391 ms - 93
+POST /api/v1/users/me/password 204 892.715 ms - -
+POST /api/v1/auth/reset-password 200 475.560 ms - 76
+POST /api/v1/auth/signup 201 491.636 ms - 346
+POST /api/v1/auth/forgot-password 202 253.397 ms - 78
+POST /api/v1/users/me/email 202 457.460 ms - 93
+POST /api/v1/users/me/password 204 931.413 ms - -
+POST /api/v1/auth/confirm-email-change 200 26.614 ms - 75
+POST /api/v1/auth/signup 201 481.883 ms - 346
+POST /api/v1/auth/forgot-password 202 264.709 ms - 78
+POST /api/v1/users/me/email 202 497.942 ms - 93
+POST /api/v1/auth/confirm-email-change 200 29.156 ms - 75
+node.exe : 
+{"ts":"2026-12-24T20:22:04.413Z","level":"error","requestId":"cb81704b-c9a5-4574-bcae-efb10f80aa2d","message":"This 
+link is invalid or has expired. Request a new one.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: This link 
+is invalid or has expired. Request a new one.\n    at invalidLink 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:26:27)\n    at Object.verifyEmail 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:113:11)\n    at 
+process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async verifyEmail 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountLifecycle.controller.js:20:24)"}
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ({"ts":"2026-12-...ler.js:20:24)"}:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+POST /api/v1/auth/verify-email 400 11.828 ms - 143
+POST /api/v1/auth/signup 201 500.366 ms - 346
+POST /api/v1/auth/forgot-password 202 255.334 ms - 78
+POST /api/v1/users/me/email 202 478.268 ms - 93
+POST /api/v1/auth/confirm-email-change 200 36.728 ms - 75
+POST /api/v1/auth/reset-password 200 520.847 ms - 76
+POST /api/v1/auth/signup 201 509.111 ms - 346
+POST /api/v1/auth/forgot-password 202 260.413 ms - 78
+POST /api/v1/users/me/email 202 515.792 ms - 93
+POST /api/v1/users/me/password 204 917.820 ms - -
+POST /api/v1/auth/reset-password 200 490.542 ms - 76
+POST /api/v1/auth/signup 201 553.135 ms - 346
+POST /api/v1/auth/forgot-password 202 254.686 ms - 78
+POST /api/v1/users/me/email 202 488.158 ms - 93
+POST /api/v1/auth/confirm-email-change 200 506.880 ms - 75
+POST /api/v1/auth/reset-password 200 520.161 ms - 76
+{"ts":"2026-12-24T20:22:11.022Z","level":"error","requestId":"8101cedb-4d37-4b6c-aeea-ffd166b6191e","message":"This 
+link is invalid or has expired. Request a new one.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: This link 
+is invalid or has expired. Request a new one.\n    at invalidLink 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:26:27)\n    at Object.verifyEmail 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:113:11)\n    at 
+process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async verifyEmail 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountLifecycle.controller.js:20:24)"}
+POST /api/v1/auth/verify-email 400 60.246 ms - 143
+{"ts":"2026-12-24T20:22:11.045Z","level":"error","requestId":"05f5198a-eca1-4c09-9767-0becca2df145","message":"This 
+link is invalid or has expired. Request a new one.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: This link 
+is invalid or has expired. Request a new one.\n    at invalidLink 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:26:27)\n    at 
+Object.resetPassword (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:55:21)\n    
+at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async resetPassword 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountLifecycle.controller.js:15:3)"}
+POST /api/v1/auth/reset-password 400 13.129 ms - 143
+{"ts":"2026-12-24T20:22:11.060Z","level":"error","requestId":"40b79018-7452-483c-981f-c2be74044f62","message":"This 
+link is invalid or has expired. Request the change again.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: 
+This link is invalid or has expired. Request the change again.\n    at invalidLink 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\emailChange.service.js:17:27)\n    at 
+Object.confirmEmailChange (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\emailChange.service.js:44:37)\n    
+at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async confirmEmailChange 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountLifecycle.controller.js:47:3)"}
+POST /api/v1/auth/confirm-email-change 400 8.851 ms - 150
+stdout | test/integration/accountLinks.test.js > account links die when the password or the address changes
+Γùç injected env (40) from .env // tip: Γîÿ suppress logs { quiet: true }
+
+ Γ¥» test/integration/accountLinks.test.js (9 tests | 7 failed) 21359ms
+   Γ¥» account links die when the password or the address changes (9)
+     ├ù after "reset", the unused verify link sent earlier is refused 1932ms
+     ├ù after "reset", the unused change link sent earlier is refused 1814ms
+     ├ù after "password", the unused verify link sent earlier is refused 2273ms
+     ├ù after "password", the unused reset link sent earlier is refused 2756ms
+     ├ù after "password", the unused change link sent earlier is refused 2223ms
+     ├ù after "email", the unused reset link sent earlier is refused 1865ms
+     ├ù a reset link cannot be used after the password was changed, and so cannot lock the owner out 2792ms
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 7 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+
+ FAIL  test/integration/accountLinks.test.js > account links die when the password or the address changes > after 
+"reset", the unused verify link sent earlier is refused
+AssertionError: verify link after reset: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ Γ¥» test/integration/accountLinks.test.js:86:60
+     84|         }
+     85|         const late = await useLink(kind, p.links[kind]);
+     86|         expect(late.status, `${kind} link after ${event}`).toBe(400);
+       |                                                            ^
+     87|       });
+     88|     }
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[1/7]ΓÄ»
+
+ FAIL  test/integration/accountLinks.test.js > account links die when the password or the address changes > after 
+"reset", the unused change link sent earlier is refused
+AssertionError: change link after reset: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ Γ¥» test/integration/accountLinks.test.js:86:60
+     84|         }
+     85|         const late = await useLink(kind, p.links[kind]);
+     86|         expect(late.status, `${kind} link after ${event}`).toBe(400);
+       |                                                            ^
+     87|       });
+     88|     }
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[2/7]ΓÄ»
+
+ FAIL  test/integration/accountLinks.test.js > account links die when the password or the address changes > after 
+"password", the unused verify link sent earlier is refused
+AssertionError: verify link after password: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ Γ¥» test/integration/accountLinks.test.js:86:60
+     84|         }
+     85|         const late = await useLink(kind, p.links[kind]);
+     86|         expect(late.status, `${kind} link after ${event}`).toBe(400);
+       |                                                            ^
+     87|       });
+     88|     }
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[3/7]ΓÄ»
+
+ FAIL  test/integration/accountLinks.test.js > account links die when the password or the address changes > after 
+"password", the unused reset link sent earlier is refused
+AssertionError: reset link after password: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ Γ¥» test/integration/accountLinks.test.js:86:60
+     84|         }
+     85|         const late = await useLink(kind, p.links[kind]);
+     86|         expect(late.status, `${kind} link after ${event}`).toBe(400);
+       |                                                            ^
+     87|       });
+     88|     }
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[4/7]ΓÄ»
+
+ FAIL  test/integration/accountLinks.test.js > account links die when the password or the address changes > after 
+"password", the unused change link sent earlier is refused
+AssertionError: change link after password: expected 200 to be 400 // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 2 passed (9)
+   Start at  01:51:49
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ Γ¥» test/integration/accountLinks.test.js:86:60
+     84|         }
+     85|         const late = await useLink(kind, p.links[kind]);
+     86|         expect(late.status, `${kind} link after ${event}`).toBe(400);
+       |                                                            ^
+     87|       });
+     88|     }
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[5/7]ΓÄ»
+
+ FAIL  test/integration/accountLinks.test.js > account links die when the password or the address changes > after 
+"email", the unused reset link sent earlier is refused
+AssertionError: reset link after email: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ Γ¥» test/integration/accountLinks.test.js:86:60
+     84|         }
+     85|         const late = await useLink(kind, p.links[kind]);
+     86|         expect(late.status, `${kind} link after ${event}`).toBe(400);
+       |                                                            ^
+     87|       });
+     88|     }
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[6/7]ΓÄ»
+
+ FAIL  test/integration/accountLinks.test.js > account links die when the password or the address changes > a reset 
+link cannot be used after the password was changed, and so cannot lock the owner out
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ Γ¥» test/integration/accountLinks.test.js:94:60
+     92|     const p = await personWithAllLinks();
+     93|     expect((await events.password(p)).status).toBe(204);
+     94|     expect((await useLink('reset', p.links.reset)).status).toBe(400);
+       |                                                            ^
+     95|     const login = await post('/auth/login', { email: p.email, passwordΓÇª
+     96|     expect(login.status).toBe(200);
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[7/7]ΓÄ»
+
+   Duration  21.79s (tests 100%)
+

@@ -45,6 +45,23 @@ module.exports = {
   },
 
   /**
+
+   * Every unused link of this person, whatever it is for.
+
+   * @param {any} userId
+
+   * @param {{ session?: any }} param1
+
+   */
+
+  invalidateAllUnused(userId, { session } = {}) {
+
+    return AccountToken.updateMany({ userId, usedAt: null }, { $set: { usedAt: new Date() } }, { session });
+
+  },
+
+
+  /**
    * @param {any} userId
    * @param {{ session?: any }} param1
    */

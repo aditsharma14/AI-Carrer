@@ -6,7 +6,7 @@ const ApiError = require('../../lib/ApiError');
 const { withFloor } = require('../../lib/responseFloor');
 const transaction = require('../../lib/transaction');
 const userRepository = require('./user.repository');
-const sessionRepository = require('./session.repository');
+const { endSessionsAndLinks } = require('./credentials');
 const accountTokenService = require('./accountToken.service');
 const accountMail = require('./accountMail');
 const auditService = require('../audit/audit.service');
@@ -51,17 +51,15 @@ async function requestPasswordReset(email, { mail = accountMail } = {}) {
  * @param {{ token?: any, password?: any }} param0
  */
 async function resetPassword({ token, password }, { mail = accountMail } = {}) {
-  const spent = await accountTokenService.consume(token, 'reset_password');
-  if (!spent) throw invalidLink();
-
+  if (!accountTokenService.parse(token)) throw invalidLink();
   const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
-  // The new password, the end of every session and the end of any other reset link commit together:
-  // a reset that changed the password but left an old session signed in would defeat its purpose.
+  // Spending the link, the new password, and the end of every session and every other link commit together: a link that was spent
+  // but whose change failed, or a change that left an old session or an old link alive, would each defeat the reset.
   const user = await transaction.run(async (session) => {
+    const spent = await accountTokenService.consume(token, 'reset_password', { session });
+    if (!spent) return null;
     const updated = await userRepository.setPasswordAndConfirmMailbox(spent.userId, passwordHash, { session });
-    if (!updated) return null;
-    await sessionRepository.revokeAllForUser(spent.userId, { session });
-    await accountTokenService.invalidateAllUnused(spent.userId, 'reset_password', { session });
+    if (updated) await endSessionsAndLinks(spent.userId, { session });
     return updated;
   });
   if (!user) throw invalidLink();

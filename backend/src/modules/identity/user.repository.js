@@ -17,9 +17,10 @@ module.exports = {
   },
   /**
    * @param {import("mongoose").Types.ObjectId} userId
+   * @param {{ session?: any }} options
    */
-  findById(userId) {
-    return User.findById(userId);
+  findById(userId, { session } = {}) {
+    return User.findById(userId, null, { session });
   },
   // Display names only, for a set of ids (candidate name search lists names; nothing else is read).
   /**

@@ -1,0 +1,149 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+POST /api/v1/auth/signup 201 496.636 ms - 346
+POST /api/v1/auth/forgot-password 202 267.498 ms - 78
+POST /api/v1/users/me/email 202 284.493 ms - 93
+POST /api/v1/auth/reset-password 200 270.156 ms - 76
+node.exe : 
+{"ts":"2026-12-24T20:22:53.882Z","level":"error","requestId":"5a506a49-5ff8-46d7-be4e-f597cd3d116a","message":"This 
+link is invalid or has expired. Request a new one.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: This link 
+is invalid or has expired. Request a new one.\n    at invalidLink 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:26:27)\n    at Object.verifyEmail 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:105:37)\n    at 
+process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async verifyEmail 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountLifecycle.controller.js:20:24)"}
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ({"ts":"2026-12-...ler.js:20:24)"}:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+POST /api/v1/auth/verify-email 400 4.766 ms - 143
+POST /api/v1/auth/signup 201 303.522 ms - 346
+POST /api/v1/auth/forgot-password 202 256.704 ms - 78
+POST /api/v1/users/me/email 202 271.405 ms - 93
+POST /api/v1/auth/reset-password 200 268.659 ms - 76
+{"ts":"2026-12-24T20:22:55.052Z","level":"error","requestId":"59b25960-bbf4-4514-ab2d-d82bc65db332","message":"This 
+link is invalid or has expired. Request the change again.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: 
+This link is invalid or has expired. Request the change again.\n    at invalidLink 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\emailChange.service.js:17:27)\n    at 
+Object.confirmEmailChange (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\emailChange.service.js:55:22)\n    
+at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async confirmEmailChange 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountLifecycle.controller.js:47:3)"}
+POST /api/v1/auth/confirm-email-change 400 6.728 ms - 150
+POST /api/v1/auth/signup 201 309.838 ms - 346
+POST /api/v1/auth/forgot-password 202 261.076 ms - 78
+POST /api/v1/users/me/email 202 283.238 ms - 93
+POST /api/v1/users/me/password 204 540.731 ms - -
+{"ts":"2026-12-24T20:22:56.512Z","level":"error","requestId":"3e39ad2e-a92a-46e7-bf77-5423527bd045","message":"This 
+link is invalid or has expired. Request a new one.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: This link 
+is invalid or has expired. Request a new one.\n    at invalidLink 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:26:27)\n    at Object.verifyEmail 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:105:37)\n    at 
+process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async verifyEmail 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountLifecycle.controller.js:20:24)"}
+POST /api/v1/auth/verify-email 400 3.559 ms - 143
+POST /api/v1/auth/signup 201 308.004 ms - 346
+POST /api/v1/auth/forgot-password 202 262.119 ms - 78
+POST /api/v1/users/me/email 202 287.775 ms - 93
+POST /api/v1/users/me/password 204 542.663 ms - -
+{"ts":"2026-12-24T20:22:58.228Z","level":"error","requestId":"0b8847aa-09c7-454c-a91b-bc8c7384ef7f","message":"This 
+link is invalid or has expired. Request a new one.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: This link 
+is invalid or has expired. Request a new one.\n    at invalidLink 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:26:27)\n    at 
+Object.resetPassword (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:65:20)\n    
+at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async resetPassword 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountLifecycle.controller.js:15:3)"}
+POST /api/v1/auth/reset-password 400 259.338 ms - 143
+POST /api/v1/auth/signup 201 374.280 ms - 346
+POST /api/v1/auth/forgot-password 202 251.735 ms - 78
+POST /api/v1/users/me/email 202 397.730 ms - 93
+POST /api/v1/users/me/password 204 756.048 ms - -
+{"ts":"2026-12-24T20:23:00.074Z","level":"error","requestId":"9ec85f6b-f3ff-4501-b57c-3a99b5b5ff82","message":"This 
+link is invalid or has expired. Request the change again.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: 
+This link is invalid or has expired. Request the change again.\n    at invalidLink 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\emailChange.service.js:17:27)\n    at 
+Object.confirmEmailChange (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\emailChange.service.js:55:22)\n    
+at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async confirmEmailChange 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountLifecycle.controller.js:47:3)"}
+POST /api/v1/auth/confirm-email-change 400 7.033 ms - 150
+POST /api/v1/auth/signup 201 379.386 ms - 346
+POST /api/v1/auth/forgot-password 202 250.277 ms - 78
+POST /api/v1/users/me/email 202 353.141 ms - 93
+POST /api/v1/auth/confirm-email-change 200 19.774 ms - 75
+{"ts":"2026-12-24T20:23:01.145Z","level":"error","requestId":"aaa09a06-2865-41df-9293-3935c887c8b9","message":"This 
+link is invalid or has expired. Request a new one.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: This link 
+is invalid or has expired. Request a new one.\n    at invalidLink 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:26:27)\n    at Object.verifyEmail 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:105:37)\n    at 
+process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async verifyEmail 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountLifecycle.controller.js:20:24)"}
+POST /api/v1/auth/verify-email 400 4.067 ms - 143
+POST /api/v1/auth/signup 201 352.534 ms - 346
+POST /api/v1/auth/forgot-password 202 258.878 ms - 78
+POST /api/v1/users/me/email 202 343.767 ms - 93
+POST /api/v1/auth/confirm-email-change 200 33.175 ms - 75
+{"ts":"2026-12-24T20:23:02.569Z","level":"error","requestId":"4660a415-4688-4421-a7f2-4397ca54cf64","message":"This 
+link is invalid or has expired. Request a new one.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: This link 
+is invalid or has expired. Request a new one.\n    at invalidLink 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:26:27)\n    at 
+Object.resetPassword (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:65:20)\n    
+at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async resetPassword 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountLifecycle.controller.js:15:3)"}
+POST /api/v1/auth/reset-password 400 355.496 ms - 143
+POST /api/v1/auth/signup 201 376.774 ms - 346
+POST /api/v1/auth/forgot-password 202 261.345 ms - 78
+POST /api/v1/users/me/email 202 345.112 ms - 93
+POST /api/v1/users/me/password 204 693.309 ms - -
+{"ts":"2026-12-24T20:23:04.673Z","level":"error","requestId":"ed517059-8095-4e98-b169-b39123b92417","message":"This 
+link is invalid or has expired. Request a new one.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: This link 
+is invalid or has expired. Request a new one.\n    at invalidLink 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:26:27)\n    at 
+Object.resetPassword (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:65:20)\n    
+at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async resetPassword 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountLifecycle.controller.js:15:3)"}
+POST /api/v1/auth/reset-password 400 358.161 ms - 143
+POST /api/v1/auth/login 200 362.785 ms - 346
+POST /api/v1/auth/signup 201 376.016 ms - 346
+POST /api/v1/auth/forgot-password 202 265.345 ms - 78
+POST /api/v1/users/me/email 202 349.767 ms - 93
+POST /api/v1/auth/confirm-email-change 200 379.035 ms - 75
+{"ts":"2026-12-24T20:23:06.474Z","level":"error","requestId":"9a53c252-a9c1-487e-939b-cd70b989efe0","message":"This 
+link is invalid or has expired. Request a new one.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: This link 
+is invalid or has expired. Request a new one.\n    at invalidLink 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:26:27)\n    at 
+Object.resetPassword (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:65:20)\n    
+at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async resetPassword 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountLifecycle.controller.js:15:3)"}
+POST /api/v1/auth/reset-password 400 386.796 ms - 143
+{"ts":"2026-12-24T20:23:06.481Z","level":"error","requestId":"bde2dfde-6de9-42a2-aa18-04d80fd8b7e8","message":"This 
+link is invalid or has expired. Request a new one.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: This link 
+is invalid or has expired. Request a new one.\n    at invalidLink 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:26:27)\n    at Object.verifyEmail 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:105:37)\n    at 
+process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async verifyEmail 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountLifecycle.controller.js:20:24)"}
+POST /api/v1/auth/verify-email 400 4.069 ms - 143
+{"ts":"2026-12-24T20:23:06.840Z","level":"error","requestId":"4951beb5-b44a-4501-8905-d60a934e93ba","message":"This 
+link is invalid or has expired. Request a new one.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: This link 
+is invalid or has expired. Request a new one.\n    at invalidLink 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:26:27)\n    at 
+Object.resetPassword (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountRecovery.service.js:65:20)\n    
+at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async resetPassword 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountLifecycle.controller.js:15:3)"}
+POST /api/v1/auth/reset-password 400 357.324 ms - 143
+{"ts":"2026-12-24T20:23:06.850Z","level":"error","requestId":"93d23cec-9a54-4221-9c9d-311aa3d22a86","message":"This 
+link is invalid or has expired. Request the change again.","statusCode":400,"code":"INVALID_TOKEN","stack":"Error: 
+This link is invalid or has expired. Request the change again.\n    at invalidLink 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\emailChange.service.js:17:27)\n    at 
+Object.confirmEmailChange (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\emailChange.service.js:55:22)\n    
+at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async confirmEmailChange 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\accountLifecycle.controller.js:47:3)"}
+POST /api/v1/auth/confirm-email-change 400 8.703 ms - 150
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  01:52:50
+   Duration  16.75s (tests 100%)
+

@@ -2,7 +2,7 @@ const bcrypt = require('bcryptjs');
 const ApiError = require('../../lib/ApiError');
 const transaction = require('../../lib/transaction');
 const userRepository = require('./user.repository');
-const sessionRepository = require('./session.repository');
+const { endSessionsAndLinks } = require('./credentials');
 const accountTokenService = require('./accountToken.service');
 const accountMail = require('./accountMail');
 const auditService = require('../audit/audit.service');
@@ -40,19 +40,21 @@ async function requestEmailChange(userId, { newEmail, currentPassword }, { mail 
  * @param {{ token: any }} param0
  */
 async function confirmEmailChange({ token }, { mail = accountMail } = {}) {
-  const spent = await accountTokenService.consume(token, 'change_email');
-  if (!spent || !spent.email) throw invalidLink();
-  const newEmail = spent.email;
-  const before = await userRepository.findById(spent.userId);
-  if (!before) throw invalidLink();
-  await transaction.run(async (session) => {
+  if (!accountTokenService.parse(token)) throw invalidLink();
+  // The link is spent in the same transaction that switches the address and ends every session and every other link.
+  const result = await transaction.run(async (session) => {
+    const spent = await accountTokenService.consume(token, 'change_email', { session });
+    if (!spent || !spent.email) return null;
+    const before = await userRepository.findById(spent.userId, { session });
+    if (!before) return null;
     // The unique index decides a race for the address: the second writer gets a duplicate-key error (409).
-    await userRepository.changeEmail(spent.userId, newEmail, { session });
-    await sessionRepository.revokeAllForUser(spent.userId, { session });
-    await accountTokenService.invalidateAllUnused(spent.userId, 'change_email', { session });
+    await userRepository.changeEmail(spent.userId, spent.email, { session });
+    await endSessionsAndLinks(spent.userId, { session });
+    return { userId: spent.userId, newEmail: spent.email, before };
   });
-  await auditService.record(null, spent.userId, 'auth.email_changed', { targetType: 'User', targetId: spent.userId });
-  await mail.sendEmailChangedNotice({ to: before.email, name: before.name, newEmail });
+  if (!result) throw invalidLink();
+  await auditService.record(null, result.userId, 'auth.email_changed', { targetType: 'User', targetId: result.userId });
+  await mail.sendEmailChangedNotice({ to: result.before.email, name: result.before.name, newEmail: result.newEmail });
   return { changed: true };
 }
 
