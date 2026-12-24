@@ -7,7 +7,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 
-const BUDGET_KB = { entry: 110, largestOtherChunk: 112, totalJs: 385 };
+// totalJs raised 385 -> 390 on 2026-12-25 (decided by the owner): measured 382.5 kB at 3d2a1ea, 388.6 kB at bdc7c7b. No new dependency; the entry file
+// went DOWN (109.6 -> 109.1 kB); the growth is the Phase 3 features (remembered organization, drafts and the leave-page guard, the capability table,
+// audit sentences, invitation signup). Do not raise it again: if a build is over 390, find the file that grew.
+const BUDGET_KB = { entry: 110, largestOtherChunk: 112, totalJs: 390 };
 const dir = path.resolve(import.meta.dirname, '../dist/assets');
 const files = fs.readdirSync(dir).filter((f) => f.endsWith('.js'));
 const gzipKb = (f) => zlib.gzipSync(fs.readFileSync(path.join(dir, f))).length / 1024;
