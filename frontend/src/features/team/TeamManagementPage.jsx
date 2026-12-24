@@ -25,17 +25,25 @@ import {
 
 const inviteSchema = z.object({
   email: z.email('Enter a valid email'),
-  role: z.enum(['recruiter', 'hiring_manager', 'interviewer', 'org_admin']),
+  role: z.enum(['recruiter', 'hiring_manager', 'org_admin']),
 });
 
 const ROLE_OPTIONS = [
   { value: 'recruiter', label: 'Recruiter' },
   { value: 'hiring_manager', label: 'Hiring Manager' },
-  { value: 'interviewer', label: 'Interviewer' },
   { value: 'org_admin', label: 'Org Admin' },
 ];
 
-const ROLE_LABEL = Object.fromEntries(ROLE_OPTIONS.map((o) => [o.value, o.label]));
+// The interviewer role is not offered any more (nothing assigns an interviewer to a candidate yet, docs/TECHNICAL_DEBT.md), but people who
+// already have it keep it, so it is still named.
+const ROLE_LABEL = /** @type {Record<string, string>} */ ({
+  ...Object.fromEntries(ROLE_OPTIONS.map((o) => [o.value, o.label])),
+  interviewer: 'Interviewer',
+});
+const optionsFor = (/** @type {string} */ current) =>
+  ROLE_LABEL[current] && !ROLE_OPTIONS.some((o) => o.value === current)
+    ? [...ROLE_OPTIONS, { value: current, label: ROLE_LABEL[current] }]
+    : ROLE_OPTIONS;
 
 export function TeamManagementPage() {
   const { role: myRole } = useOrg();
@@ -87,7 +95,7 @@ export function TeamManagementPage() {
           <FilterSelect
             ariaLabel={`Role of ${m.name}`}
             value={m.role}
-            options={ROLE_OPTIONS}
+            options={optionsFor(m.role)}
             onChange={(/** @type {string} */ role) =>
               role !== m.role && setChanging({ member: m, role })
             }

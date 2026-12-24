@@ -193,11 +193,11 @@ describe('invitations (TD: invited members could never become active)', () => {
 
     it('sees pending invitations by address and role, with nothing that tells an account from none', async () => {
       const pat = await person();
-      await invite(admin, pat.email, 'interviewer');
+      await invite(admin, pat.email, 'hiring_manager');
       await invite(admin, 'new-hire@invites.test', 'recruiter');
       const res = await admin.request('GET', '/organizations/invites');
       expect(res.status).toBe(200);
-      expect(res.body.items.map((i) => [i.email, i.role]).sort()).toEqual([[pat.email, 'interviewer'], ['new-hire@invites.test', 'recruiter']].sort());
+      expect(res.body.items.map((i) => [i.email, i.role]).sort()).toEqual([[pat.email, 'hiring_manager'], ['new-hire@invites.test', 'recruiter']].sort());
       for (const item of res.body.items) expect(Object.keys(item).sort()).toEqual(['email', 'expiresAt', 'id', 'invitedAt', 'invitedById', 'role']);
       // the team list no longer shows an invited account by name
       const team = await admin.request('GET', '/organizations/members');

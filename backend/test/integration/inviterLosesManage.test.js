@@ -121,7 +121,7 @@ describe('an invitation does not outlive the administrator who sent it', () => {
 
     it('an administrator who demotes themselves (another one is left) withdraws their own invitations', async () => {
       expect((await invite('self@wd.test', 'org_admin')).status).toBe(201);
-      expect((await bo.request('PATCH', `/organizations/members/${boMembershipId}`, { body: { role: 'interviewer' } })).status).toBe(200);
+      expect((await bo.request('PATCH', `/organizations/members/${boMembershipId}`, { body: { role: 'hiring_manager' } })).status).toBe(200);
       expect((await db('OrgInvite').findOne({ email: 'self@wd.test' })).status).toBe('cancelled');
     });
 
@@ -146,7 +146,7 @@ describe('an invitation does not outlive the administrator who sent it', () => {
       expect((await invite('stays@wd.test', 'recruiter')).status).toBe(201);
       const cy = await createUser(harness.mongoose, { password: PASSWORD, name: 'Cy Recruiter' });
       const cyMembership = await createMembership(harness.mongoose, { orgId, userId: cy.id, role: 'recruiter' });
-      expect((await ada.request('PATCH', `/organizations/members/${cyMembership.id}`, { body: { role: 'interviewer' } })).status).toBe(200);
+      expect((await ada.request('PATCH', `/organizations/members/${cyMembership.id}`, { body: { role: 'hiring_manager' } })).status).toBe(200);
       expect((await db('OrgInvite').findOne({ email: 'stays@wd.test' })).status).toBe('pending');
     });
 

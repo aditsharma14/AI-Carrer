@@ -50,6 +50,13 @@ export const NAV_BY_ROLE = {
     { to: '/app/settings/organization', label: 'Org Settings', icon: Settings },
   ],
 };
+// An interviewer can open no hiring page (the API answers 403 to all of them), so their menu is the dashboard note and their own account.
+/** @type {any} */ (NAV_BY_ROLE).interviewer = [
+  { to: '/app/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/app/invitations', label: 'Invitations', icon: Mail },
+  { to: '/app/settings/profile', label: 'Profile', icon: Settings },
+  { to: '/app/settings/account', label: 'Account & data', icon: Settings },
+];
 // hiring_manager and org_admin reuse the recruiter nav — capability
 // differences within those pages are enforced by RBAC, not by hiding nav items.
 /** @type {any} */ (NAV_BY_ROLE).hiring_manager = NAV_BY_ROLE.recruiter;

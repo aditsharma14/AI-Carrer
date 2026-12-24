@@ -70,6 +70,17 @@ describe('changing a member role', () => {
     expect(await roleOf(memberships['Rae Recruiter'])).toBe('recruiter');
   });
 
+  // P2-04: nothing assigns an interviewer to a candidate, so the role led to a dead end. It cannot be given any more (invite or change); a
+  // person who already has it keeps it, and it can be changed to a role that exists.
+  it('does not offer the interviewer role any more, but an existing interviewer keeps it and can be moved on', async () => {
+    await join('Rae Recruiter', 'recruiter');
+    expect((await setRole(adminOne, memberships['Rae Recruiter'], 'interviewer')).status).toBe(400);
+    expect((await adminOne.request('POST', '/organizations/invites', { body: { email: 'iv@team-role.test', role: 'interviewer' } })).status).toBe(400);
+    await db('Membership').updateOne({ _id: oid(memberships['Rae Recruiter']) }, { $set: { role: 'interviewer' } });
+    expect(await roleOf(memberships['Rae Recruiter'])).toBe('interviewer');
+    expect((await setRole(adminOne, memberships['Rae Recruiter'], 'recruiter')).status).toBe(200);
+  });
+
   it('refuses a role that is not a team role (seeker, or nonsense)', async () => {
     await join('Rae Recruiter', 'recruiter');
     expect((await setRole(adminOne, memberships['Rae Recruiter'], 'seeker')).status).toBe(400);

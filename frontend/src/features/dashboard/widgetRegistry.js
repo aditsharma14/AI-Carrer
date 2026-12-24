@@ -1,6 +1,7 @@
 import { AtsScoreWidget } from '../ats-scoring/AtsScoreWidget';
 import { SkillGapWidget } from '../coaching/SkillGapWidget';
 import { LearningRecsWidget } from '../learning/LearningRecsWidget';
+import { InterviewerNotice } from './InterviewerNotice';
 import { RecruiterOverviewWidget } from '../analytics/RecruiterOverviewWidget';
 
 // Data, not JSX — Dashboard.jsx just maps over whichever list matches the
@@ -13,4 +14,5 @@ export const WIDGETS_BY_ROLE = {
 };
 /** @type {any} */ (WIDGETS_BY_ROLE).hiring_manager = WIDGETS_BY_ROLE.recruiter;
 /** @type {any} */ (WIDGETS_BY_ROLE).org_admin = WIDGETS_BY_ROLE.recruiter;
-/** @type {any} */ (WIDGETS_BY_ROLE).interviewer = WIDGETS_BY_ROLE.recruiter;
+// An interviewer has one honest page, not the recruiter's overview (whose numbers the role may not read): see InterviewerNotice.
+/** @type {any} */ (WIDGETS_BY_ROLE).interviewer = [InterviewerNotice];
