@@ -38,13 +38,13 @@ const loginSchema = z.object({
 });
 
 const updateProfileSchema = z.object({
-  // Only what changed is sent, so a stale form cannot put back a value it never touched; at least one of them.
+  // The name only. The email address is changed through POST /users/me/email (current password, link to the new address): this route
+  // used to take it and switch it at once (P2-15). A body that still carries `email` is refused rather than half applied.
   body: z
     .object({
-      name: z.string().min(1).max(120).optional(),
-      email: z.string().email().optional(),
+      name: z.string().min(1).max(120),
     })
-    .refine((body) => body.name !== undefined || body.email !== undefined, { message: 'Send the name, the email, or both' }),
+    .strict(),
 });
 
 const changePasswordSchema = z.object({
@@ -66,7 +66,7 @@ const removeMemberSchema = z.object({ params: z.object({ membershipId: objectId 
 const changeMemberRoleSchema = z.object({
   params: z.object({ membershipId: objectId }),
   body: z.object({
-    role: z.enum(['org_admin', 'recruiter', 'hiring_manager', 'interviewer']),
+    role: z.enum(['org_admin', 'recruiter', 'hiring_manager']),
     // The role the administrator saw (the one named in the confirmation). Optional so older clients keep working; given, a different current role is a 409 STALE_EDIT.
     expectedRole: z.enum(['org_admin', 'recruiter', 'hiring_manager', 'interviewer', 'seeker']).optional(),
   }),

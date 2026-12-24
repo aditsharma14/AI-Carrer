@@ -168,7 +168,8 @@ const OrgSettingsPage = lazy(() =>
   import('./pages/hiring').then((m) => ({ default: m.OrgSettingsPage }))
 );
 
-const RECRUITER_ROLES = ['recruiter', 'hiring_manager', 'org_admin', 'interviewer'];
+// The interviewer role is not here: every one of these pages is a 403 for it (P2-04).
+const RECRUITER_ROLES = ['recruiter', 'hiring_manager', 'org_admin'];
 
 export function AppRouter() {
   return (
@@ -187,6 +188,7 @@ export function AppRouter() {
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/verify-email" element={<VerifyEmailPage />} />
+          <Route path="/confirm-email-change" element={<VerifyEmailPage kind="change" />} />
 
           {/* Authenticated app */}
           <Route element={<RequireAuth />}>

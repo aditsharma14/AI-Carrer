@@ -14,6 +14,8 @@ const BLOCKED = [
   { method: 'POST', path: '/auth/reset-password', what: 'Password reset' },
   { method: 'POST', path: '/auth/verify-email/resend', what: 'Sending email' },
   { method: 'PATCH', path: '/users/me', what: 'Changing the profile or email' },
+  { method: 'POST', path: '/users/me/email', what: 'Changing the email' },
+  { method: 'POST', path: '/auth/confirm-email-change', what: 'Changing the email' },
   { method: 'POST', path: '/users/me/password', what: 'Changing the password' },
   { method: 'POST', path: '/users/me/export', what: 'Account export' },
   { method: 'DELETE', path: '/users/me', what: 'Deleting the account' },

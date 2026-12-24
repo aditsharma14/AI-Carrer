@@ -147,21 +147,11 @@ async function getMe(userId) {
 
 /**
  * @param {any} userId
- * @param {{ name?: string, email?: string }} param1 only the fields that changed
+ * @param {{ name: string }} param1
  */
-async function updateProfile(userId, { name, email }) {
-  if (email !== undefined) {
-    const conflictingUser = await userRepository.findByEmail(email);
-    if (conflictingUser && String(conflictingUser._id) !== String(userId)) {
-      throw ApiError.conflict('Email already in use');
-    }
-  }
-  const before = await userRepository.findById(userId);
-  const emailChanged = email !== undefined && Boolean(before) && /** @type {any} */ (before).email !== email.toLowerCase();
-  // A new address is unverified until its owner opens the link sent to it.
-  const changes = { ...(name !== undefined ? { name } : {}), ...(email !== undefined ? { email } : {}), ...(emailChanged ? { emailVerifiedAt: null } : {}) };
-  const user = await userRepository.updateById(userId, changes);
-  if (emailChanged) await accountRecoveryService.sendVerificationFor(/** @type {any} */ (user));
+async function updateProfile(userId, { name }) {
+  // The email address is not changed here (P2-15): see emailChange.service.js.
+  const user = await userRepository.updateById(userId, { name });
   return toPublicUser(user);
 }
 

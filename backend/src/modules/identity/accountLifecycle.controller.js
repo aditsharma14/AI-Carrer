@@ -1,6 +1,7 @@
 const env = require('../../config/env');
 const accountRecoveryService = require('./accountRecovery.service');
 const accountDataService = require('./accountData.service');
+const emailChangeService = require('./emailChange.service');
 
 // One answer for every forgot-password request, whatever the address (AUTH-02).
 const FORGOT_PASSWORD_ANSWER = { message: 'If an account exists for that email, a reset link has been sent.' };
@@ -37,4 +38,14 @@ async function deleteAccount(/** @type {any} */ req, /** @type {any} */ res) {
   res.status(200).json(result);
 }
 
-module.exports = { forgotPassword, resetPassword, verifyEmail, resendVerification, exportAccount, deleteAccount };
+async function requestEmailChange(/** @type {any} */ req, /** @type {any} */ res) {
+  await emailChangeService.requestEmailChange(req.user.id, req.body);
+  res.status(202).json({ message: 'We sent a link to the new address. Your email stays as it is until you open it.' });
+}
+
+async function confirmEmailChange(/** @type {any} */ req, /** @type {any} */ res) {
+  await emailChangeService.confirmEmailChange(req.body);
+  res.status(200).json({ message: 'Your email address was changed. Sign in with the new address.' });
+}
+
+module.exports = { requestEmailChange, confirmEmailChange, forgotPassword, resetPassword, verifyEmail, resendVerification, exportAccount, deleteAccount };

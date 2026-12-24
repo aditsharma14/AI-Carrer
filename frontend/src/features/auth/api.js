@@ -23,5 +23,7 @@ export const authApi = {
   verifyEmail: (
     /** @type {import('../../shared/api/apiTypes').PostAuthVerifyEmailBody['token']} */ token
   ) => axiosClient.post('/auth/verify-email', { token }).then((r) => r.data),
+  confirmEmailChange: (/** @type {string} */ token) =>
+    axiosClient.post('/auth/confirm-email-change', { token }).then((r) => r.data),
   resendVerification: () => axiosClient.post('/auth/verify-email/resend').then((r) => r.data),
 };

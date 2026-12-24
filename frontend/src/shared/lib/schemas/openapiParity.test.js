@@ -14,6 +14,7 @@ import {
 import { jobPostingSchema } from './job.schema';
 import {
   profileSchema,
+  changeEmailSchema,
   changePasswordSchema,
   exportAccountSchema,
   deleteAccountSchema,
@@ -46,6 +47,7 @@ const PAIRS = [
   },
   { name: 'job posting', schema: jobPostingSchema, op: 'postJobs' },
   { name: 'profile', schema: profileSchema, op: 'patchUsersMe' },
+  { name: 'change email', schema: changeEmailSchema, op: 'postUsersMeEmail' },
   // The API names its fields currentPassword/newPassword; the form adds the confirmation field.
   {
     name: 'change password',

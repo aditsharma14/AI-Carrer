@@ -502,7 +502,7 @@
     "/users/me": {
       "patch": {
         "operationId": "patchUsersMe",
-        "summary": "Update the signed-in user's profile.",
+        "summary": "Update the signed-in user's name (the email address is changed with POST /users/me/email).",
         "tags": [
           "users"
         ],
@@ -518,13 +518,12 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 120
-                  },
-                  "email": {
-                    "type": "string",
-                    "format": "email",
-                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
                   }
-                }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
               }
             }
           }
@@ -1196,8 +1195,7 @@
                     "enum": [
                       "org_admin",
                       "recruiter",
-                      "hiring_manager",
-                      "interviewer"
+                      "hiring_manager"
                     ]
                   },
                   "expectedRole": {
@@ -1618,6 +1616,190 @@
         }
       }
     },
+    "/users/me/email": {
+      "post": {
+        "operationId": "postUsersMeEmail",
+        "summary": "Ask to change the sign-in email (current password required). A single-use link goes to the new address; nothing changes until it is opened.",
+        "tags": [
+          "users"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "newEmail": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "currentPassword": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "newEmail",
+                  "currentPassword"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-access": {
+          "type": "self",
+          "reason": "asks to change the caller's own sign-in address, after the caller's password is checked again; nothing changes until the link sent to the new address is opened"
+        },
+        "x-rate-limit-tier": "auth",
+        "responses": {
+          "429": {
+            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "2XX": {
+            "description": "Success. The response body is not described by a schema in the code.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error (the message is always generic).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/confirm-email-change": {
+      "post": {
+        "operationId": "postAuthConfirmEmailChange",
+        "summary": "Confirm a new email address with the single-use link sent to it: the address switches, every session ends and the old address is told.",
+        "tags": [
+          "auth"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "token"
+                ]
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-access": {
+          "type": "public",
+          "reason": "the link is opened from an email, often on a device with no session; the single-use token is the proof"
+        },
+        "x-rate-limit-tier": "auth",
+        "responses": {
+          "429": {
+            "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "2XX": {
+            "description": "Success. The response body is not described by a schema in the code.",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error (the message is always generic).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/users/me/export": {
       "post": {
         "operationId": "postUsersMeExport",
@@ -1733,8 +1915,7 @@
                     "enum": [
                       "org_admin",
                       "recruiter",
-                      "hiring_manager",
-                      "interviewer"
+                      "hiring_manager"
                     ]
                   }
                 },

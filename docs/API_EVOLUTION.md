@@ -21,3 +21,8 @@
 - **Rate-limit headers in the spec:** `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` on success, `Retry-After` on a 429; `test/apiContract.test.js` checks the limiter really sends them. The 429 body now goes through the error funnel (it carries `requestId`; it used to be `{ code, message }` only).
 - **Contract tests generated from the spec:** for every request body, a sample built from the spec passes the real validation schema and dropping any required field fails it (two cross-field rules are listed by name).
 - **Pagination:** cursor-only with a fixed page size; `limit` exists on `GET /audit-log` and `GET /candidates/search` only (OBS-P1 in the debt register).
+
+## Deliberate breaks of v1 (snapshot accepted)
+
+- **2026-12-24, `POST /organizations/invites` and `PATCH /organizations/members/{membershipId}`: the role `interviewer` is no longer accepted** (Phase 3, P2-04). The role led to a dead end: nothing assigns an interviewer to a candidate and every job and candidate route is closed to it (TD-54). Existing interviewers keep the role; a pending invitation sent as interviewer can still be accepted. A client that sent `interviewer` now gets a 400.
+- **2026-12-24, `PATCH /users/me` no longer takes `email`** (Phase 3, P2-15, ADR 0043): a body with `email` is a 400; the address is changed with the new `POST /users/me/email` and `POST /auth/confirm-email-change`.

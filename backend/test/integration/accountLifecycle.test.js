@@ -302,29 +302,28 @@ describe('account lifecycle: verification, reset, export and deletion', () => {
       expect(after.body.alreadyVerified).toBe(true);
     });
 
-    it('changing the email address un-verifies it, sends a link to the NEW address, and kills the old link', async () => {
+    // Changing the address is its own flow now (emailChange.test.js covers it end to end): the new address counts as verified because the
+    // link was opened from it.
+    it('a new address is verified by the link that was sent to it', async () => {
       const u = await signup();
-      const oldLink = await takeMail(u.email, { subject: 'Confirm your email address' });
-      expect((await verify(oldLink.token)).status).toBe(200);
-      // Take a fresh pending link for the OLD address too, then change the address.
-      await harness.request('POST', '/auth/verify-email/resend', { token: u.token }); // already verified: nothing issued
       const newEmail = `moved-${u.email}`;
-      const changed = await harness.request('PATCH', '/users/me', { token: u.token, body: { name: u.name, email: newEmail } });
-      expect(changed.status).toBe(200);
-      expect(changed.body.emailVerified).toBe(false);
-      const mail = await takeMail(newEmail, { subject: 'Confirm your email address' });
+      expect((await harness.request('POST', '/users/me/email', { token: u.token, body: { newEmail, currentPassword: PASSWORD } })).status).toBe(202);
+      const mail = await takeMail(newEmail, { subject: 'Confirm your new email address' });
       expect(mail).not.toBeNull();
-      expect(await mailCount(u.email)).toBe(0); // nothing more to the old address
-      expect((await verify(mail.token)).status).toBe(200);
-      expect((await me(u.token)).body.emailVerified).toBe(true);
+      expect(await mailCount(u.email)).toBe(1); // only the signup mail to the old address: nothing more
+      expect((await harness.request('POST', '/auth/confirm-email-change', { body: { token: mail.token } })).status).toBe(200);
+      const next = await login(newEmail, PASSWORD);
+      expect(next.body.user.emailVerified).toBe(true);
     });
 
     it('a link for an address the person has since left verifies nothing', async () => {
       const u = await signup();
       const oldLink = await takeMail(u.email, { subject: 'Confirm your email address' });
-      await harness.request('PATCH', '/users/me', { token: u.token, body: { name: u.name, email: `elsewhere-${u.email}` } });
+      const elsewhere = `elsewhere-${u.email}`;
+      await harness.request('POST', '/users/me/email', { token: u.token, body: { newEmail: elsewhere, currentPassword: PASSWORD } });
+      const mail = await takeMail(elsewhere, { subject: 'Confirm your new email address' });
+      await harness.request('POST', '/auth/confirm-email-change', { body: { token: mail.token } });
       expect((await verify(oldLink.token)).status).toBe(400);
-      expect((await me(u.token)).body.emailVerified).toBe(false);
     });
   });
 

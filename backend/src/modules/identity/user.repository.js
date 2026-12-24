@@ -67,6 +67,15 @@ module.exports = {
   markEmailVerified(userId, email) {
     return User.findOneAndUpdate({ _id: userId, email: email.toLowerCase(), emailVerifiedAt: null }, { $set: { emailVerifiedAt: new Date() } }, { returnDocument: 'after' });
   },
+  // The address is proven by the link that was sent to it, so it counts as verified from this moment.
+  /**
+   * @param {import("mongoose").Types.ObjectId} userId
+   * @param {string} email
+   * @param {{ session?: import('mongoose').ClientSession }} param2
+   */
+  changeEmail(userId, email, { session } = {}) {
+    return User.findByIdAndUpdate(userId, { $set: { email: email.toLowerCase(), emailVerifiedAt: new Date() } }, { returnDocument: 'after', session });
+  },
   /**
    * @param {import("mongoose").Types.ObjectId} userId
    * @param {{ session?: import('mongoose').ClientSession }} param1

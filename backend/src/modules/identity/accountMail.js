@@ -54,4 +54,15 @@ const sendPasswordResetEmail = ({ to, name, token }, { enqueue = defaultEnqueue 
  */
 const sendPasswordChangedEmail = ({ to, name }, { enqueue = defaultEnqueue } = {}) => deliver(to, emailTemplates.passwordChanged({ name }), enqueue);
 
-module.exports = { sendVerificationEmail, sendPasswordResetEmail, sendPasswordChangedEmail, linkTo };
+/**
+ * @param {{ to?: any, name?: any, token?: any }} param0
+ */
+const sendEmailChangeConfirmation = ({ to, name, token }, { enqueue = defaultEnqueue } = {}) =>
+  deliver(to, emailTemplates.emailChangeConfirm({ name, link: linkTo('/confirm-email-change', token), hours: Math.round(env.accountTokens.verifyTtlMs / 3600000) }), enqueue);
+
+/**
+ * @param {{ to?: any, name?: any, newEmail?: any }} param0
+ */
+const sendEmailChangedNotice = ({ to, name, newEmail }, { enqueue = defaultEnqueue } = {}) => deliver(to, emailTemplates.emailChanged({ name, newEmail }), enqueue);
+
+module.exports = { sendVerificationEmail, sendPasswordResetEmail, sendPasswordChangedEmail, sendEmailChangeConfirmation, sendEmailChangedNotice, linkTo };

@@ -16,3 +16,7 @@ export function useChangePassword() {
     onSuccess: () => toast.success('Password changed. Please sign in again.'),
   });
 }
+
+export function useRequestEmailChange() {
+  return useMutation({ mutationFn: profileApi.requestEmailChange });
+}

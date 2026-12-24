@@ -13,4 +13,8 @@ const exportAccountSchema = z.object({ body: z.object({ password: z.string().min
 // Deleting needs the password AND the word DELETE, so one stray request cannot do it.
 const deleteAccountSchema = z.object({ body: z.object({ password: z.string().min(1), confirm: z.literal('DELETE') }) });
 
-module.exports = { forgotPasswordSchema, resetPasswordSchema, verifyEmailSchema, exportAccountSchema, deleteAccountSchema };
+// Changing the sign-in address: the current password again, and the new address. The link that confirms it carries a token.
+const requestEmailChangeSchema = z.object({ body: z.object({ newEmail: z.string().email().max(254), currentPassword: z.string().min(1) }) });
+const confirmEmailChangeSchema = verifyEmailSchema;
+
+module.exports = { requestEmailChangeSchema, confirmEmailChangeSchema, forgotPasswordSchema, resetPasswordSchema, verifyEmailSchema, exportAccountSchema, deleteAccountSchema };

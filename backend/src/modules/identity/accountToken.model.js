@@ -6,14 +6,14 @@ const { Schema, model } = require('mongoose');
 //   tokenHash  sha256 of the secret half of the token (the token itself is never stored: a database
 //              read cannot be turned into a working link). The secret is 256 random bits, so a fast
 //              hash is right; bcrypt would only slow down a guess that is already impossible.
-//   email      for 'verify_email': the address the link confirms. If the person has since changed it,
+//   email      for 'verify_email' and 'change_email': the address the link confirms. If the person has since changed it,
 //              the link confirms nothing.
 //   usedAt     set when the token is spent, atomically, so a link works once.
 //   expiresAt  a TTL index removes the row after this; the application also refuses it.
 const accountTokenSchema = new Schema(
   {
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-    purpose: { type: String, enum: ['verify_email', 'reset_password'], required: true },
+    purpose: { type: String, enum: ['verify_email', 'reset_password', 'change_email'], required: true },
     tokenHash: { type: String, required: true },
     email: { type: String, default: null },
     usedAt: { type: Date, default: null },

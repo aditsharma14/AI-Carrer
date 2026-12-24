@@ -216,13 +216,13 @@ describe('password reset and email links', () => {
       ...anonymous(),
       http.post(`${API}/auth/reset-password`, async ({ request }) => {
         expect(/** @type {any} */ (await request.json())).toEqual({
-          token: 'abc',
+          token: 'abc-link-token',
           password: 'a-new-long-password',
         });
         return HttpResponse.json({ ok: true });
       })
     );
-    window.location.hash = '#token=abc';
+    window.location.hash = '#token=abc-link-token';
     const user = userEvent.setup();
     renderApp('/reset-password');
     await user.type(await screen.findByLabelText('New password'), 'a-new-long-password');
@@ -236,7 +236,7 @@ describe('password reset and email links', () => {
       ...anonymous(),
       http.post(`${API}/auth/reset-password`, () => apiError('bad', 400, 'INVALID_TOKEN'))
     );
-    window.location.hash = '#token=used';
+    window.location.hash = '#token=used-link-token';
     const user = userEvent.setup();
     renderApp('/reset-password');
     await user.type(await screen.findByLabelText('New password'), 'a-new-long-password');
@@ -256,9 +256,38 @@ describe('password reset and email links', () => {
       ...anonymous(),
       http.post(`${API}/auth/verify-email`, () => HttpResponse.json({ ok: true }))
     );
-    window.location.hash = '#token=good';
+    window.location.hash = '#token=good-link-token';
     renderApp('/verify-email');
     expect(await screen.findByRole('heading', { name: /email confirmed/i })).toBeInTheDocument();
+  });
+
+  it('the link sent to a new address changes the email and sends the person to sign in again', async () => {
+    let body = /** @type {any} */ (null);
+    server.use(
+      ...anonymous(),
+      http.post(`${API}/auth/confirm-email-change`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ message: 'changed' });
+      })
+    );
+    window.location.hash = '#token=change-link-token';
+    renderApp('/confirm-email-change');
+    expect(
+      await screen.findByRole('heading', { name: /email address changed/i })
+    ).toBeInTheDocument();
+    expect(body).toEqual({ token: 'change-link-token' });
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+  });
+
+  it('a used or expired change link says so', async () => {
+    server.use(
+      ...anonymous(),
+      http.post(`${API}/auth/confirm-email-change`, () => apiError('used', 400, 'INVALID_TOKEN'))
+    );
+    window.location.hash = '#token=used-change-token';
+    renderApp('/confirm-email-change');
+    expect(await screen.findByRole('heading', { name: /cannot be used/i })).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(/ask for the change again/i);
   });
 
   it('verify email reports a link that was already used', async () => {
@@ -266,7 +295,7 @@ describe('password reset and email links', () => {
       ...anonymous(),
       http.post(`${API}/auth/verify-email`, () => apiError('used', 400, 'INVALID_TOKEN'))
     );
-    window.location.hash = '#token=used';
+    window.location.hash = '#token=used-link-token';
     renderApp('/verify-email');
     expect(await screen.findByRole('heading', { name: /cannot be used/i })).toBeInTheDocument();
   });
@@ -276,7 +305,7 @@ describe('password reset and email links', () => {
       ...anonymous(),
       http.post(`${API}/auth/verify-email`, () => apiError('boom', 500, 'INTERNAL'))
     );
-    window.location.hash = '#token=whatever';
+    window.location.hash = '#token=whatever-link-token';
     renderApp('/verify-email');
     expect(await screen.findByRole('heading', { name: /could not confirm/i })).toBeInTheDocument();
   });

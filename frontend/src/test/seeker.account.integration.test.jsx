@@ -17,7 +17,7 @@ const shell = () => [
 ];
 
 describe('profile settings', () => {
-  it('saves a new name and email', async () => {
+  it('saves a new name', async () => {
     let body = /** @type {any} */ (null);
     server.use(
       ...shell(),
@@ -34,6 +34,40 @@ describe('profile settings', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(await screen.findByText('Profile updated')).toBeInTheDocument();
     expect(body.name).toBe('Samantha Seeker');
+  });
+
+  it('changing the email asks for the password, says nothing has changed yet, and keeps the typed address if it fails', async () => {
+    let body = /** @type {any} */ (null);
+    let fail = true;
+    server.use(
+      ...shell(),
+      http.post(`${API}/users/me/email`, async ({ request }) => {
+        body = await request.json();
+        return fail
+          ? apiError('Current password is incorrect', 400)
+          : HttpResponse.json({ message: 'sent' }, { status: 202 });
+      })
+    );
+    const user = userEvent.setup();
+    renderApp('/app/settings/profile');
+    await user.type(await screen.findByLabelText('New email address'), 'new.address@example.test');
+    await user.type(screen.getByLabelText('Your password'), 'wrong-password');
+    await user.click(screen.getByRole('button', { name: 'Send confirmation link' }));
+    expect(await screen.findByText('Current password is incorrect')).toBeInTheDocument();
+    expect(screen.getByLabelText('New email address')).toHaveValue('new.address@example.test');
+    expect(screen.queryByText(/We sent a link to/)).toBeNull();
+
+    fail = false;
+    await user.clear(screen.getByLabelText('Your password'));
+    await user.type(screen.getByLabelText('Your password'), 'right-password');
+    await user.click(screen.getByRole('button', { name: 'Send confirmation link' }));
+    expect(await screen.findByText(/We sent a link to/)).toBeInTheDocument();
+    expect(body).toEqual({
+      newEmail: 'new.address@example.test',
+      currentPassword: 'right-password',
+    });
+    // The address on the account is still the old one: it only changes when the link is opened.
+    expect(screen.getByText('sam@example.test')).toBeInTheDocument();
   });
 
   it('does not send an empty name', async () => {

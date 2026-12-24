@@ -4,11 +4,12 @@
 /** @typedef {{ password: string; confirm: "DELETE" }} DeleteUsersMeBody Request body of DELETE /users/me. */
 /** @typedef {{ title?: string; location?: string; employmentType?: "full_time" | "part_time" | "contract" | "internship"; description?: string; status?: "draft" | "open" | "closed"; contentRev?: number }} PatchJobsJobIdBody Request body of PATCH /jobs/{jobId}. */
 /** @typedef {{ status: "applied" | "screening" | "interviewing" | "offered" | "hired" | "rejected"; expectedStatus?: "applied" | "screening" | "interviewing" | "offered" | "hired" | "rejected" | "withdrawn" }} PatchJobsJobIdApplicationsApplicationIdStatusBody Request body of PATCH /jobs/{jobId}/applications/{applicationId}/status. */
-/** @typedef {{ role: "org_admin" | "recruiter" | "hiring_manager" | "interviewer"; expectedRole?: "org_admin" | "recruiter" | "hiring_manager" | "interviewer" | "seeker" }} PatchOrganizationsMembersMembershipIdBody Request body of PATCH /organizations/members/{membershipId}. */
+/** @typedef {{ role: "org_admin" | "recruiter" | "hiring_manager"; expectedRole?: "org_admin" | "recruiter" | "hiring_manager" | "interviewer" | "seeker" }} PatchOrganizationsMembersMembershipIdBody Request body of PATCH /organizations/members/{membershipId}. */
 /** @typedef {{ name?: string; settings?: { allowSeekerSelfSignup?: boolean } }} PatchOrganizationsSettingsBody Request body of PATCH /organizations/settings. */
 /** @typedef {{ title?: string; summary?: string; skills?: Array<string>; experience?: Array<{ title: string; company: string; startDate: string; endDate?: string; description?: string }>; education?: Array<{ school: string; degree: string; year?: string }> }} PatchResumesResumeIdBody Request body of PATCH /resumes/{resumeId}. */
-/** @typedef {{ name?: string; email?: string }} PatchUsersMeBody Request body of PATCH /users/me. */
+/** @typedef {{ name: string }} PatchUsersMeBody Request body of PATCH /users/me. */
 /** @typedef {{ decision: "approve" | "reject" }} PostAgentRunsRunIdDecisionBody Request body of POST /agent-runs/{runId}/decision. */
+/** @typedef {{ token: string }} PostAuthConfirmEmailChangeBody Request body of POST /auth/confirm-email-change. */
 /** @typedef {{ email: string }} PostAuthForgotPasswordBody Request body of POST /auth/forgot-password. */
 /** @typedef {{ email: string; password: string }} PostAuthLoginBody Request body of POST /auth/login. */
 /** @typedef {{ token: string; password: string }} PostAuthResetPasswordBody Request body of POST /auth/reset-password. */
@@ -23,9 +24,10 @@
 /** @typedef {{ answer: string }} PostInterviewsMockSessionsSessionIdRespondBody Request body of POST /interviews/mock-sessions/{sessionId}/respond. */
 /** @typedef {{ title: string; location?: string; employmentType?: "full_time" | "part_time" | "contract" | "internship"; description: string; status?: "draft" | "open" }} PostJobsBody Request body of POST /jobs. */
 /** @typedef {{ skillGapReportId?: string }} PostLearningPlansBody Request body of POST /learning/plans. */
-/** @typedef {{ email: string; role: "org_admin" | "recruiter" | "hiring_manager" | "interviewer" }} PostOrganizationsInvitesBody Request body of POST /organizations/invites. */
+/** @typedef {{ email: string; role: "org_admin" | "recruiter" | "hiring_manager" }} PostOrganizationsInvitesBody Request body of POST /organizations/invites. */
 /** @typedef {{ title: string; summary?: string; skills?: Array<string>; experience?: Array<{ title: string; company: string; startDate: string; endDate?: string; description?: string }>; education?: Array<{ school: string; degree: string; year?: string }> }} PostResumesBody Request body of POST /resumes. */
 /** @typedef {{ jobId?: string }} PostResumesResumeIdAtsScoreBody Request body of POST /resumes/{resumeId}/ats-score. */
+/** @typedef {{ newEmail: string; currentPassword: string }} PostUsersMeEmailBody Request body of POST /users/me/email. */
 /** @typedef {{ password: string }} PostUsersMeExportBody Request body of POST /users/me/export. */
 /** @typedef {{ currentPassword: string; newPassword: string }} PostUsersMePasswordBody Request body of POST /users/me/password. */
 

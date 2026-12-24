@@ -111,4 +111,34 @@ function passwordChanged({ name }) {
   };
 }
 
-module.exports = { orgInvite, orgInviteSignup, verifyEmail, passwordReset, passwordChanged, escapeHtml };
+/**
+ * @param {{ name: any, link: any, hours: any }} param0
+ */
+function emailChangeConfirm({ name, link, hours }) {
+  const who = oneLine(name || 'there');
+  return {
+    subject: 'Confirm your new email address',
+    text:
+      `Hi ${who},\n\nSomeone asked to use this address as the sign-in email of an account. To confirm it is you, open this link (valid for ${hours} hours, single use):\n${link}\n\n` +
+      'Until you do, nothing changes. If you did not ask for this, ignore this email.',
+    html:
+      `<p>Hi ${escapeHtml(who)},</p><p>Someone asked to use this address as the sign-in email of an account. <a href="${escapeHtml(link)}">Confirm that it is you</a> (valid for ${hours} hours, single use).</p>` +
+      '<p style="color:#666">Until you do, nothing changes. If you did not ask for this, ignore this email.</p>',
+  };
+}
+
+/**
+ * Sent to the OLD address, so the person who loses it hears about it.
+ * @param {{ name: any, newEmail: any }} param0
+ */
+function emailChanged({ name, newEmail }) {
+  const who = oneLine(name || 'there');
+  const to = oneLine(newEmail);
+  return {
+    subject: 'Your email address was changed',
+    text: `Hi ${who},\n\nThe sign-in email of your account was changed to ${to} and every device was signed out. If this was not you, contact support now.`,
+    html: `<p>Hi ${escapeHtml(who)},</p><p>The sign-in email of your account was changed to <strong>${escapeHtml(to)}</strong> and every device was signed out. If this was not you, contact support now.</p>`,
+  };
+}
+
+module.exports = { orgInvite, orgInviteSignup, verifyEmail, passwordReset, passwordChanged, emailChangeConfirm, emailChanged, escapeHtml };

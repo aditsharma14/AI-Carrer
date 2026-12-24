@@ -47,6 +47,7 @@
     "PATCH /users/me",
     "POST /agent-runs/:runId/decision",
     "POST /applications/:applicationId/withdraw",
+    "POST /auth/confirm-email-change",
     "POST /auth/forgot-password",
     "POST /auth/login",
     "POST /auth/logout",
@@ -78,6 +79,7 @@
     "POST /resumes/:resumeId/ats-score",
     "POST /resumes/:resumeId/review",
     "POST /resumes/upload",
+    "POST /users/me/email",
     "POST /users/me/export",
     "POST /users/me/password"
   ]
