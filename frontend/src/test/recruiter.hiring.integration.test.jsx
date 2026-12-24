@@ -11,7 +11,7 @@ afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
 const JOB = {
-  id: 'j1',
+  id: '64b0000000000000000000a1',
   title: 'Platform Engineer',
   location: 'Berlin',
   status: 'open',
@@ -79,7 +79,7 @@ describe('jobs list', () => {
     renderApp('/app/jobs');
     expect(await screen.findByRole('link', { name: 'Platform Engineer' })).toHaveAttribute(
       'href',
-      '/app/jobs/j1'
+      '/app/jobs/64b0000000000000000000a1'
     );
     expect(screen.getByText('Berlin')).toBeInTheDocument();
     expect(screen.getByText('Remote')).toBeInTheDocument();
@@ -147,8 +147,8 @@ describe('creating and running a job', () => {
   it('shows the job, and runs candidate matching until it is done', async () => {
     server.use(
       ...shell([
-        http.get(`${API}/jobs/j1`, () => HttpResponse.json(JOB)),
-        http.post(`${API}/jobs/j1/match`, () =>
+        http.get(`${API}/jobs/64b0000000000000000000a1`, () => HttpResponse.json(JOB)),
+        http.post(`${API}/jobs/64b0000000000000000000a1/match`, () =>
           HttpResponse.json({ jobId: 'job-m' }, { status: 202 })
         ),
         http.get(`${API}/ai-jobs/job-m`, () =>
@@ -157,12 +157,12 @@ describe('creating and running a job', () => {
       ])
     );
     const user = userEvent.setup();
-    renderApp('/app/jobs/j1');
+    renderApp('/app/jobs/64b0000000000000000000a1');
     expect(await screen.findByRole('heading', { name: 'Platform Engineer' })).toBeInTheDocument();
     expect(screen.getByText(/3 applicants/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /view ranked candidates/i })).toHaveAttribute(
       'href',
-      '/app/candidates?jobId=j1'
+      '/app/candidates?jobId=64b0000000000000000000a1'
     );
     await user.click(screen.getByRole('button', { name: /run candidate matching/i }));
     expect(await screen.findByText(/matching complete/i)).toBeInTheDocument();
@@ -178,7 +178,7 @@ describe('creating and running a job', () => {
 describe('candidate ranking', () => {
   const ranked = () => [
     http.get(`${API}/jobs`, () => page([JOB])),
-    http.get(`${API}/jobs/j1/candidates`, ({ request }) => {
+    http.get(`${API}/jobs/64b0000000000000000000a1/candidates`, ({ request }) => {
       const sort = new URL(request.url).searchParams.get('sort');
       return page(sort === 'recent' ? [CAND2, CAND] : [CAND, CAND2]);
     }),
@@ -190,7 +190,7 @@ describe('candidate ranking', () => {
     renderApp('/app/candidates');
     expect(await screen.findByText('Select a job to view ranked candidates')).toBeInTheDocument();
     await screen.findByRole('option', { name: /Platform Engineer/ });
-    await user.selectOptions(screen.getByRole('combobox'), 'j1');
+    await user.selectOptions(screen.getByRole('combobox'), '64b0000000000000000000a1');
     expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument();
     expect(screen.getByText('91% match')).toBeInTheDocument();
     const names = () =>
@@ -210,7 +210,7 @@ describe('candidate ranking', () => {
       ])
     );
     const user = userEvent.setup();
-    renderApp('/app/candidates?jobId=j1');
+    renderApp('/app/candidates?jobId=64b0000000000000000000a1');
     await screen.findByText('Ada Lovelace');
     const boxes = screen.getAllByRole('checkbox');
     await user.click(boxes[0]);
@@ -224,7 +224,7 @@ describe('candidate ranking', () => {
     expect(within(table).getAllByText('Yes')).toHaveLength(4); // Go x2, Kubernetes, COBOL
     expect(screen.getByRole('link', { name: /back to candidates/i })).toHaveAttribute(
       'href',
-      '/app/candidates?jobId=j1'
+      '/app/candidates?jobId=64b0000000000000000000a1'
     );
   });
 
@@ -232,10 +232,10 @@ describe('candidate ranking', () => {
     server.use(
       ...shell([
         http.get(`${API}/jobs`, () => page([JOB])),
-        http.get(`${API}/jobs/j1/candidates`, () => page([])),
+        http.get(`${API}/jobs/64b0000000000000000000a1/candidates`, () => page([])),
       ])
     );
-    renderApp('/app/candidates?jobId=j1');
+    renderApp('/app/candidates?jobId=64b0000000000000000000a1');
     expect(await screen.findByText('No candidates yet')).toBeInTheDocument();
   });
 
@@ -267,13 +267,13 @@ describe('candidate details and the hiring stage', () => {
     server.use(
       ...shell([
         http.get(`${API}/candidates/c1`, () => HttpResponse.json(detail())),
-        http.post(`${API}/jobs/j1/candidates/c1/summary`, () =>
+        http.post(`${API}/jobs/64b0000000000000000000a1/candidates/c1/summary`, () =>
           HttpResponse.json({ summary: 'Strong match, thin on Terraform.' })
         ),
       ])
     );
     const user = userEvent.setup();
-    renderApp('/app/candidates/c1?jobId=j1');
+    renderApp('/app/candidates/c1?jobId=64b0000000000000000000a1');
     expect(await screen.findByRole('heading', { name: 'Ada Lovelace' })).toBeInTheDocument();
     expect(screen.getByText('Staff Engineer · Initech')).toBeInTheDocument();
     expect(
@@ -288,14 +288,17 @@ describe('candidate details and the hiring stage', () => {
     server.use(
       ...shell([
         http.get(`${API}/candidates/c1`, () => HttpResponse.json(detail())),
-        http.patch(`${API}/jobs/j1/applications/a1/status`, async ({ request }) => {
-          sent = await request.json();
-          return HttpResponse.json({ ok: true });
-        }),
+        http.patch(
+          `${API}/jobs/64b0000000000000000000a1/applications/a1/status`,
+          async ({ request }) => {
+            sent = await request.json();
+            return HttpResponse.json({ ok: true });
+          }
+        ),
       ])
     );
     const user = userEvent.setup();
-    renderApp('/app/candidates/c1?jobId=j1');
+    renderApp('/app/candidates/c1?jobId=64b0000000000000000000a1');
     await user.selectOptions(await screen.findByLabelText('Move to stage'), 'screening');
     await user.click(screen.getByRole('button', { name: 'Move' }));
     await screen.findByRole('heading', { name: 'Ada Lovelace' });
@@ -308,7 +311,7 @@ describe('candidate details and the hiring stage', () => {
         http.get(`${API}/candidates/c1`, () => HttpResponse.json(detail({ status: 'hired' }))),
       ])
     );
-    renderApp('/app/candidates/c1?jobId=j1');
+    renderApp('/app/candidates/c1?jobId=64b0000000000000000000a1');
     expect(await screen.findByText('Final')).toBeInTheDocument();
   });
 

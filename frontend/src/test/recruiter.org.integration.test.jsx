@@ -31,7 +31,7 @@ const OVERVIEW = {
 };
 const page = (/** @type {any[]} */ items) => HttpResponse.json({ items, nextCursor: null });
 const JOB = {
-  id: 'j1',
+  id: '64b0000000000000000000a1',
   title: 'Platform Engineer',
   location: 'Berlin',
   status: 'open',
@@ -104,14 +104,14 @@ describe('AI screening', () => {
   const screening = (/** @type {any[]} */ extra = []) => [
     ...signedIn('recruiter'),
     http.get(`${API}/jobs`, () => page([JOB])),
-    http.get(`${API}/jobs/j1/candidates`, () => page(CANDS)),
+    http.get(`${API}/jobs/64b0000000000000000000a1/candidates`, () => page(CANDS)),
     ...extra,
   ];
 
   it('asks for a job, then shows a verdict for every candidate and writes summaries on request', async () => {
     server.use(
       ...screening([
-        http.post(`${API}/jobs/j1/candidates/c1/summary`, () =>
+        http.post(`${API}/jobs/64b0000000000000000000a1/candidates/c1/summary`, () =>
           HttpResponse.json({ summary: 'Strong on Go.' })
         ),
       ])
@@ -120,7 +120,7 @@ describe('AI screening', () => {
     renderApp('/app/screening');
     expect(await screen.findByText('Select a job to start screening')).toBeInTheDocument();
     await screen.findByRole('option', { name: /Platform Engineer/ });
-    await user.selectOptions(screen.getByRole('combobox'), 'j1');
+    await user.selectOptions(screen.getByRole('combobox'), '64b0000000000000000000a1');
     expect(await screen.findByText('Strong fit')).toBeInTheDocument();
     expect(screen.getByText('Possible fit')).toBeInTheDocument();
     expect(screen.getByText('Not a fit')).toBeInTheDocument();
@@ -172,14 +172,14 @@ describe('interview generator', () => {
       ...signedIn('recruiter'),
       http.post(`${API}/interviews/generate`, async ({ request }) => {
         expect(/** @type {any} */ (await request.json())).toEqual({
-          jobId: 'j1',
+          jobId: '64b0000000000000000000a1',
           type: 'technical',
         });
         return HttpResponse.json({ questions: [{ question: 'Q about the job' }] });
       })
     );
     const user = userEvent.setup();
-    renderApp('/app/interview-generator?jobId=j1');
+    renderApp('/app/interview-generator?jobId=64b0000000000000000000a1');
     expect(await screen.findByText(/grounded in this job posting/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /generate/i }));
     expect(await screen.findByText('Q about the job')).toBeInTheDocument();

@@ -1,0 +1,1090 @@
+﻿
+ RUN  v4.1.12 C:/MyCode/AI-Carrer/frontend
+
+ ❯ src/test/auth.integration.test.jsx (18 tests | 6 failed) 15550ms
+     × reset password with a good link changes the password 1171ms
+     × reset password with a used link says it cannot be used 822ms
+     × reset password without a token says the link cannot be used 4038ms
+     × verify email confirms a good link 331ms
+     × verify email reports a link that was already used 45ms
+     × verify email reports a server problem differently from a bad link 60ms
+node.exe : stderr | src/test/recruiter.org.integration.test.jsx > interview generator > generates for a job posting 
+when opened from one
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (stderr | src/te...opened from one:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[MSW] Warning: intercepted a request without a matching request handler:
+
+  • GET /api/v1/notifications/unread-count
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+stderr | src/test/seeker.account.integration.test.jsx > profile settings > changes the password and then signs the 
+person out
+[MSW] Warning: intercepted a request without a matching request handler:
+
+  • GET /api/v1/notifications/unread-count
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+Not implemented: navigation to another Document
+stderr | src/test/recruiter.org.integration.test.jsx > team > lets an admin invite and remove people
+[MSW] Warning: intercepted a request without a matching request handler:
+
+  • GET /api/v1/notifications/unread-count
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+stderr | src/test/recruiter.org.integration.test.jsx > team > lets an admin invite and remove people
+Each child in a list should have a unique "key" prop.
+
+Check the render method of `DataTable`. See https://react.dev/link/warning-keys for more information.
+
+ ❯ src/test/seeker.account.integration.test.jsx (11 tests | 1 failed) 13566ms
+     × changes the password and then signs the person out 5010ms
+stderr | src/test/recruiter.hiring.integration.test.jsx > jobs list > lists jobs with their status, applicants and 
+location, and filters by search and status
+[MSW] Warning: intercepted a request without a matching request handler:
+
+  • GET /api/v1/notifications/unread-count
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+ ❯ src/test/recruiter.org.integration.test.jsx (15 tests | 2 failed) 15014ms
+     × generates for a job posting when opened from one 193ms
+     × lets an admin invite and remove people 5013ms
+stderr | src/test/recruiter.hiring.integration.test.jsx > jobs list > shows an error with a retry
+[MSW] Warning: intercepted a request without a matching request handler:
+
+  • GET /api/v1/notifications/unread-count
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+stderr | src/test/recruiter.hiring.integration.test.jsx > candidate ranking > compares two selected candidates side by 
+side
+[MSW] Warning: intercepted a request without a matching request handler:
+
+  • GET /api/v1/notifications/unread-count
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+stderr | src/test/recruiter.hiring.integration.test.jsx > candidate details and the hiring stage > shows the 
+candidate, their history, and an AI summary on request
+[MSW] Warning: intercepted a request without a matching request handler:
+
+  • GET /api/v1/notifications/unread-count
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+stderr | src/test/recruiter.hiring.integration.test.jsx > candidate details and the hiring stage > moves the candidate 
+to the next stage
+[MSW] Warning: intercepted a request without a matching request handler:
+
+  • GET /api/v1/notifications/unread-count
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+stderr | src/test/recruiter.hiring.integration.test.jsx > candidate details and the hiring stage > shows a final stage 
+as final
+[MSW] Warning: intercepted a request without a matching request handler:
+
+  • GET /api/v1/notifications/unread-count
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+ ❯ src/test/recruiter.hiring.integration.test.jsx (15 tests | 6 failed) 11871ms
+     × lists jobs with their status, applicants and location, and filters by search and status 2596ms
+     × shows an error with a retry 735ms
+     × compares two selected candidates side by side 945ms
+     × shows the candidate, their history, and an AI summary on request 623ms
+     × moves the candidate to the next stage 314ms
+     × shows a final stage as final 413ms
+stderr | src/test/seeker.coach.integration.test.jsx > mock interview > starts a session from a role and a type, then 
+answers until it completes and shows the feedback
+[MSW] Warning: intercepted a request without a matching request handler:
+
+  • GET /api/v1/notifications/unread-count
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+ ❯ src/test/seeker.coach.integration.test.jsx (9 tests | 1 failed) 8168ms
+     × starts a session from a role and a type, then answers until it completes and shows the feedback 1880ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/auth.integration.test.jsx > password reset and email links > reset password with a good link changes 
+the password
+ FAIL  src/test/auth.integration.test.jsx > password reset and email links > reset password with a used link says it 
+cannot be used
+Error: The page sent a request the real API would reject:
+  POST /auth/reset-password -> body.token: shorter than 10
+ ❯ src/test/setup.js:65:11
+     63|   pending = [];
+     64|   if (found.length && !globalThis.__contract.allowed)
+     65|     throw new Error(
+       |           ^
+     66|       'The page sent a request the real API would reject:\n  ' + [...n…
+     67|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/17]⎯
+
+ FAIL  src/test/auth.integration.test.jsx > password reset and email links > reset password without a token says the 
+link cannot be used
+TestingLibraryElementError: Found multiple elements with the role "heading" and name `/cannot be used/i`
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+<h1
+  class="text-lg font-semibold text-slate-900 outline-none"
+  tabindex="-1"
+>
+  This link cannot be used
+</h1>
+
+Ignored nodes: comments, script, style
+<h1
+  class="text-lg font-semibold text-slate-900 outline-none"
+  tabindex="-1"
+>
+  This link cannot be used
+</h1>
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or 
+`findAllByText`)).
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="flex min-h-screen items-center justify-center bg-canvas px-4"
+    >
+      <main
+        class="w-full max-w-sm"
+      >
+        <a
+          class="mb-8 flex items-center justify-center gap-2"
+          data-discover="true"
+          href="/"
+        >
+          <div
+            class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-sparkles"
+              fill="none"
+              height="17"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="17"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 
+0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 
+0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
+              />
+              <path
+                d="M20 2v4"
+              />
+              <path
+                d="M22 4h-4"
+              />
+              <circle
+                cx="4"
+                cy="20"
+                r="2"
+              />
+            </svg>
+          </div>
+          <span
+            class="text-base font-semibold text-slate-900"
+          >
+            CareerCoach AI
+          </span>
+        </a>
+        <div
+          class="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm"
+        >
+          <h1
+            class="text-lg font-semibold text-slate-900 outline-none"
+            tabindex="-1"
+          >
+            Password changed
+          </h1>
+          <p
+            class="mb-4 text-sm text-slate-600"
+            role="status"
+          >
+            Your password has been changed and every device has been signed out. Log in with the new password.
+          </p>
+          <a
+            class="inline-flex items-center justify-center rounded-lg font-medium transition-all 
+active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100 bg-indigo-600 
+text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-700 hover:shadow-md hover:shadow-indigo-600/25 
+focus-visible:outline-indigo-600 h-10 px-4 text-sm gap-2 w-full"
+            data-discover="true"
+            href="/login"
+          >
+            Go to log in
+          </a>
+        </div>
+      </main>
+    </div>
+    <div
+      data-rht-toaster=""
+      style="position: fixed; z-index: 9999; top: 16px; left: 16px; right: 16px; bottom: 16px; 
+pointer-events: none;"
+    />
+  </div>
+  <div>
+    <div
+      class="flex min-h-screen items-center justify-center bg-canvas px-4"
+    >
+      <main
+        class="w-full max-w-sm"
+      >
+        <a
+          class="mb-8 flex items-center justify-center gap-2"
+          data-discover="true"
+          href="/"
+        >
+          <div
+            class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-sparkles"
+              fill="none"
+              height="17"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="17"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 
+0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 
+0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
+              />
+              <path
+                d="M20 2v4"
+              />
+              <path
+                d="M22 4h-4"
+              />
+              <circle
+                cx="4"
+                cy="20"
+                r="2"
+              />
+            </svg>
+          </div>
+          <span
+            class="text-base font-semibold text-slate-900"
+          >
+            CareerCoach AI
+          </span>
+        </a>
+        <div
+          class="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm"
+        >
+          <h1
+            class="text-lg font-semibold text-slate-900 outline-none"
+            tabindex="-1"
+          >
+            This link cannot be used
+          </h1>
+          <p
+            class="mb-4 text-sm text-slate-600"
+            role="alert"
+          >
+            The link is invalid, has already been used, or has expired. Reset links work once and last 30 
+minutes.
+          </p>
+          <a
+            class="inline-flex items-center justify-center rounded-lg font-medium transition-all 
+active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100 bg-indigo-600 
+text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-700 hover:shadow-md hover:shadow-indigo-600/25 
+focus-visible:outline-indigo-600 h-10 px-4 text-sm gap-2 w-full"
+            data-discover="true"
+            href="/forgot-password"
+          >
+            Request a new link
+          </a>
+        </div>
+        <p
+          class="mt-6 text-center text-sm text-slate-500"
+        >
+          <a
+            class="font-medium text-indigo-600 hover:text-indigo-700"
+            data-discover="true"
+            href="/login"
+          >
+            Back to log in
+          </a>
+        </p>
+      </main>
+    </div>
+    <div
+      data-rht-toaster=""
+      style="position: fixed; z-index: 9999; top: 16px; left: 16px; right: 16px; bottom: 16px; 
+pointer-events: none;"
+    />
+  </div>
+  <div>
+    <div
+      class="flex min-h-screen items-center justify-center bg-canvas px-4"
+    >
+      <main
+        class="w-full max-w-sm"
+      >
+        <a
+          class="mb-8 flex items-center justify-center gap-2"
+          data-discover="true"
+          href="/"
+        >
+          <div
+            class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-sparkles"
+              fill="none"
+              height="17"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="17"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 
+0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 
+0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
+              />
+              <path
+                d="M20 2v4"
+              />
+              <path
+                d="M22 4h-4"
+              />
+              <circle
+                cx="4"
+                cy="20"
+                r="2"
+              />
+            </svg>
+          </div>
+          <span
+            class="text-base font-semibold text-slate-900"
+          >
+            CareerCoach AI
+          </span>
+        </a>
+        <div
+          class="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm"
+        >
+          <h1
+            class="text-lg font-semibold text-slate-900 outline-none"
+            tabindex="-1"
+          >
+            This link cannot be used
+          </h1>
+          <p
+            class="mb-4 text-sm text-slate-600"
+            role="alert"
+          >
+            The link is invalid, has already been used, or has expired. Reset links work once and last 30 
+minutes.
+          </p>
+          <a
+            class="inline-flex items-center justify-center rounded-lg font-medium transition-all 
+active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100 bg-indigo-600 
+text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-700 hover:shadow-md hover:shadow-indigo-600/25 
+focus-visible:outline-indigo-600 h-10 px-4 text-sm gap-2 w-full"
+            data-discover="true"
+            href="/forgot-password"
+          >
+            Request a new link
+          </a>
+        </div>
+        <p
+          class="mt-6 text-center text-sm text-slate-500"
+        >
+          <a
+            class="font-medium text-indigo-600 hover:text-indigo-700"
+            data-discover="true"
+            href="/login"
+          >
+            Back to log in
+          </a>
+        </p>
+      </main>
+    </div>
+    <div
+      data-rht-toaster=""
+      style="position: fixed; z-index: 9999; top: 16px; left: 16px; right: 16px; bottom: 16px; 
+pointer-events: none;"
+    />
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="flex min-h-screen items-center justify-center bg-canvas px-4"
+    >
+      <main
+        class="w-full max-w-sm"
+      >
+        <a
+          class="mb-8 flex items-center justify-center gap-2"
+          data-discover="true"
+          href="/"
+        >
+          <div
+            class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-sparkles"
+              fill="none"
+              height="17"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="17"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 
+0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 
+0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
+              />
+              <path
+                d="M20 2v4"
+              />
+              <path
+                d="M22 4h-4"
+              />
+              <circle
+                cx="4"
+                cy="20"
+                r="2"
+              />
+            </svg>
+          </div>
+          <span
+            class="text-base font-semibold text-slate-900"
+          >
+            CareerCoach AI
+          </span>
+        </a>
+        <div
+          class="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm"
+        >
+          <h1
+            class="text-lg font-semibold text-slate-900 outline-none"
+            tabindex="-1"
+          >
+            Password changed
+          </h1>
+          <p
+            class="mb-4 text-sm text-slate-600"
+            role="status"
+          >
+            Your password has been changed and every device has been signed out. Log in with the new password.
+          </p>
+          <a
+            class="inline-flex items-center justify-center rounded-lg font-medium transition-all 
+active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100 bg-indigo-600 
+text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-700 hover:shadow-md hover:shadow-indigo-600/25 
+focus-visible:outline-indigo-600 h-10 px-4 text-sm gap-2 w-full"
+            data-discover="true"
+            href="/login"
+          >
+            Go to log in
+          </a>
+        </div>
+      </main>
+    </div>
+    <div
+      data-rht-toaster=""
+      style="position: fixed; z-index: 9999; top: 16px; left: 16px; right: 16px; bottom: 16px; 
+pointer-events: none;"
+    />
+  </div>
+  <div>
+    <div
+      class="flex min-h-screen items-center justify-center bg-canvas px-4"
+    >
+      <main
+        class="w-full max-w-sm"
+      >
+        <a
+          class="mb-8 flex items-center justify-center gap-2"
+          data-discover="true"
+          href="/"
+        >
+          <div
+            class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-sparkles"
+              fill="none"
+              height="17"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="17"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 
+0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 
+0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
+              />
+              <path
+                d="M20 2v4"
+              />
+              <path
+                d="M22 4h-4"
+              />
+              <circle
+                cx="4"
+                cy="20"
+                r="2"
+              />
+            </svg>
+          </div>
+          <span
+            class="text-base font-semibold text-slate-900"
+          >
+            CareerCoach AI
+          </span>
+        </a>
+        <div
+          class="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm"
+        >
+          <h1
+            class="text-lg font-semibold text-slate-900 outline-none"
+            tabindex="-1"
+          >
+            This link cannot be used
+          </h1>
+          <p
+            class="mb-4 text-sm text-slate-600"
+            role="alert"
+          >
+            The link is invalid, has already been used, or has expired. Reset links work once and last 30 
+minutes.
+          </p>
+          <a
+            class="inline-flex items-center justify-center rounded-lg font-medium transition-all 
+active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100 bg-indigo-600 
+text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-700 hover:shadow-md hover:shadow-indigo-600/25 
+focus-visible:outline-indigo-600 h-10 px-4 text-sm gap-2 w-full"
+            data-discover="true"
+            href="/forgot-password"
+          >
+            Request a new link
+          </a>
+        </div>
+        <p
+          class="mt-6 text-center text-sm text-slate-500"
+        >
+          <a
+            class="font-medium text-indigo-600 hover:text-indigo-700"
+            data-discover="true"
+            href="/login"
+          >
+            Back to log in
+          </a>
+        </p>
+      </main>
+    </div>
+    <div
+      data-rht-toaster=""
+      style="position: fixed; z-index: 9999; top: 16px; left: 16px; right: 16px; bottom: 16px; 
+pointer-events: none;"
+    />
+  </div>
+  <div>
+    <div
+      class="flex min-h-screen items-center justify-center bg-canvas px-4"
+    >
+      <main
+        class="w-full max-w-sm"
+      >
+        <a
+          class="mb-8 flex items-center justify-center gap-2"
+          data-discover="true"
+          href="/"
+        >
+          <div
+            class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-sparkles"
+              fill="none"
+              height="17"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="17"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 
+0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 
+0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
+              />
+              <path
+                d="M20 2v4"
+              />
+              <path
+                d="M22 4h-4"
+              />
+              <circle
+                cx="4"
+                cy="20"
+                r="2"
+              />
+            </svg>
+          </div>
+          <span
+            class="text-base font-semibold text-slate-900"
+          >
+            CareerCoach AI
+          </span>
+        </a>
+        <div
+          class="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm"
+        >
+          <h1
+            class="text-lg font-semibold text-slate-900 outline-none"
+            tabindex="-1"
+          >
+            This link cannot be used
+          </h1>
+          <p
+            class="mb-4 text-sm text-slate-600"
+            role="alert"
+          >
+            The link is invalid, has already been used, or has expired. Reset links work once and last 30 
+minutes.
+          </p>
+          <a
+            class="inline-flex items-center justify-center rounded-lg font-medium transition-all 
+active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100 bg-indigo-600 
+text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-700 hover:shadow-md hover:shadow-indigo-600/25 
+focus-visible:outline-indigo-600 h-10 px-4 text-sm gap-2 w-full"
+            data-discover="true"
+            href="/forgot-password"
+          >
+            Request a new link
+          </a>
+        </div>
+        <p
+          class="mt-6 text-center text-sm text-slate-500"
+        >
+          <a
+            class="font-medium text-indigo-600 hover:text-indigo-700"
+            data-discover="true"
+            href="/login"
+          >
+            Back to log in
+          </a>
+        </p>
+      </main>
+    </div>
+    <div
+      data-rht-toaster=""
+      style="position: fixed; z-index: 9999; top: 16px; left: 16px; right: 16px; bottom: 16px; 
+pointer-events: none;"
+    />
+  </div>
+</body>
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/test/auth.integration.test.jsx:251:25
+    249|     server.use(...anonymous());
+    250|     renderApp('/reset-password');
+    251|     expect(await screen.findByRole('heading', { name: /cannot be used/…
+       |                         ^
+    252|   });
+    253|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/17]⎯
+
+ FAIL  src/test/auth.integration.test.jsx > password reset and email links > verify email confirms a good link
+ FAIL  src/test/auth.integration.test.jsx > password reset and email links > verify email reports a link that was 
+already used
+ FAIL  src/test/auth.integration.test.jsx > password reset and email links > verify email reports a server problem 
+differently from a bad link
+Error: The page sent a request the real API would reject:
+  POST /auth/verify-email -> body.token: shorter than 10
+ ❯ src/test/setup.js:65:11
+     63|   pending = [];
+     64|   if (found.length && !globalThis.__contract.allowed)
+     65|     throw new Error(
+       |           ^
+     66|       'The page sent a request the real API would reject:\n  ' + [...n…
+     67|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/17]⎯
+
+ FAIL  src/test/recruiter.hiring.integration.test.jsx > jobs list > lists jobs with their status, applicants and 
+location, and filters by search and status
+ FAIL  src/test/recruiter.hiring.integration.test.jsx > jobs list > shows an error with a retry
+Error: The page sent a request the real API would reject:
+  GET /jobs -> query status: "" is not one of draft|open|closed
+ ❯ src/test/setup.js:65:11
+     63|   pending = [];
+     64|   if (found.length && !globalThis.__contract.allowed)
+     65|     throw new Error(
+       |           ^
+     66|       'The page sent a request the real API would reject:\n  ' + [...n…
+     67|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/17]⎯
+
+ FAIL  src/test/recruiter.hiring.integration.test.jsx > candidate ranking > compares two selected candidates side by 
+side
+Error: The page sent a request the real API would reject:
+  GET /candidates/c1 -> query jobId: "j1" does not match ^[a-f\d]{24}$
+  GET /candidates/c2 -> query jobId: "j1" does not match ^[a-f\d]{24}$
+ ❯ src/test/setup.js:65:11
+     63|   pending = [];
+     64|   if (found.length && !globalThis.__contract.allowed)
+     65|     throw new Error(
+       |           ^
+     66|       'The page sent a request the real API would reject:\n  ' + [...n…
+     67|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/17]⎯
+
+ FAIL  src/test/recruiter.hiring.integration.test.jsx > candidate details and the hiring stage > shows the candidate, 
+their history, and an AI summary on request
+ FAIL  src/test/recruiter.hiring.integration.test.jsx > candidate details and the hiring stage > shows a final stage 
+as final
+Error: The page sent a request the real API would reject:
+  GET /candidates/c1 -> query jobId: "j1" does not match ^[a-f\d]{24}$
+ ❯ src/test/setup.js:65:11
+     63|   pending = [];
+     64|   if (found.length && !globalThis.__contract.allowed)
+     65|     throw new Error(
+       |           ^
+     66|       'The page sent a request the real API would reject:\n  ' + [...n…
+     67|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/17]⎯
+
+ FAIL  src/test/recruiter.hiring.integration.test.jsx > candidate details and the hiring stage > moves the candidate 
+to the next stage
+TestingLibraryElementError: Found multiple elements with the role "button" and name "Move"
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+<button
+  class="inline-flex items-center justify-center rounded-lg font-medium transition-all 
+active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100 bg-white text-slate-700 
+border border-slate-300 hover:bg-slate-50 hover:border-slate-400 h-8 px-3 text-sm gap-1.5"
+>
+  Move
+</button>
+
+Ignored nodes: comments, script, style
+<button
+  class="inline-flex items-center justify-center rounded-lg font-medium transition-all 
+active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100 bg-white text-slate-700 
+border border-slate-300 hover:bg-slate-50 hover:border-slate-400 h-8 px-3 text-sm gap-1.5"
+  disabled=""
+>
+  Move
+</button>
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or 
+`findAllByText`)).
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="flex h-screen bg-canvas"
+    >
+      <a
+        class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 
+focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        href="#main-content"
+      >
+        Skip to main content
+      </a>
+      <aside
+        class="hidden h-screen w-60 flex-col border-r border-slate-200 bg-white px-3 py-4 md:flex"
+      >
+        <div
+          class="mb-6 flex items-center gap-2 px-2"
+        >
+          <div
+            class="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br 
+from-indigo-600 to-violet-600 text-white"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-sparkles"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 
+0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 
+0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
+              />
+              <path
+                d="M20 2v4"
+              />
+              <path
+                d="M22 4h-4"
+              />
+              <circle
+                cx="4"
+                cy="20"
+                r="2"
+              />
+            </svg>
+          </div>
+          <span
+            class="text-sm font-semibold text-slate-900"
+          >
+            CareerCoach AI
+          </span>
+        </div>
+        <nav
+          class="flex-1 space-y-0.5"
+        >
+          <a
+            class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium 
+transition-colors text-slate-600 hover:bg-slate-100"
+            data-discover="true"
+            href="/app/dashboard"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-layout-dashboard"
+              fill="none"
+              height="17"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+              width="17"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect
+                height="9"
+                rx="1"
+                width="7"
+                x="3"
+                y="3"
+              />
+              <rect
+                height="5"
+                rx="1"
+                width="7"
+                x="14"
+                y="3"
+              />
+              <rect
+                height="9"
+                rx="1"
+                width="7"
+                x="14"
+                y="12"
+              />
+              <rect
+                height="5"
+                rx="1"
+                width="7"
+                x="3"
+                y="16"
+              />
+            </svg>
+            Dashboard
+          </a>
+          <a
+            class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium 
+transition-colors text-slate-600 hover:bg-slate-100"
+            data-discover="true"
+            href="/app/jobs"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-briefcase"
+              fill="none"
+              height="17"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+              width="17"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"
+              />
+              <rect
+                height="14"
+                rx="2"
+                width="20"
+                x="2"
+                y="6"
+              />
+            </svg>
+            Jobs
+          </a>
+          <a
+            aria-current="page"
+            class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium 
+transition-colors bg-indigo-50 text-indigo-700"
+            data-discover="true"
+            href="/app/candidates"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-users"
+              fill="none"
+              height="17"
+              stroke=...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getElementError node_modules/@testing-library/dom/dist/query-helpers.js:20:35
+ ❯ getMultipleElementsFoundError node_modules/@testing-library/dom/dist/query-helpers.js:23:10
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:55:13
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/test/recruiter.hiring.integration.test.jsx:300:29
+    298|     renderApp('/app/candidates/c1?jobId=j1');
+    299|     await user.selectOptions(await screen.findByLabelText('Move to sta…
+    300|     await user.click(screen.getByRole('button', { name: 'Move' }));
+       |                             ^
+    301|     await screen.findByRole('heading', { name: 'Ada Lovelace' });
+    302|     expect(sent).toEqual({ status: 'screening', expectedStatus: 'appli…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/17]⎯
+
+ FAIL  src/test/recruiter.hiring.integration.test.jsx > candidate details and the hiring stage > moves the candidate 
+to the next stage
+Error: The page sent a request the real API would reject:
+  GET /candidates/c1 -> query jobId: "j1" does not match ^[a-f\d]{24}$
+ ❯ src/test/setup.js:65:11
+     63|   pending = [];
+     64|   if (found.length && !globalThis.__contract.allowed)
+     65|     throw new Error(
+       |           ^
+     66|       'The page sent a request the real API would reject:\n  ' + [...n…
+     67|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/17]⎯
+
+ FAIL  src/test/recruiter.org.integration.test.jsx > interview generator > generates for a job posting when opened 
+from one
+Error: The page sent a request the real API would reject:
+  POST /interviews/generate -> body.jobId: "j1" does not match ^[a-f\d]{24}$
+ ❯ src/test/setup.js:65:11
+     63|   pending = [];
+     64|   if (found.length && !globalThis.__contract.allowed)
+     65|     throw new Error(
+       |           ^
+     66|       'The page sent a request the real API would reject:\n  ' + [...n…
+     67|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/17]⎯
+
+ FAIL  src/test/recruiter.org.integration.test.jsx > team > lets an admin invite and remove people
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/test/recruiter.org.integration.test.jsx:207:3
+    205|   ];
+    206|
+    207|   it('lets an admin invite and remove people', async () => {
+       |   ^
+    208|     let invited = /** @type {any} */ (null);
+    209|     let removed = '';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/17]⎯
+
+ FAIL  src/test/seeker.account.integration.test.jsx > profile settings > changes the password and then signs the 
+person out
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/test/seeker.account.integration.test.jsx:48:3
+     46|   });
+     47|
+     48|   it('changes the password and then signs the person out', async () =>…
+       |   ^
+     49|     server.use(
+     50|       ...shell(),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/17]⎯
+
+ FAIL  src/test/seeker.coach.integration.test.jsx > mock interview > starts a session from a role and a type, then 
+answers until it completes and shows the feedback
+Error: The page sent a request the real API would reject:
+  POST /interviews/mock-sessions -> body.interviewSetId: "set1" does not match ^[a-f\d]{24}$
+ ❯ src/test/setup.js:65:11
+     63|   pending = [];
+     64|   if (found.length && !globalThis.__contract.allowed)
+     65|     throw new Error(
+       |           ^
+     66|       'The page sent a request the real API would reject:\n  ' + [...n…
+     67|     );
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/17]⎯
+
+ Test Files  5 failed | 59 passed (64)
+      Tests  16 failed | 540 passed | 12 skipped (568)
+   Start at  18:36:32
+   Duration  202.12s (transform 5.39s, setup 73.85s, import 68.62s, tests 201.14s, environment 222.92s)
+

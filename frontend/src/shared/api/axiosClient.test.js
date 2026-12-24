@@ -15,6 +15,34 @@ describe('axiosClient', () => {
   });
 });
 
+// P2-01: a filter that is not set is not sent. `status=` is not a status the API accepts, so the Jobs list answered 400 on every visit.
+describe('axiosClient: empty query values', () => {
+  it('drops empty strings, null and undefined, and keeps real values (including 0 and false)', async () => {
+    let seen = /** @type {any} */ (null);
+    const original = axiosClient.defaults.adapter;
+    axiosClient.defaults.adapter = async (config) => {
+      seen = config;
+      return { data: {}, status: 200, statusText: 'OK', headers: {}, config };
+    };
+    try {
+      await axiosClient.get('/jobs', {
+        params: {
+          cursor: undefined,
+          search: '',
+          status: '',
+          page: 0,
+          flag: false,
+          q: null,
+          keep: 'x',
+        },
+      });
+    } finally {
+      axiosClient.defaults.adapter = original;
+    }
+    expect(seen.params).toEqual({ page: 0, flag: false, keep: 'x' });
+  });
+});
+
 // A 401 from a request that carries a session means "the access token expired": refresh once and retry, or send the user to /login.
 // A 401 from the auth calls themselves means something else (no session yet, wrong password) and must NOT start that: an anonymous
 // visitor's first refresh answers 401, and treating it as an expired session reloaded /login, which refreshed, which answered 401 ...

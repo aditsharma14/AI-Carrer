@@ -14,6 +14,10 @@ export const axiosClient = axios.create({
 });
 
 axiosClient.interceptors.request.use((config) => {
+  // A filter that is not set is not sent (P2-01). `status=` is not a value the API's validators accept, so a page that sent its empty filter
+  // got a 400 and showed "Something went wrong"; undefined and null are already skipped by axios, the empty string was not.
+  if (config.params) config.params = withoutEmptyValues(config.params);
+
   const token = getAccessToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
 
@@ -22,6 +26,15 @@ axiosClient.interceptors.request.use((config) => {
 
   return config;
 });
+
+/** @param {Record<string, unknown>} params */
+export function withoutEmptyValues(params) {
+  return Object.fromEntries(
+    Object.entries(params).filter(
+      ([, value]) => value !== '' && value !== null && value !== undefined
+    )
+  );
+}
 
 /** @type {any} */
 let refreshPromise = null;
