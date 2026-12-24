@@ -1,12 +1,19 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
 import { useAuth } from '../auth/AuthContext';
 import { organizationsApi } from './api';
-import { setActiveOrgId } from './orgStore';
+import {
+  setActiveOrgId,
+  getActiveOrgId,
+  rememberedOrgId,
+  rememberOrgId,
+  forgetOrgId,
+  takeJoinedOrg,
+  onNotMember,
+} from './orgStore';
 
 const OrgContext = createContext(/** @type {any} */ (null));
-
-const STORAGE_KEY = 'activeOrgId';
 
 // Resolves which org the rest of the app operates on, once, here — every
 // downstream component reads it from context instead of independently
@@ -15,11 +22,15 @@ const STORAGE_KEY = 'activeOrgId';
  * @param {{ children: import('react').ReactNode }} props
  */
 export function OrgProvider(/** @type {any} */ { children }) {
-  const { status } = useAuth();
-  // The user's explicit choice (via switchOrg) or whatever was last persisted —
-  // activeOrgId itself is *derived* from this plus the memberships query
-  // below, rather than mirrored into its own state synced by an effect.
-  const [overrideOrgId, setOverrideOrgId] = useState(() => localStorage.getItem(STORAGE_KEY));
+  const { status, user } = useAuth();
+  const userId = user?.id ?? null;
+  const queryClient = useQueryClient();
+  // The person's explicit choice (via switchOrg) or the organization they used last time, remembered per person (P2-03).
+  // activeOrgId itself is *derived* from this plus the memberships query below, rather than mirrored into its own state.
+  const [choice, setChoice] = useState(
+    /** @type {{ userId: any, orgId: string | null } | null} */ (null)
+  );
+  const overrideOrgId = choice && choice.userId === userId ? choice.orgId : rememberedOrgId(userId);
 
   const { data: memberships, isLoading } = useQuery({
     queryKey: ['memberships'],
@@ -33,17 +44,41 @@ export function OrgProvider(/** @type {any} */ { children }) {
     return stillValid ? overrideOrgId : memberships[0].orgId;
   }, [memberships, overrideOrgId]);
 
-  // Side effect on external systems only (the module-level store axios reads,
-  // and localStorage) — never React state, so this can't cascade renders.
+  // Side effect on external systems only (the module-level store axios reads) — never React state, so this can't cascade renders.
   useEffect(() => {
-    if (!activeOrgId) return;
-    setActiveOrgId(activeOrgId);
-    localStorage.setItem(STORAGE_KEY, activeOrgId);
+    if (activeOrgId) setActiveOrgId(activeOrgId);
   }, [activeOrgId]);
 
   function switchOrg(/** @type {any} */ orgId) {
-    setOverrideOrgId(orgId);
+    rememberOrgId(userId, orgId);
+    setChoice({ userId, orgId });
   }
+
+  // Someone who has just joined an organization (a sign-up from its invitation link) is told so once the list has loaded.
+  useEffect(() => {
+    if (!memberships) return;
+    const joined = takeJoinedOrg();
+    const name = joined && memberships.find((/** @type {any} */ m) => m.orgId === joined)?.orgName;
+    if (name) toast.success(`You joined ${name}. You are now working in it.`);
+  }, [memberships]);
+
+  // The API says this person is not in the organization the page was working in (removed, or the membership ended, while a page was
+  // open). Say so, forget it, and let the refreshed list decide where they go next.
+  useEffect(() => {
+    onNotMember((lostOrgId) => {
+      if (lostOrgId !== getActiveOrgId()) return; // an earlier request already handled it
+      const name =
+        memberships?.find((/** @type {any} */ m) => m.orgId === lostOrgId)?.orgName ||
+        'that organization';
+      forgetOrgId(userId);
+      setChoice({ userId, orgId: null });
+      toast(`You are no longer a member of ${name}. Your other workspace is open instead.`, {
+        id: 'not-a-member',
+      });
+      queryClient.invalidateQueries({ queryKey: ['memberships'] });
+    });
+    return () => onNotMember(null);
+  }, [userId, memberships, queryClient]);
 
   const activeMembership = memberships?.find((/** @type {any} */ m) => m.orgId === activeOrgId);
 

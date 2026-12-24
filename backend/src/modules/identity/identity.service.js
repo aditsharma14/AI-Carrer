@@ -49,7 +49,7 @@ async function signup({ name, email, password, organizationName, role, inviteTok
     if (invitation) await orgInviteService.joinInTransaction(invitation, user._id, { session });
 
     const tokens = await startSession(user, context, { session });
-    return { created: user, response: { user: toPublicUser(user), ...tokens } };
+    return { created: user, response: { user: toPublicUser(user), ...tokens, ...(invitation ? { joinedOrgId: String(invitation.orgId) } : {}) } };
   }));
   // After the commit, and never an error: the account exists whether or not the email could be queued.
   await auditService.record(null, result.created._id, 'auth.signup', { targetType: 'User', targetId: result.created._id }); // R7: the one sign-up route had no event

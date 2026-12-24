@@ -5,6 +5,8 @@ import { Sparkles } from 'lucide-react';
 import { loginSchema } from '../../shared/lib/schemas/auth.schema';
 import { Input } from '../../shared/components/Input';
 import { Button } from '../../shared/components/Button';
+import { useState } from 'react';
+import { SESSION_ENDED } from '../../shared/api/axiosClient';
 import { useLogin } from './hooks';
 import { DemoLoginButtons } from './DemoLoginButtons';
 
@@ -15,6 +17,8 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const login = useLogin();
+  // Sent here because the session ended while a page was open (not by signing out): say so, instead of a silent redirect (P2-07).
+  const [ended] = useState(() => sessionStorage.getItem(SESSION_ENDED) === 'expired');
 
   const {
     register,
@@ -25,6 +29,7 @@ export function LoginPage() {
   async function onSubmit(/** @type {any} */ values) {
     try {
       await login.mutateAsync(values);
+      sessionStorage.removeItem(SESSION_ENDED);
       navigate(location.state?.from?.pathname || '/app/dashboard', { replace: true });
     } catch {
       // The failure is already on screen (the default mutation error handler); what was typed stays in the form.
@@ -44,6 +49,16 @@ export function LoginPage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
           <h1 className="text-lg font-semibold text-slate-900">Welcome back</h1>
           <p className="text-sm text-slate-500 mt-1 mb-6">Log in to continue.</p>
+          {ended && (
+            <p
+              role="status"
+              className="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+            >
+              Your session ended, so you were signed out. Sign in again to carry on. Text you had
+              typed into a new job posting is kept on this device and comes back when you open the
+              form.
+            </p>
+          )}
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <Input

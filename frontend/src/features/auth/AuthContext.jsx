@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { authApi } from './api';
+import { announceJoinedOrg, rememberOrgId } from '../organizations/orgStore';
+import { clearDraftsOf } from '../../shared/lib/drafts';
 import { getAccessToken, setAccessToken, clearAccessToken } from './tokenStore';
 
 const AuthContext = createContext(/** @type {any} */ (null));
@@ -46,6 +48,11 @@ export function AuthProvider(/** @type {any} */ { children }) {
 
   const signup = useCallback(async (/** @type {any} */ payload) => {
     const data = await authApi.signup(payload);
+    // Signed up from an invitation link: open the organization they were invited to, and say so (P2-03).
+    if (data.joinedOrgId) {
+      rememberOrgId(data.user.id, data.joinedOrgId);
+      announceJoinedOrg(data.joinedOrgId);
+    }
     setAccessToken(data.accessToken);
     setUser(data.user);
     setStatus('authenticated');
@@ -54,10 +61,11 @@ export function AuthProvider(/** @type {any} */ { children }) {
 
   const logout = useCallback(async () => {
     await authApi.logout().catch(() => {});
+    clearDraftsOf(user?.id); // the next person on this computer must not see what this one typed (P2-07)
     clearAccessToken();
     setUser(null);
     setStatus('anonymous');
-  }, []);
+  }, [user?.id]);
 
   return (
     <AuthContext.Provider

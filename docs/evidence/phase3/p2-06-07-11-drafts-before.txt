@@ -1,0 +1,150 @@
+ RUN  v4.1.12 C:/MyCode/AI-Carrer/frontend
+node.exe : stderr | src/test/drafts.test.jsx > an ended session > is explained on the login page, and says the typed 
+text was kept
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (stderr | src/te...d text was kept:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Γ¥» src/test/drafts.test.jsx (9 tests | 7 failed) 19605ms
+     ├ù after a reload the typed text is back, and it says so 5015ms
+     ├ù is cleared once the job is saved 885ms
+     ├ù is removed when the person signs out 300ms
+     ├ù asks before an in-app link is followed, and stays when asked to 4374ms
+     ├ù goes on to the page when asked to leave 4387ms
+     ├ù asks the browser before a reload or closing the tab, only while there is unsaved text 106ms
+     ├ù is explained on the login page, and says the typed text was kept 4018ms
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 7 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ FAIL  src/test/drafts.test.jsx > the new-job form keeps its text > after a reload the typed text is back, and it says 
+so
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ Γ¥» src/test/drafts.test.jsx:25:3
+     23|
+     24| describe('the new-job form keeps its text', () => {
+     25|   it('after a reload the typed text is back, and it says so', async ()ΓÇª
+       |   ^
+     26|     server.use(...shell());
+     27|     const user = userEvent.setup();
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[1/7]ΓÄ»
+ FAIL  src/test/drafts.test.jsx > the new-job form keeps its text > is cleared once the job is saved
+AssertionError: expected [] to have a length of 1 but got +0
+- Expected
++ Received
+- 1
++ 0
+ Γ¥» src/test/drafts.test.jsx:57:25
+     55|     await user.type(await screen.findByLabelText('Job title'), 'Data EΓÇª
+     56|     await user.type(screen.getByLabelText('Description'), 'Build pipelΓÇª
+     57|     expect(draftKeys()).toHaveLength(1);
+       |                         ^
+     58|     await user.click(screen.getByRole('button', { name: /save as draftΓÇª
+     59|     await waitFor(() => expect(draftKeys()).toHaveLength(0));
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[2/7]ΓÄ»
+ FAIL  src/test/drafts.test.jsx > the new-job form keeps its text > is removed when the person signs out
+AssertionError: expected [] to have a length of 1 but got +0
+- Expected
++ Received
+- 1
++ 0
+ Γ¥» src/test/drafts.test.jsx:84:25
+     82|     renderApp('/app/jobs/new');
+     83|     await user.type(await screen.findByLabelText('Job title'), 'Data EΓÇª
+     84|     expect(draftKeys()).toHaveLength(1);
+       |                         ^
+     85|     await user.click(screen.getByRole('button', { name: 'Account menu'ΓÇª
+     86|     await user.click(await screen.findByRole('menuitem', { name: /log ΓÇª
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[3/7]ΓÄ»
+ FAIL  src/test/drafts.test.jsx > leaving a page with unsaved text > asks before an in-app link is followed, and stays 
+when asked to
+TestingLibraryElementError: Unable to find role="dialog"
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="flex h-screen bg-canvas"
+    >
+      <a
+        class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 
+focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        href="#main-content"
+      >
+        Skip to main content
+      </a>
+      <aside
+        class="hidden h-screen w-60 flex-col border-r border-slate-200 bg-white px-3 py-4 md:flex"
+      >
+        <div
+          class="mb-6 flex items-center gap-2 px-2"
+        >
+          <div
+            class="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br 
+from-indigo-600 to-violet-600 text-white"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-sparkles"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 
+0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 
+0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
+              />
+              <path
+                d="M20 2v4"
+              />
+              <path
+                d="M22 4h-4"
+              />
+              <circle
+                cx="4"
+                cy="20"
+                r="2"
+              />
+            </svg>
+          </div>
+          <span
+            class="text-sm font-semibold text-slate-900"
+          >
+            CareerCoach AI
+          </span>
+        </div>
+        <nav
+          class="flex-1 space-y-0.5"
+        >
+          <a
+            class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium 
+transition-colors text-slate-600 hover:bg-slate-100"
+            data-discover="true"
+            href="/app/dashboard"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-layout-dashboard"
+              fill="none"
+              height="17"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              viewBox="0 0 24 24"
+              width="17"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect
+                height="9"
+                rx="1"
+                width="7"
+                x="3"
+                y="3"
+              />

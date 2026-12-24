@@ -1,4 +1,4 @@
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, useWatch, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -11,6 +11,9 @@ import { FilterSelect } from '../../shared/components/FilterSelect';
 import { fadeUp } from '../../shared/lib/motion';
 import { Skeleton } from '../../shared/components/Skeleton';
 import { ErrorState } from '../../shared/components/ErrorState';
+import { UnsavedChangesGuard } from '../../shared/components/UnsavedChangesGuard';
+import { loadDraft, saveDraft, clearDraft } from '../../shared/lib/drafts';
+import { useAuth } from '../auth/AuthContext';
 import { useCreateJob, useJob, useUpdateJob } from './hooks';
 
 const TYPE_OPTIONS = [
@@ -20,6 +23,7 @@ const TYPE_OPTIONS = [
   { value: 'internship', label: 'Internship' },
 ];
 
+const DRAFT = 'job:new';
 const FIELDS = ['title', 'location', 'employmentType', 'description'];
 const FIELD_LABEL = {
   title: 'Job title',
@@ -77,6 +81,26 @@ export function JobFormPage() {
     })
   );
 
+  // What was typed into a new job and not saved comes back after a reload, a removed membership or an ended session (P2-06, P2-07). It is
+  // kept for this person only and cleared when the job is saved or they sign out.
+  const { user } = useAuth();
+  const userId = /** @type {any} */ (user)?.id;
+  const [restored] = useState(() => !editing && !!loadDraft(userId, DRAFT));
+  useEffect(() => {
+    if (editing) return;
+    const draft = loadDraft(userId, DRAFT);
+    if (draft) {
+      reset({ ...draft, status: 'draft' }, { keepDefaultValues: true });
+    }
+  }, [editing, userId, reset]);
+  const typed = useWatch({ control });
+  useEffect(() => {
+    if (editing || left.current) return;
+    const { title, location, employmentType, description } = typed;
+    if (!title && !location && !description) clearDraft(userId, DRAFT);
+    else saveDraft(userId, DRAFT, { title, location, employmentType, description });
+  }, [editing, userId, typed]);
+
   // Filled from the saved job when it arrives, and again when a newer copy arrives while nothing has been typed. Never while the form
   // holds changes: a background re-read must not wipe what someone is typing.
   useEffect(() => {
@@ -95,6 +119,7 @@ export function JobFormPage() {
     try {
       const job = await createJob.mutateAsync({ ...values, status });
       left.current = true;
+      clearDraft(userId, DRAFT);
       navigate(`/app/jobs/${job.id}`);
     } catch {
       // The failure is already on screen (the default mutation error handler) and the form keeps what was typed.
@@ -200,6 +225,16 @@ export function JobFormPage() {
           Requirements and seniority are extracted from the description automatically once saved.
         </p>
       </motion.div>
+
+      <UnsavedChangesGuard when={isDirty} />
+      {restored && (
+        <p
+          role="status"
+          className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm text-indigo-800"
+        >
+          Restored what you had typed here last time. Nothing has been saved yet.
+        </p>
+      )}
 
       {conflict && (
         <section

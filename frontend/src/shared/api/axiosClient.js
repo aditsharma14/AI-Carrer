@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { getAccessToken, setAccessToken, clearAccessToken } from '../../features/auth/tokenStore';
-import { getActiveOrgId } from '../../features/organizations/orgStore';
+import { getActiveOrgId, reportNotMember } from '../../features/organizations/orgStore';
 import { toApiError } from './apiError';
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api/v1';
@@ -66,6 +66,9 @@ async function refreshAccessToken() {
 const NO_SESSION_REFRESH =
   /^\/auth\/(refresh|login|signup|forgot-password|reset-password|verify-email)$/;
 
+export const SESSION_ENDED = 'signedOut';
+export const NOT_A_MEMBER = 'User is not a member of the requested organization';
+
 axiosClient.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -82,9 +85,16 @@ axiosClient.interceptors.response.use(
         return axiosClient(original);
       } catch {
         clearAccessToken();
+        // The login page says why the person is there (P2-07); an explicit sign-out never sets this.
+        sessionStorage.setItem(SESSION_ENDED, 'expired');
         window.location.assign('/login');
         return Promise.reject(toApiError(error));
       }
+    }
+    // The organization the page works in no longer has this person as a member (P2-06): the organization context says so and moves on.
+    if (error.response?.status === 403 && error.response.data?.message === NOT_A_MEMBER) {
+      const orgId = original?.headers?.['X-Org-Id'];
+      if (orgId) reportNotMember(orgId);
     }
     return Promise.reject(toApiError(error));
   }

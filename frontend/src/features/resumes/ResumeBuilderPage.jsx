@@ -9,7 +9,7 @@ import { Input } from '../../shared/components/Input';
 import { Button } from '../../shared/components/Button';
 import { Card, CardHeader } from '../../shared/components/Card';
 import { fadeUp } from '../../shared/lib/motion';
-import { useUnsavedChangesWarning } from '../../shared/hooks/useUnsavedChangesWarning';
+import { UnsavedChangesGuard } from '../../shared/components/UnsavedChangesGuard';
 import { Skeleton } from '../../shared/components/Skeleton';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { useCreateManualResume, useResume, useUpdateResume } from './hooks';
@@ -45,7 +45,6 @@ export function ResumeBuilderPage() {
 
   // Longest form in the app (Basics + repeatable Experience/Education) — the
   // one place losing unsaved work to an accidental refresh actually stings.
-  useUnsavedChangesWarning(isDirty && !isSubmitSuccessful);
 
   // Fill the form once the resume being edited has loaded.
   useEffect(() => {
@@ -70,6 +69,7 @@ export function ResumeBuilderPage() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="max-w-2xl mx-auto space-y-6">
+      <UnsavedChangesGuard when={isDirty && !isSubmitSuccessful} />
       <motion.div variants={fadeUp} initial="hidden" animate="show">
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
           {isEdit ? 'Edit resume' : 'Build a resume'}

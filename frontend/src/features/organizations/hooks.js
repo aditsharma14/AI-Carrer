@@ -62,14 +62,17 @@ export function useMyInvites() {
 
 export function useAcceptInvite() {
   const queryClient = useQueryClient();
+  const { switchOrg } = useOrg();
   return useMutation({
     mutationFn: (/** @type {{ id: string; orgName: string }} */ invite) =>
       organizationsApi.acceptInvite(invite.id),
     // Accepting changes which organizations the person belongs to, so the list the whole app reads from is fetched again.
-    onSuccess: (_data, invite) => {
+    // ...and the app opens in it (P2-16): a person who accepts an invitation joined it to work there.
+    onSuccess: (data, invite) => {
       queryClient.invalidateQueries({ queryKey: ['memberships'] });
       queryClient.invalidateQueries({ queryKey: ['invites'] });
-      toast.success(`You joined ${invite.orgName}`);
+      switchOrg(data.orgId);
+      toast.success(`You joined ${invite.orgName}. You are now working in it.`);
     },
     meta: { errorMessage: 'That invitation is no longer available.' },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['invites'] }),
