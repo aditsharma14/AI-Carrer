@@ -6,7 +6,7 @@ const ApiError = require('../../lib/ApiError');
 const { withFloor } = require('../../lib/responseFloor');
 const transaction = require('../../lib/transaction');
 const userRepository = require('./user.repository');
-const { endSessionsAndLinks } = require('./credentials');
+const credentials = require('./credentials');
 const accountTokenService = require('./accountToken.service');
 const accountMail = require('./accountMail');
 const auditService = require('../audit/audit.service');
@@ -59,7 +59,7 @@ async function resetPassword({ token, password }, { mail = accountMail } = {}) {
     const spent = await accountTokenService.consume(token, 'reset_password', { session });
     if (!spent) return null;
     const updated = await userRepository.setPasswordAndConfirmMailbox(spent.userId, passwordHash, { session });
-    if (updated) await endSessionsAndLinks(spent.userId, { session });
+    if (updated) await credentials.endSessionsAndLinks(spent.userId, { session });
     return updated;
   });
   if (!user) throw invalidLink();

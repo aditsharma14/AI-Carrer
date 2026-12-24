@@ -11,7 +11,7 @@ const organizationRepository = require('./organization.repository');
 const membershipRepository = require('./membership.repository');
 const membershipCache = require('./membershipCache');
 const auditService = require('../audit/audit.service');
-const { endSessionsAndLinks } = require('./credentials');
+const credentials = require('./credentials');
 const accountRecoveryService = require('./accountRecovery.service');
 
 const { BCRYPT_COST, DUMMY_PASSWORD_HASH, hashToken, labelOf, refreshExpiry, signAccessToken, signRefreshToken, startSession, toPublicUser } = require('./identityTokens');
@@ -170,7 +170,7 @@ async function changePassword(userId, { currentPassword, newPassword }) {
   // person who just changed the password, so this device signs in again too.
   await transaction.run(async (session) => {
     await userRepository.updateById(userId, { passwordHash }, { session });
-    await endSessionsAndLinks(userId, { session });
+    await credentials.endSessionsAndLinks(userId, { session });
   });
   await auditService.record(null, userId, 'auth.password_changed', { targetType: 'User', targetId: userId });
 }

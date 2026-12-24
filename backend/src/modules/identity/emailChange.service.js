@@ -2,7 +2,7 @@ const bcrypt = require('bcryptjs');
 const ApiError = require('../../lib/ApiError');
 const transaction = require('../../lib/transaction');
 const userRepository = require('./user.repository');
-const { endSessionsAndLinks } = require('./credentials');
+const credentials = require('./credentials');
 const accountTokenService = require('./accountToken.service');
 const accountMail = require('./accountMail');
 const auditService = require('../audit/audit.service');
@@ -49,7 +49,7 @@ async function confirmEmailChange({ token }, { mail = accountMail } = {}) {
     if (!before) return null;
     // The unique index decides a race for the address: the second writer gets a duplicate-key error (409).
     await userRepository.changeEmail(spent.userId, spent.email, { session });
-    await endSessionsAndLinks(spent.userId, { session });
+    await credentials.endSessionsAndLinks(spent.userId, { session });
     return { userId: spent.userId, newEmail: spent.email, before };
   });
   if (!result) throw invalidLink();
