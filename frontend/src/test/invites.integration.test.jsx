@@ -204,6 +204,13 @@ describe('signing up from an invitation link', () => {
     let body = /** @type {any} */ (null);
     server.use(
       ...anonymous(),
+      http.post(`${API}/auth/invitation`, () =>
+        HttpResponse.json({
+          email: 'new-hire@example.test',
+          orgName: 'Acme Hiring',
+          role: 'recruiter',
+        })
+      ),
       http.post(`${API}/auth/signup`, async ({ request }) => {
         body = await request.json();
         return HttpResponse.json(
@@ -220,11 +227,9 @@ describe('signing up from an invitation link', () => {
     window.history.replaceState(null, '', `/signup#invite=${encodeURIComponent(TOKEN)}`);
     const user = userEvent.setup();
     renderApp('/signup');
-    expect(await screen.findByText(/you were invited/i)).toBeInTheDocument();
+    expect(await screen.findByText(/you were invited to join/i)).toBeInTheDocument();
     expect(window.location.hash).toBe('');
     await user.type(screen.getByLabelText('Full name'), 'New Hire');
-    await user.type(screen.getByLabelText('Email'), 'new-hire@example.test');
-    await user.type(screen.getByLabelText('A name for your workspace'), 'My space');
     await user.type(screen.getByLabelText('Password'), 'a-long-enough-password');
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     await waitFor(() => expect(body).not.toBeNull());
@@ -245,7 +250,7 @@ describe('signing up from an invitation link', () => {
     expect(screen.queryByText(/you were invited/i)).not.toBeInTheDocument();
     await user.type(await screen.findByLabelText('Full name'), 'New Hire');
     await user.type(screen.getByLabelText('Email'), 'new-hire@example.test');
-    await user.type(screen.getByLabelText('A name for your workspace'), 'My space');
+    await user.type(screen.getByLabelText('Workspace name (optional)'), 'My space');
     await user.type(screen.getByLabelText('Password'), 'a-long-enough-password');
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     await waitFor(() => expect(body).not.toBeNull());

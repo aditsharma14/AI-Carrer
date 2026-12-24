@@ -161,7 +161,7 @@ describe('signup', () => {
     renderApp('/signup');
     await user.type(await screen.findByLabelText('Full name'), 'New Person');
     await user.type(screen.getByLabelText('Email'), 'new@example.test');
-    await user.type(screen.getByLabelText('A name for your workspace'), 'Mine');
+    await user.type(screen.getByLabelText('Workspace name (optional)'), 'Mine');
     await user.type(screen.getByLabelText('Password'), 'a-long-password');
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     expect(await screen.findByRole('heading', { name: /welcome back, new/i })).toBeInTheDocument();

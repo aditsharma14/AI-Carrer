@@ -211,6 +211,22 @@ async function resolveForSignup(token, email) {
   return { ...parsed, orgId: row.orgId, role: row.role, invitedBy: row.invitedBy };
 }
 
+// What a signup link was sent for, so the sign-up page can show the address and the organization instead of asking for them again (P2-13).
+// The same refusal as resolveForSignup for every unusable link; nothing is spent. Anyone holding the link learns this, and they are the
+// person it was emailed to.
+/**
+ * @param {any} token
+ */
+async function previewForSignup(token) {
+  const parsed = parse(token);
+  if (!parsed) throw invalidLink();
+  const row = await orgInviteRepository.findUsableByToken(parsed.inviteId, parsed.tokenHash, new Date());
+  if (!row) throw invalidLink();
+  const org = await organizationRepository.findById(row.orgId);
+  if (!org) throw invalidLink();
+  return { email: row.email, orgName: org.name, role: row.role };
+}
+
 // Inside the sign-up transaction: spends the link and makes the new person an active member. If another request spent it first, this
 // throws and the whole sign-up (the account included) rolls back.
 /**
@@ -225,4 +241,4 @@ async function joinInTransaction(resolved, userId, { session } = {}) {
   await membershipRepository.create({ orgId: resolved.orgId, userId, role: resolved.role, status: 'active', invitedBy: resolved.invitedBy }, { session });
 }
 
-module.exports = { handOverPending, invite, listPending, cancel, listMine, accept, decline, resolveForSignup, joinInTransaction, parse };
+module.exports = { handOverPending, invite, listPending, cancel, listMine, accept, decline, resolveForSignup, previewForSignup, joinInTransaction, parse };

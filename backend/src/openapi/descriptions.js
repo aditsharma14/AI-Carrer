@@ -2,6 +2,7 @@
 // undocumented route), and for any entry here that is not a route (a stale one). Everything else in the OpenAPI document - paths,
 // methods, parameters, request schemas, who may call it - is generated from the routes and their validation schemas.
 module.exports = {
+  'POST /auth/invitation': 'Read what a signup link from an invitation email was sent for (address, organization, role). Spends nothing.',
   'POST /auth/signup': 'Create an account with its own organization and start a session.',
   'POST /auth/login': 'Sign in; sets the refresh cookie and returns an access token.',
   'POST /feedback': 'Leave a note (message, optional 1 to 5 rating and page) from the in-app feedback widget.',

@@ -3,6 +3,9 @@ import { axiosClient } from '../../shared/api/axiosClient';
 export const authApi = {
   signup: (/** @type {import('../../shared/api/apiTypes').PostAuthSignupBody} */ payload) =>
     axiosClient.post('/auth/signup', payload).then((r) => r.data),
+  // What a signup link from an invitation email was sent for (address, organization, role). Spends nothing.
+  invitationPreview: (/** @type {string} */ inviteToken) =>
+    axiosClient.post('/auth/invitation', { inviteToken }).then((r) => r.data),
   login: (/** @type {import('../../shared/api/apiTypes').PostAuthLoginBody} */ payload) =>
     axiosClient.post('/auth/login', payload).then((r) => r.data),
   // Public demo (server answers 404 unless DEMO_MODE=true).

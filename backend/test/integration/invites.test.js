@@ -243,6 +243,7 @@ describe('invitations (TD: invited members could never become active)', () => {
       const res = await signupWith('new-hire@invites.test', token);
       expect(res.status).toBe(201);
       const userId = new ObjectId(res.body.user.id);
+      expect(res.body.joinedOrgId).toBe(String(orgA.id)); // the client opens the organization they were invited to (P2-03)
       expect((await db('Membership').findOne({ userId, orgId: new ObjectId(String(orgA.id)) })).status).toBe('active');
       expect((await db('Membership').findOne({ userId, orgId: new ObjectId(String(orgA.id)) })).role).toBe('hiring_manager');
       expect(res.body.user.emailVerified).toBe(true); // the link proved the mailbox
@@ -253,6 +254,22 @@ describe('invitations (TD: invited members could never become active)', () => {
       expect(again.status).toBe(400);
       expect(again.body.code).toBe('INVALID_TOKEN');
       expect(await db('User').countDocuments({ email: 'someone-else@invites.test' })).toBe(0);
+    });
+
+    it('the link can be read before signing up: the address, the organization and the role it was sent for (P2-13)', async () => {
+      await invite(admin, 'new-hire@invites.test', 'hiring_manager');
+      const { token } = await takeInviteToken('new-hire@invites.test');
+      const preview = await harness.request('POST', '/auth/invitation', { body: { inviteToken: token } });
+      expect(preview.status).toBe(200);
+      expect(preview.body).toEqual({ email: 'new-hire@invites.test', orgName: orgA.name, role: 'hiring_manager' });
+      // reading it spends nothing: the same link still signs up
+      expect((await signupWith('new-hire@invites.test', token)).status).toBe(201);
+      // a used, a made-up and a malformed link all answer the same way
+      for (const bad of [token, `${'a'.repeat(24)}.${'B'.repeat(43)}`, 'not-a-link-at-all-1234']) {
+        const res = await harness.request('POST', '/auth/invitation', { body: { inviteToken: bad } });
+        expect(res.status).toBe(400);
+        expect(res.body.code).toBe('INVALID_TOKEN');
+      }
     });
 
     it('stores only a hash of the token', async () => {

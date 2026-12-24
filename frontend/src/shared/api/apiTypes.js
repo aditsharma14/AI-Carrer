@@ -11,6 +11,7 @@
 /** @typedef {{ decision: "approve" | "reject" }} PostAgentRunsRunIdDecisionBody Request body of POST /agent-runs/{runId}/decision. */
 /** @typedef {{ token: string }} PostAuthConfirmEmailChangeBody Request body of POST /auth/confirm-email-change. */
 /** @typedef {{ email: string }} PostAuthForgotPasswordBody Request body of POST /auth/forgot-password. */
+/** @typedef {{ inviteToken: string }} PostAuthInvitationBody Request body of POST /auth/invitation. */
 /** @typedef {{ email: string; password: string }} PostAuthLoginBody Request body of POST /auth/login. */
 /** @typedef {{ token: string; password: string }} PostAuthResetPasswordBody Request body of POST /auth/reset-password. */
 /** @typedef {{ name: string; email: string; password: string; organizationName: string; role: "org_admin" | "seeker"; inviteToken?: string }} PostAuthSignupBody Request body of POST /auth/signup. */

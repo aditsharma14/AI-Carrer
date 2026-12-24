@@ -37,6 +37,7 @@ const SAMPLES = {
   'POST /auth/forgot-password': { body: { email: 'someone@example.test' } },
   'POST /auth/reset-password': { body: { token: 'a'.repeat(64), password: 'another-long-password-1' } },
   'POST /auth/verify-email': { body: { token: 'a'.repeat(64) } },
+  'POST /auth/invitation': { body: { inviteToken: 'a'.repeat(64) } },
   'POST /auth/confirm-email-change': { body: { token: 'a'.repeat(64) } },
   'POST /users/me/email': { body: { newEmail: 'operator-injection-new@example.test', currentPassword: 'correct-horse-battery' } },
   'POST /users/me/export': { body: { password: 'correct-horse-battery' } },

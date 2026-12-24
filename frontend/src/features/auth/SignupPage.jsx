@@ -2,18 +2,48 @@ import { useEffect, useState } from 'react';
 import { useForm, useWatch, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { Sparkles } from 'lucide-react';
 import { cn } from '../../shared/lib/cn';
 import { signupSchema } from '../../shared/lib/schemas/auth.schema';
 import { Input } from '../../shared/components/Input';
 import { Button } from '../../shared/components/Button';
 import { useSignup } from './hooks';
+import { authApi } from './api';
 import { takeTokenFromHash, releaseToken } from './linkToken';
 
 const ROLE_OPTIONS = [
   { value: 'seeker', label: "I'm job seeking" },
   { value: 'org_admin', label: "I'm hiring" },
 ];
+
+const ROLE_NAME = {
+  org_admin: 'an Org admin',
+  recruiter: 'a Recruiter',
+  hiring_manager: 'a Hiring manager',
+  interviewer: 'an Interviewer',
+};
+
+// A seeker is not asked to invent a name for their private workspace (P2-13): left empty it is "<their name>'s workspace". A company must
+// be named. The server still requires a name, so it is filled in before the form is checked.
+const zod = zodResolver(signupSchema);
+const withDefaultWorkspace = (
+  /** @type {any} */ values,
+  /** @type {any} */ ctx,
+  /** @type {any} */ options
+) =>
+  zod(
+    {
+      ...values,
+      organizationName:
+        values.organizationName?.trim() ||
+        (values.role === 'seeker' && values.name?.trim()
+          ? `${values.name.trim()}'s workspace`
+          : ''),
+    },
+    ctx,
+    options
+  );
 
 // VITE_SIGNUP_CLOSED=true (build time) swaps the form for a notice: used by the public demo and by an invite-only launch. The server
 // enforces it too (the demo guard answers 403 DEMO_MODE on POST /auth/signup), so hiding the form is a courtesy, not the control.
@@ -48,23 +78,38 @@ function SignupForm() {
   const [inviteToken] = useState(() => takeTokenFromHash('invite'));
   useEffect(() => releaseToken('invite'), []);
 
+  // What the link was sent for: the address and the organization, from the server (the link itself carries only a token).
+  const invitation = useQuery({
+    queryKey: ['invitation-preview', inviteToken],
+    queryFn: () => authApi.invitationPreview(inviteToken),
+    enabled: !!inviteToken,
+    retry: false,
+    staleTime: Infinity,
+  });
+  const linkIsDead = !!inviteToken && invitation.isError;
+
   const {
     register,
     handleSubmit,
     control,
+    setValue,
     formState: { errors },
   } = useForm(
     /** @type {any} */ ({
-      resolver: /** @type {any} */ (zodResolver(signupSchema)),
+      resolver: /** @type {any} */ (withDefaultWorkspace),
       defaultValues: { role: 'seeker' },
     })
   );
 
   const role = useWatch({ control, name: 'role' });
+  const invited = invitation.isSuccess ? invitation.data : null;
+  useEffect(() => {
+    if (invited) setValue('email', invited.email);
+  }, [invited, setValue]);
 
   async function onSubmit(/** @type {any} */ values) {
     try {
-      await signup.mutateAsync(inviteToken ? { ...values, inviteToken } : values);
+      await signup.mutateAsync(invited ? { ...values, inviteToken } : values);
       navigate('/app/dashboard', { replace: true });
     } catch {
       // The failure is already on screen (the default mutation error handler); what was typed stays in the form.
@@ -84,39 +129,56 @@ function SignupForm() {
         <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
           <h1 className="text-lg font-semibold text-slate-900">Create your account</h1>
           <p className="text-sm text-slate-500 mt-1 mb-6">Start free — no credit card required.</p>
-          {inviteToken && (
+          {inviteToken && invitation.isPending && (
+            <p role="status" className="mb-5 text-sm text-slate-500">
+              Checking your invitation…
+            </p>
+          )}
+          {invited && (
             <p
               role="status"
               className="mb-5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm text-indigo-800"
             >
-              You were invited to join an organization. Sign up with the email address the
-              invitation was sent to, and you will be added to it.
+              You were invited to join <strong>{invited.orgName}</strong> as{' '}
+              {/** @type {any} */ (ROLE_NAME)[invited.role] || invited.role}. Create your account
+              with the address below and you will be added to it.
+            </p>
+          )}
+          {linkIsDead && (
+            <p
+              role="alert"
+              className="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+            >
+              This invitation link is no longer valid: it may have been used, withdrawn or expired.
+              Ask the person who invited you to send a new one, or create an ordinary account below.
             </p>
           )}
 
-          <Controller
-            name="role"
-            control={control}
-            render={({ field }) => (
-              <div className="grid grid-cols-2 gap-2 mb-5">
-                {ROLE_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => field.onChange(opt.value)}
-                    className={cn(
-                      'rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
-                      field.value === opt.value
-                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                        : 'border-slate-300 text-slate-600 hover:bg-slate-50'
-                    )}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            )}
-          />
+          {!invited && (
+            <Controller
+              name="role"
+              control={control}
+              render={({ field }) => (
+                <div className="grid grid-cols-2 gap-2 mb-5">
+                  {ROLE_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => field.onChange(opt.value)}
+                      className={cn(
+                        'rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
+                        field.value === opt.value
+                          ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                          : 'border-slate-300 text-slate-600 hover:bg-slate-50'
+                      )}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            />
+          )}
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <Input
@@ -129,15 +191,20 @@ function SignupForm() {
               label="Email"
               type="email"
               placeholder="you@company.com"
+              readOnly={!!invited}
               error={/** @type {any} */ (errors).email?.message}
               {...register('email')}
             />
-            <Input
-              label={role === 'org_admin' ? 'Company name' : 'A name for your workspace'}
-              placeholder={role === 'org_admin' ? 'Acme Inc.' : 'My Career Workspace'}
-              error={/** @type {any} */ (errors).organizationName?.message}
-              {...register('organizationName')}
-            />
+            {!invited && (
+              <Input
+                label={role === 'org_admin' ? 'Company name' : 'Workspace name (optional)'}
+                placeholder={
+                  role === 'org_admin' ? 'Acme Inc.' : 'Your name is used if you leave this empty'
+                }
+                error={/** @type {any} */ (errors).organizationName?.message}
+                {...register('organizationName')}
+              />
+            )}
             <Input
               label="Password"
               type="password"
@@ -145,7 +212,12 @@ function SignupForm() {
               error={/** @type {any} */ (errors).password?.message}
               {...register('password')}
             />
-            <Button type="submit" className="w-full" loading={signup.isPending}>
+            <Button
+              type="submit"
+              className="w-full"
+              loading={signup.isPending}
+              disabled={!!inviteToken && invitation.isPending}
+            >
               Create account
             </Button>
           </form>

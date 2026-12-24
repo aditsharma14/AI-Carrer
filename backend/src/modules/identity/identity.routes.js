@@ -10,6 +10,7 @@ const { requireCustomHeader } = require('../../middleware/csrf.middleware');
 const identityController = require('./identity.controller');
 const { removeMemberSchema, changeMemberRoleSchema,
   signupSchema,
+  invitationPreviewSchema,
   loginSchema,
   updateProfileSchema,
   changePasswordSchema,
@@ -20,6 +21,7 @@ const router = express.Router();
 
 // --- auth: no authenticate() needed yet, this IS how a session begins ------
 router.post('/auth/signup', rateLimitTier('auth'), publicRoute('this is how a session begins: no session exists yet'), validate(signupSchema), asyncHandler(identityController.signup));
+router.post('/auth/invitation', rateLimitTier('auth'), publicRoute('read before signing up, from the link in the invitation email: the single-use token in the body is the proof, and nothing is changed or spent'), validate(invitationPreviewSchema), asyncHandler(identityController.invitationPreview));
 router.post('/auth/login', rateLimitTier('auth'), publicRoute('this is how a session begins: no session exists yet'), validate(loginSchema), asyncHandler(identityController.login));
 router.post('/auth/refresh', rateLimitTier('auth'), publicRoute('this is how a session begins: no session exists yet'), requireCustomHeader, noInput('reads only the refresh cookie'), asyncHandler(identityController.refresh));
 

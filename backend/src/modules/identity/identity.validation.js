@@ -16,6 +16,8 @@ const newPassword = z
 // runs these before the controller — by the time a controller function
 // runs, it can trust req.body matches this shape exactly.
 
+const invitationPreviewSchema = z.object({ body: z.object({ inviteToken: z.string().min(10).max(200) }) });
+
 const signupSchema = z.object({
   body: z.object({
     name: z.string().min(1).max(120),
@@ -77,6 +79,7 @@ module.exports = {
   changeMemberRoleSchema,
   MAX_PASSWORD_BYTES,
   signupSchema,
+  invitationPreviewSchema,
   loginSchema,
   updateProfileSchema,
   changePasswordSchema,

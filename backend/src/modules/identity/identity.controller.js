@@ -1,6 +1,7 @@
 const ms = require('ms');
 const env = require('../../config/env');
 const identityService = require('./identity.service');
+const orgInviteService = require('./orgInvite.service');
 
 // Controllers only do three things: pull data out of the request, call
 // exactly one service function, shape the response. No branching on
@@ -39,6 +40,14 @@ async function signup(req, res) {
   const { refreshToken, ...result } = await identityService.signup(req.body, contextOf(req));
   setRefreshCookie(res, refreshToken);
   res.status(201).json(result);
+}
+
+/**
+ * @param {any} req
+ * @param {any} res
+ */
+async function invitationPreview(req, res) {
+  res.status(200).json(await orgInviteService.previewForSignup(req.body.inviteToken));
 }
 
 /**
@@ -169,6 +178,7 @@ module.exports = {
   setRefreshCookie, // the demo sign-in (modules/demo) sets the same cookie
   contextOf,
   signup,
+  invitationPreview,
   login,
   refresh,
   logout,

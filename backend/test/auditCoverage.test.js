@@ -32,6 +32,7 @@ const PUBLIC_ROUTES = {
   'POST /auth/reset-password': { action: 'auth.password_reset' },
   'POST /auth/verify-email': { action: 'auth.email_verified' },
   'POST /auth/confirm-email-change': { action: 'auth.email_changed' },
+  'POST /auth/invitation': { exempt: 'reads what a signup link was sent for and changes nothing; the link is spent, and audited, only by POST /auth/signup' },
   'POST /auth/refresh': { exempt: 'authenticated by the refresh cookie; each rotation is recorded in the session family, and a sign-in is already audited as auth.login' },
 };
 

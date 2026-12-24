@@ -1,0 +1,40 @@
+ RUN  v4.1.12 C:/MyCode/AI-Carrer/frontend
+ Γ¥» src/test/signupInvite.test.jsx (4 tests | 4 failed) 18122ms
+     ├ù names the organization and the role, fills in the address, and asks for no workspace name 4072ms
+     ├ù says so when the link is no longer valid, and does not send it 4028ms
+     ├ù a seeker may leave the workspace name empty 5017ms
+     ├ù a company must still be named, and the message names the field 4996ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 4 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ FAIL  src/test/signupInvite.test.jsx > signing up from an invitation link > names the organization and the role, 
+fills in the address, and asks for no workspace name
+TestingLibraryElementError: Unable to find an element with the text: /invited to join Acme Hiring as a Recruiter/i. 
+This could be because the text is broken up by multiple elements. In this case, you can provide a function for your 
+text matcher to make your matcher more flexible.
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="flex min-h-screen items-center justify-center bg-canvas px-4 py-10"
+    >
+      <main
+        class="w-full max-w-sm"
+      >
+        <a
+          class="flex items-center justify-center gap-2 mb-8"
+          data-discover="true"
+          href="/"
+        >
+          <div
+            class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-sparkles"
+              fill="none"

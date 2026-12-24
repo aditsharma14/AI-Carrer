@@ -49,6 +49,7 @@
     "POST /applications/:applicationId/withdraw",
     "POST /auth/confirm-email-change",
     "POST /auth/forgot-password",
+    "POST /auth/invitation",
     "POST /auth/login",
     "POST /auth/logout",
     "POST /auth/logout-all",

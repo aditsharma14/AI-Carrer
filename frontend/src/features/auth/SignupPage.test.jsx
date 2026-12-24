@@ -40,7 +40,7 @@ describe('SignupPage', () => {
 
   it('defaults to the "job seeking" role and labels the workspace field accordingly', () => {
     renderSignupPage();
-    expect(screen.getByText('A name for your workspace')).toBeInTheDocument();
+    expect(screen.getByText('Workspace name (optional)')).toBeInTheDocument();
   });
 
   it('relabels the workspace field when the "I\'m hiring" role is selected', async () => {
@@ -49,7 +49,7 @@ describe('SignupPage', () => {
     await userEvent.click(screen.getByRole('button', { name: "I'm hiring" }));
 
     expect(screen.getByText('Company name')).toBeInTheDocument();
-    expect(screen.queryByText('A name for your workspace')).not.toBeInTheDocument();
+    expect(screen.queryByText('Workspace name (optional)')).not.toBeInTheDocument();
   });
 
   it('shows zod validation errors instead of submitting when required fields are empty', async () => {
@@ -72,7 +72,7 @@ describe('SignupPage', () => {
 
     await userEvent.type(screen.getByLabelText('Full name'), 'Jane Doe');
     await userEvent.type(screen.getByLabelText('Email'), 'jane@example.com');
-    await userEvent.type(screen.getByLabelText('A name for your workspace'), 'My Workspace');
+    await userEvent.type(screen.getByLabelText('Workspace name (optional)'), 'My Workspace');
     await userEvent.type(screen.getByLabelText('Password'), 'password123');
     await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
 
