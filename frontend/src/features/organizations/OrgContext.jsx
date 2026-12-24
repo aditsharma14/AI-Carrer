@@ -13,7 +13,9 @@ import {
   onNotMember,
 } from './orgStore';
 
-const OrgContext = createContext(/** @type {any} */ (null));
+// Exported so a test can render one component with a role, without the memberships request.
+// eslint-disable-next-line react-refresh/only-export-components -- context + its hook are co-located intentionally
+export const OrgContext = createContext(/** @type {any} */ (null));
 
 // Resolves which org the rest of the app operates on, once, here — every
 // downstream component reads it from context instead of independently

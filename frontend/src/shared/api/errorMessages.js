@@ -43,6 +43,8 @@ export function messageToShow(/** @type {any} */ error) {
   const status = error?.status;
   const text = typeof error?.message === 'string' ? error.message.trim() : '';
   if (error?.code === 'NETWORK_ERROR') return MESSAGES.NETWORK_ERROR;
+  // "Role 'recruiter' lacks capability 'org:manage'" is for the log, not for a person (S-2).
+  if (error?.code === 'FORBIDDEN' && /lacks capability/i.test(text)) return MESSAGES.FORBIDDEN;
   if (status >= 400 && status < 500 && text && !GENERIC_SERVER_TEXT.test(text)) return text;
   return /** @type {any} */ (MESSAGES)[error?.code] || MESSAGES.UNKNOWN;
 }

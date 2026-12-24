@@ -12,6 +12,7 @@ import { Badge } from '../../shared/components/Badge';
 import { DataTable } from '../../shared/components/DataTable';
 import { fadeUp } from '../../shared/lib/motion';
 import { useOrg } from '../organizations/OrgContext';
+import { can } from '../../shared/access/access';
 import { useAuth } from '../auth/AuthContext';
 import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
 import {
@@ -47,7 +48,11 @@ const optionsFor = (/** @type {string} */ current) =>
 
 export function TeamManagementPage() {
   const { role: myRole } = useOrg();
-  const isAdmin = myRole === 'org_admin';
+  // What this role may do comes from the shared table, so a button that would answer 403 is not there (P2-09).
+  const canInvite = can(myRole, 'team.invite');
+  const canChangeRole = can(myRole, 'team.changeRole');
+  const canRemove = can(myRole, 'team.remove');
+  const canCancelInvite = can(myRole, 'invite.cancel');
   const { data: members, isLoading, isError, refetch } = useOrgMembers();
   const invite = useInviteMember();
   const removeMember = useRemoveMember();
@@ -65,6 +70,13 @@ export function TeamManagementPage() {
   const [removing, setRemoving] = useState(/** @type {any} */ (null));
   // A role chosen in a select but not yet confirmed: the member as listed (so the role they have now) and the role picked.
   const [changing, setChanging] = useState(/** @type {any} */ (null));
+  // A role chosen in a member's select but not applied yet. Moving through the options (arrow keys, a screen reader) only changes this; a
+  // button then asks for the confirmation, so no dialog opens on every option (P2-17).
+  const [picked, setPicked] = useState(/** @type {Record<string, string>} */ ({}));
+  const unpick = (/** @type {any} */ member) =>
+    setPicked((all) =>
+      Object.fromEntries(Object.entries(all).filter(([id]) => id !== member.membershipId))
+    );
   const { user: me } = useAuth();
 
   const {
@@ -91,15 +103,29 @@ export function TeamManagementPage() {
       key: 'role',
       header: 'Role',
       render: (/** @type {any} */ m) =>
-        isAdmin ? (
-          <FilterSelect
-            ariaLabel={`Role of ${m.name}`}
-            value={m.role}
-            options={optionsFor(m.role)}
-            onChange={(/** @type {string} */ role) =>
-              role !== m.role && setChanging({ member: m, role })
-            }
-          />
+        canChangeRole ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <FilterSelect
+              ariaLabel={`Role of ${m.name}`}
+              value={picked[m.membershipId] ?? m.role}
+              options={optionsFor(m.role)}
+              onChange={(/** @type {string} */ role) =>
+                role === m.role
+                  ? unpick(m)
+                  : setPicked((all) => ({ ...all, [m.membershipId]: role }))
+              }
+            />
+            {picked[m.membershipId] && (
+              <Button
+                size="sm"
+                variant="secondary"
+                aria-label={`Change role of ${m.name}`}
+                onClick={() => setChanging({ member: m, role: picked[m.membershipId] })}
+              >
+                Change role
+              </Button>
+            )}
+          </div>
         ) : (
           <Badge variant="info">{m.role.replace('_', ' ')}</Badge>
         ),
@@ -111,7 +137,7 @@ export function TeamManagementPage() {
         <Badge variant={m.status === 'active' ? 'success' : 'neutral'}>{m.status}</Badge>
       ),
     },
-    ...(isAdmin
+    ...(canRemove
       ? [
           {
             key: 'actions',
@@ -137,11 +163,12 @@ export function TeamManagementPage() {
         <p className="text-sm text-slate-500 mt-1">Manage who has access to this organization.</p>
       </motion.div>
 
-      {isAdmin && (
+      {canInvite && (
         <Card>
           <CardHeader title="Invite a teammate" />
           <form onSubmit={handleSubmit(onInvite)} className="flex flex-col sm:flex-row gap-3">
             <Input
+              aria-label="Email address to invite"
               placeholder="email@company.com"
               error={errors.email?.message}
               className="flex-1"
@@ -152,6 +179,7 @@ export function TeamManagementPage() {
               name="role"
               render={({ field }) => (
                 <FilterSelect
+                  ariaLabel="Role for the invitation"
                   value={field.value}
                   onChange={field.onChange}
                   options={ROLE_OPTIONS}
@@ -173,7 +201,7 @@ export function TeamManagementPage() {
         onRetry={refetch}
       />
 
-      {isAdmin && invites?.items?.length > 0 && (
+      {canCancelInvite && invites?.items?.length > 0 && (
         <Card>
           <CardHeader title="Pending invitations" />
           <ul className="divide-y divide-slate-100">
@@ -209,10 +237,14 @@ export function TeamManagementPage() {
         confirmLabel="Change role"
         destructive={changing?.member.role === 'org_admin'}
         loading={changeRole.isPending}
-        onCancel={() => setChanging(null)}
+        onCancel={() => {
+          if (changing) unpick(changing.member);
+          setChanging(null);
+        }}
         onConfirm={() => {
           if (changeRole.isPending) return;
           const { member, role } = changing;
+          unpick(member);
           setChanging(null);
           // expectedRole: the role the administrator saw, so a change made by someone else meanwhile is refused instead of overwritten.
           changeRole.mutate({ membershipId: member.membershipId, role, expectedRole: member.role });

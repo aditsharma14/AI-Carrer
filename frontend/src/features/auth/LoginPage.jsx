@@ -8,6 +8,7 @@ import { Button } from '../../shared/components/Button';
 import { useState } from 'react';
 import { SESSION_ENDED } from '../../shared/api/axiosClient';
 import { useLogin } from './hooks';
+import { messageToShow } from '../../shared/api/errorMessages';
 import { DemoLoginButtons } from './DemoLoginButtons';
 
 // Layout: a single centered card on the plain canvas background — no nav, no
@@ -57,6 +58,15 @@ export function LoginPage() {
               Your session ended, so you were signed out. Sign in again to carry on. Text you had
               typed into a new job posting is kept on this device and comes back when you open the
               form.
+            </p>
+          )}
+
+          {login.isError && (
+            <p
+              role="alert"
+              className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
+            >
+              {messageToShow(login.error)}
             </p>
           )}
 

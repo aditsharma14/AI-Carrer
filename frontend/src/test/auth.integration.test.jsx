@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, beforeEach, afterEach, afterAll } from 'vitest';
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach, afterAll } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { server, http, HttpResponse, API, signedIn, anonymous, apiError, LISTEN } from './msw';
@@ -6,7 +6,10 @@ import { renderApp } from './harness';
 
 // The sign-in side of the app through the real providers, router and axios client; only the HTTP answers are faked.
 beforeAll(() => server.listen(LISTEN));
-afterEach(() => server.resetHandlers());
+afterEach(() => {
+  server.resetHandlers();
+  vi.unstubAllEnvs();
+});
 afterAll(() => server.close());
 
 beforeEach(() => {
@@ -53,6 +56,8 @@ describe('login', () => {
     await user.type(screen.getByLabelText('Password'), 'wrong-password-1');
     await user.click(screen.getByRole('button', { name: 'Log in' }));
     expect(await screen.findByText('Invalid email or password')).toBeInTheDocument();
+    // also announced to a screen reader, in the page and not only in a toast (P2-17)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password');
     expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
   });
 
@@ -68,6 +73,7 @@ describe('login', () => {
   });
 
   it('offers the demo accounts when the server has the demo on, and signs in with one click', async () => {
+    vi.stubEnv('VITE_DEMO_MODE', 'true');
     server.use(
       ...anonymous(),
       http.get(`${API}/demo/accounts`, () =>
@@ -93,6 +99,7 @@ describe('login', () => {
   });
 
   it('says so when the demo cannot be opened', async () => {
+    vi.stubEnv('VITE_DEMO_MODE', 'true');
     server.use(
       ...anonymous(),
       http.get(`${API}/demo/accounts`, () =>

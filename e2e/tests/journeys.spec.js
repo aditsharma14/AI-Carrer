@@ -46,7 +46,7 @@ test('a recruiter publishes a job, a seeker finds it and applies, the recruiter 
   });
 
   await test.step('the seeker signs up and uploads a resume', async () => {
-    await signUp(seekerPage, { role: 'seeking', name: candidateName, email: uniqueEmail('candidate'), orgField: 'A name for your workspace', orgName: `Cand Workspace ${suffix}` });
+    await signUp(seekerPage, { role: 'seeking', name: candidateName, email: uniqueEmail('candidate'), orgField: 'Workspace name (optional)', orgName: `Cand Workspace ${suffix}` });
     await seekerPage.getByRole('link', { name: 'Resumes', exact: true }).first().click();
     await seekerPage.locator('input[type="file"]').setInputFiles({ name: `${resume.id}.pdf`, mimeType: 'application/pdf', buffer: buildPdf(resume.text) });
     await expect(async () => {
@@ -101,7 +101,7 @@ test('an administrator invites a teammate, the teammate accepts and opens the wo
 
   await test.step('both sign up', async () => {
     await signUp(page, { role: 'hiring', name: `Admin ${suffix}`, email: uniqueEmail('admin'), orgField: 'Company name', orgName: adminOrg });
-    await signUp(matePage, { role: 'seeking', name: mateName, email: mateEmail, orgField: 'A name for your workspace', orgName: mateOrg });
+    await signUp(matePage, { role: 'seeking', name: mateName, email: mateEmail, orgField: 'Workspace name (optional)', orgName: mateOrg });
   });
 
   await test.step('the teammate confirms the address from the email (an invitation is shown only to a verified address)', async () => {

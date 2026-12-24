@@ -1,0 +1,7 @@
+    + FullyQualifiedErrorId : NativeCommandError
+ FAIL  src/test/pickersAndRole.test.jsx > S-5: job pickers > candidate search offers jobs people can have applied to 
+Error: expect(element).not.toBeInTheDocument()
+ FAIL  src/test/pickersAndRole.test.jsx > S-4: a button that is working says so > is busy to assistive technology 
+Error: expect(element).toHaveAttribute("aria-busy", 
+ FAIL  src/test/pickersAndRole.test.jsx > S-2: an administrator demoted while a page is open > is told they may not, 
+TestingLibraryElementError: Unable to find an element with the text: /do not have permission/i. This could be because 

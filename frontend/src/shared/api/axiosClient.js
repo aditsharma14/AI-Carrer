@@ -1,5 +1,10 @@
 import axios from 'axios';
-import { getAccessToken, setAccessToken, clearAccessToken } from '../../features/auth/tokenStore';
+import {
+  getAccessToken,
+  setAccessToken,
+  clearAccessToken,
+  clearSessionHint,
+} from '../../features/auth/tokenStore';
 import { getActiveOrgId, reportNotMember } from '../../features/organizations/orgStore';
 import { toApiError } from './apiError';
 
@@ -85,6 +90,7 @@ axiosClient.interceptors.response.use(
         return axiosClient(original);
       } catch {
         clearAccessToken();
+        clearSessionHint();
         // The login page says why the person is there (P2-07); an explicit sign-out never sets this.
         sessionStorage.setItem(SESSION_ENDED, 'expired');
         window.location.assign('/login');

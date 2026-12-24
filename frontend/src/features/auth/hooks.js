@@ -7,7 +7,7 @@ import { useAuth } from './AuthContext';
 // every other form in the app uses.
 export function useLogin() {
   const { login } = useAuth();
-  return useMutation({ mutationFn: login });
+  return useMutation({ mutationFn: login, meta: { shownInPage: true } });
 }
 
 export function useSignup() {

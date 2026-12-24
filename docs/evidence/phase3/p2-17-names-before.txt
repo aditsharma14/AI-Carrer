@@ -1,0 +1,23 @@
+ FAIL  src/test/a11y.names.test.jsx > every field has an accessible name > seeker on /app/job-matching
+ FAIL  src/test/a11y.names.test.jsx > every field has an accessible name > recruiter on /app/job-matching
+AssertionError: expected [ Array(1) ] to deeply equal []
+ FAIL  src/test/a11y.names.test.jsx > every field has an accessible name > seeker on /app/skill-gap
+AssertionError: expected [ Array(1) ] to deeply equal []
+ FAIL  src/test/a11y.names.test.jsx > every field has an accessible name > seeker on /app/interview/mock
+ FAIL  src/test/a11y.names.test.jsx > every field has an accessible name > recruiter on /app/interview/mock
+ FAIL  src/test/a11y.names.test.jsx > every field has an accessible name > org_admin on /app/interview/mock
+AssertionError: expected [ Array(1) ] to deeply equal []
+ FAIL  src/test/a11y.names.test.jsx > every field has an accessible name > recruiter on /app/skill-gap
+ FAIL  src/test/a11y.names.test.jsx > every field has an accessible name > org_admin on /app/skill-gap
+AssertionError: expected [ Array(1) ] to deeply equal []
+ FAIL  src/test/a11y.names.test.jsx > every field has an accessible name > recruiter on /app/jobs
+AssertionError: expected [ '<input Search jobs...>' ] to deeply equal []
+ FAIL  src/test/a11y.names.test.jsx > every field has an accessible name > recruiter on /app/interview-generator
+ FAIL  src/test/a11y.names.test.jsx > every field has an accessible name > org_admin on /app/interview-generator
+AssertionError: expected [ Array(1) ] to deeply equal []
+ FAIL  src/test/a11y.names.test.jsx > every field has an accessible name > org_admin on /app/job-matching
+AssertionError: expected [ Array(1) ] to deeply equal []
+ FAIL  src/test/a11y.names.test.jsx > every field has an accessible name > org_admin on /app/jobs
+AssertionError: expected [ '<input Search jobs...>' ] to deeply equal []
+ FAIL  src/test/a11y.names.test.jsx > every field has an accessible name > org_admin on /app/team
+AssertionError: expected [ '<input email>', '<select >' ] to deeply equal []

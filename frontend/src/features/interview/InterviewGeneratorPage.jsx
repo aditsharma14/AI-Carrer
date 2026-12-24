@@ -53,6 +53,7 @@ export function InterviewGeneratorPage() {
         <div className="flex flex-col sm:flex-row gap-3">
           {!jobId && (
             <Input
+              aria-label="Target role"
               placeholder="Target role, e.g. Staff Backend Engineer"
               value={targetRole}
               onChange={(/** @type {any} */ e) => setTargetRole(e.target.value)}

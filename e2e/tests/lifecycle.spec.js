@@ -9,10 +9,17 @@ const WEB = process.env.E2E_WEB_URL || 'http://localhost:8080';
 
 async function signUp(page, { role, name, email, orgField, orgName, hash = '' }) {
   await page.goto(`/signup${hash}`);
-  await page.getByRole('button', { name: role === 'hiring' ? "I'm hiring" : "I'm job seeking" }).click();
-  await page.getByLabel('Full name').fill(name);
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel(orgField).fill(orgName);
+  if (hash) {
+    // An invitation link: the page names the organization, fills in the address, and asks for neither a role nor a workspace name (P2-13).
+    await expect(page.getByText(/You were invited to join/)).toBeVisible();
+    await expect(page.getByLabel('Email')).toHaveValue(email);
+    await page.getByLabel('Full name').fill(name);
+  } else {
+    await page.getByRole('button', { name: role === 'hiring' ? "I'm hiring" : "I'm job seeking" }).click();
+    await page.getByLabel('Full name').fill(name);
+    await page.getByLabel('Email').fill(email);
+    await page.getByLabel(orgField).fill(orgName);
+  }
   await page.getByLabel('Password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page).toHaveURL(/\/app\/dashboard/);
@@ -39,7 +46,7 @@ async function world(browser, page, suffix) {
 
   const seekerContext = await browser.newContext({ baseURL: WEB });
   const seekerPage = await seekerContext.newPage();
-  await signUp(seekerPage, { role: 'seeking', name: `Cand ${suffix}`, email: uniqueEmail('cand'), orgField: 'A name for your workspace', orgName: `Cand Space ${suffix}` });
+  await signUp(seekerPage, { role: 'seeking', name: `Cand ${suffix}`, email: uniqueEmail('cand'), orgField: 'Workspace name (optional)', orgName: `Cand Space ${suffix}` });
   const seeker = captureToken(seekerPage);
   await seekerPage.getByRole('link', { name: 'Resumes', exact: true }).first().click();
   await expect.poll(() => seeker.token).not.toBe('');
@@ -132,9 +139,10 @@ test('an invitation link signs a new person up into the organization, and an adm
   await test.step('the person opens the link in the email and signs up; they are in the organization without accepting', async () => {
     const mail = await waitForMail(page.request, mateEmail, 'invited you to join');
     expect(mail.token).toBeTruthy();
-    await signUp(matePage, { role: 'seeking', name: mateName, email: mateEmail, orgField: 'A name for your workspace', orgName: `Own Space ${suffix}`, hash: `#invite=${encodeURIComponent(/** @type {string} */ (mail.token))}` });
-    await matePage.getByRole('button', { name: `Own Space ${suffix}` }).click();
-    await matePage.getByRole('menuitem', { name: adminOrg }).click();
+    await signUp(matePage, { role: 'seeking', name: mateName, email: mateEmail, orgField: 'Workspace name (optional)', orgName: `Own Space ${suffix}`, hash: `#invite=${encodeURIComponent(/** @type {string} */ (mail.token))}` });
+    // The app opens in the organization just joined and says so (P2-03); no switching is needed.
+    await expect(matePage.getByText(`You joined ${adminOrg}`)).toBeVisible();
+    await expect(matePage.getByRole('button', { name: adminOrg })).toBeVisible();
     await matePage.getByRole('link', { name: 'Team', exact: true }).first().click();
     await expect(matePage.getByText(mateName)).toBeVisible();
   });
@@ -144,6 +152,7 @@ test('an invitation link signs a new person up into the organization, and an adm
     const select = page.getByRole('combobox', { name: `Role of ${mateName}` });
     await expect(select).toHaveValue('recruiter');
     await select.selectOption('hiring_manager');
+    await page.getByRole('button', { name: new RegExp('^Change role of ' + mateName) }).click();
     // Choosing is not saving: the dialog names the person and both roles, and only "Change role" sends it (ADR 0041).
     const dialog = page.getByRole('dialog');
     await expect(dialog).toContainText(mateName);

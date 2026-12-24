@@ -9,9 +9,10 @@ import { ErrorState } from '../../shared/components/ErrorState';
 import { EmptyState } from '../../shared/components/EmptyState';
 import { fadeUp } from '../../shared/lib/motion';
 import { useAuditLog } from './hooks';
+import { describeEntry } from './auditText';
 
 // What happened in this organization, newest first: who did what, to what, when. Read-only; administrators only (the server refuses
-// anyone else). The metadata is shown as the server sends it.
+// anyone else). Each entry is written out in words.
 export function AuditLogPage() {
   const [draft, setDraft] = useState('');
   const [action, setAction] = useState('');
@@ -69,15 +70,7 @@ export function AuditLogPage() {
                   {new Date(entry.at).toLocaleString()}
                 </time>
                 <span className="w-36 shrink-0 text-slate-900">{entry.actorName ?? 'Unknown'}</span>
-                <span className="font-mono text-xs text-slate-700">{entry.action}</span>
-                {entry.targetType && (
-                  <span className="text-xs text-slate-500">{entry.targetType}</span>
-                )}
-                {entry.metadata && (
-                  <span className="min-w-0 truncate text-xs text-slate-400">
-                    {JSON.stringify(entry.metadata)}
-                  </span>
-                )}
+                <span className="min-w-0 flex-1 text-slate-700">{describeEntry(entry).text}</span>
               </li>
             ))}
           </ul>

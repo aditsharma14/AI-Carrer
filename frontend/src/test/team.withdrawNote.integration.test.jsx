@@ -58,6 +58,7 @@ describe('the dialogs say how many invitations will be withdrawn', () => {
       await screen.findByRole('combobox', { name: 'Role of Bo Admin' }),
       'recruiter'
     );
+    await user.click(screen.getByRole('button', { name: /^Change role of/ }));
     expect(await screen.findByRole('dialog')).toHaveTextContent(
       '2 pending invitations they sent will be withdrawn.'
     );
@@ -71,6 +72,7 @@ describe('the dialogs say how many invitations will be withdrawn', () => {
       await screen.findByRole('combobox', { name: 'Role of Bo Admin' }),
       'recruiter'
     );
+    await user.click(screen.getByRole('button', { name: /^Change role of/ }));
     expect(await screen.findByRole('dialog')).toHaveTextContent(
       '1 pending invitation they sent will be withdrawn.'
     );
@@ -84,6 +86,7 @@ describe('the dialogs say how many invitations will be withdrawn', () => {
       await screen.findByRole('combobox', { name: 'Role of Bo Admin' }),
       'recruiter'
     );
+    await user.click(screen.getByRole('button', { name: /^Change role of/ }));
     expect(await screen.findByRole('dialog')).not.toHaveTextContent(/withdrawn/);
   });
 

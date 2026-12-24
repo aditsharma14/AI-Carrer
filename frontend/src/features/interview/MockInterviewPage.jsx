@@ -58,6 +58,7 @@ export function MockInterviewPage() {
       <Card>
         <div className="flex flex-col sm:flex-row gap-3">
           <Input
+            aria-label="Target role"
             placeholder="Target role, e.g. Product Manager"
             value={targetRole}
             onChange={(/** @type {any} */ e) => setTargetRole(e.target.value)}

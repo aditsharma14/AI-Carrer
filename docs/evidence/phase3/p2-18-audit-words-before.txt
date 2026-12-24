@@ -1,0 +1,3 @@
+    + FullyQualifiedErrorId : NativeCommandError
+ FAIL  src/test/team.audit.integration.test.jsx > the audit log > lists what happened, newest first, and filters by 
+TestingLibraryElementError: Unable to find an element with the text: Removed a member. This could be because the text 

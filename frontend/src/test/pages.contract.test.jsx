@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { server, http, HttpResponse, API, signedIn, LISTEN } from './msw';
 import { renderApp } from './harness';
 import { violations } from './contract';
+import { EMPTY_LIST, anything, WALK } from './walk';
 
 // The request contract, page by page (P2-01). Every page of the app is opened as the roles that can see it, and everything it asks the
 // API for on arrival is checked against the API's real validators (docs/openapi.json, generated from them). The check itself runs after
@@ -12,50 +13,6 @@ import { violations } from './contract';
 beforeAll(() => server.listen(LISTEN));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
-
-const ID = '64b0000000000000000000a1';
-const EMPTY_LIST = { items: [], nextCursor: null };
-/** Any call nobody described gets an empty answer, so a page can finish loading and send whatever else it sends. */
-const anything = () => [
-  // The few lists the API answers as a bare array.
-  http.get(`${API}/organizations/members`, () => HttpResponse.json([])),
-  http.get(`${API}/*`, () => HttpResponse.json(EMPTY_LIST)),
-  http.post(`${API}/*`, () => HttpResponse.json({})),
-];
-
-const COMMON = [
-  'dashboard',
-  'resumes',
-  'coach',
-  'job-matching',
-  'skill-gap',
-  'career-roadmap',
-  'learning',
-  'interview/mock',
-  'applications',
-  'invitations',
-  'settings/profile',
-  'settings/account',
-];
-const RECRUITER = [
-  'jobs',
-  'jobs/new',
-  `jobs/${ID}`,
-  `jobs/${ID}/edit`,
-  'candidates',
-  'candidate-search',
-  'screening',
-  'interview-generator',
-  'analytics',
-];
-const ADMIN = ['team', 'settings/organization', 'audit-log', 'feedback'];
-
-/** @type {[string, string[]][]} */
-const WALK = [
-  ['seeker', COMMON],
-  ['recruiter', [...COMMON, ...RECRUITER]],
-  ['org_admin', [...COMMON, ...RECRUITER, ...ADMIN]],
-];
 
 describe('every page sends only requests the real API accepts', () => {
   for (const [role, routes] of WALK) {

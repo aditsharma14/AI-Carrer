@@ -36,6 +36,7 @@ export function Button(
   return (
     <Component
       disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={cn(
         'inline-flex items-center justify-center rounded-lg font-medium transition-all active:scale-[0.98]',
         'disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100',

@@ -29,6 +29,7 @@ export function SkillGapPage() {
 
       <div className="flex gap-2">
         <Input
+          aria-label="Target role"
           placeholder="Target role, e.g. Senior Frontend Engineer"
           value={targetRole}
           onChange={(/** @type {any} */ e) => setTargetRole(e.target.value)}

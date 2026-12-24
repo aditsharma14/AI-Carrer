@@ -1,0 +1,3 @@
+    + FullyQualifiedErrorId : NativeCommandError
+ FAIL  src/test/teamRoleKeyboard.test.jsx > changing a member role > opens nothing when an option is chosen, and asks 
+Error: expect(element).not.toBeInTheDocument()

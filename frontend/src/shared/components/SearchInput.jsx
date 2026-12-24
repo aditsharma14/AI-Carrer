@@ -2,10 +2,10 @@ import { Search } from 'lucide-react';
 import { cn } from '../lib/cn';
 
 /**
- * @param {{ value: string; onChange: (...args: any[]) => any; placeholder?: string; className: string }} props
+ * @param {{ value: string; onChange: (...args: any[]) => any; placeholder?: string; className: string; ariaLabel?: string }} props
  */
 export function SearchInput(
-  /** @type {any} */ { value, onChange, placeholder = 'Search...', className }
+  /** @type {any} */ { value, onChange, placeholder = 'Search...', className, ariaLabel }
 ) {
   return (
     <div className={cn('relative', className)}>
@@ -13,6 +13,7 @@ export function SearchInput(
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        aria-label={ariaLabel || placeholder}
         placeholder={placeholder}
         className="h-10 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm
                    placeholder:text-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500"

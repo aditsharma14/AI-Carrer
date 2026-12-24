@@ -1,0 +1,3 @@
+    + FullyQualifiedErrorId : NativeCommandError
+ FAIL  src/test/auth.integration.test.jsx > login > shows the server message when the password is wrong and stays on 
+TestingLibraryElementError: Unable to find role="alert"

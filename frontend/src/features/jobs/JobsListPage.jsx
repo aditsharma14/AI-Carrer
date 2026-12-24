@@ -96,6 +96,7 @@ export function JobsListPage() {
         <SearchInput
           value={search}
           onChange={setSearch}
+          ariaLabel="Search jobs by title"
           placeholder="Search jobs..."
           className="max-w-sm"
         />

@@ -24,7 +24,9 @@ export function CandidateSearchPage() {
   const [submitted, setSubmitted] = useState(
     /** @type {{ q: string, jobId: string } | null} */ (null)
   );
-  const { items: jobs } = useJobs({});
+  const { items: allJobs } = useJobs({});
+  // Only a job people can have applied to: nobody can apply to a draft, so searching one finds no one (S-5).
+  const jobs = allJobs.filter((/** @type {any} */ j) => j.status !== 'draft');
   const result = useQuery({
     queryKey: ['candidate-search', submitted],
     queryFn: () => candidateSearchApi.search(/** @type {any} */ (submitted)),

@@ -21,7 +21,7 @@ test('a job seeker signs up, uploads a resume, sees matches and approves a coach
     await page.getByRole('button', { name: "I'm job seeking" }).click();
     await page.getByLabel('Full name').fill('Test Seeker');
     await page.getByLabel('Email').fill(uniqueEmail('seeker'));
-    await page.getByLabel('A name for your workspace').fill(`Seeker Workspace ${suffix}`);
+    await page.getByLabel('Workspace name (optional)').fill(`Seeker Workspace ${suffix}`);
     await page.getByLabel('Password').fill(PASSWORD);
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(page).toHaveURL(/\/app\/dashboard/);

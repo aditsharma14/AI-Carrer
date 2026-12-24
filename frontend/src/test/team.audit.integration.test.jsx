@@ -124,14 +124,16 @@ describe('the audit log', () => {
     const user = userEvent.setup();
     renderApp('/app/audit-log');
     expect(await screen.findByRole('heading', { name: 'Audit log' })).toBeInTheDocument();
-    expect(await screen.findByText('member.removed')).toBeInTheDocument();
-    expect(screen.getByText('job.status_changed')).toBeInTheDocument();
+    expect(await screen.findByText('Removed a member')).toBeInTheDocument();
+    expect(screen.getByText('Changed a job from draft to open')).toBeInTheDocument();
+    // no raw action names, no JSON (P2-18)
+    expect(screen.queryByText(/member\.removed|job\.status_changed|[{]/)).toBeNull();
     expect(screen.getAllByText('Ada Admin')).toHaveLength(2);
 
     await user.type(screen.getByLabelText('Filter by action'), 'member.removed');
     await user.click(screen.getByRole('button', { name: 'Apply filter' }));
     await waitFor(() => expect(asked).toContain('member.removed'));
-    await waitFor(() => expect(screen.queryByText('job.status_changed')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Changed a job from draft to open')).toBeNull());
   });
 
   it('is in the menu for an administrator and not for a recruiter, who is sent away from the page', async () => {
@@ -179,6 +181,7 @@ describe('changing a role (ADR 0041)', () => {
     const select = await screen.findByRole('combobox', { name: 'Role of Rae Recruiter' });
     expect(select).toHaveValue('recruiter');
     await user.selectOptions(select, 'hiring_manager');
+    await user.click(screen.getByRole('button', { name: /^Change role of/ }));
     expect(patched).toEqual([]); // choosing is not saving: the change is confirmed first (ADR 0041)
     await user.click(
       within(await screen.findByRole('dialog')).getByRole('button', { name: 'Change role' })
@@ -206,6 +209,7 @@ describe('changing a role (ADR 0041)', () => {
     renderApp('/app/team');
     const select = await screen.findByRole('combobox', { name: 'Role of Ada Admin' });
     await user.selectOptions(select, 'recruiter');
+    await user.click(screen.getByRole('button', { name: /^Change role of/ }));
     await user.click(
       within(await screen.findByRole('dialog')).getByRole('button', { name: 'Change role' })
     );
