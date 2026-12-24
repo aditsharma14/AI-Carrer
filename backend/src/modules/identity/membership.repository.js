@@ -1,5 +1,7 @@
 const Membership = require('./membership.model');
-const membershipCache = require('./membershipCache');
+
+// This repository does not touch membershipCache. A write here may be inside a caller's transaction, and clearing before the commit
+// lets a request re-cache the old row (ADR 0041). Every caller that writes a membership wraps its whole write in membershipCache.clearAfter().
 
 module.exports = {
   /**
@@ -8,7 +10,6 @@ module.exports = {
    */
   async create(data, { session } = {}) {
     const [membership] = await Membership.create([data], { session });
-    membershipCache.invalidate();
     return membership;
   },
 
@@ -95,7 +96,6 @@ module.exports = {
       { $set: { status: 'active' } },
       { returnDocument: 'after', allowCrossTenant: true }
     );
-    membershipCache.invalidate();
     return accepted;
   },
 
@@ -154,7 +154,6 @@ module.exports = {
    */
   async setRole(orgId, membershipId, role, { session } = {}) {
     const updated = await Membership.findOneAndUpdate({ _id: membershipId, orgId, status: { $ne: 'invited' } }, { $set: { role } }, { returnDocument: 'after', session }).lean();
-    membershipCache.invalidate();
     return updated;
   },
 
@@ -164,13 +163,6 @@ module.exports = {
    * @param {{ session?: import('mongoose').ClientSession }} param2
    */
   async deleteById(membershipId, orgId, { session } = {}) {
-    const result = await Membership.deleteOne({ _id: membershipId, orgId }, { session });
-    membershipCache.invalidate();
-    return result;
-  },
-
-  // For a caller that deleted inside a transaction: the cache must be dropped again once it has committed.
-  invalidateCache() {
-    membershipCache.invalidate();
+    return Membership.deleteOne({ _id: membershipId, orgId }, { session });
   },
 };

@@ -6,7 +6,7 @@
 | Candidate summary | `matching.service.js`, `candidateRanking.processor.js` | `candidate-summary:{jobId}:{resumeId}` | 24 h | TTL; a resume edit makes a new version | job and resume ids belong to exactly one tenant |
 | Query embedding | `retrieval/queryEmbedding.js` | hash of the normalised query | 1 h | TTL | pure function of the text; no tenant data stored or returned |
 | Embed-request throttle | `retrieval/seekerMatching.js` | `embed-requested:{owner}` | 5 min | TTL | a set-once marker, no data |
-| Membership (per process) | `identity/membershipCache.js` | user id | 10 s (`TENANT_CACHE_TTL_MS`; 0 in tests) | `invalidate()` on membership create, status change and delete, and account deletion | keyed by user; the entry holds that user's own memberships |
+| Membership (per process) | `identity/membershipCache.js` | user id | 10 s (`TENANT_CACHE_TTL_MS`; 0 in tests) | `invalidate()` AFTER the transaction of every membership write (sign-up, accept, role change, removal, account deletion) via `clearAfter()`; a load that began before an invalidation is not stored (ADR 0041) | keyed by user; the entry holds that user's own memberships |
 | Session (per process) | `identity/sessionCache.js` | session id | 10 s (`SESSION_CACHE_TTL_MS`) | cleared on revoke in the same process; other instances see a revoke within the TTL | keyed by session id |
 | Org stats | `analytics.service.js` | `org-stats:{orgId}` (stored in MongoDB, guarded by single-flight in process and a Redis lock across instances) | freshness window (`isFresh`) | recomputed when stale | keyed by the organization |
 

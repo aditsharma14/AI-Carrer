@@ -97,7 +97,6 @@ describe('removing a member', () => {
     vi.spyOn(membershipRepository, 'findInOrg').mockResolvedValue(membership);
     vi.spyOn(membershipRepository, 'countOtherActiveAdmins').mockResolvedValue(others);
     const del = vi.spyOn(membershipRepository, 'deleteById').mockResolvedValue({});
-    vi.spyOn(membershipRepository, 'invalidateCache').mockReturnValue();
     const record = vi.spyOn(auditService, 'record').mockResolvedValue();
     return { del, record };
   };

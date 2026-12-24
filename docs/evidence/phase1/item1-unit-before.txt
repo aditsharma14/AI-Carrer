@@ -1,0 +1,30 @@
+     25|     const second = await membershipCache.getOrLoad('u-race', async () …
+     26|     expect(second).toEqual(['new role']);
+       |                    ^
+     27|     expect(loads).toBe(2);
+     28|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+ FAIL  test/membershipCacheRace.test.js > membership cache: clearAfter > clears after the work has finished, not before
+TypeError: membershipCache.clearAfter is not a function
+ ❯ test/membershipCacheRace.test.js:45:27
+     43|     await membershipCache.getOrLoad('u-c', async () => ['old']);
+     44|     let during;
+     45|     await membershipCache.clearAfter(async () => {
+       |                           ^
+     46|       during = await membershipCache.getOrLoad('u-c', async () => ['un…
+     47|     });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+ FAIL  test/membershipCacheRace.test.js > membership cache: clearAfter > clears when the work throws, and rethrows
+TypeError: membershipCache.clearAfter is not a function
+ ❯ test/membershipCacheRace.test.js:55:34
+     53|     membershipCache.setTtlMs(60_000);
+     54|     await membershipCache.getOrLoad('u-t', async () => ['old']);
+     55|     await expect(membershipCache.clearAfter(async () => { throw new Er…
+       |                                  ^
+     56|     expect(await membershipCache.getOrLoad('u-t', async () => ['new'])…
+     57|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed (4)
+   Start at  12:51:06
+   Duration  302ms (transform 37%, import 28%, tests 13%, setup 12%, worker 9%)

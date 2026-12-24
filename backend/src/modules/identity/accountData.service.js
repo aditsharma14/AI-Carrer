@@ -278,10 +278,9 @@ async function purgeQueuedWork({ aiJobIds, notificationIds, erasedOrgIds, userId
  */
 async function deleteAccount(userId, password) {
   const user = await reauthenticate(userId, password);
-  const outcome = await transaction.run((session) => eraseInTransaction(user, session));
+  const outcome = await membershipCache.clearAfter(() => transaction.run((session) => eraseInTransaction(user, session)));
 
   sessionCache.clear();
-  membershipCache.invalidate();
   let queue = { removed: 0, running: 0, scanned: 0, failed: 0 };
   try {
     queue = await purgeQueuedWork({ ...outcome, userId, email: user.email });

@@ -2,6 +2,7 @@ const ApiError = require('../../lib/ApiError');
 const transaction = require('../../lib/transaction');
 const organizationRepository = require('./organization.repository');
 const membershipRepository = require('./membership.repository');
+const membershipCache = require('./membershipCache');
 const userRepository = require('./user.repository');
 const auditService = require('../audit/audit.service');
 
@@ -64,7 +65,7 @@ async function listMembers(orgId) {
 async function removeMember(orgId, actorUserId, membershipId) {
   // One transaction that first writes the organization's revision: two removals at once conflict there, the second runs again after
   // the first has committed, and then counts the administrators that are really left (ADR 0040).
-  const removed = await transaction.run(async (session) => {
+  const removed = await membershipCache.clearAfter(() => transaction.run(async (session) => {
     await organizationRepository.lockMembership(orgId, { session });
     const membership = await membershipRepository.findInOrg(orgId, membershipId, { session });
     if (!membership) return false; // not in this organization (or already gone): nothing to remove, and nothing to report
@@ -73,8 +74,7 @@ async function removeMember(orgId, actorUserId, membershipId) {
     }
     await membershipRepository.deleteById(membershipId, orgId, { session });
     return true;
-  });
-  membershipRepository.invalidateCache();
+  }));
   if (!removed) return;
   await auditService.record(orgId, actorUserId, 'member.removed', { targetType: 'Membership', targetId: membershipId });
 }
@@ -88,7 +88,7 @@ async function removeMember(orgId, actorUserId, membershipId) {
  * @param {string} role
  */
 async function changeMemberRole(orgId, actorUserId, membershipId, role) {
-  const result = await transaction.run(async (session) => {
+  const result = await membershipCache.clearAfter(() => transaction.run(async (session) => {
     await organizationRepository.lockMembership(orgId, { session });
     const membership = await membershipRepository.findInOrg(orgId, membershipId, { session });
     if (!membership || membership.status === 'invited') throw ApiError.notFound('Member');
@@ -98,7 +98,7 @@ async function changeMemberRole(orgId, actorUserId, membershipId, role) {
     }
     const updated = await membershipRepository.setRole(orgId, membershipId, role, { session });
     return { membership: updated, from: membership.role };
-  });
+  }));
   if (result.from !== role) {
     await auditService.record(orgId, actorUserId, 'member.role_changed', { targetType: 'Membership', targetId: membershipId, metadata: { from: result.from, to: role } });
   }

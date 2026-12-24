@@ -1,0 +1,11 @@
+{"ts":"2026-12-24T07:23:29.178Z","level":"error","requestId":"0eeccef1-35a0-4cfd-bfcc-09c93746188c","message":"Validation failed","statusCode":400,"code":"BAD_REQUEST","stack":"Error: Validation failed\n    at ApiError.badRequest (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:24:12)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\validate.middleware.js:46:28)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\route.js:157:13)\n    at middleware (C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\policy.js:19:99)\n    at Layer.handleRequest (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at next (C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\route.js:157:13)\n    at C:\\MyCode\\AI-Carrer\\backend\\node_modules\\express-rate-limit\\dist\\index.cjs:999:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async C:\\MyCode\\AI-Carrer\\backend\\node_modules\\express-rate-limit\\dist\\index.cjs:854:5"}
+ ❯ test/integration/membershipCacheCommit.test.js (5 tests | 2 failed) 2976ms
+     × a demoted administrator who sends a request between the write and the commit cannot promote themselves back 328ms
+     × deleting an account drops the cached memberships of every person 102ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/integration/membershipCacheCommit.test.js > the membership cache is cleared after the commit, on every path that writes a membership > a demoted administrator who sends a request between the write and the commit cannot promote themselves back
+AssertionError: expected 200 to be 403 // Object.is equality
+ FAIL  test/integration/membershipCacheCommit.test.js > the membership cache is cleared after the commit, on every path that writes a membership > deleting an account drops the cached memberships of every person
+AssertionError: expected 400 to be less than 300
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)

@@ -9,6 +9,7 @@ const userRepository = require('./user.repository');
 const sessionRepository = require('./session.repository');
 const organizationRepository = require('./organization.repository');
 const membershipRepository = require('./membership.repository');
+const membershipCache = require('./membershipCache');
 const auditService = require('../audit/audit.service');
 const accountRecoveryService = require('./accountRecovery.service');
 
@@ -40,7 +41,7 @@ async function signup({ name, email, password, organizationName, role, inviteTok
   // All the writes (user, organization, membership, session) commit together or not at
   // all (DATA-03): before this, a failure after the user was saved left an account with
   // no organization, which could never sign in to anything and could not sign up again.
-  const result = await transaction.run(async (session) => {
+  const result = await membershipCache.clearAfter(() => transaction.run(async (session) => {
     // Opening the invitation's link proves the mailbox, so that address counts as verified.
     const user = await userRepository.create({ name, email, passwordHash, ...(invitation ? { emailVerifiedAt: new Date() } : {}) }, { session });
     const organization = await organizationRepository.create({ name: organizationName }, { session });
@@ -49,7 +50,7 @@ async function signup({ name, email, password, organizationName, role, inviteTok
 
     const tokens = await startSession(user, context, { session });
     return { created: user, response: { user: toPublicUser(user), ...tokens } };
-  });
+  }));
   // After the commit, and never an error: the account exists whether or not the email could be queued.
   await auditService.record(null, result.created._id, 'auth.signup', { targetType: 'User', targetId: result.created._id }); // R7: the one sign-up route had no event
   if (!invitation) await accountRecoveryService.sendVerificationFor(result.created);

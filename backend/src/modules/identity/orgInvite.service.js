@@ -7,6 +7,7 @@ const { errorMessage } = require('../../lib/errorMessage');
 const userRepository = require('./user.repository');
 const organizationRepository = require('./organization.repository');
 const membershipRepository = require('./membership.repository');
+const membershipCache = require('./membershipCache');
 const orgInviteRepository = require('./orgInvite.repository');
 const auditService = require('../audit/audit.service');
 const transaction = require('../../lib/transaction');
@@ -147,7 +148,7 @@ async function listMine(userId) {
  */
 async function accept(userId, membershipId) {
   if (!(await verifiedAddress(userId))) throw ApiError.notFound('Invitation');
-  const membership = await membershipRepository.acceptInvited(userId, membershipId, cutoff());
+  const membership = await membershipCache.clearAfter(() => membershipRepository.acceptInvited(userId, membershipId, cutoff()));
   if (!membership) throw ApiError.notFound('Invitation');
   await auditService.record(membership.orgId, userId, 'invite.accepted', { targetType: 'Membership', targetId: membership._id, metadata: { role: membership.role } });
   return { orgId: String(membership.orgId), role: membership.role };
