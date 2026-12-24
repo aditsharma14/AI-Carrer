@@ -20,6 +20,9 @@ import { ErrorState } from '../../shared/components/ErrorState';
 import { fadeUp } from '../../shared/lib/motion';
 import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
 import { useJob, useTriggerMatching, useUpdateJob } from './hooks';
+import { useOrg } from '../organizations/OrgContext';
+import { useAuth } from '../auth/AuthContext';
+import { can } from '../../shared/access/access';
 
 const STATUS_VARIANT = { open: 'success', draft: 'neutral', closed: 'danger' };
 
@@ -29,9 +32,18 @@ export function JobPostingDetailPage() {
   const matching = useTriggerMatching(jobId);
   const update = useUpdateJob(jobId);
   const [confirmingClose, setConfirmingClose] = useState(false);
+  const { role } = useOrg();
+  const { user } = useAuth();
 
   if (isLoading) return <Skeleton className="h-64 w-full max-w-3xl mx-auto" />;
   if (isError || !job) return <ErrorState onRetry={refetch} />;
+
+  // Edit, publish, close and reopen are one operation, and the server allows it to the person who made the job or an administrator (P2-09).
+  const mayEdit = can(role, 'job.edit', {
+    userId: /** @type {any} */ (user)?.id,
+    ownerId: job.createdBy,
+  });
+  const mayMatch = can(role, 'candidate.match');
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -39,45 +51,50 @@ export function JobPostingDetailPage() {
         variants={fadeUp}
         initial="hidden"
         animate="show"
-        className="flex items-start justify-between"
+        className="flex items-start justify-between gap-3"
       >
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{job.title}</h1>
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 break-words">
+            {job.title}
+          </h1>
           <p className="text-sm text-slate-500 mt-1 flex items-center gap-1">
-            <MapPin size={13} /> {job.location || 'Remote'} · {job.applicantCount ?? 0} applicants
+            <MapPin size={13} /> {job.location || 'Remote'} · {job.applicantCount ?? 0}{' '}
+            {job.applicantCount === 1 ? 'applicant' : 'applicants'}
           </p>
         </div>
         <Badge variant={/** @type {any} */ (STATUS_VARIANT)[job.status]}>{job.status}</Badge>
       </motion.div>
 
-      <Card className="text-sm text-slate-700 whitespace-pre-line leading-relaxed">
+      <Card className="text-sm text-slate-700 whitespace-pre-line break-words leading-relaxed">
         {job.description}
       </Card>
 
-      <div className="flex flex-wrap gap-3">
-        <Button as={Link} to={`/app/jobs/${jobId}/edit`} variant="secondary">
-          <Pencil size={15} /> Edit
-        </Button>
-        {job.status === 'draft' && (
-          <Button loading={update.isPending} onClick={() => update.mutate({ status: 'open' })}>
-            <Send size={15} /> Publish
+      {mayEdit && (
+        <div className="flex flex-wrap gap-3">
+          <Button as={Link} to={`/app/jobs/${jobId}/edit`} variant="secondary">
+            <Pencil size={15} /> Edit
           </Button>
-        )}
-        {job.status === 'open' && (
-          <Button variant="secondary" onClick={() => setConfirmingClose(true)}>
-            <Lock size={15} /> Close job
-          </Button>
-        )}
-        {job.status === 'closed' && (
-          <Button
-            variant="secondary"
-            loading={update.isPending}
-            onClick={() => update.mutate({ status: 'open' })}
-          >
-            <RotateCcw size={15} /> Reopen job
-          </Button>
-        )}
-      </div>
+          {job.status === 'draft' && (
+            <Button loading={update.isPending} onClick={() => update.mutate({ status: 'open' })}>
+              <Send size={15} /> Publish
+            </Button>
+          )}
+          {job.status === 'open' && (
+            <Button variant="secondary" onClick={() => setConfirmingClose(true)}>
+              <Lock size={15} /> Close job
+            </Button>
+          )}
+          {job.status === 'closed' && (
+            <Button
+              variant="secondary"
+              loading={update.isPending}
+              onClick={() => update.mutate({ status: 'open' })}
+            >
+              <RotateCcw size={15} /> Reopen job
+            </Button>
+          )}
+        </div>
+      )}
 
       <ConfirmDialog
         open={confirmingClose}
@@ -97,9 +114,11 @@ export function JobPostingDetailPage() {
       </ConfirmDialog>
 
       <div className="flex flex-wrap gap-3">
-        <Button onClick={() => matching.trigger()} loading={matching.isLoading}>
-          <Sparkles size={15} /> Run candidate matching
-        </Button>
+        {mayMatch && (
+          <Button onClick={() => matching.trigger()} loading={matching.isLoading}>
+            <Sparkles size={15} /> Run candidate matching
+          </Button>
+        )}
         <Button as={Link} to={`/app/candidates?jobId=${jobId}`} variant="secondary">
           <Users size={15} /> View ranked candidates
         </Button>

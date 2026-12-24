@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 vi.mock('./hooks', () => ({ useUpdateApplicationStatus: vi.fn() }));
+vi.mock('../organizations/OrgContext', () => ({ useOrg: () => ({ role: 'recruiter' }) }));
 
 import { useUpdateApplicationStatus } from './hooks';
 import { ApplicationStatusControl } from './ApplicationStatusControl';

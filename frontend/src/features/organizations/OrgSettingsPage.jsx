@@ -8,6 +8,8 @@ import { Skeleton } from '../../shared/components/Skeleton';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { fadeUp } from '../../shared/lib/motion';
 import { useOrgSettings, useUpdateOrgSettings } from './hooks';
+import { useOrg } from './OrgContext';
+import { can } from '../../shared/access/access';
 
 export function OrgSettingsPage() {
   const { data, isLoading, isError, refetch } = useOrgSettings();
@@ -32,6 +34,8 @@ export function OrgSettingsPage() {
  */
 function OrgSettingsForm(/** @type {any} */ { data }) {
   const updateSettings = useUpdateOrgSettings();
+  const { role } = useOrg();
+  const editable = can(role, 'org.settings'); // only an administrator may change them (P2-09)
   const [name, setName] = useState(data.name);
   const [allowSeekerSelfSignup, setAllowSeekerSelfSignup] = useState(
     data.settings?.allowSeekerSelfSignup ?? true
@@ -69,6 +73,7 @@ function OrgSettingsForm(/** @type {any} */ { data }) {
           <Input
             id="orgName"
             label="Organization name"
+            readOnly={!editable}
             value={name}
             onChange={(/** @type {any} */ e) => setName(e.target.value)}
           />
@@ -88,16 +93,23 @@ function OrgSettingsForm(/** @type {any} */ { data }) {
               id="allowSeekerSelfSignup"
               type="checkbox"
               checked={allowSeekerSelfSignup}
+              disabled={!editable}
               onChange={(e) => setAllowSeekerSelfSignup(e.target.checked)}
               className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500"
             />
           </label>
 
-          <div className="flex justify-end">
-            <Button onClick={save} loading={updateSettings.isPending}>
-              Save changes
-            </Button>
-          </div>
+          {editable ? (
+            <div className="flex justify-end">
+              <Button onClick={save} loading={updateSettings.isPending}>
+                Save changes
+              </Button>
+            </div>
+          ) : (
+            <p className="text-sm text-slate-500">
+              Only an administrator can change these settings.
+            </p>
+          )}
         </div>
       </Card>
     </div>

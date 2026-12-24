@@ -3,6 +3,8 @@ import { Badge } from '../../shared/components/Badge';
 import { Button } from '../../shared/components/Button';
 import { STATUS_LABEL, STATUS_VARIANT, allowedNext } from '../pipeline/transitions';
 import { useUpdateApplicationStatus } from './hooks';
+import { useOrg } from '../organizations/OrgContext';
+import { can } from '../../shared/access/access';
 
 // Shows where a candidate is in the pipeline and, unless that stage is final, offers only
 // the moves the server will accept. A move is chosen, then confirmed with a button, so a
@@ -13,7 +15,9 @@ import { useUpdateApplicationStatus } from './hooks';
 export function ApplicationStatusControl(/** @type {any} */ { jobId, applicationId, status }) {
   const [target, setTarget] = useState('');
   const update = useUpdateApplicationStatus(jobId);
-  const options = allowedNext(status);
+  const { role } = useOrg();
+  // Only a role that may move candidates is offered the move (a hiring manager is refused it, S-1); where the candidate stands is shown to all.
+  const options = can(role, 'candidate.move') ? allowedNext(status) : null;
 
   if (!applicationId || !status) return null;
 
@@ -29,7 +33,7 @@ export function ApplicationStatusControl(/** @type {any} */ { jobId, application
       <Badge variant={/** @type {any} */ (STATUS_VARIANT)[status] || 'neutral'}>
         {/** @type {any} */ (STATUS_LABEL)[status] || status}
       </Badge>
-      {options.length === 0 ? (
+      {options === null ? null : options.length === 0 ? (
         <span className="text-xs text-slate-400">Final</span>
       ) : (
         <>

@@ -17,6 +17,7 @@ const JOB = {
   employmentType: 'contract',
   status: 'draft',
   applicantCount: 2,
+  createdBy: 'u2', // the signed-in recruiter made it: Edit, Publish and Close are theirs to use
   createdAt: '2026-12-01T10:00:00Z',
   description: 'Run our clusters and keep them healthy for everyone.',
 };

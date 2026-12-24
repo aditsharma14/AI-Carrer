@@ -6,6 +6,7 @@ import { createQueryClient } from '../app/queryClient';
 import toast, { Toaster } from 'react-hot-toast';
 import { server, http, HttpResponse, API, signedIn, LISTEN } from './msw';
 import { renderApp } from './harness';
+import { OrgContext } from '../features/organizations/OrgContext';
 import { ApplicationStatusControl } from '../features/candidate-ranking/ApplicationStatusControl';
 
 // Actions taken on what a person SAW: a role change is confirmed first and names the role it saw; an application move names the status it saw;
@@ -74,6 +75,7 @@ describe('after a role change the pending invitations are read again (P2-14)', (
       await screen.findByRole('combobox', { name: 'Role of Ada Admin' }),
       'recruiter'
     );
+    await user.click(screen.getByRole('button', { name: /^Change role of/ }));
     await user.click(
       within(await screen.findByRole('dialog')).getByRole('button', { name: 'Change role' })
     );
@@ -96,6 +98,7 @@ describe('confirming a role change', () => {
     renderApp('/app/team');
     const select = await screen.findByRole('combobox', { name: 'Role of Rae Recruiter' });
     await user.selectOptions(select, 'org_admin');
+    await user.click(screen.getByRole('button', { name: /^Change role of/ }));
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toHaveTextContent('Rae Recruiter');
     expect(dialog).toHaveTextContent(/from Recruiter to Org Admin/);
@@ -115,6 +118,7 @@ describe('confirming a role change', () => {
       await screen.findByRole('combobox', { name: 'Role of Ada Admin' }),
       'hiring_manager'
     );
+    await user.click(screen.getByRole('button', { name: /^Change role of/ }));
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toHaveTextContent(/administrator/i);
     expect(dialog).toHaveTextContent(/no longer be able to/i);
@@ -139,6 +143,7 @@ describe('confirming a role change', () => {
       await screen.findByRole('combobox', { name: 'Role of Rae Recruiter' }),
       'hiring_manager'
     );
+    await user.click(screen.getByRole('button', { name: /^Change role of/ }));
     await user.dblClick(
       within(await screen.findByRole('dialog')).getByRole('button', { name: 'Change role' })
     );
@@ -172,6 +177,7 @@ describe('confirming a role change', () => {
       await screen.findByRole('combobox', { name: 'Role of Rae Recruiter' }),
       'org_admin'
     );
+    await user.click(screen.getByRole('button', { name: /^Change role of/ }));
     await user.click(
       within(await screen.findByRole('dialog')).getByRole('button', { name: 'Change role' })
     );
@@ -258,7 +264,9 @@ describe('an application move names the status that was seen', () => {
     render(
       <QueryClientProvider client={createQueryClient({ retryQueries: false })}>
         <Toaster />
-        <ApplicationStatusControl jobId="j1" applicationId="a1" status="applied" />
+        <OrgContext.Provider value={{ role: 'recruiter' }}>
+          <ApplicationStatusControl jobId="j1" applicationId="a1" status="applied" />
+        </OrgContext.Provider>
       </QueryClientProvider>
     );
   it('sends expectedStatus with the move, and says so when someone else moved it first', async () => {

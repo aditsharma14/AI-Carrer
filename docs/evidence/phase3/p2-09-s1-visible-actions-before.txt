@@ -1,0 +1,60 @@
+ RUN  v4.1.12 C:/MyCode/AI-Carrer/frontend
+ Γ¥» src/test/visibleActions.test.jsx (7 tests | 4 failed) 2791ms
+     ├ù a recruiter who did not create the job sees no Edit, Publish or Close 1347ms
+     ├ù a hiring manager may run matching and edit their own job, and cannot edit another one 132ms
+     ├ù is not offered to a hiring manager, who is refused it 377ms
+     ├ù cannot be saved by a recruiter 373ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 4 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ FAIL  src/test/visibleActions.test.jsx > a job page offers only what the role may do > a recruiter who did not create 
+the job sees no Edit, Publish or Close
+Error: expect(element).not.toBeInTheDocument()
+expected document not to contain element, found <a
+  class="inline-flex items-center justify-center rounded-lg font-medium transition-all active:scale-[0.98] 
+disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100 bg-white text-slate-700 border 
+border-slate-300 hover:bg-slate-50 hover:border-slate-400 h-10 px-4 text-sm gap-2"
+  data-discover="true"
+  href="/app/jobs/64b0000000000000000000a1/edit"
+>
+  <svg
+    aria-hidden="true"
+    class="lucide lucide-pencil"
+    fill="none"
+    height="15"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="2"
+    viewBox="0 0 24 24"
+    width="15"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 
+.623.622l4.353-1.32a2 2 0 0 0 .83-.497z"
+    />
+    <path
+      d="m15 5 4 4"
+    />
+  </svg>
+   Edit
+</a> instead
+ Γ¥» src/test/visibleActions.test.jsx:42:63
+     40|     renderApp(`/app/jobs/${JOB}`);
+     41|     expect(await screen.findByRole('heading', { name: 'Platform EngineΓÇª
+     42|     expect(screen.queryByRole('link', { name: /edit/i })).not.toBeInThΓÇª
+       |                                                               ^
+     43|     expect(
+     44|       screen.queryByRole('button', { name: /close job|publish|reopen/iΓÇª
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[1/4]ΓÄ»
+ FAIL  src/test/visibleActions.test.jsx > a job page offers only what the role may do > a hiring manager may run 
+matching and edit their own job, and cannot edit another one
+Error: expect(element).not.toBeInTheDocument()
+expected document not to contain element, found <a
+  class="inline-flex items-center justify-center rounded-lg font-medium transition-all active:scale-[0.98] 

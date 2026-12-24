@@ -29,6 +29,7 @@ function shapeJob(job) {
     status: job.status,
     applicantCount: job.applicantCount,
     contentRev: job.contentRev ?? 0,
+    createdBy: job.createdBy ? String(job.createdBy) : null, // the pages offer Edit only to the person who made the job (or an administrator)
     createdAt: job.createdAt,
   };
 }
