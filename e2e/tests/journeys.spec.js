@@ -126,8 +126,7 @@ test('an administrator invites a teammate, the teammate accepts and opens the wo
   });
 
   await test.step('the teammate opens the new workspace and works in it', async () => {
-    await matePage.getByRole('button', { name: mateOrg }).click();
-    await matePage.getByRole('menuitem', { name: adminOrg }).click();
+    // Accepting an invitation opens the organization just joined (P2-03); no switching is needed.
     await expect(matePage.getByRole('button', { name: adminOrg })).toBeVisible();
     await matePage.getByRole('link', { name: 'Team', exact: true }).first().click();
     await expect(matePage.getByText(mateName)).toBeVisible();
