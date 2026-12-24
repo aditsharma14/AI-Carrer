@@ -144,6 +144,11 @@ test('an invitation link signs a new person up into the organization, and an adm
     const select = page.getByRole('combobox', { name: `Role of ${mateName}` });
     await expect(select).toHaveValue('recruiter');
     await select.selectOption('hiring_manager');
+    // Choosing is not saving: the dialog names the person and both roles, and only "Change role" sends it (ADR 0041).
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText(mateName);
+    await expect(dialog).toContainText('from Recruiter to Hiring Manager');
+    await dialog.getByRole('button', { name: 'Change role' }).click();
     await expect(page.getByText('Role changed')).toBeVisible();
     await page.reload();
     await expect(page.getByRole('combobox', { name: `Role of ${mateName}` })).toHaveValue('hiring_manager');
