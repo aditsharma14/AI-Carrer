@@ -110,7 +110,8 @@ describe('changing a member role', () => {
       const sessionA = await login(harness, a);
       const sessionB = await login(harness, b);
       const results = await Promise.all([setRole(sessionA, memberships[`B${round}`], 'recruiter'), setRole(sessionB, memberships[`A${round}`], 'recruiter')]);
-      expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+      // the loser is no longer an administrator when its turn comes, so it is refused as an actor (403), not by the last-administrator rule (409)
+      expect(results.map((r) => r.status).sort()).toEqual([200, 403]);
       expect(await activeAdmins()).toBe(1);
     }
   });
@@ -123,7 +124,7 @@ describe('changing a member role', () => {
       const sessionA = await login(harness, a);
       const sessionB = await login(harness, b);
       const results = await Promise.all([setRole(sessionA, memberships[`B${round}`], 'recruiter'), sessionB.request('DELETE', `/organizations/members/${memberships[`A${round}`]}`)]);
-      expect(results.filter((r) => r.status === 409)).toHaveLength(1);
+      expect(results.filter((r) => r.status === 403)).toHaveLength(1);
       expect(await activeAdmins()).toBe(1);
     }
   });

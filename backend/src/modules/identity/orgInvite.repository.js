@@ -6,18 +6,19 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {{ email: string, role: string, invitedBy: any, tokenHash: string, expiresAt: Date }} invite
+   * @param {{ session?: any }} options
    */
-  async replacePending(orgId, { email, role, invitedBy, tokenHash, expiresAt }) {
+  async replacePending(orgId, { email, role, invitedBy, tokenHash, expiresAt }, { session } = {}) {
     try {
       return await OrgInvite.findOneAndUpdate(
         { orgId, email, status: 'pending' },
         { $set: { role, invitedBy, tokenHash, expiresAt, decidedAt: null } },
-        { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
+        { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true, session }
       );
     } catch (err) {
       // Lost the race to create it: the other request's row is the pending one; take it over.
       if (/** @type {any} */ (err).code !== 11000) throw err;
-      return OrgInvite.findOneAndUpdate({ orgId, email, status: 'pending' }, { $set: { role, invitedBy, tokenHash, expiresAt } }, { returnDocument: 'after' });
+      return OrgInvite.findOneAndUpdate({ orgId, email, status: 'pending' }, { $set: { role, invitedBy, tokenHash, expiresAt } }, { returnDocument: 'after', session });
     }
   },
 
@@ -33,9 +34,10 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {any} inviteId
+   * @param {{ session?: any }} options
    */
-  cancel(orgId, inviteId) {
-    return OrgInvite.findOneAndUpdate({ _id: inviteId, orgId, status: 'pending' }, { $set: { status: 'cancelled', decidedAt: new Date() } }, { returnDocument: 'after' });
+  cancel(orgId, inviteId, { session } = {}) {
+    return OrgInvite.findOneAndUpdate({ _id: inviteId, orgId, status: 'pending' }, { $set: { status: 'cancelled', decidedAt: new Date() } }, { returnDocument: 'after', session });
   },
 
   // The pending invitation a signup link names, found WITHOUT knowing the organization: the person holding the link has no

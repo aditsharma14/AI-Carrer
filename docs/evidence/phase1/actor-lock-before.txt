@@ -1,0 +1,20 @@
+﻿someone else an administrator first.","statusCode":409,"code":"LAST_ADMIN","stack":"Error: This is the only active
+first.","statusCode":409,"code":"LAST_ADMIN","stack":"Error: This is the only active administrator. Make someone else
+× a demotion and five self-promotions at the same moment, 20 rounds: the demoted role always stands 325ms
+× forced order: a self-promotion that started before the demotion committed is refused, and the role stays demoted 623ms
+× forced order: an administrator being removed cannot promote someone else once the removal commits 583ms
+× two administrators removing each other at the same moment, 20 rounds: exactly one remains and the other is refused with 403 113ms
+× forced order, an address with no account: a demoted administrator cannot invite a new administrator 504ms
+× forced order, an address with an account: the invited membership is not created either 506ms
+× forced order: a demoted administrator cannot cancel an invitation 539ms
+× forced order: a demoted administrator cannot change the organization settings 513ms
+AssertionError: round 0: final role: expected 'org_admin' to be 'recruiter' // Object.is equality
+AssertionError: expected 200 to be 403 // Object.is equality
+AssertionError: expected 200 to be 403 // Object.is equality
+AssertionError: round 0: loser: expected 409 to be 403 // Object.is equality
+Test Files  1 failed (1)
+Tests  8 failed | 5 passed (13)
+AssertionError: expected 201 to be 403 // Object.is equality
+AssertionError: expected 201 to be 403 // Object.is equality
+AssertionError: expected 204 to be 403 // Object.is equality
+AssertionError: expected 200 to be 403 // Object.is equality

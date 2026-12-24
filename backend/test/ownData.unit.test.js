@@ -94,6 +94,8 @@ describe('removing a member', () => {
   const setup = (membership, others = 0) => {
     runs();
     vi.spyOn(organizationRepository, 'lockMembership').mockResolvedValue({});
+    // the actor (u1) is an active administrator: it is checked under the lock before anything else (ADR 0040)
+    vi.spyOn(membershipRepository, 'findByOrgAndUser').mockResolvedValue({ role: 'org_admin', status: 'active' });
     vi.spyOn(membershipRepository, 'findInOrg').mockResolvedValue(membership);
     vi.spyOn(membershipRepository, 'countOtherActiveAdmins').mockResolvedValue(others);
     const del = vi.spyOn(membershipRepository, 'deleteById').mockResolvedValue({});
@@ -186,5 +188,24 @@ describe('the outbox handlers', () => {
     const notify = vi.spyOn(notificationService, 'notify').mockResolvedValue({});
     await handlers['application.status_changed']({ orgId: 'o1', payload: { applicationId: 'a1', jobTitle: 'Engineer', candidateUserId: 'c1', candidateOrgId: 'co1', status: 'interviewing', round: 3 } });
     expect(notify).toHaveBeenCalledWith('co1', 'c1', { type: 'application_status', message: 'Your application to Engineer is now Interviewing.', link: '/app/applications', dedupeKey: 'application-status:a1:3' });
+  });
+});
+
+describe('removing a member: the actor is checked under the lock', () => {
+  it.each([
+    ['no longer a member', null],
+    ['demoted to recruiter', { role: 'recruiter', status: 'active' }],
+    ['suspended', { role: 'org_admin', status: 'suspended' }],
+  ])('refuses with 403 and writes nothing when the actor is %s', async (_label, actor) => {
+    runs();
+    vi.spyOn(organizationRepository, 'lockMembership').mockResolvedValue({});
+    vi.spyOn(membershipRepository, 'findByOrgAndUser').mockResolvedValue(actor);
+    const find = vi.spyOn(membershipRepository, 'findInOrg').mockResolvedValue({ _id: 'm1', role: 'recruiter', status: 'active' });
+    const del = vi.spyOn(membershipRepository, 'deleteById').mockResolvedValue({});
+    const record = vi.spyOn(auditService, 'record').mockResolvedValue();
+    await expect(identityTeam.removeMember('o1', 'u1', 'm1')).rejects.toMatchObject({ statusCode: 403 });
+    expect(find).not.toHaveBeenCalled();
+    expect(del).not.toHaveBeenCalled();
+    expect(record).not.toHaveBeenCalled();
   });
 });

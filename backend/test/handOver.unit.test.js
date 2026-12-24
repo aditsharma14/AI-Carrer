@@ -70,7 +70,11 @@ describe('handing an invitation over to a verified address', () => {
 });
 
 describe('changing a role', () => {
-  const lock = () => vi.spyOn(organizationRepository, 'lockMembership').mockResolvedValue({});
+  // the actor (u1) is an active administrator: it is checked under the lock before anything else (ADR 0040)
+  const lock = () => {
+    vi.spyOn(membershipRepository, 'findByOrgAndUser').mockResolvedValue({ role: 'org_admin', status: 'active' });
+    return vi.spyOn(organizationRepository, 'lockMembership').mockResolvedValue({});
+  };
   const audit = () => vi.spyOn(auditService, 'record').mockResolvedValue(undefined);
   const user = () => vi.spyOn(userRepository, 'findById').mockResolvedValue({ name: 'Rae', email: 'rae@example.test' });
 

@@ -87,7 +87,7 @@ describe('removing a member', () => {
       const sessionA = await login(harness, a);
       const sessionB = await login(harness, b);
       const results = await Promise.all([remove(sessionA, memberships[`B${round}`]), remove(sessionB, memberships[`A${round}`])]);
-      expect(results.map((r) => r.status).sort()).toEqual([204, 409]);
+      expect(results.map((r) => r.status).sort()).toEqual([204, 403]);
       expect(await activeAdmins()).toBe(1);
     }
   });

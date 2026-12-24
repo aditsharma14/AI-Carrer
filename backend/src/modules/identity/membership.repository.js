@@ -112,9 +112,10 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {any} membershipId
+   * @param {{ session?: any }} options
    */
-  cancelInvited(orgId, membershipId) {
-    return Membership.findOneAndDelete({ _id: membershipId, orgId, status: 'invited' });
+  cancelInvited(orgId, membershipId, { session } = {}) {
+    return Membership.findOneAndDelete({ _id: membershipId, orgId, status: 'invited' }, { session });
   },
 
   /**

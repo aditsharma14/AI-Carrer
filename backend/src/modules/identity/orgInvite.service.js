@@ -11,6 +11,7 @@ const membershipCache = require('./membershipCache');
 const orgInviteRepository = require('./orgInvite.repository');
 const auditService = require('../audit/audit.service');
 const transaction = require('../../lib/transaction');
+const { asManager } = require('./orgManage');
 const { sendInviteEmail, sendSignupInviteEmail } = require('./inviteEmail');
 
 // Invitations to join an organization (ADR 0037). Two kinds, one answer for whoever sends them:
@@ -31,25 +32,24 @@ const cutoff = () => new Date(Date.now() - env.invites.ttlMs);
 async function invite(orgId, invitedByUserId, { email: rawEmail, role }) {
   const email = rawEmail.trim().toLowerCase();
   const invitee = await userRepository.findByEmail(email);
-  let targetType = 'OrgInvite';
-  let targetId;
-  let token = null;
+  const secret = crypto.randomBytes(SECRET_BYTES).toString('base64url');
 
-  if (invitee) {
-    // Already in (active or suspended): there is nothing to invite them to, and the answer must not say so.
-    const existing = await membershipRepository.findByOrgAndUser(orgId, invitee._id);
-    if (existing && existing.status !== 'invited') return;
-    const membership = await membershipRepository.upsertInvited(orgId, invitee._id, { role, invitedBy: invitedByUserId });
-    if (!membership) return;
-    targetType = 'Membership';
-    targetId = membership._id;
-  } else {
-    const secret = crypto.randomBytes(SECRET_BYTES).toString('base64url');
-    const row = await orgInviteRepository.replacePending(orgId, { email, role, invitedBy: invitedByUserId, tokenHash: sha256(secret), expiresAt: new Date(Date.now() + env.invites.ttlMs) });
-    if (!row) return; // cannot happen: the upsert returns the row it wrote
-    targetId = row._id;
-    token = `${row._id}.${secret}`;
-  }
+  // The writes run under the organization lock with the inviter's own membership checked inside it: an administrator who is demoted or
+  // removed at the same moment cannot invite anybody (in particular not a new administrator). It may run again, so it only writes.
+  const made = await asManager(orgId, invitedByUserId, async (session) => {
+    if (invitee) {
+      // Already in (active or suspended): there is nothing to invite them to, and the answer must not say so.
+      const existing = await membershipRepository.findByOrgAndUser(orgId, invitee._id, { session });
+      if (existing && existing.status !== 'invited') return null;
+      const membership = await membershipRepository.upsertInvited(orgId, invitee._id, { role, invitedBy: invitedByUserId }, { session });
+      return membership ? { targetType: 'Membership', targetId: membership._id, token: null } : null;
+    }
+    const row = await orgInviteRepository.replacePending(orgId, { email, role, invitedBy: invitedByUserId, tokenHash: sha256(secret), expiresAt: new Date(Date.now() + env.invites.ttlMs) }, { session });
+    if (!row) return null; // cannot happen: the upsert returns the row it wrote
+    return { targetType: 'OrgInvite', targetId: row._id, token: `${row._id}.${secret}` };
+  });
+  if (!made) return;
+  const { targetType, targetId, token } = made;
 
   await auditService.record(orgId, invitedByUserId, 'member.invited', { targetType, targetId, metadata: { email, role } });
 
@@ -83,10 +83,13 @@ async function listPending(orgId) {
  * @param {any} inviteId
  */
 async function cancel(orgId, actorUserId, inviteId) {
-  const membership = await membershipRepository.cancelInvited(orgId, inviteId);
-  const row = membership ? null : await orgInviteRepository.cancel(orgId, inviteId);
-  if (!membership && !row) throw ApiError.notFound('Invitation');
-  await auditService.record(orgId, actorUserId, 'invite.cancelled', { targetType: membership ? 'Membership' : 'OrgInvite', targetId: inviteId });
+  const cancelled = await asManager(orgId, actorUserId, async (session) => {
+    const membership = await membershipRepository.cancelInvited(orgId, inviteId, { session });
+    const row = membership ? null : await orgInviteRepository.cancel(orgId, inviteId, { session });
+    return membership ? 'Membership' : row ? 'OrgInvite' : null;
+  });
+  if (!cancelled) throw ApiError.notFound('Invitation');
+  await auditService.record(orgId, actorUserId, 'invite.cancelled', { targetType: cancelled, targetId: inviteId });
 }
 
 // ---- the invited person's side ---------------------------------------------------------------------------------------

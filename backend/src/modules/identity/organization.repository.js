@@ -21,9 +21,10 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {import("mongoose").UpdateQuery<{ name: string; plan: "free" | "starter" | "growth" | "enterprise"; settings?: { allowSeekerSelfSignup: boolean; } | null | undefined; } & import("mongoose").DefaultTimestampProps> | undefined} updates
+   * @param {{ session?: import('mongoose').ClientSession }} options
    */
-  updateById(orgId, updates) {
-    return Organization.findByIdAndUpdate(orgId, updates, { returnDocument: 'after' });
+  updateById(orgId, updates, { session } = {}) {
+    return Organization.findByIdAndUpdate(orgId, updates, { returnDocument: 'after', session });
   },
   // Serializes membership changes for one organization: inside a transaction, a second caller's write to the same document conflicts,
   // and the driver runs that transaction again after the first has committed.
