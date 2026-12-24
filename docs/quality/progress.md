@@ -4,4 +4,5 @@ Started 2026-12-25 at HEAD 10634d6. Usage at start: not readable from here (no u
 
 | Item | Status | Commit | Run ids | Next |
 |---|---|---|---|---|
-| 1 links outlive password/email change | in progress | | | write failing tests |
+| 1 links outlive password/email change | done | see git log "master plan item 1" | | |
+| 2 credential table | done | pending push | | |
