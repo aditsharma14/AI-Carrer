@@ -1,7 +1,6 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useState } from 'react';
 import { m as motion } from 'framer-motion';
-import toast from 'react-hot-toast';
 import { cn } from '../../shared/lib/cn';
 import { Button } from '../../shared/components/Button';
 import { Badge } from '../../shared/components/Badge';
@@ -36,9 +35,8 @@ export function DeleteResumeControl(/** @type {any} */ { resumeId }) {
     try {
       await deleteResume.mutateAsync(/** @type {any} */ (resumeId));
       navigate('/app/resumes');
-    } catch (err) {
-      setConfirming(false);
-      toast.error(/** @type {any} */ (err).message || 'Could not delete the resume');
+    } catch {
+      setConfirming(false); // the failure is already on screen (the default mutation error handler)
     }
   }
 

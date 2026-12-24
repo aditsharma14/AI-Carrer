@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor, act } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createQueryClient } from '../../app/queryClient';
 
 vi.mock('./api', () => ({ resumesApi: { update: vi.fn(), remove: vi.fn(), list: vi.fn() } }));
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }));
@@ -10,9 +11,7 @@ import { resumesApi } from './api';
 import { useUpdateResume, useDeleteResume, parsePollInterval } from './hooks';
 
 function setup(/** @type {any} */ hook) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
+  const queryClient = createQueryClient({ retryQueries: false });
   const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
   const wrapper = (/** @type {any} */ { children }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>

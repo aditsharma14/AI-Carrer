@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { m as motion } from 'framer-motion';
 import { Mic, ChevronRight } from 'lucide-react';
-import toast from 'react-hot-toast';
 import { Input } from '../../shared/components/Input';
 import { Button } from '../../shared/components/Button';
 import { FilterSelect } from '../../shared/components/FilterSelect';
@@ -42,8 +41,8 @@ export function MockInterviewPage() {
         interviewSetId: /** @type {any} */ (interviewSet).interviewSetId,
       });
       navigate(`/app/interview/mock/${session.id}`);
-    } catch (err) {
-      toast.error(/** @type {any} */ (err).message || 'Could not start the interview');
+    } catch {
+      // The failure is already on screen (the default mutation error handler); what was typed stays in the form.
     }
   }
 

@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeAll, afterEach, afterAll } from 'vitest';
 import { screen, waitFor, within, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createQueryClient } from '../app/queryClient';
 import toast, { Toaster } from 'react-hot-toast';
 import { server, http, HttpResponse, API, signedIn, LISTEN } from './msw';
 import { renderApp } from './harness';
@@ -41,6 +42,45 @@ const team = (/** @type {any[]} */ extra = []) => [
   http.get(`${API}/organizations/invites`, () => HttpResponse.json({ items: [] })),
 ];
 
+describe('after a role change the pending invitations are read again (P2-14)', () => {
+  it("a demoted administrator's invitations are gone from the list without a reload", async () => {
+    let withdrawn = false;
+    const invites = () => ({
+      items: withdrawn
+        ? []
+        : [
+            {
+              id: 'i1',
+              email: 'new@example.test',
+              role: 'recruiter',
+              invitedById: 'u9',
+              invitedAt: '2026-12-20T10:00:00Z',
+              expiresAt: '2026-12-27T10:00:00Z',
+            },
+          ],
+    });
+    server.use(
+      http.patch(`${API}/organizations/members/:id`, () => {
+        withdrawn = true; // the server withdraws what a demoted administrator sent
+        return HttpResponse.json({ ...MEMBERS[0], role: 'recruiter' });
+      }),
+      http.get(`${API}/organizations/invites`, () => HttpResponse.json(invites())),
+      ...team()
+    );
+    const user = userEvent.setup();
+    renderApp('/app/team');
+    expect(await screen.findByText('new@example.test')).toBeInTheDocument();
+    await user.selectOptions(
+      await screen.findByRole('combobox', { name: 'Role of Ada Admin' }),
+      'recruiter'
+    );
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Change role' })
+    );
+    await waitFor(() => expect(screen.queryByText('new@example.test')).toBeNull());
+  });
+});
+
 describe('confirming a role change', () => {
   it("Cancel sends nothing, closes the dialog, and the select shows the member's real role", async () => {
     const patched = /** @type {any[]} */ ([]);
@@ -73,7 +113,7 @@ describe('confirming a role change', () => {
     renderApp('/app/team');
     await user.selectOptions(
       await screen.findByRole('combobox', { name: 'Role of Ada Admin' }),
-      'interviewer'
+      'hiring_manager'
     );
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toHaveTextContent(/administrator/i);
@@ -97,7 +137,7 @@ describe('confirming a role change', () => {
     renderApp('/app/team');
     await user.selectOptions(
       await screen.findByRole('combobox', { name: 'Role of Rae Recruiter' }),
-      'interviewer'
+      'hiring_manager'
     );
     await user.dblClick(
       within(await screen.findByRole('dialog')).getByRole('button', { name: 'Change role' })
@@ -216,9 +256,7 @@ describe('organization settings send only what changed', () => {
 describe('an application move names the status that was seen', () => {
   const renderControl = () =>
     render(
-      <QueryClientProvider
-        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-      >
+      <QueryClientProvider client={createQueryClient({ retryQueries: false })}>
         <Toaster />
         <ApplicationStatusControl jobId="j1" applicationId="a1" status="applied" />
       </QueryClientProvider>

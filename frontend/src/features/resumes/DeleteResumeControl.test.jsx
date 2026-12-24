@@ -11,7 +11,6 @@ vi.mock('./hooks', () => ({
 }));
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }));
 
-import toast from 'react-hot-toast';
 import { useDeleteResume } from './hooks';
 import { DeleteResumeControl } from './ResumeDetailPage';
 
@@ -58,7 +57,7 @@ describe('DeleteResumeControl', () => {
     expect(await screen.findByText('resume list page')).toBeInTheDocument();
   });
 
-  it('when the server refuses (409, an application uses it) it shows that message and stays on the page', async () => {
+  it('when the server refuses (409, an application uses it) it stays on the page', async () => {
     mutateAsync.mockRejectedValue(
       new Error('This resume is attached to a job application and cannot be deleted')
     );
@@ -66,11 +65,8 @@ describe('DeleteResumeControl', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
     await userEvent.click(screen.getByRole('button', { name: 'Confirm delete' }));
 
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith(
-        'This resume is attached to a job application and cannot be deleted'
-      )
-    );
+    // The message itself is shown by the default mutation error handler (mutationErrors.test.jsx); here: the control steps back.
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalled());
     expect(screen.queryByText('resume list page')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument(); // back to the first step
   });

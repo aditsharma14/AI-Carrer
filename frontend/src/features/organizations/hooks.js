@@ -71,10 +71,8 @@ export function useAcceptInvite() {
       queryClient.invalidateQueries({ queryKey: ['invites'] });
       toast.success(`You joined ${invite.orgName}`);
     },
-    onError: () => {
-      queryClient.invalidateQueries({ queryKey: ['invites'] });
-      toast.error('That invitation is no longer available.');
-    },
+    meta: { errorMessage: 'That invitation is no longer available.' },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['invites'] }),
   });
 }
 
@@ -87,10 +85,8 @@ export function useDeclineInvite() {
       queryClient.invalidateQueries({ queryKey: ['invites'] });
       toast.success('Invitation declined');
     },
-    onError: () => {
-      queryClient.invalidateQueries({ queryKey: ['invites'] });
-      toast.error('That invitation is no longer available.');
-    },
+    meta: { errorMessage: 'That invitation is no longer available.' },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['invites'] }),
   });
 }
 
@@ -113,12 +109,12 @@ export function useChangeMemberRole() {
   return useMutation({
     mutationFn: organizationsApi.changeMemberRole,
     onSuccess: () => toast.success('Role changed'),
-    // The server says why (for example that this is the only active administrator).
-    onError: (/** @type {any} */ error) => {
-      toast.error(error?.message || 'Could not change this role.');
-    },
     // Either way the list is read again, so a refused change shows the role the member really has.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['org', activeOrgId, 'members'] }),
+    // The invitations too: a demoted administrator's pending invitations are withdrawn by the server in the same step (ADR 0041).
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['org', activeOrgId, 'members'] });
+      queryClient.invalidateQueries({ queryKey: ['org', activeOrgId, 'invites'] });
+    },
   });
 }
 
@@ -130,10 +126,6 @@ export function useRemoveMember() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['org', activeOrgId, 'members'] });
       toast.success('Member removed');
-    },
-    // The server says why (for example that this is the only active administrator).
-    onError: (/** @type {any} */ error) => {
-      toast.error(error?.message || 'Could not remove this member.');
     },
   });
 }

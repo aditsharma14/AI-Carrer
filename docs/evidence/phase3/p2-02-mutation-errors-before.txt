@@ -1,0 +1,338 @@
+﻿
+ RUN  v4.1.12 C:/MyCode/AI-Carrer/frontend
+
+node.exe : stderr | src/test/mutationErrors.test.jsx > real screens: the failure is visible and what the person typed 
+is still there > the team invite form
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (stderr | src/te...eam invite form:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+An error occurred in the <DataTable> component.
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries.
+
+
+ ❯ src/test/mutationErrors.test.jsx (9 tests | 8 failed) 23162ms
+     × no mutation defines its own onError: the default handler shows the failure (use onSettled to refresh state) 11ms
+     × no component shows its own error toast for a mutation either (two messages for one failure) 18ms
+     × shows the server sentence for a refusal the person can act on 4183ms
+     × never shows the text of a server fault 4051ms
+     × says "Validation failed" in words, and a lost connection as such 4046ms
+     × the job form (create) 5009ms
+     × the team invite form 817ms
+     × the organization settings form 5012ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/mutationErrors.test.jsx > the rule, enforced > no mutation defines its own onError: the default 
+handler shows the failure (use onSettled to refresh state)
+AssertionError: these mutations bypass the default error message: expected [ …(8) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "features\\applications\\hooks.js",
++   "features\\candidate-ranking\\hooks.js",
++   "features\\coaching\\hooks.js",
++   "features\\coaching\\hooks.js",
++   "features\\organizations\\hooks.js",
++   "features\\organizations\\hooks.js",
++   "features\\organizations\\hooks.js",
++   "features\\organizations\\hooks.js",
++ ]
+
+ ❯ src/test/mutationErrors.test.jsx:49:69
+     47|   it('no mutation defines its own onError: the default handler shows t…
+     48|     const own = calls.filter((c) => /\bonError\b/.test(c.options)).map…
+     49|     expect(own, 'these mutations bypass the default error message').to…
+       |                                                                     ^
+     50|   });
+     51|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/test/mutationErrors.test.jsx > the rule, enforced > no component shows its own error toast for a mutation 
+either (two messages for one failure)
+AssertionError: expected [ …(10) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "features\\account\\AccountSettingsPage.jsx",
++   "features\\applications\\hooks.js",
++   "features\\auth\\LoginPage.jsx",
++   "features\\auth\\SignupPage.jsx",
++   "features\\candidate-ranking\\hooks.js",
++   "features\\coaching\\hooks.js",
++   "features\\interview\\MockInterviewPage.jsx",
++   "features\\organizations\\hooks.js",
++   "features\\resumes\\ResumeBuilderPage.jsx",
++   "features\\resumes\\ResumeDetailPage.jsx",
++ ]
+
+ ❯ src/test/mutationErrors.test.jsx:57:21
+     55|       .map((f) => path.relative(SRC, f))
+     56|       .filter((f) => !/app[\\/]queryClient\.js$/.test(f));
+     57|     expect(doubled).toEqual([]);
+       |                     ^
+     58|   });
+     59| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/test/mutationErrors.test.jsx > the default handler > shows the server sentence for a refusal the person can 
+act on
+TestingLibraryElementError: Unable to find an element with the text: Current password is incorrect. This could be 
+because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to 
+make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      data-rht-toaster=""
+      style="position: fixed; z-index: 9999; top: 16px; left: 16px; right: 16px; bottom: 16px; 
+pointer-events: none;"
+    />
+    <button>
+      go
+    </button>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      data-rht-toaster=""
+      style="position: fixed; z-index: 9999; top: 16px; left: 16px; right: 16px; bottom: 16px; 
+pointer-events: none;"
+    />
+    <button>
+      go
+    </button>
+  </div>
+</body>
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/test/mutationErrors.test.jsx:82:25
+     80|       Object.assign(new Error('Current password is incorrect'), { stat…
+     81|     );
+     82|     expect(await screen.findByText('Current password is incorrect')).t…
+       |                         ^
+     83|   });
+     84|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/test/mutationErrors.test.jsx > the default handler > never shows the text of a server fault
+TestingLibraryElementError: Unable to find an element with the text: /something went wrong on our side/i. This could 
+be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher 
+to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      data-rht-toaster=""
+      style="position: fixed; z-index: 9999; top: 16px; left: 16px; right: 16px; bottom: 16px; 
+pointer-events: none;"
+    />
+    <button>
+      go
+    </button>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      data-rht-toaster=""
+      style="position: fixed; z-index: 9999; top: 16px; left: 16px; right: 16px; bottom: 16px; 
+pointer-events: none;"
+    />
+    <button>
+      go
+    </button>
+  </div>
+</body>
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/test/mutationErrors.test.jsx:89:25
+     87|       Object.assign(new Error('MongoServerError at db.js:3'), { status…
+     88|     );
+     89|     expect(await screen.findByText(/something went wrong on our side/i…
+       |                         ^
+     90|     expect(screen.queryByText(/MongoServerError/)).toBeNull();
+     91|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/test/mutationErrors.test.jsx > the default handler > says "Validation failed" in words, and a lost 
+connection as such
+TestingLibraryElementError: Unable to find an element with the text: /information is not valid/i. This could be 
+because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to 
+make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      data-rht-toaster=""
+      style="position: fixed; z-index: 9999; top: 16px; left: 16px; right: 16px; bottom: 16px; 
+pointer-events: none;"
+    />
+    <button>
+      go
+    </button>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      data-rht-toaster=""
+      style="position: fixed; z-index: 9999; top: 16px; left: 16px; right: 16px; bottom: 16px; 
+pointer-events: none;"
+    />
+    <button>
+      go
+    </button>
+  </div>
+</body>
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/test/mutationErrors.test.jsx:97:25
+     95|       Object.assign(new Error('Validation failed'), { status: 400, cod…
+     96|     );
+     97|     expect(await screen.findByText(/information is not valid/i)).toBeI…
+       |                         ^
+     98|   });
+     99| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/test/mutationErrors.test.jsx > real screens: the failure is visible and what the person typed is still 
+there > the job form (create)
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/test/mutationErrors.test.jsx:105:3
+    103|     HttpResponse.json({ code: 'INTERNAL', message: 'boom at db.js:3' }…
+    104|
+    105|   it('the job form (create)', async () => {
+       |   ^
+    106|     server.use(
+    107|       ...signedIn('recruiter'),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/test/mutationErrors.test.jsx > real screens: the failure is visible and what the person typed is still 
+there > the team invite form
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name `/send invite/i`
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the 
+`hidden` option to `true`. Learn more about this here: 
+https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+<body>
+  <div />
+</body>
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/test/mutationErrors.test.jsx:133:29
+    131|     renderApp('/app/team');
+    132|     await user.type(await screen.findByPlaceholderText('email@company.…
+    133|     await user.click(screen.getByRole('button', { name: /send invite/i…
+       |                             ^
+    134|     expect(await screen.findByText(/something went wrong on our side/i…
+    135|     await waitFor(() => expect(screen.getByPlaceholderText('email@comp…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/test/mutationErrors.test.jsx > real screens: the failure is visible and what the person typed is still 
+there > the organization settings form
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/test/mutationErrors.test.jsx:138:3
+    136|   });
+    137|
+    138|   it('the organization settings form', async () => {
+       |   ^
+    139|     server.use(
+    140|       ...signedIn('org_admin'),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 2 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: boom at db.js:3
+ ❯ toApiError src/shared/api/apiError.js:17:12
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 1 passed (9)
+     Errors  2 errors
+   Start at  18:45:13
+   Duration  27.48s (transform 1.13s, setup 680ms, import 1.41s, tests 23.16s, environment 1.74s)
+
+     15|   if (error.response) {
+     16|     const { data, status } = error.response;
+     17|     return new ApiError({
+       |            ^
+     18|       code: data?.code,
+     19|       message: data?.message,
+ ❯ src/shared/api/axiosClient.js:89:27
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:104:5
+ ❯ Axios.request node_modules/axios/lib/core/Axios.js:74:14
+ ❯ Axios.request node_modules/axios/lib/core/Axios.js:80:43
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:104:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'INTERNAL', details: undefined, requestId: undefined, status: 500 }
+This error originated in "src/test/mutationErrors.test.jsx" test file. It doesn't mean the error was thrown inside the 
+file itself, but while it was running.
+The latest test that might've caused the error is "the job form (create)". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: data.map is not a function
+ ❯ DataTable src/shared/components/DataTable.jsx:53:17
+     51|         </thead>
+     52|         <tbody>
+     53|           {data.map((/** @type {any} */ row) => (
+       |                 ^
+     54|             <tr
+     55|               key={rowKey(row)}
+ ❯ Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:25904:20
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom-client.development.js:7662:22
+ ❯ updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.development.js:10166:19
+ ❯ beginWork node_modules/react-dom/cjs/react-dom-client.development.js:11778:18
+ ❯ runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:874:13
+ ❯ performUnitOfWork node_modules/react-dom/cjs/react-dom-client.development.js:17641:22
+ ❯ workLoopSync node_modules/react-dom/cjs/react-dom-client.development.js:17469:41
+ ❯ renderRootSync node_modules/react-dom/cjs/react-dom-client.development.js:17450:11
+ ❯ performWorkOnRoot node_modules/react-dom/cjs/react-dom-client.development.js:16583:35
+
+This error originated in "src/test/mutationErrors.test.jsx" test file. It doesn't mean the error was thrown inside the 
+file itself, but while it was running.
+The latest test that might've caused the error is "the team invite form". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+

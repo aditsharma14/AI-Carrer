@@ -3,7 +3,6 @@ import { useForm, useWatch, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
-import toast from 'react-hot-toast';
 import { cn } from '../../shared/lib/cn';
 import { signupSchema } from '../../shared/lib/schemas/auth.schema';
 import { Input } from '../../shared/components/Input';
@@ -67,8 +66,8 @@ function SignupForm() {
     try {
       await signup.mutateAsync(inviteToken ? { ...values, inviteToken } : values);
       navigate('/app/dashboard', { replace: true });
-    } catch (err) {
-      toast.error(/** @type {any} */ (err).message || 'Could not create your account');
+    } catch {
+      // The failure is already on screen (the default mutation error handler); what was typed stays in the form.
     }
   }
 

@@ -92,9 +92,13 @@ export function JobFormPage() {
   }, [conflict]);
 
   async function create(/** @type {any} */ values, /** @type {'draft' | 'open'} */ status) {
-    const job = await createJob.mutateAsync({ ...values, status });
-    left.current = true;
-    navigate(`/app/jobs/${job.id}`);
+    try {
+      const job = await createJob.mutateAsync({ ...values, status });
+      left.current = true;
+      navigate(`/app/jobs/${job.id}`);
+    } catch {
+      // The failure is already on screen (the default mutation error handler) and the form keeps what was typed.
+    }
   }
 
   async function save(/** @type {any} */ values) {

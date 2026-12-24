@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { reportMutationError } from '../../app/queryClient';
 import { m as motion } from 'framer-motion';
 import { exportAccountSchema, deleteAccountSchema } from '../../shared/lib/schemas/profile.schema';
 import { Input } from '../../shared/components/Input';
@@ -70,7 +71,7 @@ export function AccountSettingsPage() {
     } catch (err) {
       if (/** @type {any} */ (err).code === 'REAUTH_FAILED')
         exportForm.setError('password', { message: WRONG_PASSWORD });
-      else toast.error(/** @type {any} */ (err).message || 'Could not export your data');
+      else reportMutationError(err, {}); // a direct call, not a mutation: same wording as every other failed save
     }
   }
 

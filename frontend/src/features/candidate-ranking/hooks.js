@@ -34,13 +34,10 @@ export function useUpdateApplicationStatus(/** @type {any} */ jobId) {
     mutationFn: (/** @type {any} */ { applicationId, status, expectedStatus }) =>
       candidatesApi.updateStatus(jobId, applicationId, status, expectedStatus),
     onSuccess: (application) => {
-      refresh();
       toast.success(`Moved to ${application.status}`);
     },
-    onError: (err) => {
-      refresh();
-      toast.error(err.message || 'Could not change the status');
-    },
+    // A refused move (someone else moved it first) still shows the real state.
+    onSettled: refresh,
   });
 }
 

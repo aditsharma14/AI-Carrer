@@ -4,7 +4,6 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useEffect } from 'react';
 import { m as motion } from 'framer-motion';
 import { Plus, Trash2 } from 'lucide-react';
-import toast from 'react-hot-toast';
 import { resumeBuilderSchema } from '../../shared/lib/schemas/resume.schema';
 import { Input } from '../../shared/components/Input';
 import { Button } from '../../shared/components/Button';
@@ -60,8 +59,8 @@ export function ResumeBuilderPage() {
     try {
       const resume = await saving.mutateAsync(formValuesToPayload(values));
       navigate(`/app/resumes/${resume.id}`);
-    } catch (err) {
-      toast.error(/** @type {any} */ (err).message || 'Could not save resume');
+    } catch {
+      // The failure is already on screen (the default mutation error handler); what was typed stays in the form.
     }
   }
 

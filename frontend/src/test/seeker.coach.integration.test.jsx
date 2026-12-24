@@ -43,7 +43,7 @@ describe('career coach', () => {
     server.use(
       ...chat([
         http.post(`${API}/coaching/sessions/s1/messages`, () =>
-          apiError('AI is down', 503, 'UNAVAILABLE')
+          apiError('AI is down', 503, 'AI_SERVICE_UNAVAILABLE')
         ),
       ])
     );
@@ -51,7 +51,8 @@ describe('career coach', () => {
     renderApp('/app/coach');
     await user.type(await screen.findByLabelText('Your message'), 'Hello');
     await user.click(screen.getByRole('button', { name: /send/i }));
-    expect(await screen.findByText('AI is down')).toBeInTheDocument();
+    // A server fault is never shown as the server wrote it: our wording for the code.
+    expect(await screen.findByText(/needs the AI service/i)).toBeInTheDocument();
   });
 
   it('asks before the coach acts, and carries out the decision', async () => {
@@ -130,7 +131,7 @@ describe('mock interview', () => {
           targetRole: 'Product Manager',
           type: 'behavioral',
         });
-        return HttpResponse.json({ interviewSetId: 'set1' });
+        return HttpResponse.json({ interviewSetId: '64b0000000000000000000b1' });
       }),
       http.post(`${API}/interviews/mock-sessions`, () =>
         HttpResponse.json(SESSION, { status: 201 })

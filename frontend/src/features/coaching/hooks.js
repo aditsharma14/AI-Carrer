@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import toast from 'react-hot-toast';
 import { coachingApi } from './api';
 import { useAiAction } from '../../shared/hooks/useAiAction';
 
@@ -41,7 +40,6 @@ export function useCoachingChat() {
       const reply = await coachingApi.sendMessage(activeSessionId, text);
       return reply;
     },
-    onError: (err) => toast.error(err.message || 'The coach could not answer. Please try again.'),
     onSuccess: (reply) => {
       setMessages((prev) => [...prev, { role: 'assistant', text: reply.message }]);
       setPending(reply.pendingRun ?? null);
@@ -51,8 +49,6 @@ export function useCoachingChat() {
 
   const decide = useMutation({
     mutationFn: (/** @type {any} */ { runId, decision }) => coachingApi.decideRun(runId, decision),
-    onError: (err) =>
-      toast.error(err.message || 'Your decision could not be saved. Please try again.'),
     onSuccess: (outcome, { decision }) => {
       setPending(null);
       const fallback = decision === 'approve' ? 'Done.' : 'Okay, I will not do that.';

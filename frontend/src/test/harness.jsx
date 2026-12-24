@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createQueryClient } from '../app/queryClient';
 import { MemoryRouter } from 'react-router-dom';
 import { MotionProvider } from '../app/MotionProvider';
 import { AuthProvider } from '../features/auth/AuthContext';
@@ -14,9 +15,7 @@ import { clearAccessToken } from '../features/auth/tokenStore';
 export function renderApp(route) {
   localStorage.clear();
   clearAccessToken();
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, staleTime: 0, refetchOnWindowFocus: false } },
-  });
+  const client = createQueryClient({ retryQueries: false, staleTime: 0 });
   return render(
     <QueryClientProvider client={client}>
       <MotionProvider>

@@ -33,3 +33,16 @@ export function messageFor(/** @type {any} */ error) {
   if (error?.status >= 400 && error.status < 500 && error.message) return error.message;
   return MESSAGES.UNKNOWN;
 }
+
+// What the person is told when a save fails (P2-02). A refusal the server explains in a sentence of its own ("Current password is
+// incorrect", "Upload a resume before viewing job matches") is shown as written; a bare "Validation failed", a server fault and a lost
+// connection get our wording, never the technical text.
+const GENERIC_SERVER_TEXT =
+  /^(validation failed|bad request|request failed.*|internal server error)$/i;
+export function messageToShow(/** @type {any} */ error) {
+  const status = error?.status;
+  const text = typeof error?.message === 'string' ? error.message.trim() : '';
+  if (error?.code === 'NETWORK_ERROR') return MESSAGES.NETWORK_ERROR;
+  if (status >= 400 && status < 500 && text && !GENERIC_SERVER_TEXT.test(text)) return text;
+  return /** @type {any} */ (MESSAGES)[error?.code] || MESSAGES.UNKNOWN;
+}

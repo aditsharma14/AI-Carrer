@@ -21,10 +21,7 @@ export function useWithdrawApplication() {
       queryClient.invalidateQueries({ queryKey: ['my-applications'] });
       toast.success('Application withdrawn');
     },
-    onError: (/** @type {any} */ error) => {
-      // A recruiter may have moved it on meanwhile: show the real state.
-      queryClient.invalidateQueries({ queryKey: ['my-applications'] });
-      toast.error(error?.message || 'Could not withdraw this application.');
-    },
+    // A recruiter may have moved it on meanwhile: whatever the answer, show the real state.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['my-applications'] }),
   });
 }

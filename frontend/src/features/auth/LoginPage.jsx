@@ -2,7 +2,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
-import toast from 'react-hot-toast';
 import { loginSchema } from '../../shared/lib/schemas/auth.schema';
 import { Input } from '../../shared/components/Input';
 import { Button } from '../../shared/components/Button';
@@ -27,8 +26,8 @@ export function LoginPage() {
     try {
       await login.mutateAsync(values);
       navigate(location.state?.from?.pathname || '/app/dashboard', { replace: true });
-    } catch (err) {
-      toast.error(/** @type {any} */ (err).message || 'Invalid email or password');
+    } catch {
+      // The failure is already on screen (the default mutation error handler); what was typed stays in the form.
     }
   }
 

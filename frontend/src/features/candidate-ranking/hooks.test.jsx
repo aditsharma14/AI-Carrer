@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor, act } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createQueryClient } from '../../app/queryClient';
 
 vi.mock('./api', () => ({ candidatesApi: { updateStatus: vi.fn() } }));
 vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }));
@@ -10,9 +11,7 @@ import { candidatesApi } from './api';
 import { useUpdateApplicationStatus } from './hooks';
 
 function setup() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
+  const queryClient = createQueryClient({ retryQueries: false });
   const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
   const wrapper = (/** @type {any} */ { children }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
@@ -59,12 +58,14 @@ describe('useUpdateApplicationStatus', () => {
       result.current.mutate(/** @type {any} */ ({ applicationId: 'app-1', status: 'hired' }))
     );
 
+    // Shown by the default handler (the client here is the production one).
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(
-        "An application that is 'applied' cannot move to 'hired'."
+        "An application that is 'applied' cannot move to 'hired'.",
+        expect.anything()
       )
     );
     expect(toast.success).not.toHaveBeenCalled();
-    expect(invalidate).toHaveBeenCalled();
+    await waitFor(() => expect(invalidate).toHaveBeenCalled());
   });
 });
