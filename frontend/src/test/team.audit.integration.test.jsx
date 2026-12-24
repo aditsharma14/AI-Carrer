@@ -179,7 +179,13 @@ describe('changing a role (ADR 0041)', () => {
     const select = await screen.findByRole('combobox', { name: 'Role of Rae Recruiter' });
     expect(select).toHaveValue('recruiter');
     await user.selectOptions(select, 'hiring_manager');
-    await waitFor(() => expect(patched).toEqual([['m2', { role: 'hiring_manager' }]]));
+    expect(patched).toEqual([]); // choosing is not saving: the change is confirmed first (ADR 0041)
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Change role' })
+    );
+    await waitFor(() =>
+      expect(patched).toEqual([['m2', { role: 'hiring_manager', expectedRole: 'recruiter' }]])
+    );
     expect(await screen.findByText('Role changed')).toBeInTheDocument();
   });
 
@@ -200,6 +206,9 @@ describe('changing a role (ADR 0041)', () => {
     renderApp('/app/team');
     const select = await screen.findByRole('combobox', { name: 'Role of Ada Admin' });
     await user.selectOptions(select, 'recruiter');
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Change role' })
+    );
     expect(await screen.findByText(/only active administrator/)).toBeInTheDocument();
     await waitFor(() =>
       expect(screen.getByRole('combobox', { name: 'Role of Ada Admin' })).toHaveValue('org_admin')

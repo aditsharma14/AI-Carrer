@@ -27,3 +27,8 @@ Accounts are allowed to use the product without ever verifying, or the invitatio
 
 - Commit subject: "invitations: a person who signs up without the link finds the invitation after verifying the address, and an unverified address never sees, accepts or declines one (ADR 0042)"
 - Tests: `backend/test/integration/inviteAfterVerification.test.js` (5 tests, real MongoDB), `backend/test/integration/invites.test.js` (its people now have verified addresses) and `frontend/src/test/invites.integration.test.jsx`.
+
+
+## Amendment: the hand-over is audited
+
+When verifying an address (or the next look at one's invitations) really creates an invited membership, an `invite.handed_over` audit entry is written after the commit: organization, the person whose verification did it as actor, the membership as target, and `{ role }` as metadata. It is not written when the person already belonged or was already invited, or when another request handed the invitation over first. It holds no address and no link token. Test: `backend/test/integration/inviteAfterVerification.test.js` ("the hand-over is audited").

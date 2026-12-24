@@ -108,13 +108,15 @@ async function verifiedAddress(userId) {
 async function handOverPending(user) {
   const rows = await orgInviteRepository.listPendingForEmail(String(user.email).toLowerCase(), new Date());
   for (const row of rows) {
-    await transaction.run(async (session) => {
+    const created = await transaction.run(async (session) => {
       const spent = await orgInviteRepository.markHandedOver(row._id, new Date(), { session });
-      if (!spent) return; // another request handed it over first
+      if (!spent) return null; // another request handed it over first
       const existing = await membershipRepository.findByOrgAndUser(row.orgId, user._id, { session });
-      if (existing) return; // already in (or already invited): nothing to add
-      await membershipRepository.upsertInvited(row.orgId, user._id, { role: row.role, invitedBy: row.invitedBy }, { session });
+      if (existing) return null; // already in (or already invited): nothing to add
+      return membershipRepository.upsertInvited(row.orgId, user._id, { role: row.role, invitedBy: row.invitedBy }, { session });
     });
+    // Audited only when an invited membership was really created, after the commit. The entry names the role, never the address or the link.
+    if (created) await auditService.record(row.orgId, user._id, 'invite.handed_over', { targetType: 'Membership', targetId: created._id, metadata: { role: row.role } });
   }
 }
 

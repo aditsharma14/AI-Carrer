@@ -1,0 +1,4 @@
+﻿       × verifying the address writes one invite.handed_over entry for the invitation that was really handed over, with no address and no token in it, and looking again writes no second 766ms
+AssertionError: expected [] to have a length of 1 but got +0
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)

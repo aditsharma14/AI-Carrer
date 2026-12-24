@@ -12,6 +12,7 @@ import { Badge } from '../../shared/components/Badge';
 import { DataTable } from '../../shared/components/DataTable';
 import { fadeUp } from '../../shared/lib/motion';
 import { useOrg } from '../organizations/OrgContext';
+import { useAuth } from '../auth/AuthContext';
 import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
 import {
   useOrgMembers,
@@ -34,6 +35,8 @@ const ROLE_OPTIONS = [
   { value: 'org_admin', label: 'Org Admin' },
 ];
 
+const ROLE_LABEL = Object.fromEntries(ROLE_OPTIONS.map((o) => [o.value, o.label]));
+
 export function TeamManagementPage() {
   const { role: myRole } = useOrg();
   const isAdmin = myRole === 'org_admin';
@@ -45,6 +48,9 @@ export function TeamManagementPage() {
   const cancelInvite = useCancelInvite();
   const [cancelling, setCancelling] = useState(/** @type {any} */ (null));
   const [removing, setRemoving] = useState(/** @type {any} */ (null));
+  // A role chosen in a select but not yet confirmed: the member as listed (so the role they have now) and the role picked.
+  const [changing, setChanging] = useState(/** @type {any} */ (null));
+  const { user: me } = useAuth();
 
   const {
     register,
@@ -76,7 +82,7 @@ export function TeamManagementPage() {
             value={m.role}
             options={ROLE_OPTIONS}
             onChange={(/** @type {string} */ role) =>
-              changeRole.mutate({ membershipId: m.membershipId, role })
+              role !== m.role && setChanging({ member: m, role })
             }
           />
         ) : (
@@ -181,6 +187,43 @@ export function TeamManagementPage() {
           </ul>
         </Card>
       )}
+
+      <ConfirmDialog
+        open={Boolean(changing)}
+        title="Change this role?"
+        confirmLabel="Change role"
+        destructive={changing?.member.role === 'org_admin'}
+        loading={changeRole.isPending}
+        onCancel={() => setChanging(null)}
+        onConfirm={() => {
+          if (changeRole.isPending) return;
+          const { member, role } = changing;
+          setChanging(null);
+          // expectedRole: the role the administrator saw, so a change made by someone else meanwhile is refused instead of overwritten.
+          changeRole.mutate({ membershipId: member.membershipId, role, expectedRole: member.role });
+        }}
+      >
+        {changing && (
+          <>
+            <p>
+              Change {changing.member.name} from{' '}
+              {ROLE_LABEL[changing.member.role] ?? changing.member.role} to{' '}
+              {ROLE_LABEL[changing.role] ?? changing.role}? It applies on their next request.
+            </p>
+            {changing.member.role === 'org_admin' && (
+              <p className="font-medium text-rose-700">
+                {changing.member.name} will no longer be able to manage the team, settings or jobs
+                of others as an administrator.
+              </p>
+            )}
+            {String(changing.member.id) === String(/** @type {any} */ (me)?.id) && (
+              <p className="font-medium text-rose-700">
+                This is your own role. You may not be able to change it back.
+              </p>
+            )}
+          </>
+        )}
+      </ConfirmDialog>
 
       <ConfirmDialog
         open={Boolean(removing)}

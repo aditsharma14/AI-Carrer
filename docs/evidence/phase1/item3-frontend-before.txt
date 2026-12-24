@@ -1,0 +1,8 @@
+frontend/src/test/stale.actions.integration.test.jsx + team.audit.integration.test.jsx, run on the code before the change
+(TEMP pointed at an empty folder; the default Temp folder had 16,872 entries and the runner failed to start)
+Tests  10 failed | 6 passed (16)
+ x role change: no confirmation dialog (Unable to find role="dialog") x4
+ x profile sends name AND email: expected [{ name: 'Sam S.' }] got [{ name: 'Sam S.', email: ... }]
+ x profile with nothing changed still sends a request
+ x organization settings send name AND settings every time
+ x application move sends no expectedStatus: expected [{ status: 'rejected', expectedStatus: 'applied' }] got [{ status: 'rejected' }]

@@ -144,4 +144,40 @@ describe('invitations and a verified address', () => {
     expect(res.status).toBe(201);
     expect(await db('Membership').countDocuments({ orgId: orgA.id, status: 'active', role: 'recruiter' })).toBe(1);
   });
+
+  describe('the hand-over is audited (ADR 0042)', () => {
+    const handedOver = () => db('AuditLog').find({ action: 'invite.handed_over' }).toArray();
+
+    it('verifying the address writes one invite.handed_over entry for the invitation that was really handed over, with no address and no token in it, and looking again writes no second', async () => {
+      const email = addressOf('audited');
+      await invite(email, 'hiring_manager');
+      const person = await signUp(email);
+      await verify(email);
+      await mine(person);
+      await mine(person); // the retry path in listMine finds nothing left to hand over
+
+      const rows = await handedOver();
+      expect(rows).toHaveLength(1);
+      const membership = await db('Membership').findOne({ status: 'invited' });
+      expect(String(rows[0].orgId)).toBe(String(orgA.id));
+      expect(String(rows[0].targetId)).toBe(String(membership._id));
+      expect(rows[0].targetType).toBe('Membership');
+      expect(String(rows[0].actorUserId)).toBe(String(membership.userId)); // the person whose verification handed it over
+      expect(rows[0].metadata).toEqual({ role: 'hiring_manager' });
+      const text = JSON.stringify(rows[0]);
+      expect(text).not.toContain(email);
+      expect(text).not.toMatch(/token/i);
+    });
+
+    it('nothing is audited when the person already belongs to the organization', async () => {
+      const email = addressOf('member');
+      await invite(email);
+      const person = await signUp(email);
+      const user = await db('User').findOne({ email });
+      await db('Membership').insertOne({ orgId: orgA.id, userId: user._id, role: 'recruiter', status: 'active', invitedBy: null, createdAt: new Date(), updatedAt: new Date() });
+      await verify(email);
+      expect(await handedOver()).toHaveLength(0);
+      expect((await mine(person)).body.items).toEqual([]);
+    });
+  });
 });
