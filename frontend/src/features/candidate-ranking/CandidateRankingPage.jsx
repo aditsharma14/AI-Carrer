@@ -37,6 +37,8 @@ export function CandidateRankingPage() {
     isLoadingMore,
   } = useRankedCandidates(jobId, sort);
 
+  const unranked = candidates.filter((/** @type {any} */ c) => c.ranked === false).length;
+
   function toggleSelect(/** @type {any} */ id) {
     setSelected((prev) =>
       prev.includes(/** @type {any} */ (id)) ? prev.filter((x) => x !== id) : [...prev, id]
@@ -98,8 +100,15 @@ export function CandidateRankingPage() {
         <EmptyState
           icon={Users}
           title="No candidates yet"
-          description="Run candidate matching from the job posting page."
+          description="Candidates appear here as soon as someone applies."
         />
+      )}
+
+      {unranked > 0 && (
+        <p role="status" className="text-sm text-slate-600">
+          {unranked === 1 ? '1 applicant is' : `${unranked} applicants are`} not ranked yet. Run
+          candidate matching from the job posting page to rank them.
+        </p>
       )}
 
       {candidates.length > 0 && (

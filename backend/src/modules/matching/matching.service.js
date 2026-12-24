@@ -159,7 +159,7 @@ async function listCandidates(orgId, jobId, actorUserId) {
   // A recruiter looking at people's applications is recorded (AUD-01): who, which job.
   await auditService.record(orgId, actorUserId, 'candidate.list_viewed', { targetType: 'Job', targetId: jobId, metadata: { count: ranked.length } });
 
-  return Promise.all(
+  const rows = await Promise.all(
     ranked.map(async (result) => {
       const candidateUser = await userRepository.findById(result.candidateUserId);
       return {
@@ -169,6 +169,7 @@ async function listCandidates(orgId, jobId, actorUserId) {
         status: statusByApplication.get(String(result.applicationId)) ?? null,
         name: candidateUser?.name ?? FORMER_CANDIDATE_NAME,
         headline: result.matchedSkills.slice(0, 2).join(', ') || undefined,
+        ranked: true,
         score: shownScore(result.score, 'pairwise').score,
         rawScore: result.score,
         rank: result.rank,
@@ -176,6 +177,29 @@ async function listCandidates(orgId, jobId, actorUserId) {
       };
     })
   );
+  // Applicants nobody has scored yet (matching has not run, or they applied after it) are listed after the ranked ones, marked as not
+  // ranked (P2-10). Before this the page said "No candidates yet" while the job said "1 applicants".
+  const rankedApplications = new Set(ranked.map((r) => String(r.applicationId)));
+  const unranked = await Promise.all(
+    applications
+      .filter((a) => !rankedApplications.has(String(a._id)))
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .map(async (application) => {
+        const candidateUser = await userRepository.findById(application.candidateUserId);
+        return {
+          id: String(application.candidateUserId),
+          applicationId: String(application._id),
+          status: application.status ?? null,
+          name: candidateUser?.name ?? FORMER_CANDIDATE_NAME,
+          ranked: false,
+          score: null,
+          rawScore: null,
+          rank: null,
+          topSkills: [],
+        };
+      })
+  );
+  return [...rows, ...unranked];
 }
 
 /**

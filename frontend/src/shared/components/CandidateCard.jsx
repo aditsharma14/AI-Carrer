@@ -26,7 +26,7 @@ export const CandidateCard = memo(function CandidateCard(
 ) {
   return (
     <Card variant="interactive" className="relative">
-      {onToggleSelect && (
+      {onToggleSelect && candidate.ranked !== false && (
         <input
           type="checkbox"
           checked={selected}
@@ -54,7 +54,11 @@ export const CandidateCard = memo(function CandidateCard(
       </div>
 
       <div className="mt-3 flex items-center justify-between">
-        <Badge variant={scoreVariant(candidate.score)}>{candidate.score}% match</Badge>
+        {candidate.ranked === false ? (
+          <Badge variant="neutral">Not ranked yet</Badge>
+        ) : (
+          <Badge variant={scoreVariant(candidate.score)}>{candidate.score}% match</Badge>
+        )}
         {candidate.rank && <span className="text-xs text-slate-400">Rank #{candidate.rank}</span>}
       </div>
 

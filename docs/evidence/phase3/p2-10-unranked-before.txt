@@ -1,0 +1,60 @@
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+POST /api/v1/auth/login 200 57.388 ms - 355
+POST /api/v1/jobs 201 67.059 ms - 354
+POST /api/v1/auth/login 200 19.979 ms - 356
+POST /api/v1/jobs/6b2d412ec6755f15732e51ee/apply 201 52.525 ms - 52
+GET /api/v1/jobs/6b2d412ec6755f15732e51ee/candidates 200 23.974 ms - 30
+POST /api/v1/auth/login 200 16.435 ms - 355
+POST /api/v1/jobs 201 19.302 ms - 354
+POST /api/v1/auth/login 200 19.813 ms - 356
+POST /api/v1/jobs/6b2d412fc6755f15732e5202/apply 201 24.903 ms - 52
+POST /api/v1/applications/6b2d412fc6755f15732e520c/withdraw 200 31.884 ms - 364
+GET /api/v1/jobs/6b2d412fc6755f15732e5202/candidates 200 18.591 ms - 30
+POST /api/v1/auth/login 200 14.378 ms - 355
+POST /api/v1/jobs 201 22.537 ms - 354
+POST /api/v1/auth/login 200 16.353 ms - 357
+POST /api/v1/auth/login 200 12.875 ms - 359
+POST /api/v1/jobs/6b2d412fc6755f15732e5218/apply 201 30.887 ms - 52
+POST /api/v1/jobs/6b2d412fc6755f15732e5218/apply 201 24.892 ms - 52
+GET /api/v1/jobs/6b2d412fc6755f15732e5218/candidates 200 22.727 ms - 226
+stdout | test/integration/unrankedApplicants.test.js > applicants who have not been ranked yet
+Γùç injected env (40) from .env // tip: Γîÿ custom filepath { path: '/custom/path/.env' }
+ Γ¥» test/integration/unrankedApplicants.test.js (3 tests | 2 failed) 2358ms
+   Γ¥» applicants who have not been ranked yet (3)
+     ├ù lists an applicant before any ranking has run, marked as not ranked 394ms
+     ├ù puts the unranked after the ranked ones 242ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 2 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ FAIL  test/integration/unrankedApplicants.test.js > applicants who have not been ranked yet > lists an applicant 
+before any ranking has run, marked as not ranked
+AssertionError: expected [] to have a length of 1 but got +0
+- Expected
++ Received
+- 1
++ 0
+ Γ¥» test/integration/unrankedApplicants.test.js:41:19
+     39|     const application = (await sam.request('POST', `/jobs/${job.id}/apΓÇª
+     40|     const shown = (await recruiter.request('GET', `/jobs/${job.id}/canΓÇª
+     41|     expect(shown).toHaveLength(1);
+       |                   ^
+     42|     expect(shown[0]).toMatchObject({ id: sam.userId, applicationId: apΓÇª
+     43|   });
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[1/2]ΓÄ»
+ FAIL  test/integration/unrankedApplicants.test.js > applicants who have not been ranked yet > puts the unranked after 
+the ranked ones
+AssertionError: expected [ [ 'Sam Seeker', undefined ] ] to deeply equal [ [ 'Sam Seeker', true ], ΓÇª(1) ]
+- Expected
++ Received
+  [
+    [
+      "Sam Seeker",
+-     true,
+-   ],
+-   [
+-     "Quinn Seeker",
