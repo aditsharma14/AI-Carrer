@@ -17,7 +17,7 @@ export function LearningRecommendationsPage() {
         variants={fadeUp}
         initial="hidden"
         animate="show"
-        className="flex items-center justify-between"
+        className="flex flex-wrap items-center justify-between gap-3"
       >
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">

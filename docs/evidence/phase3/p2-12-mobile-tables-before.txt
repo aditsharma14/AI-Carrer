@@ -1,0 +1,17 @@
+    Error: expect(received).toEqual(expected) // deep equality
+    +   "Role of Ada Administrator-Longname: outside the screen",
+    +   "Role of Ada Administrator-Longname: clipped by a scrolling box",
+    +   "Remove Ada Administrator-Longname: outside the screen",
+    +   "Remove Ada Administrator-Longname: clipped by a scrolling box",
+    +   "Role of Rae Recruiter: outside the screen",
+    +   "Role of Rae Recruiter: clipped by a scrolling box",
+    +   "Remove Rae Recruiter: outside the screen",
+    +   "Remove Rae Recruiter: clipped by a scrolling box",
+    test-results-browser\tables-Team-every-control--7a607-ut-scrolling-a-box-sideways-chromium\test-failed-1.png
+    Error Context: test-results-browser\tables-Team-every-control--7a607-ut-scrolling-a-box-sideways-chromium\error-context.md
+    Error: expect(received).toEqual(expected) // deep equality
+    +   "Senior Staff Platform Reliability Engine: outside the screen",
+    +   "Senior Staff Platform Reliability Engine: clipped by a scrolling box",
+    test-results-browser\tables-Jobs-the-applicants-ef842-every-job-are-on-the-screen-chromium\test-failed-1.png
+    Error Context: test-results-browser\tables-Jobs-the-applicants-ef842-every-job-are-on-the-screen-chromium\error-context.md
+  2 failed
