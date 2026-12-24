@@ -1,0 +1,10 @@
+firefox admin          1280  routes 8 problems: none | tab stops 38, no focus ring 0 | errors: none
+firefox admin          360   routes 8 problems: none | tab stops 36, no focus ring 0 | errors: none | Publish receives click: true | Team table width 335 in 360
+firefox recruiter      1280  routes 8 problems: none | tab stops 38, no focus ring 0 | errors: none
+firefox recruiter      360   routes 8 problems: LANDED /app/dashboard for /app/jobs, LANDED /app/dashboard for /app/jobs/new, LANDED /app/dashboard for /app/candidates, LANDED /app/dashboard for /app/team, LANDED /app/dashboard for /app/settings/organization | tab stops 37, no focus ring 0 | errors: none
+firefox hiring_manager 1280  routes 8 problems: none | tab stops 38, no focus ring 0 | errors: none
+firefox hiring_manager 360   routes 8 problems: LANDED /app/dashboard for /app/jobs, LANDED /app/dashboard for /app/jobs/new, LANDED /app/dashboard for /app/candidates, LANDED /app/dashboard for /app/team, LANDED /app/dashboard for /app/settings/organization | tab stops 37, no focus ring 0 | errors: none
+firefox seeker         1280  routes 7 problems: none | tab stops 39, no focus ring 0 | errors: none
+firefox seeker         360   routes 7 problems: none | tab stops 37, no focus ring 0 | errors: none
+firefox interviewer    1280  routes 2 problems: none | tab stops 37, no focus ring 0 | errors: none
+firefox interviewer    360   routes 2 problems: none | tab stops 37, no focus ring 0 | errors: none

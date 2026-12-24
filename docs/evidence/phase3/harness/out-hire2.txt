@@ -1,0 +1,6 @@
+cand: Candidates Ranked by AI match score for the selected job. Select a job Backend Engineer (Node.js) Select a job to view ranked candidates
+after job: Candidates Ranked by AI match score for the selected job. Select a job Backend Engineer (Node.js) Best match Most recent 1 applicant is not ranked yet. Run candidate matching from the job posting page to rank them. S Sam Seeker Not ranked yet Applied Move to stage Move to… Screening Rejected Move
+["Move","Feedback"] ["select:select-one[Select a job]=6b2d70f303528f8633909707","select:select-one[]=score","select:select-one[Move to stage]="]
+detail: http://localhost:4100/app/candidates/6b2d6e1c03528f8633909673?jobId=6b2d70f303528f8633909707 S Sam Seeker Hiring stage Applied Move to stage Move to… Screening Rejected Move Applied · 12/25/2026, 12:52:47 AM Generate AI summary
+["Move","Generate AI summary","Feedback"] ["select:select-one[Move to stage]="]
+

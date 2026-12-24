@@ -1,0 +1,13 @@
+recruiter on the administrator job: buttons ["Run candidate matching","Feedback"] links ["Interview Generator","View ranked candidates","Generate interview questions"]
+recruiter candidates: move control? 1 | Candidates Ranked by AI match score for the selected job. Select a job Backend Engineer (Node.js) Best match Most recent S Sam Seeker node.js, express 94% match Rank #1 Applied Move to stage Move to… Screening Rejected Move node.js express
+recruiter org settings: Organization Settings Manage your organization's profile and access policy. General free plan Organization name Allow seeker self-signup Job seekers can join this org without an invite. Only an administrator can change these settings. | readonly inputs: 1 | save button: 0
+recruiter team: invite form? 0 | role selects: 0 | remove buttons: 0
+recruiter own job: buttons ["Close job","Run candidate matching","Feedback"] ["Edit"]
+recruiter errors: none
+hiring_manager on the administrator job: buttons ["Run candidate matching","Feedback"] links ["Interview Generator","View ranked candidates","Generate interview questions"]
+hiring_manager candidates: move control? 0 | Candidates Ranked by AI match score for the selected job. Select a job Rae own job Backend Engineer (Node.js) Best match Most recent S Sam Seeker node.js, express 94% match Rank #1 Applied node.js express
+hiring_manager org settings: Organization Settings Manage your organization's profile and access policy. General free plan Organization name Allow seeker self-signup Job seekers can join this org without an invite. Only an administrator can change these settings. | readonly inputs: 1 | save button: 0
+hiring_manager team: invite form? 0 | role selects: 0 | remove buttons: 0
+hiring_manager errors: none
+interviewer dashboard: Welcome back, Ines Here's what's happening today. Interviews assigned to you Nothing is assigned to you. Your organization gave you the interviewer role. Assigning people to interviews is not part of this app yet, so there are no candidates, jobs or interview notes for you to open here. An administrator can move you to another role on the Team page if you need more access. | nav: Dashboard,Invitations,Profile,Account & data
+interviewer errors: none

@@ -1,0 +1,462 @@
+[
+ {
+  "route": "/app/dashboard",
+  "landed": "/app/dashboard",
+  "h": [
+   "Welcome back, Hugo",
+   "Latest ATS Score",
+   "Skill Gaps",
+   "Learning Recommendations"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 4,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Welcome back, Hugo Here's what's happening today. Latest ATS Score No score yet Upload a resume to get your ATS ",
+  "file": "hiring_manager-360-_app_dashboard.png"
+ },
+ {
+  "route": "/app/invitations",
+  "landed": "/app/invitations",
+  "h": [
+   "Invitations"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 2,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Invitations Organizations that invited you. You join one only when you accept. No invitations When an organizati",
+  "file": "hiring_manager-360-_app_invitations.png"
+ },
+ {
+  "route": "/app/settings/profile",
+  "landed": "/app/settings/profile",
+  "h": [
+   "Profile Settings",
+   "Profile",
+   "Email address",
+   "Change password",
+   "Sessions"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 2,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Profile Settings Manage your personal account details. Profile Name Save changes Email address You sign in with ",
+  "file": "hiring_manager-360-_app_settings_profile.png"
+ },
+ {
+  "route": "/app/settings/account",
+  "landed": "/app/settings/account",
+  "h": [
+   "Account & data",
+   "Email address",
+   "Download your data",
+   "Delete your account"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 2,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Account & data Confirm your email, download your data, or delete your account. Email address hiringmanager-91aa2",
+  "file": "hiring_manager-360-_app_settings_account.png"
+ },
+ {
+  "route": "/app/applications",
+  "landed": "/app/applications",
+  "h": [
+   "My applications"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 2,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H My applications Where each application stands. You can withdraw one until it is hired or rejected. No applicatio",
+  "file": "hiring_manager-360-_app_applications.png"
+ },
+ {
+  "route": "/app/jobs",
+  "landed": "/app/dashboard",
+  "h": [
+   "Welcome back, Hugo",
+   "Latest ATS Score",
+   "Skill Gaps",
+   "Learning Recommendations"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 4,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Welcome back, Hugo Here's what's happening today. Latest ATS Score No score yet Upload a resume to get your ATS ",
+  "file": "hiring_manager-360-_app_jobs.png"
+ },
+ {
+  "route": "/app/jobs/new",
+  "landed": "/app/dashboard",
+  "h": [
+   "Welcome back, Hugo",
+   "Latest ATS Score",
+   "Skill Gaps",
+   "Learning Recommendations"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 4,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Welcome back, Hugo Here's what's happening today. Latest ATS Score No score yet Upload a resume to get your ATS ",
+  "file": "hiring_manager-360-_app_jobs_new.png"
+ },
+ {
+  "route": "/app/candidates",
+  "landed": "/app/dashboard",
+  "h": [
+   "Welcome back, Hugo",
+   "Latest ATS Score",
+   "Skill Gaps",
+   "Learning Recommendations"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 4,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Welcome back, Hugo Here's what's happening today. Latest ATS Score No score yet Upload a resume to get your ATS ",
+  "file": "hiring_manager-360-_app_candidates.png"
+ },
+ {
+  "route": "/app/candidate-search",
+  "landed": "/app/dashboard",
+  "h": [
+   "Welcome back, Hugo",
+   "Latest ATS Score",
+   "Skill Gaps",
+   "Learning Recommendations"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 4,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Welcome back, Hugo Here's what's happening today. Latest ATS Score No score yet Upload a resume to get your ATS ",
+  "file": "hiring_manager-360-_app_candidate-search.png"
+ },
+ {
+  "route": "/app/screening",
+  "landed": "/app/dashboard",
+  "h": [
+   "Welcome back, Hugo",
+   "Latest ATS Score",
+   "Skill Gaps",
+   "Learning Recommendations"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 4,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Welcome back, Hugo Here's what's happening today. Latest ATS Score No score yet Upload a resume to get your ATS ",
+  "file": "hiring_manager-360-_app_screening.png"
+ },
+ {
+  "route": "/app/interview-generator",
+  "landed": "/app/dashboard",
+  "h": [
+   "Welcome back, Hugo",
+   "Latest ATS Score",
+   "Skill Gaps",
+   "Learning Recommendations"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 4,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Welcome back, Hugo Here's what's happening today. Latest ATS Score No score yet Upload a resume to get your ATS ",
+  "file": "hiring_manager-360-_app_interview-generator.png"
+ },
+ {
+  "route": "/app/analytics",
+  "landed": "/app/dashboard",
+  "h": [
+   "Welcome back, Hugo",
+   "Latest ATS Score",
+   "Skill Gaps",
+   "Learning Recommendations"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 4,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Welcome back, Hugo Here's what's happening today. Latest ATS Score No score yet Upload a resume to get your ATS ",
+  "file": "hiring_manager-360-_app_analytics.png"
+ },
+ {
+  "route": "/app/team",
+  "landed": "/app/dashboard",
+  "h": [
+   "Welcome back, Hugo",
+   "Latest ATS Score",
+   "Skill Gaps",
+   "Learning Recommendations"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 4,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Welcome back, Hugo Here's what's happening today. Latest ATS Score No score yet Upload a resume to get your ATS ",
+  "file": "hiring_manager-360-_app_team.png"
+ },
+ {
+  "route": "/app/settings/organization",
+  "landed": "/app/dashboard",
+  "h": [
+   "Welcome back, Hugo",
+   "Latest ATS Score",
+   "Skill Gaps",
+   "Learning Recommendations"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 4,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Welcome back, Hugo Here's what's happening today. Latest ATS Score No score yet Upload a resume to get your ATS ",
+  "file": "hiring_manager-360-_app_settings_organization.png"
+ },
+ {
+  "route": "/app/audit-log",
+  "landed": "/app/dashboard",
+  "h": [
+   "Welcome back, Hugo",
+   "Latest ATS Score",
+   "Skill Gaps",
+   "Learning Recommendations"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 4,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Welcome back, Hugo Here's what's happening today. Latest ATS Score No score yet Upload a resume to get your ATS ",
+  "file": "hiring_manager-360-_app_audit-log.png"
+ },
+ {
+  "route": "/app/feedback",
+  "landed": "/app/dashboard",
+  "h": [
+   "Welcome back, Hugo",
+   "Latest ATS Score",
+   "Skill Gaps",
+   "Learning Recommendations"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 4,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Welcome back, Hugo Here's what's happening today. Latest ATS Score No score yet Upload a resume to get your ATS ",
+  "file": "hiring_manager-360-_app_feedback.png"
+ },
+ {
+  "route": "/app/resumes",
+  "landed": "/app/resumes",
+  "h": [
+   "Resumes"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 2,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Resumes Upload a resume or build one from scratch. Build manually Drop your resume here, or click to browse PDF ",
+  "file": "hiring_manager-360-_app_resumes.png"
+ },
+ {
+  "route": "/app/resumes/new",
+  "landed": "/app/resumes/new",
+  "h": [
+   "Build a resume",
+   "Basics",
+   "Experience",
+   "Education"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 2,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Build a resume Fill in your details — you can edit this anytime. Basics Resume name Summary Skills (comma separa",
+  "file": "hiring_manager-360-_app_resumes_new.png"
+ },
+ {
+  "route": "/app/coach",
+  "landed": "/app/coach",
+  "h": [
+   "Career coach"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 2,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Career coach Ask about your resume, a role you want, or how to prepare. Answers are AI-generated. Start a conver",
+  "file": "hiring_manager-360-_app_coach.png"
+ },
+ {
+  "route": "/app/job-matching",
+  "landed": "/app/job-matching",
+  "h": [
+   "Job Matching"
+  ],
+  "overflowX": false,
+  "log": [
+   "[http 400] GET /api/v1/jobs/matches",
+   "[console.error] Failed to load resource: the server responded with a status of 400 (Bad Request)",
+   "[http 400] GET /api/v1/jobs/matches",
+   "[console.error] Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  ],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 3,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Job Matching Open roles, ranked by how well they match your resume. Upload a resume first Matches are ranked aga",
+  "file": "hiring_manager-360-_app_job-matching.png"
+ },
+ {
+  "route": "/app/skill-gap",
+  "landed": "/app/skill-gap",
+  "h": [
+   "Skill Gap Analysis"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 2,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Skill Gap Analysis See how your current skills compare to a target role. Analyze Enter a target role to get star",
+  "file": "hiring_manager-360-_app_skill-gap.png"
+ },
+ {
+  "route": "/app/career-roadmap",
+  "landed": "/app/career-roadmap",
+  "h": [
+   "Career Roadmap"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 2,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Career Roadmap Your skill gaps, ordered by priority, with resources to close each one. No roadmap yet Run a skil",
+  "file": "hiring_manager-360-_app_career-roadmap.png"
+ },
+ {
+  "route": "/app/learning",
+  "landed": "/app/learning",
+  "h": [
+   "Learning Recommendations"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 2,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Learning Recommendations Based on your most recent skill gap analysis. Get recommendations No recommendations ye",
+  "file": "hiring_manager-360-_app_learning.png"
+ },
+ {
+  "route": "/app/interview/mock",
+  "landed": "/app/interview/mock",
+  "h": [
+   "Mock Interview",
+   "Past sessions"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 3,
+  "bodyStart": "Skip to main content Hugo Manager's workspace H Mock Interview Practice with AI-generated questions tailored to a role, then get structured feedback. Technical ",
+  "file": "hiring_manager-360-_app_interview_mock.png"
+ }
+]

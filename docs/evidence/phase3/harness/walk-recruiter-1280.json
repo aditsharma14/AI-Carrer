@@ -1,0 +1,436 @@
+[
+ {
+  "route": "/app/dashboard",
+  "landed": "/app/dashboard",
+  "h": [
+   "Welcome back, Rae"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_dashboard.png"
+ },
+ {
+  "route": "/app/invitations",
+  "landed": "/app/invitations",
+  "h": [
+   "Invitations"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_invitations.png"
+ },
+ {
+  "route": "/app/settings/profile",
+  "landed": "/app/settings/profile",
+  "h": [
+   "Profile Settings",
+   "Profile",
+   "Email address",
+   "Change password",
+   "Sessions"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_settings_profile.png"
+ },
+ {
+  "route": "/app/settings/account",
+  "landed": "/app/settings/account",
+  "h": [
+   "Account & data",
+   "Email address",
+   "Download your data",
+   "Delete your account"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_settings_account.png"
+ },
+ {
+  "route": "/app/applications",
+  "landed": "/app/applications",
+  "h": [
+   "My applications"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_applications.png"
+ },
+ {
+  "route": "/app/jobs",
+  "landed": "/app/jobs",
+  "h": [
+   "Jobs"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_jobs.png"
+ },
+ {
+  "route": "/app/jobs/new",
+  "landed": "/app/jobs/new",
+  "h": [
+   "New job posting",
+   "Details"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_jobs_new.png"
+ },
+ {
+  "route": "/app/candidates",
+  "landed": "/app/candidates",
+  "h": [
+   "Candidates"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_candidates.png"
+ },
+ {
+  "route": "/app/candidate-search",
+  "landed": "/app/candidate-search",
+  "h": [
+   "Search candidates"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_candidate-search.png"
+ },
+ {
+  "route": "/app/screening",
+  "landed": "/app/screening",
+  "h": [
+   "AI Screening"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_screening.png"
+ },
+ {
+  "route": "/app/interview-generator",
+  "landed": "/app/interview-generator",
+  "h": [
+   "Interview Generator",
+   "Generate questions"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_interview-generator.png"
+ },
+ {
+  "route": "/app/analytics",
+  "landed": "/app/analytics",
+  "h": [
+   "Hiring Analytics",
+   "Hiring funnel",
+   "Time to hire"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_analytics.png"
+ },
+ {
+  "route": "/app/team",
+  "landed": "/app/team",
+  "h": [
+   "Team"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_team.png"
+ },
+ {
+  "route": "/app/settings/organization",
+  "landed": "/app/settings/organization",
+  "h": [
+   "Organization Settings",
+   "General"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_settings_organization.png"
+ },
+ {
+  "route": "/app/audit-log",
+  "landed": "/app/dashboard",
+  "h": [
+   "Welcome back, Rae"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_audit-log.png"
+ },
+ {
+  "route": "/app/feedback",
+  "landed": "/app/dashboard",
+  "h": [
+   "Welcome back, Rae"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_feedback.png"
+ },
+ {
+  "route": "/app/resumes",
+  "landed": "/app/resumes",
+  "h": [
+   "Resumes"
+  ],
+  "overflowX": false,
+  "log": [
+   "[http 403] GET /api/v1/resumes",
+   "[console.error] Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "[http 403] GET /api/v1/resumes",
+   "[console.error] Failed to load resource: the server responded with a status of 403 (Forbidden)"
+  ],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_resumes.png"
+ },
+ {
+  "route": "/app/resumes/new",
+  "landed": "/app/resumes/new",
+  "h": [
+   "Build a resume",
+   "Basics",
+   "Experience",
+   "Education"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_resumes_new.png"
+ },
+ {
+  "route": "/app/coach",
+  "landed": "/app/coach",
+  "h": [
+   "Career coach"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_coach.png"
+ },
+ {
+  "route": "/app/job-matching",
+  "landed": "/app/job-matching",
+  "h": [
+   "Job Matching"
+  ],
+  "overflowX": false,
+  "log": [
+   "[http 400] GET /api/v1/jobs/matches",
+   "[console.error] Failed to load resource: the server responded with a status of 400 (Bad Request)",
+   "[http 400] GET /api/v1/jobs/matches",
+   "[console.error] Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  ],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_job-matching.png"
+ },
+ {
+  "route": "/app/skill-gap",
+  "landed": "/app/skill-gap",
+  "h": [
+   "Skill Gap Analysis"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_skill-gap.png"
+ },
+ {
+  "route": "/app/career-roadmap",
+  "landed": "/app/career-roadmap",
+  "h": [
+   "Career Roadmap"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_career-roadmap.png"
+ },
+ {
+  "route": "/app/learning",
+  "landed": "/app/learning",
+  "h": [
+   "Learning Recommendations"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_learning.png"
+ },
+ {
+  "route": "/app/interview/mock",
+  "landed": "/app/interview/mock",
+  "h": [
+   "Mock Interview",
+   "Past sessions"
+  ],
+  "overflowX": false,
+  "log": [],
+  "unlabeled": [],
+  "noName": [],
+  "bad": [],
+  "enums": [],
+  "wide": [],
+  "small": 0,
+  "bodyStart": "Skip to main content CareerCoach AI Dashboard Jobs Candidates Candidate search AI Screening Interview Generator Hiring Analytics Team Invitations Org Settings W",
+  "file": "recruiter-1280-_app_interview_mock.png"
+ }
+]

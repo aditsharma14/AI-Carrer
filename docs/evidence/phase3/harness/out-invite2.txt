@@ -1,0 +1,8 @@
+admin toast: Invite sent
+admin pending list: Pending invitations sam-91aa26@p2.example.com recruiter until 1/1/2027
+sam (unverified) invitations page: Invitations Organizations that invited you. You join one only when you accept. No invitations Invitations to your address appear here once you confirm your email. Check your inbox for the confirmation link.
+verify toast: Verification email sent. Open the link in it to confirm your address.
+verify mail: Confirm your email address link ok
+after verify link: http://localhost:4100/verify-email CareerCoach AI Email confirmed Thank you. Your email address is confirmed. Continue
+invitations now: Invitations Organizations that invited you. You join one only when you accept. Walk Org 91aa26 Ltd Ada Admin-Lovelace invited you as Recruiter Open until 1/1/2027 Decline Accept ["Decline invitation from Walk Org 91aa26 Ltd","Accept invitation from Walk Org 91aa26 Ltd","Feedback"]
+after accept: url http://localhost:4100/app/invitations | toast: You joined Walk Org 91aa26 Ltd. You are now working in it. | header: Walk Org 91aa26 Ltd 1 S | nav items: Dashboard,Jobs,Candidates,Candidate search,AI Screening,Interview Generator,Hiring Analytics,Team,Invitations,Org Settings

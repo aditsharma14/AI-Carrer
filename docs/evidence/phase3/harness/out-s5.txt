@@ -1,0 +1,3 @@
+draft jobs: WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
+/app/candidate-search job picker options: ["Any job","Double click job 1798140776174","Slow API job 1798140633220","Rae own job","Backend Engineer (Node.js)"]
+/app/screening job picker options: ["Select a job","Double click job 1798140776174","Slow API job 1798140633220","Rae own job","Backend Engineer (Node.js)"]

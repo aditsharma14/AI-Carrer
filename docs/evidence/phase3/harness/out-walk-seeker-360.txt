@@ -1,0 +1,13 @@
+/app/dashboard                     h=[Welcome back, Sam|Latest ATS Score] SMALL 4
+/app/invitations                   h=[Invitations] SMALL 2
+/app/settings/profile              h=[Profile Settings|Profile] SMALL 2
+/app/settings/account              h=[Account & data|Email address] SMALL 2
+/app/applications                  h=[My applications] SMALL 2
+/app/resumes                       h=[Resumes] SMALL 2
+/app/resumes/new                   h=[Build a resume|Basics] SMALL 2
+/app/coach                         h=[Career coach] SMALL 2
+/app/job-matching                  h=[Job Matching] SMALL 3  LOG [http 400] GET /api/v1/jobs/matches ; [console.error] Failed to load resource: the server responded with a status of 400 (Bad Request) ; [http 400] GET /api/v1/jobs/matches ; [console.error] Failed to load resource: the server responded with a status of 400 (Bad Request)
+/app/skill-gap                     h=[Skill Gap Analysis] SMALL 2
+/app/career-roadmap                h=[Career Roadmap] SMALL 2
+/app/learning                      h=[Learning Recommendations] SMALL 2
+/app/interview/mock                h=[Mock Interview|Past sessions] SMALL 3

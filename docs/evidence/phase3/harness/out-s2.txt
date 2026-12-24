@@ -1,0 +1,2 @@
+S-2 Rae (administrator) on org settings: save button 1
+   after demotion, Rae saves: toasts ["You do not have permission to do that."] | now save button: 0 | readonly name: 1 | note: true

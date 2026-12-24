@@ -1,0 +1,3 @@
+const { launch, BASE } = require('./lib');
+(async()=>{const s=await launch({label:'p217b'});const p=s.page;await p.goto(BASE+'/login');await p.getByLabel('Email').fill('nobody@p2.example.com');await p.getByLabel('Password').fill('Wrong-Password-1');await p.getByRole('button',{name:/log in/i}).click();await p.waitForTimeout(2500);
+console.log('alerts:',JSON.stringify(await p.locator('[role=alert]').allInnerTexts()),'| status:',JSON.stringify(await p.locator('[role=status]').allInnerTexts()),'| focus:',await p.evaluate(()=>document.activeElement?.tagName));console.log((await p.locator('body').innerText()).replace(/\s+/g,' ').slice(0,300));await s.shot('1-login-error');await s.close();})();

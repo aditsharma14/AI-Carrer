@@ -1,0 +1,2 @@
+P2-03 invited person lands: url http://localhost:4100/app/dashboard | header org: Walk Org 91aa26 Ltd L | toast: You joined Walk Org 91aa26 Ltd. You are now working in it. | nav: Dashboard,Jobs,Candidates,Candidate search,AI Screening,Interview Generator,Hiring Analytics,Team,Invitations,Org Settings
+NEW-1 same person, login on a browser that has never seen them: header org: Lena Late's workspace L | nav: Dashboard,Resumes,Job Matching,My applications,Skill Gap,Career Coach,Career Roadmap

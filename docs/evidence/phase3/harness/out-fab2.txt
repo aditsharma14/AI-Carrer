@@ -1,0 +1,4 @@
+/app/jobs/new Publish {"btn":"263,620 81x40","receivesClick":true,"topElement":"Publish"}
+/app/jobs/new Save as draft {"btn":"134,620 121x40","receivesClick":true,"topElement":"Save as draft"}
+/app/settings/organization Save changes {"btn":"197,419 126x40","receivesClick":true,"topElement":"Save changes"}
+/app/settings/profile Log out of all devices {"btn":"147,599 176x40","receivesClick":true,"topElement":"Log out of all devices"}

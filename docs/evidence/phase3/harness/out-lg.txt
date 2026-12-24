@@ -1,0 +1,2 @@
+alerts: ["Invalid email or password"] | status: [] | focus: BODY
+CareerCoach AI Welcome back Log in to continue. Invalid email or password Email Password Forgot your password? Log in Don't have an account? Sign up

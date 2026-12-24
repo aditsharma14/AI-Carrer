@@ -1,0 +1,6 @@
+(a) expired: url= http://localhost:4100/login | toast: Your session ended, so you were signed out. Sign in again to carry on. Text you had typed into a new job posting is kept on this device and comes back when you open the form. | body: CareerCoach AI Welcome back Log in to continue. Your session ended, so you were signed out. Sign in again to carry on. Text you had typed into a new job posting is kept on this devic
+(b) slow: in-flight buttons: ["Save as draft","Publish","Feedback"] | publish disabled? true | aria-busy: true
+    after completion url= http://localhost:4100/app/jobs/6b2d72df03528f86339097c7 posts= 1
+(c) 500: toast: Something went wrong on our side. Try again. | title kept: Failing API job | desc kept: true
+    network down: toast: Could not reach the server. Check your connection.|Something went wrong on our side. Try again.
+    list 503: Jobs Manage open roles and trigger AI candidate matching. New job All statuses Open Draft Closed Job Location Applicants Status Created Slow API job 1798140633220 Remote 0 open 12/25/2026 Rae own job 

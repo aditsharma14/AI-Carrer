@@ -1,0 +1,2 @@
+Hugo presses Publish after removal: url http://localhost:4100/app/dashboard | toast: You are no longer a member of Walk Org 91aa26 Ltd. Your other workspace is open instead.
+after being invited back, the form: title="Hugo typed this" | banner: true

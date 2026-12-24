@@ -47,3 +47,7 @@ Phase 1 on screen: the job-edit conflict panel with two people editing (both-cha
 ## What I could not test
 
 A real AI model (everything used the stub; answers are canned); real mail delivery; Firefox and Safari; a physical phone (360 px is an emulated viewport, no touch); screen readers; network throttling beyond fixed delays; the password-reset round trip beyond its form; DOCX uploads, 5 MB files and scanned PDFs; the hiring manager end to end (S-1); the public demo mode; three or more people editing one job; an offline tab.
+
+## Status after Phase 3
+
+Each row was repeated on 2026-12-25 against the fixed app: see `../phase3/REWALK.md` (status, failing test, commit, before and after screenshots, new findings).

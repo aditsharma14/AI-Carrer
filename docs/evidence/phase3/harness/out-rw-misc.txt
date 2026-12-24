@@ -1,0 +1,11 @@
+P2-19 anonymous / console/http: none
+P2-19 anonymous /login console/http: none
+P2-19 anonymous /signup console/http: none
+P2-17 login error alert: []
+P2-13 seeker signed up with no workspace name; header: Neo Seeker's workspace N
+P2-08 job matching without a resume: Job Matching Open roles, ranked by how well they match your resume. Upload a resume first Matches are ranked against your resume, so there is nothing to show until you add one. Upload a resume | links: ["Resumes","Upload a resume"]
+P2-01 jobs list: Jobs Manage open roles and trigger AI candidate matching. New job All statuses Open Draft Closed Job Location Applicants Status Created Double click job 1798140776174 Remote 0 open 12/25/2026 WWWWWWWWWWWWWWWWWWWWWWWWWWWW
+   open filter: Jobs Manage open roles and trigger AI candidate matching. New job All statuses Open Draft Closed Job Location Applicants Status Created Double click job 1798140
+P2-18 audit log: Audit log Who did what in this organization. Entries cannot be edited or deleted. Filter by action Apply filter 12/25/2026, 1:02:56 AM Ada Admin-Lovelace Created a job 12/25/2026, 1:02:32 AM Ada Admin-Lovelace Looked at the candidates for a job 12/25/2026, 1:02:18 AM Ada Admin-Lovelace Created a job 12/25/2026, 1:00:39 AM Ada Admin-Lovelace Created a job 12/25/2026, 12:56:19 AM Hugo Manager Looked at the candidates for a job 12/25/2026, 12:56:11 AM Rae Recruiter Created a job 12/25/2026, 12:56:04 AM Rae Recruiter Looked at the candidates for a job 12/25/2026, 12:55:21 AM Ada Admin-Lovelace Changed the organization settings 12/25/2026, 12:55:17 AM Ada Admin-Lovelace Changed a job 12/25/2026, 
+   raw JSON/enum in page? false
+errors: none

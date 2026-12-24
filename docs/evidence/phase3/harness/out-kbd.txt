@@ -1,0 +1,47 @@
+## admin /app/dashboard
+/app/dashboard tab stops: 36 | interactive: 18
+no focus ring: none
+never reached: none
+## admin /app/jobs/new
+/app/jobs/new tab stops: 48 | interactive: 24
+no focus ring: none
+never reached: none
+## admin /app/team
+/app/team tab stops: 62 | interactive: 31
+no focus ring: none
+never reached: none
+## recruiter /app/dashboard
+/app/dashboard tab stops: 34 | interactive: 17
+no focus ring: none
+never reached: none
+## recruiter /app/jobs/new
+/app/jobs/new tab stops: 46 | interactive: 23
+no focus ring: none
+never reached: none
+## recruiter /app/team
+/app/team tab stops: 34 | interactive: 17
+no focus ring: none
+never reached: none
+## hiring_manager /app/dashboard
+/app/dashboard tab stops: 34 | interactive: 17
+no focus ring: none
+never reached: none
+## hiring_manager /app/jobs/new
+/app/jobs/new tab stops: 46 | interactive: 23
+no focus ring: none
+never reached: none
+## hiring_manager /app/team
+/app/team tab stops: 34 | interactive: 17
+no focus ring: none
+never reached: none
+## seeker /app/dashboard
+/app/dashboard tab stops: 42 | interactive: 21
+no focus ring: none
+never reached: none
+## interviewer /app/dashboard
+/app/dashboard tab stops: 22 | interactive: 11
+no focus ring: none
+never reached: none
+/login tab stops: 12 | interactive: 6
+no focus ring: none
+never reached: none

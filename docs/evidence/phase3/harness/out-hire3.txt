@@ -1,0 +1,7 @@
+list: Jobs Manage open roles and trigger AI candidate matching. New job All statuses Open Draft Closed Job Location Applicants Status Created Backend Engineer (Node.js) Remote 1 open 12/25/2026
+job detail: Backend Engineer (Node.js) Remote · 1 applicant open We need a backend engineer with node.js, mongodb, express and react experience to build and run our APIs. Edit Close job Run candidate matching View ranked candidates Generate interview questions
+after run: Backend Engineer (Node.js) Remote · 1 applicant open We need a backend engineer with node.js, mongodb, express and react experience to build and run our APIs. Edit Close job Run candidate matching View ranked candidates Generate interview questions Matching complete — view results . | toasts: 
+job after: Backend Engineer (Node.js) Remote · 1 applicant open We need a backend engineer with node.js, mongodb, express and react experience to build and run our APIs. Edit Close job Run candidate matching View ranked candidates Generate interview questions
+ranked: http://localhost:4100/app/candidates?jobId=6b2d70f303528f8633909707 Candidates Ranked by AI match score for the selected job. Select a job Backend Engineer (Node.js) Best match Most recent S Sam Seeker node.js, express 94% match Rank #1 Applied Move to stage Move to… Screening Rejected Move node.js express
+["Move","Feedback"] ["Sam Seeker"]
+

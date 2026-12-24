@@ -1,0 +1,8 @@
+job edit before: Remote | [ 'Save changes' ]
+ job: toast: Job posting updated | url: http://localhost:4100/app/jobs/6b2d70f303528f8633909707
+ job location after clearing+save+reload: ""
+org rename toast: Organization settings updated
+ org name after reload: Walk Org 91aa26 Ltd | header shows: Walk Org 91aa26 Ltd 2 A
+profile save toast: Profile updated
+ after reload name="Ada Admin-Lovelace" email=""
+

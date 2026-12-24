@@ -1,0 +1,2 @@
+demote dialog: Change this role? Change Rae Recruiter from Org Admin to Recruiter? It applies on their next request. Rae Recruiter will no longer be able to manage the team, settings or jobs of others as an administrator. 2 pending invitations they sent will be withdrawn. Cancel Change role
+pending list after demotion: none shown

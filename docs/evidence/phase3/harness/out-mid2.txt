@@ -1,0 +1,7 @@
+P2-11 sidebar link with unsaved text: url http://localhost:4100/app/jobs/new | dialog: Leave this page? What you typed here is not saved yet. Keep editing Leave without saving
+  keep editing -> still on http://localhost:4100/app/jobs/new title="Draft mid-form title"
+  leave -> url http://localhost:4100/app/dashboard
+P2-06 Back to the form: title="Draft mid-form title" | banner: Restored what you had typed here last time.
+POST /jobs after double click: 1 | url http://localhost:4100/app/jobs/6b2d736803528f863390980b
+after publishing, a new form is empty again: title=""
+after logout url http://localhost:4100/login | localStorage drafts left: 0

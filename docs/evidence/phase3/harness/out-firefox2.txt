@@ -1,0 +1,4 @@
+firefox recruiter      1280  routes 8 problems: none | tab stops 38, no focus ring 0 | errors: none
+firefox recruiter      360   routes 8 problems: none | tab stops 36, no focus ring 0 | errors: none
+firefox hiring_manager 1280  routes 8 problems: none | tab stops 38, no focus ring 0 | errors: none
+firefox hiring_manager 360   routes 8 problems: none | tab stops 36, no focus ring 0 | errors: none

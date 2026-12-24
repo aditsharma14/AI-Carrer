@@ -1,0 +1,3 @@
+/app/team {"tableW":326,"containerClient":360,"containerScrollable":false,"overflowX":"visible","hiddenCols":"Name:ok Email:ok Role:ok Status:ok :ok"}
+/app/jobs {"tableW":326,"containerClient":360,"containerScrollable":false,"overflowX":"visible","hiddenCols":"Job:ok Location:ok Applicants:ok Status:ok Created:ok"}
+/app/candidates?jobId=6b2d70f303528f8633909707 "no table"

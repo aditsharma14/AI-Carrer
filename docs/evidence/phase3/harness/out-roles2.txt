@@ -1,0 +1,48 @@
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+locator.fill: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('Organization name')[22m
+[2m    - locator resolved to <input readonly id="orgName" aria-invalid="false" value="Walk Org 91aa26" class="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-indigo-500"/>[22m
+[2m    - fill("Hijacked by recruiter")[22m
+[2m  - attempting fill action[22m
+[2m    2 × waiting for element to be visible, enabled and editable[22m
+[2m      - element is not editable[22m
+[2m    - retrying fill action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and editable[22m
+[2m      - element is not editable[22m
+[2m    - retrying fill action[22m
+[2m      - waiting 100ms[22m
+[2m    58 × waiting for element to be visible, enabled and editable[22m
+[2m       - element is not editable[22m
+[2m     - retrying fill action[22m
+[2m       - waiting 500ms[22m
+
+    at C:\MyCode\AI-Carrer\docs\evidence\phase3\harness\roles2.js:9:133
+    at diff (C:\MyCode\AI-Carrer\docs\evidence\phase3\harness\roles2.js:7:144)
+    at async C:\MyCode\AI-Carrer\docs\evidence\phase3\harness\roles2.js:9:65 {
+  log: [
+    "  - waiting for getByLabel('Organization name')",
+    '    - locator resolved to <input readonly id="orgName" aria-invalid="false" value="Walk Org 91aa26" class="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-indigo-500"/>',
+    '    - fill("Hijacked by recruiter")',
+    '  - attempting fill action',
+    '    2 × waiting for element to be visible, enabled and editable',
+    '      - element is not editable',
+    '    - retrying fill action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and editable',
+    '      - element is not editable',
+    '    - retrying fill action',
+    '      - waiting 100ms',
+    '    58 × waiting for element to be visible, enabled and editable',
+    '       - element is not editable',
+    '     - retrying fill action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.16.0

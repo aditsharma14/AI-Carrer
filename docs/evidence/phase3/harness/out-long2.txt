@@ -1,0 +1,3 @@
+created: http://localhost:4100/app/jobs/6b2d734203528f86339097f2 overflowX detail: false
+list overflowX: false
+team overflowX: false

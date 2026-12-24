@@ -1,0 +1,16 @@
+after reload: title="Draft mid-form title" desc="Half-written description that " dialogs=["beforeunload:"]
+after clicking Dashboard link: url= http://localhost:4100/app/jobs/new | dialogs= ["beforeunload:"] | confirm shown? 1
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.goBack: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for navigation until "load"[22m
+
+    at C:\MyCode\AI-Carrer\docs\evidence\phase3\harness\mid.js:17:14 {
+  log: [ '  - waiting for navigation until "load"' ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.16.0
