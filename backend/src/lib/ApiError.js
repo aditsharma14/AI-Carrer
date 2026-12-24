@@ -7,7 +7,7 @@ class ApiError extends Error {
    * @param {number} statusCode
    * @param {string} code
    * @param {string | undefined} message
-   * @param {{ organizations: { orgId: string; name: any; otherMembers: number; }[]; } | undefined} [details]
+   * @param {any} [details]
    */
   constructor(statusCode, code, message, details) {
     super(message);

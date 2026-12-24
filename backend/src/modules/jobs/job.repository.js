@@ -2,7 +2,9 @@ const Job = require('./job.model');
 const { titleSearchFilter } = require('../../lib/search');
 const { cursorFilter, buildPage } = require('../../lib/pagination');
 
-const LIST_PROJECTION = 'title location employmentType status applicantCount createdAt';
+const LIST_PROJECTION = 'title location employmentType status applicantCount contentRev createdAt';
+// The fields that make up the job's text: writing any of them moves contentRev.
+const CONTENT_FIELDS = ['title', 'location', 'employmentType', 'description'];
 
 module.exports = {
   // `status` is passed through: the validator accepts it and the job form offers it,
@@ -41,13 +43,17 @@ module.exports = {
   /**
    * @param {any} orgId
    * @param {any} jobId
-   * @param {import("mongoose").UpdateQuery<{ orgId: import("mongoose").Types.ObjectId; createdBy: import("mongoose").Types.ObjectId; title: string; location: string; employmentType: "full_time" | "part_time" | "contract" | "internship"; description: string; status: "draft" | "open" | "closed"; applicantCount: number; requirements?: { skills: string[]; } | null | undefined; } & import("mongoose").DefaultTimestampProps> | undefined} updates
-   * @param {{ expectedStatus?: string }} [options] when given, the write applies only while the job still has this status
+   * @param {Record<string, any>} updates plain fields to set (never operators)
+   * @param {{ expectedStatus?: string, expectedContentRev?: number }} [options] when given, the write applies only while the job still has this status / text revision
    */
-  updateJob(orgId, jobId, updates, { expectedStatus } = {}) {
+  updateJob(orgId, jobId, updates, { expectedStatus, expectedContentRev } = {}) {
     const filter = /** @type {any} */ ({ _id: jobId, orgId });
     if (expectedStatus) filter.status = expectedStatus;
-    return Job.findOneAndUpdate(filter, updates, { returnDocument: 'after' });
+    // 0 also matches a job saved before the field existed ({ $in: [0, null] } matches a missing field; { contentRev: 0 } does not).
+    if (expectedContentRev !== undefined) filter.contentRev = expectedContentRev === 0 ? { $in: [0, null] } : expectedContentRev;
+    // The revision moves only when the text is written, never for a status change.
+    const writesText = CONTENT_FIELDS.some((field) => field in updates);
+    return Job.findOneAndUpdate(filter, writesText ? { $set: updates, $inc: { contentRev: 1 } } : { $set: updates }, { returnDocument: 'after' });
   },
 
   /**

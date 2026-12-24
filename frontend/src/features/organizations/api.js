@@ -17,8 +17,18 @@ export const organizationsApi = {
   declineInvite: (/** @type {any} */ inviteId) =>
     axiosClient.post(`/invites/${inviteId}/decline`).then((r) => r.data),
   changeMemberRole: (
-    /** @type {{ membershipId: string, role: string }} */ { membershipId, role }
-  ) => axiosClient.patch(`/organizations/members/${membershipId}`, { role }).then((r) => r.data),
+    /** @type {{ membershipId: string, role: string, expectedRole?: string }} */ {
+      membershipId,
+      role,
+      expectedRole,
+    }
+  ) =>
+    axiosClient
+      .patch(`/organizations/members/${membershipId}`, {
+        role,
+        ...(expectedRole ? { expectedRole } : {}),
+      })
+      .then((r) => r.data),
   removeMember: (/** @type {any} */ membershipId) =>
     axiosClient.delete(`/organizations/members/${membershipId}`).then((r) => r.data),
 };

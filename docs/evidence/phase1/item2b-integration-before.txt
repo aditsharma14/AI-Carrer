@@ -1,0 +1,9 @@
+       × a recruiter who saw "applied" cannot reject what another recruiter already moved to "screening"; the answer says what it is now 349ms
+       × when the role is no longer the one shown it is a 409 STALE_EDIT with the current role, and nothing changes 118ms
+       × a stale form that sends only the name does not put back the old email 108ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 200 to be 409 // Object.is equality
+AssertionError: expected 200 to be 409 // Object.is equality
+AssertionError: expected 400 to be 200 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  3 failed | 6 passed (9)

@@ -24,6 +24,16 @@ function shapeApplication(application) {
   };
 }
 
+// The recruiter chose a move from a status that is no longer the current one: someone else moved the application first. Nothing is written;
+// the answer says where it is now.
+/**
+ * @param {any} application
+ * @param {string | undefined} expectedStatus
+ */
+function staleMove(application, expectedStatus) {
+  return new ApiError(409, 'STALE_EDIT', `This application was moved by someone else after you opened it: it was '${expectedStatus}', it is now '${application.status}'.`, { current: shapeApplication(application) });
+}
+
 // Moves one application through the pipeline. The application must belong to the
 // recruiter's own organization AND to the job named in the URL: anything else is
 // "not found", so a recruiter cannot probe other tenants' or other jobs' ids.
@@ -33,12 +43,14 @@ function shapeApplication(application) {
  * @param {any} jobId
  * @param {any} applicationId
  * @param {any} toStatus
+ * @param {string} [expectedStatus] the status the caller saw; when it is not the current one nothing is changed (409 STALE_EDIT)
  */
-async function changeStatus(orgId, actorUserId, jobId, applicationId, toStatus) {
+async function changeStatus(orgId, actorUserId, jobId, applicationId, toStatus, expectedStatus) {
   const application = await applicationRepository.findByIdScoped(orgId, applicationId);
   if (!application || String(application.jobId) !== String(jobId)) throw ApiError.notFound('Application');
 
   const from = application.status;
+  if (expectedStatus && from !== expectedStatus) throw staleMove(application, expectedStatus);
   if (!canTransition(from, toStatus)) {
     const next = allowedNext(from);
     throw ApiError.conflict(
@@ -59,7 +71,11 @@ async function changeStatus(orgId, actorUserId, jobId, applicationId, toStatus) 
     }
     return moved;
   });
-  if (!updated) throw ApiError.conflict('This application was changed by someone else. Reload and try again.');
+  if (!updated) {
+    const now = expectedStatus ? await applicationRepository.findByIdScoped(orgId, applicationId) : null;
+    if (now) throw staleMove(now, expectedStatus);
+    throw ApiError.conflict('This application was changed by someone else. Reload and try again.');
+  }
 
   await auditService.record(orgId, actorUserId, 'application.status_changed', {
     targetType: 'Application',

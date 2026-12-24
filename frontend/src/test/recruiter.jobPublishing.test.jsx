@@ -85,9 +85,8 @@ describe('the job form', () => {
     await user.clear(screen.getByLabelText('Location'));
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
     await screen.findByRole('heading', { name: 'Platform Engineer' });
-    expect(patch.location).toBe('');
+    expect(patch).toEqual({ location: '', contentRev: 0 }); // only what changed, and the revision it was read at (this fake job has none)
     expect(patch.status).toBeUndefined();
-    expect(patch.employmentType).toBe('contract');
   });
 
   it('a save the server could not apply keeps what was typed and says to reload', async () => {

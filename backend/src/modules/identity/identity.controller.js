@@ -160,7 +160,7 @@ async function removeMember(req, res) {
  * @param {any} res
  */
 async function changeMemberRole(req, res) {
-  const member = await identityService.changeMemberRole(req.tenant.id, req.user.id, req.params.membershipId, req.body.role);
+  const member = await identityService.changeMemberRole(req.tenant.id, req.user.id, req.params.membershipId, req.body.role, req.body.expectedRole);
   res.status(200).json(member);
 }
 

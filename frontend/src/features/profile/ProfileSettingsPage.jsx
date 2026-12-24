@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { m as motion } from 'framer-motion';
@@ -14,6 +15,14 @@ export function ProfileSettingsPage() {
   const { user, logout } = useAuth();
   const updateProfile = useUpdateProfile();
   const changePassword = useChangePassword();
+
+  // The name and email as last saved: what "changed" is measured against.
+  const [saved, setSaved] = useState(
+    /** @type {Record<string, any>} */ ({
+      name: /** @type {any} */ (user)?.name || '',
+      email: /** @type {any} */ (user)?.email || '',
+    })
+  );
 
   const profileForm = useForm(
     /** @type {any} */ ({
@@ -42,7 +51,18 @@ export function ProfileSettingsPage() {
       <Card>
         <CardHeader title="Profile" />
         <form
-          onSubmit={profileForm.handleSubmit((values) => updateProfile.mutate(values))}
+          onSubmit={profileForm.handleSubmit((values) => {
+            // Only what changed: a form that was open for a while must not put back a value it never touched.
+            const changed = Object.fromEntries(
+              Object.entries(values).filter(([key, value]) => value !== saved[key])
+            );
+            if (Object.keys(changed).length === 0 || updateProfile.isPending) return;
+            updateProfile.mutate(changed, {
+              onSuccess: () => {
+                setSaved((previous) => ({ ...previous, ...changed }));
+              },
+            });
+          })}
           className="space-y-4"
         >
           <Input

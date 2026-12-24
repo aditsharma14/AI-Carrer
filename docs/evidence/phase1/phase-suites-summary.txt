@@ -1,0 +1,5 @@
+backend unit (PowerShell, default workers): Test Files 3 failed | 175 passed (178); Tests 3 failed | 1824 passed (1827)
+  - apiContract PATCH /users/me: contract changed on purpose (name and email now optional, one of them required); test gets a CROSS_FIELD_RULES entry
+  - evalWorkflow, mutationWorkflow: spawn `bash -c`; under PowerShell `bash` is not Git Bash. Re-run from Git Bash with the apiContract fix: 3 files, 41 tests passed
+backend integration (flags off, all files): Test Files 56 passed | 1 skipped (57); Tests 556 passed | 3 skipped (559)
+frontend (--maxWorkers=3): Test Files 63 passed; Tests 546 passed | 12 skipped (558)

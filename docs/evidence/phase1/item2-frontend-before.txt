@@ -1,0 +1,21 @@
+     × a changed location is sent alone, with contentRev, and nothing else 1766ms
+     × a job from a server that sends no revision is saved with revision 0 358ms
+     × with nothing changed no request is sent and the person goes back to the job 190ms
+     × a double click on Save sends one request 344ms
+     × keeps what was typed, shows both versions of the field both people changed, and does not save yet 5007ms
+     × Save stays disabled until every contested field has an answer; "keep mine" then saves with the NEW revision and only what differs from the new version 5013ms
+     × "use theirs" puts their text in the form, and with nothing of mine left to save no request is sent 5014ms
+     × a third person's edit during the choice is caught the same way: the panel comes back with the newest version 5009ms
+     × the choice can be made with the keyboard alone 5008ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ Array(1) ] to deeply equal [ { location: 'Remote', …(1) } ]
+AssertionError: expected undefined to be +0 // Object.is equality
+AssertionError: expected [ Array(1) ] to deeply equal []
+AssertionError: expected [ { …(4) }, { …(4) } ] to have a length of 1 but got 2
+Error: Test timed out in 5000ms.
+Error: Test timed out in 5000ms.
+Error: Test timed out in 5000ms.
+Error: Test timed out in 5000ms.
+Error: Test timed out in 5000ms.
+ Test Files  1 failed (1)
+      Tests  9 failed | 1 passed (10)

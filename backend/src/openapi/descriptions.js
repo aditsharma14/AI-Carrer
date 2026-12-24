@@ -54,7 +54,7 @@ module.exports = {
   'GET /jobs': 'Job postings of the organization (recruiters) with filters and paging.',
   'POST /jobs': 'Create a job posting.',
   'GET /jobs/:jobId': 'One job posting.',
-  'PATCH /jobs/:jobId': 'Edit a job posting.',
+  'PATCH /jobs/:jobId': 'Edit a job posting. Send only the fields that changed. Send `contentRev` (from GET /jobs/:jobId) to be told, with a 409 STALE_EDIT whose details.current is the job as it is now, when the title, location, employment type or description changed after you read it. Without `contentRev` the last write wins.',
   'GET /jobs/matches': 'Jobs ranked for the caller\'s resume.',
   'GET /jobs/:jobId/match': 'How the caller\'s resume matches one job.',
   'POST /jobs/:jobId/match': 'Queue a match computation for one job.',

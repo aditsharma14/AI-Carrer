@@ -33,7 +33,7 @@ describe('ApplicationStatusControl', () => {
     await userEvent.click(move);
 
     expect(mutate).toHaveBeenCalledWith(
-      { applicationId: 'app-1', status: 'screening' },
+      { applicationId: 'app-1', status: 'screening', expectedStatus: 'applied' },
       expect.any(Object)
     );
   });

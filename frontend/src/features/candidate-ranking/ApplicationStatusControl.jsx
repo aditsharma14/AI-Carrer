@@ -19,7 +19,7 @@ export function ApplicationStatusControl(/** @type {any} */ { jobId, application
 
   function move() {
     if (!target) return;
-    update.mutate(/** @type {any} */ ({ applicationId, status: target }), {
+    update.mutate(/** @type {any} */ ({ applicationId, status: target, expectedStatus: status }), {
       onSuccess: () => setTarget(''),
     });
   }

@@ -36,6 +36,21 @@ function OrgSettingsForm(/** @type {any} */ { data }) {
   const [allowSeekerSelfSignup, setAllowSeekerSelfSignup] = useState(
     data.settings?.allowSeekerSelfSignup ?? true
   );
+  // What was last saved: only what differs from it is sent, so saving one setting never puts back another that someone else changed.
+  const [saved, setSaved] = useState({
+    name: data.name,
+    allowSeekerSelfSignup: data.settings?.allowSeekerSelfSignup ?? true,
+  });
+
+  function save() {
+    /** @type {any} */
+    const changes = {};
+    if (name !== saved.name) changes.name = name;
+    if (allowSeekerSelfSignup !== saved.allowSeekerSelfSignup)
+      changes.settings = { allowSeekerSelfSignup };
+    if (Object.keys(changes).length === 0 || updateSettings.isPending) return;
+    updateSettings.mutate(changes, { onSuccess: () => setSaved({ name, allowSeekerSelfSignup }) });
+  }
 
   return (
     <div className="max-w-xl mx-auto space-y-6">
@@ -79,10 +94,7 @@ function OrgSettingsForm(/** @type {any} */ { data }) {
           </label>
 
           <div className="flex justify-end">
-            <Button
-              onClick={() => updateSettings.mutate({ name, settings: { allowSeekerSelfSignup } })}
-              loading={updateSettings.isPending}
-            >
+            <Button onClick={save} loading={updateSettings.isPending}>
               Save changes
             </Button>
           </div>

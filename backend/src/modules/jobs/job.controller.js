@@ -56,7 +56,8 @@ async function updateApplicationStatus(req, res) {
     req.user.id,
     req.params.jobId,
     req.params.applicationId,
-    req.body.status
+    req.body.status,
+    req.body.expectedStatus
   );
   res.status(200).json(result);
 }

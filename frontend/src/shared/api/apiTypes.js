@@ -2,12 +2,12 @@
 
 /** @typedef {{ code: string; message: string; details?: any; requestId?: string }} ApiErrorBody Component schema "Error". */
 /** @typedef {{ password: string; confirm: "DELETE" }} DeleteUsersMeBody Request body of DELETE /users/me. */
-/** @typedef {{ title?: string; location?: string; employmentType?: "full_time" | "part_time" | "contract" | "internship"; description?: string; status?: "draft" | "open" | "closed" }} PatchJobsJobIdBody Request body of PATCH /jobs/{jobId}. */
-/** @typedef {{ status: "applied" | "screening" | "interviewing" | "offered" | "hired" | "rejected" }} PatchJobsJobIdApplicationsApplicationIdStatusBody Request body of PATCH /jobs/{jobId}/applications/{applicationId}/status. */
-/** @typedef {{ role: "org_admin" | "recruiter" | "hiring_manager" | "interviewer" }} PatchOrganizationsMembersMembershipIdBody Request body of PATCH /organizations/members/{membershipId}. */
+/** @typedef {{ title?: string; location?: string; employmentType?: "full_time" | "part_time" | "contract" | "internship"; description?: string; status?: "draft" | "open" | "closed"; contentRev?: number }} PatchJobsJobIdBody Request body of PATCH /jobs/{jobId}. */
+/** @typedef {{ status: "applied" | "screening" | "interviewing" | "offered" | "hired" | "rejected"; expectedStatus?: "applied" | "screening" | "interviewing" | "offered" | "hired" | "rejected" | "withdrawn" }} PatchJobsJobIdApplicationsApplicationIdStatusBody Request body of PATCH /jobs/{jobId}/applications/{applicationId}/status. */
+/** @typedef {{ role: "org_admin" | "recruiter" | "hiring_manager" | "interviewer"; expectedRole?: "org_admin" | "recruiter" | "hiring_manager" | "interviewer" | "seeker" }} PatchOrganizationsMembersMembershipIdBody Request body of PATCH /organizations/members/{membershipId}. */
 /** @typedef {{ name?: string; settings?: { allowSeekerSelfSignup?: boolean } }} PatchOrganizationsSettingsBody Request body of PATCH /organizations/settings. */
 /** @typedef {{ title?: string; summary?: string; skills?: Array<string>; experience?: Array<{ title: string; company: string; startDate: string; endDate?: string; description?: string }>; education?: Array<{ school: string; degree: string; year?: string }> }} PatchResumesResumeIdBody Request body of PATCH /resumes/{resumeId}. */
-/** @typedef {{ name: string; email: string }} PatchUsersMeBody Request body of PATCH /users/me. */
+/** @typedef {{ name?: string; email?: string }} PatchUsersMeBody Request body of PATCH /users/me. */
 /** @typedef {{ decision: "approve" | "reject" }} PostAgentRunsRunIdDecisionBody Request body of POST /agent-runs/{runId}/decision. */
 /** @typedef {{ email: string }} PostAuthForgotPasswordBody Request body of POST /auth/forgot-password. */
 /** @typedef {{ email: string; password: string }} PostAuthLoginBody Request body of POST /auth/login. */

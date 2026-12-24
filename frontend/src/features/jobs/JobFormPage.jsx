@@ -1,6 +1,6 @@
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { m as motion } from 'framer-motion';
 import { jobPostingSchema } from '../../shared/lib/schemas/job.schema';
@@ -20,6 +20,25 @@ const TYPE_OPTIONS = [
   { value: 'internship', label: 'Internship' },
 ];
 
+const FIELDS = ['title', 'location', 'employmentType', 'description'];
+const FIELD_LABEL = {
+  title: 'Job title',
+  location: 'Location',
+  employmentType: 'Employment type',
+  description: 'Description',
+};
+const TYPE_LABEL = Object.fromEntries(TYPE_OPTIONS.map((o) => [o.value, o.label]));
+/** @param {string} field @param {any} value */
+const shown = (field, value) =>
+  (field === 'employmentType' ? (TYPE_LABEL[value] ?? value) : value) || '(empty)';
+/** The form's values as the server stores them, for comparing. @param {any} job */
+const asValues = (job) => ({
+  title: job.title,
+  location: job.location ?? '',
+  employmentType: job.employmentType || 'full_time',
+  description: job.description,
+});
+
 // One form for a new job and for editing a saved one (/app/jobs/:jobId/edit). A new job is saved as a draft or published at once; an edit
 // never touches the status, which is changed from the job page (publish, close, reopen).
 export function JobFormPage() {
@@ -30,12 +49,21 @@ export function JobFormPage() {
   const createJob = useCreateJob();
   const updateJob = useUpdateJob(jobId);
   const [saveError, setSaveError] = useState(/** @type {string | null} */ (null));
+  // The saved job the form was filled from: what "changed" is measured against, and the revision the save names.
+  const [base, setBase] = useState(/** @type {any} */ (null));
+  // Someone saved first (409 STALE_EDIT): their job, and for each field BOTH people changed my text, waiting for an answer.
+  const [conflict, setConflict] = useState(/** @type {any} */ (null));
+  const adopted = useRef(/** @type {any} */ (null)); // the copy of the job the form was last filled from
+  const left = useRef(false); // a save went through and the page is being left
+  const busy = useRef(false); // set at once (validation is async), so two clicks in one tick cannot send two requests
+  const conflictRef = useRef(/** @type {HTMLElement | null} */ (null));
   const {
     register,
     control,
     handleSubmit,
     reset,
-    formState: { errors },
+    setValue,
+    formState: { errors, isDirty },
   } = useForm(
     /** @type {any} */ ({
       resolver: /** @type {any} */ (zodResolver(jobPostingSchema)),
@@ -49,35 +77,69 @@ export function JobFormPage() {
     })
   );
 
+  // Filled from the saved job when it arrives, and again when a newer copy arrives while nothing has been typed. Never while the form
+  // holds changes: a background re-read must not wipe what someone is typing.
   useEffect(() => {
-    if (existing) {
-      reset({
-        title: existing.title,
-        location: existing.location ?? '',
-        employmentType: existing.employmentType || 'full_time',
-        description: existing.description,
-        status: existing.status,
-      });
+    if (existing && existing !== adopted.current && (!adopted.current || !isDirty)) {
+      adopted.current = existing;
+      reset({ ...asValues(existing), status: existing.status });
+      setBase(existing);
     }
-  }, [existing, reset]);
+  }, [existing, reset, isDirty]);
+
+  useEffect(() => {
+    if (conflict) conflictRef.current?.focus();
+  }, [conflict]);
 
   async function create(/** @type {any} */ values, /** @type {'draft' | 'open'} */ status) {
     const job = await createJob.mutateAsync({ ...values, status });
+    left.current = true;
     navigate(`/app/jobs/${job.id}`);
   }
 
   async function save(/** @type {any} */ values) {
-    // The status is not part of an edit: it changes from the job page.
-    const fields = {
-      title: values.title,
-      location: values.location,
-      employmentType: values.employmentType,
-      description: values.description,
-    };
+    // Only what this person changed, against the version the form was filled from; the status is not part of an edit.
+    const was = asValues(base);
+    const changed = Object.fromEntries(
+      FIELDS.filter((f) => values[f] !== /** @type {any} */ (was)[f]).map((f) => [f, values[f]])
+    );
+    if (Object.keys(changed).length === 0) {
+      left.current = true;
+      navigate(`/app/jobs/${jobId}`); // nothing to save
+      return;
+    }
     setSaveError(null);
     try {
-      await updateJob.mutateAsync(fields);
+      await updateJob.mutateAsync({ ...changed, contentRev: base.contentRev ?? 0 });
     } catch (error) {
+      const current =
+        /** @type {any} */ (error)?.code === 'STALE_EDIT'
+          ? /** @type {any} */ (error).details?.current
+          : null;
+      if (current) {
+        // The typed text stays. What only they changed is taken, what only this person changed is kept, and what both changed is asked.
+        const theirs = asValues(current);
+        const asked = FIELDS.filter((f) => {
+          const t = /** @type {any} */ (theirs)[f] !== /** @type {any} */ (was)[f];
+          const m = /** @type {any} */ (changed)[f] !== undefined;
+          return t && m && /** @type {any} */ (changed)[f] !== /** @type {any} */ (theirs)[f];
+        });
+        for (const f of FIELDS) {
+          if (
+            /** @type {any} */ (theirs)[f] !== /** @type {any} */ (was)[f] &&
+            /** @type {any} */ (changed)[f] === undefined
+          )
+            setValue(/** @type {any} */ (f), /** @type {any} */ (theirs)[f]);
+        }
+        setBase(current);
+        setConflict({
+          current: theirs,
+          mine: Object.fromEntries(asked.map((f) => [f, /** @type {any} */ (changed)[f]])),
+          asked,
+          chosen: {},
+        });
+        return;
+      }
       // The typed text stays in the form; nothing was saved, so say so and what to do.
       const reason = error instanceof Error && error.message ? ` ${error.message}` : '';
       setSaveError(
@@ -85,15 +147,45 @@ export function JobFormPage() {
       );
       return;
     }
+    left.current = true;
     navigate(`/app/jobs/${jobId}`);
   }
+
+  // Runs a submit handler unless one is still running. The button's own `loading` state arrives a render late.
+  async function once(/** @type {any} */ event, /** @type {() => any} */ run) {
+    if (busy.current) {
+      event?.preventDefault?.();
+      return;
+    }
+    busy.current = true;
+    try {
+      await run();
+    } finally {
+      busy.current = left.current; // after a successful save the form is on its way out: it stays closed to clicks
+    }
+  }
+
+  /** @param {string} field @param {'mine' | 'theirs'} which */
+  function choose(field, which) {
+    setValue(
+      /** @type {any} */ (field),
+      which === 'mine' ? conflict.mine[field] : conflict.current[field],
+      { shouldDirty: true }
+    );
+    setConflict({ ...conflict, chosen: { ...conflict.chosen, [field]: which } });
+  }
+  const unanswered = conflict
+    ? conflict.asked.filter((/** @type {string} */ f) => !conflict.chosen[f])
+    : [];
 
   if (editing && isLoading) return <Skeleton className="h-64 w-full max-w-2xl mx-auto" />;
   if (editing && (isError || !existing)) return <ErrorState onRetry={refetch} />;
 
   return (
     <form
-      onSubmit={handleSubmit(editing ? save : (values) => create(values, 'draft'))}
+      onSubmit={(event) =>
+        once(event, () => handleSubmit(editing ? save : (values) => create(values, 'draft'))(event))
+      }
       className="max-w-2xl mx-auto space-y-6"
     >
       <motion.div variants={fadeUp} initial="hidden" animate="show">
@@ -104,6 +196,71 @@ export function JobFormPage() {
           Requirements and seniority are extracted from the description automatically once saved.
         </p>
       </motion.div>
+
+      {conflict && (
+        <section
+          ref={conflictRef}
+          tabIndex={-1}
+          aria-labelledby="conflict-title"
+          className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 space-y-3"
+        >
+          <h2 id="conflict-title" className="font-semibold">
+            This job was changed by someone else after you opened it
+          </h2>
+          {conflict.asked.length === 0 ? (
+            <p>
+              Your other changes are kept, and what they changed is now in the form. Nothing was
+              saved yet: review the form, then save.
+            </p>
+          ) : (
+            <p>
+              Nothing was saved. You both changed the fields below: choose which text to keep for
+              each one. What only they changed is already in the form, and what only you changed is
+              kept.
+            </p>
+          )}
+          {conflict.asked.map((/** @type {string} */ field) => (
+            <fieldset key={field} className="rounded-md border border-amber-200 bg-white p-3">
+              <legend className="px-1 font-medium">
+                {/** @type {any} */ (FIELD_LABEL)[field]}
+              </legend>
+              <label className="flex flex-wrap items-start gap-2 py-1">
+                <input
+                  type="radio"
+                  name={`choice-${field}`}
+                  checked={conflict.chosen[field] === 'mine'}
+                  onChange={() => choose(field, 'mine')}
+                />
+                <span className="font-medium">Keep mine</span>
+                <span className="block w-full whitespace-pre-wrap pl-6 text-slate-700">
+                  {shown(field, conflict.mine[field])}
+                </span>
+              </label>
+              <label className="flex flex-wrap items-start gap-2 py-1">
+                <input
+                  type="radio"
+                  name={`choice-${field}`}
+                  checked={conflict.chosen[field] === 'theirs'}
+                  onChange={() => choose(field, 'theirs')}
+                />
+                <span className="font-medium">Use theirs</span>
+                <span className="block w-full whitespace-pre-wrap pl-6 text-slate-700">
+                  {shown(field, conflict.current[field])}
+                </span>
+              </label>
+            </fieldset>
+          ))}
+          {unanswered.length > 0 && (
+            <p>
+              Choose for:{' '}
+              {unanswered
+                .map((/** @type {string} */ f) => /** @type {any} */ (FIELD_LABEL)[f])
+                .join(', ')}
+              .
+            </p>
+          )}
+        </section>
+      )}
 
       {saveError && (
         <p
@@ -171,7 +328,7 @@ export function JobFormPage() {
             >
               Cancel
             </Button>
-            <Button type="submit" loading={updateJob.isPending}>
+            <Button type="submit" loading={updateJob.isPending} disabled={unanswered.length > 0}>
               Save changes
             </Button>
           </>
@@ -181,14 +338,18 @@ export function JobFormPage() {
               type="button"
               variant="secondary"
               loading={createJob.isPending}
-              onClick={handleSubmit((values) => create(values, 'draft'))}
+              onClick={(/** @type {any} */ event) =>
+                once(event, () => handleSubmit((values) => create(values, 'draft'))(event))
+              }
             >
               Save as draft
             </Button>
             <Button
               type="button"
               loading={createJob.isPending}
-              onClick={handleSubmit((values) => create(values, 'open'))}
+              onClick={(/** @type {any} */ event) =>
+                once(event, () => handleSubmit((values) => create(values, 'open'))(event))
+              }
             >
               Publish
             </Button>

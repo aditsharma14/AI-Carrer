@@ -38,10 +38,13 @@ const loginSchema = z.object({
 });
 
 const updateProfileSchema = z.object({
-  body: z.object({
-    name: z.string().min(1).max(120),
-    email: z.string().email(),
-  }),
+  // Only what changed is sent, so a stale form cannot put back a value it never touched; at least one of them.
+  body: z
+    .object({
+      name: z.string().min(1).max(120).optional(),
+      email: z.string().email().optional(),
+    })
+    .refine((body) => body.name !== undefined || body.email !== undefined, { message: 'Send the name, the email, or both' }),
 });
 
 const changePasswordSchema = z.object({
@@ -62,7 +65,11 @@ const removeMemberSchema = z.object({ params: z.object({ membershipId: objectId 
 // The roles a person on the team can hold; 'seeker' belongs to a job seeker's own account, not to an organization's team.
 const changeMemberRoleSchema = z.object({
   params: z.object({ membershipId: objectId }),
-  body: z.object({ role: z.enum(['org_admin', 'recruiter', 'hiring_manager', 'interviewer']) }),
+  body: z.object({
+    role: z.enum(['org_admin', 'recruiter', 'hiring_manager', 'interviewer']),
+    // The role the administrator saw (the one named in the confirmation). Optional so older clients keep working; given, a different current role is a 409 STALE_EDIT.
+    expectedRole: z.enum(['org_admin', 'recruiter', 'hiring_manager', 'interviewer', 'seeker']).optional(),
+  }),
 });
 
 module.exports = {

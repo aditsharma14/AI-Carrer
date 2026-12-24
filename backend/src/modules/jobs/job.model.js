@@ -22,6 +22,10 @@ const jobSchema = new Schema(
     },
     status: { type: String, enum: ['draft', 'open', 'closed'], default: 'draft' },
     applicantCount: { type: Number, default: 0 }, // denormalized counter, kept in sync by application.repository.js
+    // Revision of the TEXT (title, location, employment type, description): bumped by an edit of those fields and by nothing else, so
+    // applying, withdrawing, matching, embedding, publishing and closing never invalidate a form that was open. A job saved before this
+    // field existed has none, and counts as 0.
+    contentRev: { type: Number, default: 0 },
   },
   { timestamps: true }
 );

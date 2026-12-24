@@ -28,6 +28,7 @@ function shapeJob(job) {
     requirements: job.requirements,
     status: job.status,
     applicantCount: job.applicantCount,
+    contentRev: job.contentRev ?? 0,
     createdAt: job.createdAt,
   };
 }
@@ -59,9 +60,10 @@ async function getJob(orgId, jobId) {
  * @param {any} userId
  * @param {string} role
  * @param {any} jobId
- * @param {any} updates
+ * @param {any} payload the fields to change, and optionally `contentRev`: the revision of the text the caller read
  */
-async function updateJob(orgId, userId, role, jobId, updates) {
+async function updateJob(orgId, userId, role, jobId, payload) {
+  const { contentRev: expectedRev, ...updates } = payload;
   const existing = await jobRepository.findByIdScoped(orgId, jobId);
   if (!existing) throw ApiError.notFound('Job');
 
@@ -72,8 +74,12 @@ async function updateJob(orgId, userId, role, jobId, updates) {
     throw ApiError.forbidden('You can only edit jobs you created');
   }
 
+  // Only a request that writes the text is checked against the revision it read; a status move never is.
+  const checkedRev = expectedRev !== undefined && CONTENT_FIELDS.some((field) => field in updates) ? expectedRev : undefined;
+  if (checkedRev !== undefined && (existing.contentRev ?? 0) !== checkedRev) throw staleEdit(existing);
+
   if (updates.description) updates.requirements = { skills: extractSkillsFromDescription(updates.description) };
-  const { updated, from, changesStatus, to } = await writeAgainstCurrentStatus(orgId, jobId, existing.status, updates);
+  const { updated, from, changesStatus, to } = await writeAgainstCurrentStatus(orgId, jobId, existing.status, updates, checkedRev);
   if (changesStatus) {
     await auditService.record(orgId, userId, 'job.status_changed', { targetType: 'Job', targetId: updated._id, metadata: { from, to } });
   }
@@ -82,6 +88,16 @@ async function updateJob(orgId, userId, role, jobId, updates) {
 }
 
 const STATUS_RACE_RETRIES = 3;
+const CONTENT_FIELDS = ['title', 'location', 'employmentType', 'description'];
+
+// The text changed since the caller read it. The answer carries the job as it is now (the same fields as GET /jobs/:jobId, and only after the
+// permission checks above), so the form can show what is different and let the person choose.
+/**
+ * @param {any} job
+ */
+function staleEdit(job) {
+  return new ApiError(409, 'STALE_EDIT', 'This job was changed by someone else after you opened it.', { current: shapeJob(job) });
+}
 
 // Saves every field that was asked for, or says it did not (409), never "success" with something dropped. A request that changes the
 // status writes only while the job still has the status it was judged against; if someone else moved it first, the request is judged
@@ -93,8 +109,9 @@ const STATUS_RACE_RETRIES = 3;
  * @param {any} jobId
  * @param {string} from the status the caller read
  * @param {any} updates
+ * @param {number | undefined} expectedRev the text revision the write must still find; a miss because of it is a STALE_EDIT, never a status race
  */
-async function writeAgainstCurrentStatus(orgId, jobId, from, updates) {
+async function writeAgainstCurrentStatus(orgId, jobId, from, updates, expectedRev) {
   const { status: to, ...fields } = updates;
   for (let attempt = 0; attempt < STATUS_RACE_RETRIES; attempt++) {
     const changesStatus = to !== undefined && to !== from;
@@ -102,10 +119,11 @@ async function writeAgainstCurrentStatus(orgId, jobId, from, updates) {
       throw ApiError.conflict(`A job that is '${from}' cannot become '${to}'. Allowed: ${allowedJobNext(from).join(', ') || 'none'}.`);
     }
     const body = changesStatus ? updates : fields;
-    const updated = await jobRepository.updateJob(orgId, jobId, body, changesStatus ? { expectedStatus: from } : {});
+    const updated = await jobRepository.updateJob(orgId, jobId, body, { ...(changesStatus ? { expectedStatus: from } : {}), ...(expectedRev !== undefined ? { expectedContentRev: expectedRev } : {}) });
     if (updated) return { updated, from, changesStatus, to };
     const now = await jobRepository.findByIdScoped(orgId, jobId);
     if (!now) throw ApiError.notFound('Job');
+    if (expectedRev !== undefined && (now.contentRev ?? 0) !== expectedRev) throw staleEdit(now); // the text moved: not a status race, no second attempt
     if (Object.keys(fields).length === 0 && now.status === to) return { updated: now, from, changesStatus: false, to };
     from = now.status;
   }

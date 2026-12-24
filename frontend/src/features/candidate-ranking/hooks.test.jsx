@@ -36,7 +36,12 @@ describe('useUpdateApplicationStatus', () => {
     );
 
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Moved to screening'));
-    expect(candidatesApi.updateStatus).toHaveBeenCalledWith('job-1', 'app-1', 'screening');
+    expect(candidatesApi.updateStatus).toHaveBeenCalledWith(
+      'job-1',
+      'app-1',
+      'screening',
+      undefined
+    ); // no expectedStatus unless the caller names one
     const keys = invalidate.mock.calls.map(([arg]) => /** @type {any} */ (arg).queryKey);
     expect(keys).toContainEqual(['job', 'job-1', 'candidates']);
     expect(keys).toContainEqual(['candidate']);

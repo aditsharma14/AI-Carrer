@@ -1,0 +1,21 @@
+     × a job is read with its revision, 0 for a new one 449ms
+     × the older form no longer reverts the newer change: the second save is a 409 that carries the job as it is now, and writes nothing 222ms
+     × saving over it needs the NEW revision, so a third person's edit is still caught 239ms
+     × without a revision the request still works and the last write wins (the documented behaviour for clients that do not send one) 282ms
+     × a job stored before the field existed counts as revision 0, and the first edit with 0 succeeds 246ms
+     × publishing, closing and reopening do not change the revision, and a form opened before them can still save 261ms
+     × a request that is stale AND would lose a status race is a 409 STALE_EDIT at once: no second attempt, no write 254ms
+     × a request that is current but loses a status race is still retried against the new status, as before 260ms
+     × a revision that is not a whole number is a 400 311ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected undefined to be +0 // Object.is equality
+AssertionError: expected undefined to be 1 // Object.is equality
+TypeError: Cannot read properties of undefined (reading 'current')
+AssertionError: expected { Object (id, title, ...) } to match object { title: 'A title', contentRev: 2 }
+AssertionError: expected undefined to be +0 // Object.is equality
+AssertionError: expected undefined to be +0 // Object.is equality
+AssertionError: expected 'CONFLICT' to be 'STALE_EDIT' // Object.is equality
+AssertionError: expected { Object (id, title, ...) } to match object { title: 'Mine', status: 'open', …(1) }
+AssertionError: expected 200 to be 400 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  9 failed | 3 passed (12)

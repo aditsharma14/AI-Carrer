@@ -299,7 +299,7 @@ describe('candidate details and the hiring stage', () => {
     await user.selectOptions(await screen.findByLabelText('Move to stage'), 'screening');
     await user.click(screen.getByRole('button', { name: 'Move' }));
     await screen.findByRole('heading', { name: 'Ada Lovelace' });
-    expect(sent).toEqual({ status: 'screening' });
+    expect(sent).toEqual({ status: 'screening', expectedStatus: 'applied' }); // the stage that was shown when the move was chosen
   });
 
   it('shows a final stage as final', async () => {

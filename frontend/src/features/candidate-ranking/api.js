@@ -15,10 +15,15 @@ export const candidatesApi = {
   updateStatus: (
     /** @type {any} */ jobId,
     /** @type {any} */ applicationId,
-    /** @type {any} */ status
+    /** @type {any} */ status,
+    /** @type {any} */ expectedStatus
   ) =>
     axiosClient
-      .patch(`/jobs/${jobId}/applications/${applicationId}/status`, { status })
+      // expectedStatus: the stage the recruiter saw, so a move onto someone else's newer decision is refused (409 STALE_EDIT)
+      .patch(`/jobs/${jobId}/applications/${applicationId}/status`, {
+        status,
+        ...(expectedStatus ? { expectedStatus } : {}),
+      })
       .then((r) => r.data),
 
   // Sync-if-cache-warm (Candidate Summary Generator, §5.2) — returns the

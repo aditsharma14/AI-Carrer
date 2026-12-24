@@ -9,6 +9,8 @@ export const MESSAGES = {
   NOT_FOUND: 'We could not find what you asked for.',
   CONFLICT: 'That conflicts with something that already exists.',
   LAST_ADMIN: 'You are the only administrator. Make another member an administrator first.',
+  STALE_EDIT:
+    'This was changed by someone else after you opened it. Check what changed and try again.',
   DEMO_MODE: 'This is switched off in the public demo. Sign up for your own workspace to use it.',
   PAYLOAD_TOO_LARGE: 'That is too large to send.',
   IDEMPOTENCY_KEY_REUSED: 'That request was already used for something different. Try again.',

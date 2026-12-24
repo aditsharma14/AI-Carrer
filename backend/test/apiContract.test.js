@@ -79,6 +79,7 @@ function sample(schema) {
 // these routes carries a field that satisfies the rule. Listed by name: a new cross-field rule shows up as a failing sample.
 const CROSS_FIELD_RULES = {
   'PATCH /resumes/:resumeId': { title: 'Updated title' },
+  'PATCH /users/me': { name: 'Ada Admin' }, // name, email, or both: a form sends only what it changed
   'POST /interviews/generate': { targetRole: 'Backend Engineer' },
 };
 

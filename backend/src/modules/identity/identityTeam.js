@@ -86,12 +86,16 @@ async function removeMember(orgId, actorUserId, membershipId) {
  * @param {any} actorUserId
  * @param {any} membershipId
  * @param {string} role
+ * @param {string} [expectedRole] the role the caller saw; a different current role changes nothing (409 STALE_EDIT)
  */
-async function changeMemberRole(orgId, actorUserId, membershipId, role) {
+async function changeMemberRole(orgId, actorUserId, membershipId, role, expectedRole) {
   const result = await membershipCache.clearAfter(() => transaction.run(async (session) => {
     await organizationRepository.lockMembership(orgId, { session });
     const membership = await membershipRepository.findInOrg(orgId, membershipId, { session });
     if (!membership || membership.status === 'invited') throw ApiError.notFound('Member');
+    if (expectedRole && membership.role !== expectedRole) {
+      throw new ApiError(409, 'STALE_EDIT', `This member's role was changed after you opened the page: it was '${expectedRole}', it is now '${membership.role}'.`, { current: { membershipId: String(membership._id), role: membership.role, status: membership.status } });
+    }
     if (membership.role === role) return { membership, from: role };
     if (membership.role === 'org_admin' && membership.status === 'active' && (await membershipRepository.countOtherActiveAdmins(orgId, membership._id, { session })) === 0) {
       throw new ApiError(409, 'LAST_ADMIN', 'This is the only active administrator, so the role cannot be changed. Make someone else an administrator first.');
