@@ -103,3 +103,73 @@ describe('what happens after the actor passes', () => {
     expect(record).not.toHaveBeenCalled();
   });
 });
+
+describe('losing org:manage withdraws what the person sent, and says so in the audit log', () => {
+  const sent = [{ orgId: 'o1', role: 'org_admin' }, { orgId: 'o1', role: 'recruiter' }];
+  const prepare = () => {
+    const record = setup(ADMIN);
+    vi.spyOn(membershipRepository, 'findInOrg').mockResolvedValue({ _id: 'm2', userId: 'u2', role: 'org_admin', status: 'active' });
+    vi.spyOn(membershipRepository, 'countOtherActiveAdmins').mockResolvedValue(1);
+    vi.spyOn(userRepository, 'findById').mockResolvedValue({ name: 'Bo' });
+    const links = vi.spyOn(orgInviteRepository, 'withdrawBy').mockResolvedValue([sent[0]]);
+    const members = vi.spyOn(membershipRepository, 'withdrawInvitedBy').mockResolvedValue([sent[1]]);
+    return { record, links, members };
+  };
+
+  it('a demotion from administrator withdraws both kinds in the same transaction and records the roles and a count only', async () => {
+    const { record, links, members } = prepare();
+    vi.spyOn(membershipRepository, 'setRole').mockResolvedValue({ _id: 'm2', userId: 'u2', role: 'recruiter', status: 'active' });
+    await identityTeam.changeMemberRole('o1', 'u1', 'm2', 'recruiter');
+    expect(links).toHaveBeenCalledWith('o1', 'u2', expect.any(Date), { session });
+    expect(members).toHaveBeenCalledWith('o1', 'u2', expect.any(Date), { session });
+    expect(record).toHaveBeenCalledWith('o1', 'u1', 'invite.withdrawn', { targetType: 'Membership', targetId: 'm2', metadata: { count: 2, roles: { org_admin: 1, recruiter: 1 } } });
+  });
+
+  it('a change between roles that both lack org:manage withdraws nothing', async () => {
+    const { links } = prepare();
+    vi.spyOn(membershipRepository, 'findInOrg').mockResolvedValue({ _id: 'm2', userId: 'u2', role: 'recruiter', status: 'active' });
+    vi.spyOn(membershipRepository, 'setRole').mockResolvedValue({ _id: 'm2', userId: 'u2', role: 'interviewer', status: 'active' });
+    await identityTeam.changeMemberRole('o1', 'u1', 'm2', 'interviewer');
+    expect(links).not.toHaveBeenCalled();
+  });
+
+  it('a removal withdraws them too', async () => {
+    const { record, links } = prepare();
+    vi.spyOn(membershipRepository, 'deleteById').mockResolvedValue({});
+    await identityTeam.removeMember('o1', 'u1', 'm2');
+    expect(links).toHaveBeenCalledTimes(1);
+    expect(record).toHaveBeenCalledWith('o1', 'u1', 'invite.withdrawn', expect.objectContaining({ metadata: { count: 2, roles: { org_admin: 1, recruiter: 1 } } }));
+  });
+});
+
+describe('deleting an account reports what was withdrawn only for organizations that stay', () => {
+  it('counts per organization, leaves out the ones erased with the person, and audits by the pseudonym', async () => {
+    const { withdrawEverywhere, auditWithdrawn } = require('../src/modules/identity/inviteWithdrawal');
+    vi.spyOn(orgInviteRepository, 'withdrawBy').mockResolvedValue([{ orgId: 'o1', role: 'org_admin' }, { orgId: 'o9', role: 'recruiter' }]);
+    vi.spyOn(membershipRepository, 'withdrawInvitedBy').mockResolvedValue([{ orgId: 'o1', role: 'recruiter' }]);
+    const record = vi.spyOn(auditService, 'record').mockResolvedValue();
+    const byOrg = await withdrawEverywhere('u1', session, ['o9']);
+    expect([...byOrg.keys()]).toEqual(['o1']);
+    await auditWithdrawn(byOrg, '64b7f0f2a1b2c3d4e5f60718');
+    expect(record).toHaveBeenCalledTimes(1);
+    expect(record).toHaveBeenCalledWith('o1', expect.anything(), 'invite.withdrawn', expect.objectContaining({ metadata: { count: 2, roles: { org_admin: 1, recruiter: 1 } } }));
+  });
+});
+
+describe('accepting an invitation takes the organization lock and reads the invitation again inside the transaction', () => {
+  it('is 404 when it is not theirs, and otherwise locks, accepts inside the transaction and audits', async () => {
+    vi.spyOn(userRepository, 'findById').mockResolvedValue({ emailVerifiedAt: new Date() });
+    vi.spyOn(transaction, 'run').mockImplementation((fn) => fn(session));
+    const lock = vi.spyOn(organizationRepository, 'lockMembership').mockResolvedValue({});
+    const record = vi.spyOn(auditService, 'record').mockResolvedValue();
+    vi.spyOn(membershipRepository, 'findInvitedForUser').mockResolvedValueOnce(null).mockResolvedValue({ orgId: 'o1' });
+    const accept = vi.spyOn(membershipRepository, 'acceptInvited').mockResolvedValueOnce(null).mockResolvedValueOnce({ _id: 'm1', orgId: 'o1', role: 'recruiter' });
+    await expect(orgInviteService.accept('u1', 'm1')).rejects.toMatchObject({ statusCode: 404 });
+    expect(lock).not.toHaveBeenCalled();
+    await expect(orgInviteService.accept('u1', 'm1')).rejects.toMatchObject({ statusCode: 404 }); // withdrawn between the two reads
+    expect(lock).toHaveBeenCalledWith('o1', { session });
+    expect(await orgInviteService.accept('u1', 'm1')).toEqual({ orgId: 'o1', role: 'recruiter' });
+    expect(accept).toHaveBeenLastCalledWith('u1', 'm1', expect.any(Date), { session });
+    expect(record).toHaveBeenCalledTimes(1);
+  });
+});

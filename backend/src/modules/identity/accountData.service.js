@@ -33,6 +33,7 @@ require('../identity/organization.model');
 require('../identity/membership.model');
 require('../identity/session.model');
 const { OWNED } = require('./accountData.inventory');
+const { withdrawEverywhere, auditWithdrawn } = require('./inviteWithdrawal');
 
 // Account export and account deletion (DATA-02).
 //
@@ -201,6 +202,7 @@ async function eraseInTransaction(user, session) {
     await model('Job').updateOne({ _id: jobId, orgId }, { $inc: { applicantCount: -n } }, { session });
   }
 
+  const withdrawn = await withdrawEverywhere(userId, session, erasedOrgIds); // the invitations they sent, counted per organization that stays (the signup links are deleted in step 4)
   // 4. Everything else the person owns.
   for (const [name, field] of OWNED) {
     if (name === 'AiJob') continue; // done above, by id
@@ -228,7 +230,7 @@ async function eraseInTransaction(user, session) {
 
   // 7. The person.
   await userRepository.deleteById(userId, { session });
-  return { counts, erasedOrgIds: erasedOrgIds.map(String), aiJobIds, notificationIds, pseudonym: String(pseudonym) };
+  return { counts, erasedOrgIds: erasedOrgIds.map(String), aiJobIds, notificationIds, pseudonym: String(pseudonym), withdrawn };
 }
 
 // Work already waiting in Redis for the deleted person must not run later and write their data back:
@@ -287,12 +289,11 @@ async function deleteAccount(userId, password) {
   } catch (err) {
     logger.error('queued work of a deleted account could not be purged', { error: errorMessage(err) });
   }
+  await auditWithdrawn(outcome.withdrawn, outcome.pseudonym); // invite.withdrawn per organization that stays: the roles and a count
   // The only trace of the deletion: a pseudonymous actor and counts, no address, no name.
   await auditService.record(null, new mongoose.Types.ObjectId(outcome.pseudonym), 'account.deleted', {
-    targetType: 'User',
-    targetId: new mongoose.Types.ObjectId(outcome.pseudonym),
-    metadata: { organizationsErased: outcome.erasedOrgIds.length, counts: outcome.counts, queue },
-  });
+    targetType: 'User', targetId: new mongoose.Types.ObjectId(outcome.pseudonym),
+    metadata: { organizationsErased: outcome.erasedOrgIds.length, counts: outcome.counts, queue } });
   return { deleted: true, organizationsErased: outcome.erasedOrgIds.length, counts: outcome.counts, queue };
 }
 

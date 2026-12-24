@@ -71,8 +71,8 @@ async function invite(orgId, invitedByUserId, { email: rawEmail, role }) {
 async function listPending(orgId) {
   const [invited, links] = await Promise.all([membershipRepository.listInvited(orgId, cutoff()), orgInviteRepository.listPending(orgId, new Date())]);
   const items = [
-    ...invited.map((/** @type {any} */ m) => ({ id: String(m._id), email: m.userId?.email ?? '', role: m.role, invitedAt: m.updatedAt, expiresAt: new Date(new Date(m.updatedAt).getTime() + env.invites.ttlMs) })),
-    ...links.map((/** @type {any} */ l) => ({ id: String(l._id), email: l.email, role: l.role, invitedAt: l.updatedAt, expiresAt: l.expiresAt })),
+    ...invited.map((/** @type {any} */ m) => ({ id: String(m._id), email: m.userId?.email ?? '', role: m.role, invitedById: m.invitedBy ? String(m.invitedBy) : null, invitedAt: m.updatedAt, expiresAt: new Date(new Date(m.updatedAt).getTime() + env.invites.ttlMs) })),
+    ...links.map((/** @type {any} */ l) => ({ id: String(l._id), email: l.email, role: l.role, invitedById: l.invitedBy ? String(l.invitedBy) : null, invitedAt: l.updatedAt, expiresAt: l.expiresAt })),
   ];
   return items.sort((a, b) => new Date(b.invitedAt).getTime() - new Date(a.invitedAt).getTime());
 }
@@ -112,6 +112,7 @@ async function handOverPending(user) {
   const rows = await orgInviteRepository.listPendingForEmail(String(user.email).toLowerCase(), new Date());
   for (const row of rows) {
     const created = await transaction.run(async (session) => {
+      await organizationRepository.lockMembership(row.orgId, { session }); // the same lock as a demotion: the invitation is read again under it
       const spent = await orgInviteRepository.markHandedOver(row._id, new Date(), { session });
       if (!spent) return null; // another request handed it over first
       const existing = await membershipRepository.findByOrgAndUser(row.orgId, user._id, { session });
@@ -153,7 +154,16 @@ async function listMine(userId) {
  */
 async function accept(userId, membershipId) {
   if (!(await verifiedAddress(userId))) throw ApiError.notFound('Invitation');
-  const membership = await membershipCache.clearAfter(() => membershipRepository.acceptInvited(userId, membershipId, cutoff()));
+  // The organization's lock is taken and the invitation read again inside the transaction: an acceptance at the moment its sender is
+  // demoted either commits first or finds the invitation gone (inviteWithdrawal.js).
+  const found = await membershipRepository.findInvitedForUser(userId, membershipId, cutoff());
+  if (!found) throw ApiError.notFound('Invitation');
+  const membership = await membershipCache.clearAfter(() =>
+    transaction.run(async (session) => {
+      await organizationRepository.lockMembership(found.orgId, { session });
+      return membershipRepository.acceptInvited(userId, membershipId, cutoff(), { session });
+    })
+  );
   if (!membership) throw ApiError.notFound('Invitation');
   await auditService.record(membership.orgId, userId, 'invite.accepted', { targetType: 'Membership', targetId: membership._id, metadata: { role: membership.role } });
   return { orgId: String(membership.orgId), role: membership.role };
@@ -209,6 +219,7 @@ async function resolveForSignup(token, email) {
  * @param {{ session?: any }} options
  */
 async function joinInTransaction(resolved, userId, { session } = {}) {
+  await organizationRepository.lockMembership(resolved.orgId, { session }); // the same lock as a demotion; the link is spent under it, so a sender demoted first has withdrawn it
   const spent = await orgInviteRepository.consume(resolved.inviteId, resolved.tokenHash, new Date(), { session });
   if (!spent) throw invalidLink();
   await membershipRepository.create({ orgId: resolved.orgId, userId, role: resolved.role, status: 'active', invitedBy: resolved.invitedBy }, { session });

@@ -20,7 +20,10 @@ const accountTokenService = require('../src/modules/identity/accountToken.servic
 // checked here without it (ADR 0041, 0042, 0038).
 afterEach(() => vi.restoreAllMocks());
 const session = { id: 's' };
-const runs = () => vi.spyOn(transaction, 'run').mockImplementation((fn) => fn(session));
+const runs = () => {
+  vi.spyOn(organizationRepository, 'lockMembership').mockResolvedValue({}); // hand-over, accept and sign-up take the organization's lock (ADR 0041)
+  return vi.spyOn(transaction, 'run').mockImplementation((fn) => fn(session));
+};
 
 describe('handing an invitation over to a verified address', () => {
   const row = { _id: 'i1', orgId: 'o1', role: 'recruiter', invitedBy: 'u9' };
@@ -73,6 +76,8 @@ describe('changing a role', () => {
   // the actor (u1) is an active administrator: it is checked under the lock before anything else (ADR 0040)
   const lock = () => {
     vi.spyOn(membershipRepository, 'findByOrgAndUser').mockResolvedValue({ role: 'org_admin', status: 'active' });
+    vi.spyOn(orgInviteRepository, 'withdrawBy').mockResolvedValue([]); // what a demoted administrator had sent: nothing here
+    vi.spyOn(membershipRepository, 'withdrawInvitedBy').mockResolvedValue([]);
     return vi.spyOn(organizationRepository, 'lockMembership').mockResolvedValue({});
   };
   const audit = () => vi.spyOn(auditService, 'record').mockResolvedValue(undefined);

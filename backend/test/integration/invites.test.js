@@ -198,7 +198,7 @@ describe('invitations (TD: invited members could never become active)', () => {
       const res = await admin.request('GET', '/organizations/invites');
       expect(res.status).toBe(200);
       expect(res.body.items.map((i) => [i.email, i.role]).sort()).toEqual([[pat.email, 'interviewer'], ['new-hire@invites.test', 'recruiter']].sort());
-      for (const item of res.body.items) expect(Object.keys(item).sort()).toEqual(['email', 'expiresAt', 'id', 'invitedAt', 'role']);
+      for (const item of res.body.items) expect(Object.keys(item).sort()).toEqual(['email', 'expiresAt', 'id', 'invitedAt', 'invitedById', 'role']);
       // the team list no longer shows an invited account by name
       const team = await admin.request('GET', '/organizations/members');
       expect(team.body.map((m) => m.status)).not.toContain('invited');

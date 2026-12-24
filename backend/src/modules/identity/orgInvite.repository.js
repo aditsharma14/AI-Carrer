@@ -40,6 +40,23 @@ module.exports = {
     return OrgInvite.findOneAndUpdate({ _id: inviteId, orgId, status: 'pending' }, { $set: { status: 'cancelled', decidedAt: new Date() } }, { returnDocument: 'after', session });
   },
 
+  // Withdraws the pending signup links a person sent (in one organization, or in every one when orgId is null): pending -> cancelled.
+  // Returns what was withdrawn ({ orgId, role }), so the caller can count and audit it. Runs inside the caller's transaction.
+  /**
+   * @param {any} orgId
+   * @param {any} userId
+   * @param {Date} now
+   * @param {{ session?: any }} options
+   * @returns {Promise<{ orgId: any, role: string }[]>}
+   */
+  async withdrawBy(orgId, userId, now, { session } = {}) {
+    const scope = orgId ? { orgId } : {};
+    const options = { session, ...(orgId ? {} : { allowCrossTenant: true }) };
+    const rows = await OrgInvite.find({ ...scope, invitedBy: userId, status: 'pending', expiresAt: { $gt: now } }, 'orgId role', options).lean();
+    if (rows.length) await OrgInvite.updateMany({ ...scope, _id: { $in: rows.map((r) => r._id) }, status: 'pending' }, { $set: { status: 'cancelled', decidedAt: now } }, options);
+    return rows.map((r) => ({ orgId: r.orgId, role: r.role }));
+  },
+
   // The pending invitation a signup link names, found WITHOUT knowing the organization: the person holding the link has no
   // session yet. The id and the hash of the secret must both match, so a guess finds nothing. Cross-tenant on purpose, narrow.
   /**

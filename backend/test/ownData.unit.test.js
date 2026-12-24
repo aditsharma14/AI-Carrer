@@ -10,6 +10,7 @@ const outboxRepository = require('../src/modules/outbox/outbox.repository');
 const auditService = require('../src/modules/audit/audit.service');
 const applicationService = require('../src/modules/jobs/application.service');
 const organizationRepository = require('../src/modules/identity/organization.repository');
+const orgInviteRepository = require('../src/modules/identity/orgInvite.repository');
 const membershipRepository = require('../src/modules/identity/membership.repository');
 const identityTeam = require('../src/modules/identity/identityTeam');
 const notificationRepository = require('../src/modules/notifications/notification.repository');
@@ -96,6 +97,8 @@ describe('removing a member', () => {
     vi.spyOn(organizationRepository, 'lockMembership').mockResolvedValue({});
     // the actor (u1) is an active administrator: it is checked under the lock before anything else (ADR 0040)
     vi.spyOn(membershipRepository, 'findByOrgAndUser').mockResolvedValue({ role: 'org_admin', status: 'active' });
+    vi.spyOn(orgInviteRepository, 'withdrawBy').mockResolvedValue([]); // what the removed person had sent: nothing here
+    vi.spyOn(membershipRepository, 'withdrawInvitedBy').mockResolvedValue([]);
     vi.spyOn(membershipRepository, 'findInOrg').mockResolvedValue(membership);
     vi.spyOn(membershipRepository, 'countOtherActiveAdmins').mockResolvedValue(others);
     const del = vi.spyOn(membershipRepository, 'deleteById').mockResolvedValue({});

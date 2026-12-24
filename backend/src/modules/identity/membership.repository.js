@@ -83,18 +83,46 @@ module.exports = {
       .populate('orgId', 'name');
   },
 
+  // The invitation a person is about to answer, found only to learn which organization's lock to take. Null when it is not theirs, not invited or expired.
+  /**
+   * @param {any} userId
+   * @param {any} membershipId
+   * @param {Date} cutoff
+   */
+  findInvitedForUser(userId, membershipId, cutoff) {
+    return Membership.findOne({ _id: membershipId, userId, status: 'invited', updatedAt: { $gt: cutoff } }, 'orgId', { allowCrossTenant: true }).lean();
+  },
+
+  // Deletes the invited memberships a person sent (in one organization, or in every one when orgId is null). Returns what was deleted
+  // ({ orgId, role }). Runs inside the caller's transaction.
+  /**
+   * @param {any} orgId
+   * @param {any} userId
+   * @param {Date} cutoff
+   * @param {{ session?: any }} options
+   * @returns {Promise<{ orgId: any, role: string }[]>}
+   */
+  async withdrawInvitedBy(orgId, userId, cutoff, { session } = {}) {
+    const scope = orgId ? { orgId } : {};
+    const options = { session, ...(orgId ? {} : { allowCrossTenant: true }) };
+    const rows = await Membership.find({ ...scope, invitedBy: userId, status: 'invited', updatedAt: { $gt: cutoff } }, 'orgId role', options).lean();
+    if (rows.length) await Membership.deleteMany({ ...scope, _id: { $in: rows.map((r) => r._id) }, status: 'invited' }, options);
+    return rows.map((r) => ({ orgId: r.orgId, role: r.role }));
+  },
+
   // Accepting: invited -> active, once. The filter holds everything that makes it theirs and still valid, so of two accepts at once
   // exactly one gets the row and anyone else's invitation, an expired one or an answered one gets null.
   /**
    * @param {any} userId
    * @param {any} membershipId
    * @param {Date} cutoff
+   * @param {{ session?: any }} options
    */
-  async acceptInvited(userId, membershipId, cutoff) {
+  async acceptInvited(userId, membershipId, cutoff, { session } = {}) {
     const accepted = await Membership.findOneAndUpdate(
       { _id: membershipId, userId, status: 'invited', updatedAt: { $gt: cutoff } },
       { $set: { status: 'active' } },
-      { returnDocument: 'after', allowCrossTenant: true }
+      { returnDocument: 'after', allowCrossTenant: true, session }
     );
     return accepted;
   },

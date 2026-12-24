@@ -1,0 +1,5 @@
+﻿ Γ¥» test/orgManageGuard.test.js (9 tests | 1 failed) 788ms
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 1 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+ FAIL  test/orgManageGuard.test.js > every write that needs org:manage checks the actor under the organization lock > 
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)

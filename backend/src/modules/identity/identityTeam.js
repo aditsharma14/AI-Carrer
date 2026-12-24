@@ -2,6 +2,8 @@ const ApiError = require('../../lib/ApiError');
 const organizationRepository = require('./organization.repository');
 const membershipRepository = require('./membership.repository');
 const { asManager } = require('./orgManage');
+const { withdrawInOrganization } = require('./inviteWithdrawal');
+const { roleHasCapability } = require('../../middleware/rbac.middleware');
 const userRepository = require('./user.repository');
 const auditService = require('../audit/audit.service');
 
@@ -66,15 +68,29 @@ async function removeMember(orgId, actorUserId, membershipId) {
   // the first has committed, and then counts the administrators that are really left (ADR 0040).
   const removed = await asManager(orgId, actorUserId, async (session) => {
     const membership = await membershipRepository.findInOrg(orgId, membershipId, { session });
-    if (!membership) return false; // not in this organization (or already gone): nothing to remove, and nothing to report
+    if (!membership) return null; // not in this organization (or already gone): nothing to remove, and nothing to report
     if (membership.role === 'org_admin' && membership.status === 'active' && (await membershipRepository.countOtherActiveAdmins(orgId, membership._id, { session })) === 0) {
       throw new ApiError(409, 'LAST_ADMIN', 'This is the only active administrator. Make someone else an administrator first.');
     }
     await membershipRepository.deleteById(membershipId, orgId, { session });
-    return true;
+    // The person is gone, so what they sent goes with them, in the same transaction (inviteWithdrawal.js).
+    return { withdrawn: await withdrawInOrganization(orgId, membership.userId, session) };
   }, { changesActiveMemberships: true });
   if (!removed) return;
   await auditService.record(orgId, actorUserId, 'member.removed', { targetType: 'Membership', targetId: membershipId });
+  await recordWithdrawn(orgId, actorUserId, membershipId, removed.withdrawn);
+}
+
+// invite.withdrawn: the roles and a count, never an address or a link. Written after the commit, and only when something was withdrawn.
+/**
+ * @param {any} orgId
+ * @param {any} actorUserId
+ * @param {any} membershipId
+ * @param {{ count: number, roles: Record<string, number> }} withdrawn
+ */
+async function recordWithdrawn(orgId, actorUserId, membershipId, withdrawn) {
+  if (!withdrawn.count) return;
+  await auditService.record(orgId, actorUserId, 'invite.withdrawn', { targetType: 'Membership', targetId: membershipId, metadata: { count: withdrawn.count, roles: withdrawn.roles } });
 }
 
 // The same lock as removal (ADR 0041): a demotion and a removal, or two demotions, at once conflict on the organization's revision, and the
@@ -93,17 +109,20 @@ async function changeMemberRole(orgId, actorUserId, membershipId, role, expected
     if (expectedRole && membership.role !== expectedRole) {
       throw new ApiError(409, 'STALE_EDIT', `This member's role was changed after you opened the page: it was '${expectedRole}', it is now '${membership.role}'.`, { current: { membershipId: String(membership._id), role: membership.role, status: membership.status } });
     }
-    if (membership.role === role) return { membership, from: role };
+    if (membership.role === role) return { membership, from: role, withdrawn: { count: 0, roles: {} } };
     if (membership.role === 'org_admin' && membership.status === 'active' && (await membershipRepository.countOtherActiveAdmins(orgId, membership._id, { session })) === 0) {
       throw new ApiError(409, 'LAST_ADMIN', 'This is the only active administrator, so the role cannot be changed. Make someone else an administrator first.');
     }
     const updated = await membershipRepository.setRole(orgId, membershipId, role, { session });
     if (!updated) throw ApiError.notFound('Member');
-    return { membership: updated, from: membership.role };
+    // Losing org:manage ends the invitations they sent, in this same transaction (inviteWithdrawal.js).
+    const loses = membership.status === 'active' && roleHasCapability(membership.role, 'org:manage') && !roleHasCapability(role, 'org:manage');
+    return { membership: updated, from: membership.role, withdrawn: loses ? await withdrawInOrganization(orgId, membership.userId, session) : { count: 0, roles: {} } };
   }, { changesActiveMemberships: true });
   if (result.from !== role) {
     await auditService.record(orgId, actorUserId, 'member.role_changed', { targetType: 'Membership', targetId: membershipId, metadata: { from: result.from, to: role } });
   }
+  await recordWithdrawn(orgId, actorUserId, membershipId, result.withdrawn);
   const user = await userRepository.findById(result.membership.userId);
   return { membershipId: String(result.membership._id), id: String(result.membership.userId), name: user?.name, email: user?.email, role: result.membership.role, status: result.membership.status };
 }
