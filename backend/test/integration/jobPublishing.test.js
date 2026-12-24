@@ -141,7 +141,9 @@ describe('job publishing: draft, open, closed, reopen (TD-46)', () => {
     const finalStatus = (await recruiter.request('GET', `/jobs/${job.id}`)).body.status;
     expect(['open', 'closed']).toContain(finalStatus);
     const changes = (await auditCollection.find({ action: 'job.status_changed', targetId: new harness.mongoose.Types.ObjectId(job.id) }).sort({ _id: 1 }).toArray()).map((r) => `${r.metadata.from}>${r.metadata.to}`);
-    expect(changes).toEqual(finalStatus === 'closed' ? ['open>closed'] : ['open>closed', 'closed>open']);
+    // Each audit entry is written after its own change commits, so two requests at once can insert theirs in either order; what must hold is
+    // that the entries are exactly the transitions that happened, no more and no fewer.
+    expect([...changes].sort()).toEqual(finalStatus === 'closed' ? ['open>closed'] : ['closed>open', 'open>closed']);
   });
 
   // LOST EDIT (review of 184ddf5): a request that loses the status race must never answer 200 without saving what it asked for.
