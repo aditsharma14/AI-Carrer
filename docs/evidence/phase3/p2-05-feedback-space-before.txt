@@ -1,0 +1,40 @@
+﻿
+ RUN  v4.1.12 C:/MyCode/AI-Carrer/frontend
+
+ ❯ src/app/DashboardLayout.test.jsx (5 tests | 1 failed) 2140ms
+     × leaves room under the page for the Feedback button, at every width 14ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/DashboardLayout.test.jsx > DashboardLayout bottom space (P2-05) > leaves room under the page for the 
+Feedback button, at every width
+AssertionError: expected 'flex-1 overflow-y-auto p-4 outline-no…' to match /(^|\s)pb-20(\s|$)/
+
+- Expected:
+/(^|\s)pb-20(\s|$)/
+
++ Received:
+"flex-1 overflow-y-auto p-4 outline-none md:p-6"
+
+ ❯ src/app/DashboardLayout.test.jsx:94:28
+     92|     renderApp();
+     93|     const main = screen.getByRole('main');
+     94|     expect(main.className).toMatch(/(^|\s)pb-20(\s|$)/);
+       |                            ^
+     95|     expect(main.className).not.toMatch(/md:pb-(?!20)/);
+     96|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  18:59:16
+   Duration  5.57s (transform 167ms, setup 542ms, import 1.16s, tests 2.14s, environment 1.51s)
+

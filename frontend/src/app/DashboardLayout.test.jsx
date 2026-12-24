@@ -85,6 +85,17 @@ describe('DashboardLayout page change (TD-49)', () => {
   });
 });
 
+// P2-05: the floating Feedback button (fixed, bottom right, about 40px tall) sat on top of the last row of every page, which at 360px was the
+// Publish button of the job form. The page ends with space for it, so the last thing on a page can always be scrolled clear of the button.
+describe('DashboardLayout bottom space (P2-05)', () => {
+  it('leaves room under the page for the Feedback button, at every width', () => {
+    renderApp();
+    const main = screen.getByRole('main');
+    expect(main.className).toMatch(/(^|\s)pb-20(\s|$)/);
+    expect(main.className).toMatch(/md:pb-20/);
+  });
+});
+
 // Keyboard and screen-reader users reach the page without tabbing through the whole sidebar and navbar first (WCAG 2.4.1), and moving
 // to a new page puts focus at its start so a screen reader announces it.
 describe('DashboardLayout landmarks', () => {

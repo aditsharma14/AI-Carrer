@@ -1,0 +1,43 @@
+﻿
+ RUN  v4.1.12 C:/MyCode/AI-Carrer/frontend
+
+node.exe : stderr | src/test/stale.actions.integration.test.jsx > after a role change the pending invitations are read 
+again (P2-14) > a demoted administrator's invitations are gone from the list without a reload
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (stderr | src/te...ithout a reload:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[MSW] Warning: intercepted a request without a matching request handler:
+
+  • GET /api/v1/notifications/unread-count
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+ ❯ src/test/stale.actions.integration.test.jsx (9 tests | 1 failed) 8181ms
+     × a demoted administrator's invitations are gone from the list without a reload 5015ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/stale.actions.integration.test.jsx > after a role change the pending invitations are read again 
+(P2-14) > a demoted administrator's invitations are gone from the list without a reload
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/test/stale.actions.integration.test.jsx:46:3
+     44|
+     45| describe('after a role change the pending invitations are read again (…
+     46|   it("a demoted administrator's invitations are gone from the list wit…
+       |   ^
+     47|     let withdrawn = false;
+     48|     const invites = () => ({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  18:58:41
+   Duration  11.80s (transform 1.25s, setup 556ms, import 1.25s, tests 8.18s, environment 1.60s)
+

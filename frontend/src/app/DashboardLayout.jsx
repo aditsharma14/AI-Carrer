@@ -49,7 +49,7 @@ export function DashboardLayout() {
           id="main-content"
           ref={mainRef}
           tabIndex={-1}
-          className="flex-1 overflow-y-auto p-4 outline-none md:p-6"
+          className="flex-1 overflow-y-auto p-4 pb-20 outline-none md:p-6 md:pb-20"
         >
           <motion.div animate={fade}>
             <Outlet />
