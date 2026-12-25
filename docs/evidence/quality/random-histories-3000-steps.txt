@@ -1,0 +1,47 @@
+3,000 steps per history kind, in 10 parts of 300 steps. Started 2026-12-25T12:07:32Z. Local MongoDB replica set and Redis from the ai-career-integration stack.
+First attempt at the account histories: all 10 parts failed at 'asking for an address change' with 400, because the TEST generated the same new address twice in a long history (a counter that did not advance). Not a defect of the app. Fixed in the test (a running sequence in every generated address); the account histories were then run again, below.
+random org histories: seed 101, 300 steps, finished: {"two at once":5,"pair remove ok":4,"pair remove refused":4,"logoutAll":28,"invite":48,"invite refused":5,"login":26,"delete":18,"accept":38,"accept refused":24,"refresh":14,"role":51,"role refused":35,"remove":42,"newcomer":26,"remove refused":8,"invite ok":31,"remove ok":27,"delete ok":4,"role ok":7,"accept ok":2,"pair role ok":1,"pair delete ok":1}
+org seed 101:       Tests  1 passed (1)
+random org histories: seed 102, 300 steps, finished: {"delete":17,"delete ok":4,"invite":40,"invite ok":20,"role":46,"role ok":9,"accept":37,"accept refused":26,"login":23,"role refused":30,"remove":47,"remove ok":33,"refresh":20,"newcomer":24,"two at once":7,"pair remove ok":5,"pair remove refused":2,"logoutAll":28,"remove refused":10,"pair role ok":4,"invite refused":12,"delete refused":2,"pair delete ok":2,"pair role refused":1,"accept ok":2}
+org seed 102:       Tests  1 passed (1)
+random org histories: seed 103, 300 steps, finished: {"remove":47,"remove ok":23,"login":23,"accept":40,"accept refused":27,"invite":39,"invite ok":25,"refresh":27,"invite refused":7,"logoutAll":22,"accept ok":5,"role":38,"role refused":24,"remove refused":16,"newcomer":29,"delete":19,"delete ok":9,"two at once":7,"pair role ok":4,"pair role refused":2,"pair delete ok":3,"pair remove ok":2,"pair remove refused":3,"role ok":4}
+org seed 103:       Tests  1 passed (1)
+random org histories: seed 104, 300 steps, finished: {"remove":44,"remove ok":21,"accept":39,"accept refused":21,"invite":40,"invite ok":18,"newcomer":22,"logoutAll":25,"role":49,"role refused":30,"delete":26,"login":18,"refresh":26,"accept ok":3,"remove refused":16,"two at once":7,"pair role ok":6,"pair remove ok":2,"pair delete ok":2,"delete refused":2,"delete ok":6,"invite refused":9,"pair remove refused":1,"role ok":6,"pair role refused":3}
+org seed 104:       Tests  1 passed (1)
+random org histories: seed 105, 300 steps, finished: {"delete":26,"delete ok":9,"accept":43,"accept refused":26,"remove":41,"remove refused":17,"role":47,"role refused":35,"login":28,"logoutAll":22,"newcomer":25,"remove ok":17,"invite":40,"invite refused":17,"invite ok":20,"refresh":16,"two at once":5,"pair remove ok":4,"pair role refused":1,"role ok":6,"accept ok":3,"pair role ok":1,"pair remove refused":3,"pair delete ok":1,"delete refused":1}
+org seed 105:       Tests  1 passed (1)
+random org histories: seed 106, 300 steps, finished: {"role":40,"role refused":22,"two at once":6,"pair remove ok":3,"pair remove refused":2,"logoutAll":28,"invite":50,"invite refused":9,"delete":20,"delete ok":7,"remove":44,"remove refused":14,"login":21,"accept":42,"newcomer":19,"accept refused":24,"refresh":26,"invite ok":26,"remove ok":22,"pair role ok":3,"role ok":3,"pair delete ok":3,"pair role refused":1}
+org seed 106:       Tests  1 passed (1)
+random org histories: seed 107, 300 steps, finished: {"remove":47,"remove ok":20,"login":23,"accept":46,"accept refused":33,"logoutAll":27,"invite":44,"invite ok":26,"remove refused":16,"role":41,"role ok":9,"delete":28,"accept ok":2,"role refused":23,"delete ok":13,"newcomer":20,"invite refused":7,"refresh":12,"two at once":5,"pair role ok":5,"pair delete ok":1,"pair remove ok":1,"pair role refused":1,"pair remove refused":2}
+org seed 107:       Tests  1 passed (1)
+random org histories: seed 108, 300 steps, finished: {"remove":51,"remove ok":18,"invite":51,"invite ok":24,"two at once":7,"pair role ok":4,"pair role refused":4,"delete":24,"role":49,"role refused":34,"logoutAll":25,"newcomer":13,"remove refused":22,"accept":33,"accept refused":20,"login":20,"refresh":18,"invite refused":13,"pair remove ok":4,"delete ok":4,"role ok":4,"pair delete ok":2,"accept ok":1,"delete refused":1}
+org seed 108:       Tests  1 passed (1)
+random org histories: seed 109, 300 steps, finished: {"invite":41,"invite ok":25,"refresh":21,"remove":43,"remove ok":21,"role":43,"role ok":5,"role refused":31,"remove refused":9,"delete":25,"accept":50,"accept refused":37,"newcomer":27,"delete ok":16,"login":23,"logoutAll":20,"two at once":4,"pair role ok":5,"invite refused":7,"pair delete ok":1,"accept ok":1,"pair remove ok":1,"pair remove refused":1}
+org seed 109:       Tests  1 passed (1)
+random org histories: seed 110, 300 steps, finished: {"two at once":5,"pair remove ok":3,"pair role refused":2,"invite":37,"invite ok":17,"remove":44,"remove ok":21,"role":48,"role refused":29,"refresh":22,"logoutAll":29,"delete":20,"delete ok":10,"login":22,"accept":46,"accept refused":34,"invite refused":11,"newcomer":25,"remove refused":10,"role ok":6,"pair role ok":2,"pair delete ok":1,"accept ok":1,"pair remove refused":2}
+org seed 110:       Tests  1 passed (1)
+Finished 2026-12-25T12:26:33Z
+Account histories again, started 2026-12-25T12:30:42Z
+account histories: seed 101, 300 steps, 8 overlaps, finished
+account seed 101:       Tests  1 passed (1)
+account histories: seed 102, 300 steps, 11 overlaps, finished
+account seed 102:       Tests  1 passed (1)
+account histories: seed 103, 300 steps, 14 overlaps, finished
+account seed 103:       Tests  1 passed (1)
+account histories: seed 104, 300 steps, 15 overlaps, finished
+account seed 104:       Tests  1 passed (1)
+account histories: seed 105, 300 steps, 10 overlaps, finished
+account seed 105:       Tests  1 passed (1)
+account histories: seed 106, 300 steps, 9 overlaps, finished
+account seed 106:       Tests  1 passed (1)
+account histories: seed 107, 300 steps, 10 overlaps, finished
+account seed 107:       Tests  1 passed (1)
+account histories: seed 108, 300 steps, 11 overlaps, finished
+account seed 108:       Tests  1 passed (1)
+account histories: seed 109, 300 steps, 8 overlaps, finished
+account seed 109:       Tests  1 passed (1)
+account histories: seed 110, 300 steps, 12 overlaps, finished
+account seed 110:       Tests  1 passed (1)
+Account histories finished 2026-12-25T12:49:20Z
+
+Summary: account histories seeds 101-110 and organization histories seeds 101-110, 300 steps each = 3,000 steps of each kind, all 20 parts passed. Replay one part with RANDOM_HISTORY_SEED=<seed> RANDOM_HISTORY_STEPS=300.

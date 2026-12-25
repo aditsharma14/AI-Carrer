@@ -1,0 +1,5 @@
+Backup and restore rehearsal, run 2026-12-25 on the local test stack (MongoDB replica set, SIMULATED data), node scripts/backup-restore-check.js (npm run backup:check):
+backed up 27 collections, 16 documents
+{"integrity":{"ok":true,"problems":[],"collections":27,"documents":16}}
+{"smoke":"passed","checks":31,"failed":[]}
+backup and restore check passed (SIMULATED data, CI runner)

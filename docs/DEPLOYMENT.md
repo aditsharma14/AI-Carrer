@@ -215,6 +215,9 @@ load. Then, by hand: sign up, upload a synthetic resume, confirm it parses (this
 the AI provider and the database). The first request after idle takes about a minute; that is the free plan, not a
 failure.
 
+Then the one check that writes: `node scripts/smoke-deployment.js https://<api-host>/api/v1 --yes` signs up a throwaway account, signs in,
+refreshes, deletes the account and confirms it can no longer sign in (`backend/test/integration/smokeDeployment.test.js` runs it against the real app).
+
 ## 9. Rolling back
 
 - **Code:** in Render, open the service > **Events** and redeploy the previous successful deploy; or `git revert`

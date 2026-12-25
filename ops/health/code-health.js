@@ -60,7 +60,9 @@ function unused(edges) {
   for (const deps of edges.values()) deps.forEach((d) => required.add(d));
   // files loaded by path string elsewhere (scripts, tests, config) count as used
   const others = [...walk(path.join(ROOT, 'backend/scripts')), ...walk(path.join(ROOT, 'backend/test')), ...walk(path.join(ROOT, 'backend/eval')).filter(Boolean)].map((f) => fs.readFileSync(f, 'utf8')).join('\n');
-  return [...edges.keys()].filter((f) => !required.has(f) && !ENTRY_POINTS.has(path.basename(f)) && !others.includes(path.basename(f, '.js'))).map(rel).sort();
+  // A file that holds only JSDoc typedefs (its code is `module.exports = {};`) is imported by type, `import('./x').T`, which no require shows.
+  const typeOnly = (/** @type {string} */ f) => fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').trim() === 'module.exports = {};';
+  return [...edges.keys()].filter((f) => !typeOnly(f) && !required.has(f) && !ENTRY_POINTS.has(path.basename(f)) && !others.includes(path.basename(f, '.js'))).map(rel).sort();
 }
 
 function duplicates(files) {

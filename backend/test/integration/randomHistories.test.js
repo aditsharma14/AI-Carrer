@@ -102,7 +102,7 @@ describe('random histories of an account against a model', () => {
   const liveToken = (m) => m.tokens.find((t) => t.alive);
   const liveLink = (list) => list.find((l) => l.alive);
   let sequence = 0; // every generated address and password is new: a long history asks for an address change many times
-  const stamp = (n) => `${n}-${counter}-${(sequence += 1)}`;
+  const stamp = (n) => `${n}-${RUN}-${counter}-${(sequence += 1)}`;
 
   async function verify(m, where) {
     for (const t of m.tokens) {
