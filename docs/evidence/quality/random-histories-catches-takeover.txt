@@ -1,0 +1,12 @@
+Random histories with the credentialVersion fix REMOVED (user.repository atVersion -> {}, credentials.stillAsChecked -> true). Seeds 1,2,3, 60 steps each:
+     × seed 1: 60 steps in histories of 12 3736ms
+     × seed 2: 60 steps in histories of 12 3760ms
+     × seed 3: 60 steps in histories of 12 3067ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: seed 1, step 8: login granted after a reset that changed the credentials: expected 200 to be greater than or equal to 400
+AssertionError: seed 2, step 8: password granted after a reset that changed the credentials: expected 204 to be greater than or equal to 400
+AssertionError: seed 3, step 3: password granted after a reset that changed the credentials: expected 204 to be greater than or equal to 400
+      Tests  3 failed (3)
+
+With the fix (same seeds):
+      Tests  3 passed (3)

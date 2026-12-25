@@ -13,8 +13,8 @@ Started 2026-12-25 at HEAD 10634d6. Usage at start: not readable from here (no u
 | 3 NEW-2 resumes for company roles | done | `resumesForCompanyRoles.test.jsx` | |
 | 3 NEW-3 Feedback at 360 px | done | `tables.spec.js`, `keyboard.spec.js` (Enter on the account menu, Escape returns focus) | |
 | 3 NEW-4 | decided, not built | reason below | |
-| 11 mutation: identity | not started | | see next step |
-| 12 random histories | not started | | |
+| 11 mutation: identity | job added, first run pending | `stryker.identity.config.json`, CI run 51736331749 (Stryker crashes locally) | read the scores, kill survivors, set floors from the achieved scores |
+| 12 random histories | done (short run) | `randomHistories.test.js`; fix removed -> 3 of 3 seeds fail (`docs/evidence/quality/random-histories-catches-takeover.txt`) | the 3,000-step run (`RANDOM_HISTORY_STEPS=3000`) not yet done; org-admin invariants not in the model yet |
 | 5 types, 4 and 6, rest | not started | | |
 
 ## Decisions
