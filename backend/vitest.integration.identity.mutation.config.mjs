@@ -6,6 +6,10 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: [
+      // no database needed: they run first and kill most mutants in a few milliseconds each
+      'test/identityMutants.unit.test.js',
+      'test/emailChange.unit.test.js',
+      'test/credentialVersion.unit.test.js',
       'test/integration/credentialVersion.test.js',
       'test/integration/accountLinks.test.js',
       'test/integration/credentialTable.test.js',

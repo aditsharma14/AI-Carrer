@@ -20,6 +20,7 @@ export const MESSAGES = {
   ORG_BUSY: 'Your organization has several AI requests running. Try again in a moment.',
   INTERNAL: 'Something went wrong on our side. Try again.',
   SERVICE_UNAVAILABLE: 'The service is busy right now. Try again shortly.',
+  BUSY: 'Too many people are signing in right now. Wait a few seconds and try again.',
   AI_SERVICE_UNAVAILABLE:
     'This feature needs the AI service, which is unavailable. Try again shortly.',
   NETWORK_ERROR: 'Could not reach the server. Check your connection.',
