@@ -7,9 +7,11 @@ import { cn } from '../lib/cn';
 // behind it from screen readers, did not lock scrolling, and restored focus by hand; Radix does all of those and is tested for them.
 // The props are unchanged: open, onClose, title, children, className.
 /**
- * @param {{ open: boolean; onClose: () => void; title: any; children: import('react').ReactNode; className?: string }} props
+ * @param {{ open: boolean; onClose: () => void; title: any; children: import('react').ReactNode; className?: string; returnFocusTo?: HTMLElement | null }} props
  */
-export function Modal(/** @type {any} */ { open, onClose, title, children, className }) {
+export function Modal(
+  /** @type {any} */ { open, onClose, title, children, className, returnFocusTo: returnTo }
+) {
   // Radix returns focus to its own <Dialog.Trigger>; this modal is opened by app state, so it remembers what had focus instead.
   const returnFocusTo = useRef(/** @type {any} */ (null));
   return (
@@ -26,7 +28,7 @@ export function Modal(/** @type {any} */ { open, onClose, title, children, class
             }}
             onCloseAutoFocus={(event) => {
               event.preventDefault();
-              returnFocusTo.current?.focus?.();
+              (returnTo ?? returnFocusTo.current)?.focus?.(); // a caller whose opener is gone (a menu item) names the element to return to
             }}
             className={cn(
               'pointer-events-auto relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-md',

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { MessageSquare } from 'lucide-react';
 import { Modal } from '../../shared/components/Modal';
@@ -6,11 +6,14 @@ import { Button } from '../../shared/components/Button';
 import { feedbackApi } from './api';
 
 const MAX = 2000;
+// On a phone the button would sit on top of the page, so there it is not drawn; the account menu sends this event instead.
+export const OPEN_FEEDBACK = 'open-feedback';
 
 // A small "Feedback" button on every signed-in page. The page it was written on travels with the message so the operator knows what the
 // note is about; nothing else is collected (the server adds the signed-in user and organization).
 export function FeedbackWidget() {
   const location = useLocation();
+  const [returnTo, setReturnTo] = useState(/** @type {HTMLElement | null} */ (null)); // set when the account menu opened it
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [rating, setRating] = useState(0);
@@ -21,6 +24,15 @@ export function FeedbackWidget() {
   // Stable identity: the Modal re-runs its focus handling whenever onClose changes, which would move focus out of the textarea on every
   // keystroke if this were a new function each render.
   const close = useCallback(() => setOpen(false), []);
+
+  useEffect(() => {
+    const open = (/** @type {any} */ event) => {
+      setReturnTo(event.detail?.returnTo ?? null);
+      openDialog();
+    };
+    window.addEventListener(OPEN_FEEDBACK, open);
+    return () => window.removeEventListener(OPEN_FEEDBACK, open);
+  });
 
   function openDialog() {
     if (sent) {
@@ -58,12 +70,12 @@ export function FeedbackWidget() {
       <button
         type="button"
         onClick={openDialog}
-        className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-lg hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+        className="fixed bottom-4 right-4 z-40 flex max-sm:hidden items-center gap-2 rounded-full bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-lg hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
       >
         <MessageSquare size={16} aria-hidden="true" /> Feedback
       </button>
 
-      <Modal open={open} onClose={close} title="Send feedback">
+      <Modal open={open} onClose={close} title="Send feedback" returnFocusTo={returnTo}>
         {sent ? (
           <div className="space-y-4">
             <p className="text-sm text-slate-700">Thank you. We read every note.</p>

@@ -1,6 +1,8 @@
-import { ChevronDown, LogOut, Menu as MenuIcon, Search } from 'lucide-react';
+import { useRef } from 'react';
+import { ChevronDown, LogOut, Menu as MenuIcon, MessageSquare, Search } from 'lucide-react';
 import { useAuth } from '../../features/auth/AuthContext';
 import { NotificationBell } from '../../features/notifications/NotificationBell';
+import { OPEN_FEEDBACK } from '../../features/feedback/FeedbackWidget';
 import { useOrg } from '../../features/organizations/OrgContext';
 import { ThemeToggle } from '../theme/ThemeToggle';
 import { Menu, MenuItem, MenuLabel } from './Menu';
@@ -10,6 +12,7 @@ import { Tooltip } from './Tooltip';
  * @param {{ onMenuClick: () => void }} props
  */
 export function Navbar(/** @type {any} */ { onMenuClick }) {
+  const accountButton = useRef(/** @type {HTMLButtonElement | null} */ (null));
   const { user, logout } = useAuth();
   const { orgName, memberships, activeOrgId, switchOrg } = useOrg();
   const several = /** @type {any} */ (memberships).length > 1;
@@ -70,6 +73,7 @@ export function Navbar(/** @type {any} */ { onMenuClick }) {
           className="w-56"
           trigger={
             <button
+              ref={accountButton}
               aria-label="Account menu"
               className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-slate-100"
             >
@@ -85,6 +89,18 @@ export function Navbar(/** @type {any} */ { onMenuClick }) {
             </p>
             <p className="truncate text-xs text-slate-500">{/** @type {any} */ (user)?.email}</p>
           </MenuLabel>
+          <MenuItem
+            className="sm:hidden"
+            // The dialog gives focus back to what had it when it opened: the menu's own button, not the item that is about to disappear.
+            onSelect={() =>
+              window.dispatchEvent(
+                new CustomEvent(OPEN_FEEDBACK, { detail: { returnTo: accountButton.current } })
+              )
+            }
+          >
+            <MessageSquare size={15} aria-hidden="true" />
+            Send feedback
+          </MenuItem>
           <MenuItem tone="danger" onSelect={() => logout()}>
             <LogOut size={15} aria-hidden="true" />
             Log out

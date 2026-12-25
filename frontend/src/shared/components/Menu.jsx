@@ -30,16 +30,17 @@ export function Menu(
 }
 
 /**
- * @param {{ onSelect?: (event: Event) => void; tone?: 'default' | 'danger' | 'current'; children: import('react').ReactNode }} props
+ * @param {{ onSelect?: (event: Event) => void; tone?: 'default' | 'danger' | 'current'; children: import('react').ReactNode; className?: string }} props
  */
-export function MenuItem(/** @type {any} */ { onSelect, tone = 'default', children }) {
+export function MenuItem(/** @type {any} */ { onSelect, tone = 'default', children, className }) {
   return (
     <DropdownMenu.Item
       onSelect={onSelect}
       className={cn(
         'flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm outline-none data-[highlighted]:bg-slate-100',
         tone === 'danger' && 'text-rose-600 data-[highlighted]:bg-rose-50',
-        tone === 'current' && 'font-medium text-indigo-700'
+        tone === 'current' && 'font-medium text-indigo-700',
+        className
       )}
     >
       {children}

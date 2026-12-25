@@ -92,3 +92,15 @@ test('a job with one very long word is wrapped inside its card, not clipped', as
   );
   expect(clipped).toEqual([]);
 });
+
+// NEW-3: nothing floats over the page on a phone. Every fixed element that is drawn is checked against the controls under it.
+test('a phone shows no floating button, and the account menu still reaches Feedback', async ({ page }) => {
+  await mockApi(page, 'recruiter');
+  await page.goto('/app/dashboard');
+  await expect(page.getByRole('button', { name: 'Account menu' })).toBeVisible();
+  const floating = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).position === 'fixed' && getComputedStyle(e).pointerEvents !== 'none' && e.getBoundingClientRect().width > 0 && !e.closest('header,[role=dialog],[data-sonner-toaster],[class*=toast]')).map((e) => (e.textContent || e.tagName).trim().slice(0, 30)));
+  expect(floating).toEqual([]);
+  await page.getByRole('button', { name: 'Account menu' }).click();
+  await page.getByRole('menuitem', { name: 'Send feedback' }).click();
+  await expect(page.getByRole('dialog', { name: 'Send feedback' })).toBeVisible();
+});

@@ -95,3 +95,22 @@ test.describe('keyboard journeys on a phone', () => {
     await expect(button).toBeFocused();
   });
 });
+
+// NEW-3: on a phone the Feedback button is not drawn; the account menu must reach it with the keyboard alone.
+test('at 360 px the account menu opens with Enter and Feedback opens from it with the keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await mockApi(page, 'seeker');
+  await page.goto('/app/dashboard');
+  const menu = page.getByRole('button', { name: 'Account menu' });
+  await menu.focus();
+  await page.keyboard.press('Enter');
+  const item = page.getByRole('menuitem', { name: 'Send feedback' });
+  await expect(item).toBeVisible();
+  await expect(item).toBeFocused();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Send feedback' });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(menu).toBeFocused();
+});
