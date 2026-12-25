@@ -1,5 +1,5 @@
 // Explicit policy markers for routes that are NOT guarded by a capability or role
-// (RBAC-01). Every route must declare how it is protected, and test/routePolicy.test.js
+//. Every route must declare how it is protected, and test/routePolicy.test.js
 // walks the real route table and fails for any that declares nothing, so a new route
 // cannot be added unprotected by forgetting.
 //
@@ -12,25 +12,25 @@
 //   publicRoute('why')        no authentication, by design (signup, login, refresh)
 //
 // The markers do nothing at run time: they are labels the test reads.
-function marker(/** @type {any} */ type, /** @type {any} */ reason) {
+function marker(/** @type {string} */ type, /** @type {string} */ reason) {
   if (typeof reason !== 'string' || reason.trim().length < 10) {
     throw new Error(`${type}() needs a reason of at least a few words saying why no capability or role is required`);
   }
-  const middleware = (/** @type {any} */ req, /** @type {any} */ res, /** @type {any} */ next) => next();
+  const middleware = (/** @type {import('express').Request} */ req, /** @type {import('express').Response} */ res, /** @type {import('express').NextFunction} */ next) => next();
   middleware.policy = { type, reason };
   return middleware;
 }
 
-// noInput('why') declares a route that reads no params, query or body (audit round 1, M3): test/inputPolicy.test.js fails any route that has
+// noInput('why') declares a route that reads no params, query or body: test/inputPolicy.test.js fails any route that has
 // neither validate(schema) nor noInput(reason), and any noInput route that has a path parameter.
-const noInput = (/** @type {any} */ reason) => {
+const noInput = (/** @type {string} */ reason) => {
   if (typeof reason !== 'string' || reason.trim().length < 10) throw new Error('noInput() needs a reason of at least a few words saying what the route reads instead');
-  const middleware = (/** @type {any} */ req, /** @type {any} */ res, /** @type {any} */ next) => next();
+  const middleware = (/** @type {import('express').Request} */ req, /** @type {import('express').Response} */ res, /** @type {import('express').NextFunction} */ next) => next();
   middleware.inputPolicy = { type: 'none', reason };
   return middleware;
 };
 
-const selfScope = (/** @type {any} */ reason) => marker('self', reason);
-const publicRoute = (/** @type {any} */ reason) => marker('public', reason);
+const selfScope = (/** @type {string} */ reason) => marker('self', reason);
+const publicRoute = (/** @type {string} */ reason) => marker('public', reason);
 
 module.exports = { selfScope, publicRoute, noInput };

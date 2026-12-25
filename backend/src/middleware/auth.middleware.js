@@ -8,8 +8,8 @@ const sessionCache = require('../modules/identity/sessionCache');
 // should this request see" is a separate concern (tenant.middleware.js),
 // because one user can belong to more than one organization.
 /**
- * @param {any} req
- * @param {any} res
+ * @param {import('./requestTypes').AppRequest} req
+ * @param {import('express').Response} res
  * @param {import('express').NextFunction} next
  */
 async function authenticate(req, res, next) {
@@ -22,17 +22,19 @@ async function authenticate(req, res, next) {
 
   let payload;
   try {
-    // Pin the algorithm: never let the token's own header choose how it is verified (SEC-06).
-    payload = /** @type {any} */ (jwt.verify(token, /** @type {any} */ (env.jwt.accessSecret), { algorithms: ['HS256'] }));
+    // Pin the algorithm: never let the token's own header choose how it is verified.
+    const verified = jwt.verify(token, env.jwt.accessSecret ?? '', { algorithms: ['HS256'] });
+    if (typeof verified === 'string') return next(ApiError.unauthorized('Invalid or expired access token')); // a signed string, not a token this app issues
+    payload = verified;
   } catch {
     return next(ApiError.unauthorized('Invalid or expired access token'));
   }
 
   try {
     // The token must name a session that is still active, so logging out, "log out
-    // everywhere" and a password change cut off access tokens already issued (SEC-02),
+    // everywhere" and a password change cut off access tokens already issued,
     // not only future refreshes. A token without a session id predates sessions: refused.
-    if (!payload.sid) return next(ApiError.unauthorized('Invalid or expired access token'));
+    if (!payload.sid || !payload.sub) return next(ApiError.unauthorized('Invalid or expired access token'));
     if (!sessionCache.isKnownActive(payload.sid)) {
       const session = await sessionRepository.findById(payload.sid);
       if (!session || session.revokedAt || String(session.userId) !== String(payload.sub)) {

@@ -8,8 +8,8 @@ const userRepository = require('./user.repository');
 // When the password or the address changes, none of those may outlive the change, so this is the one function that ends them all.
 // Callers run it inside the transaction that makes the change, so the change and the end of the old credentials commit together.
 /**
- * @param {any} userId
- * @param {{ session?: any }} options
+ * @param {import('mongoose').Types.ObjectId} userId
+ * @param {{ session?: import('mongoose').ClientSession }} options
  */
 async function endSessionsAndLinks(userId, { session } = {}) {
   await sessionRepository.revokeAllForUser(userId, { session });
@@ -27,8 +27,8 @@ const versionOf = (user) => (user && user.credentialVersion) || 0;
 // reset or an email change running at the same moment writes the same row and raises the version, so one of the two loses and
 // the grant is refused instead of passing it. (The transaction helper retries the loser, which then sees the new version.)
 /**
- * @param {{ _id: any, credentialVersion?: number | null }} user  the person as they were when the password was checked
- * @param {{ session?: any }} options
+ * @param {{ _id: import('mongoose').Types.ObjectId | string, credentialVersion?: number | null }} user  the person as they were when the password was checked
+ * @param {{ session?: import('mongoose').ClientSession }} options
  */
 function stillAsChecked(user, { session } = {}) {
   return userRepository.touchAtVersion(user._id, versionOf(user), { session });
@@ -39,7 +39,7 @@ const reauthFailed = () => new ApiError(403, 'REAUTH_FAILED', 'That password is 
 // The person proves who they are AGAIN before an export or a deletion: a stolen access token must not be enough. Returns the person as they
 // were at the moment of the check, which is what stillAsChecked compares against. One message whether the user is gone or the password is wrong.
 /**
- * @param {any} userId
+ * @param {import('mongoose').Types.ObjectId} userId
  * @param {string} password
  */
 async function reauthenticate(userId, password) {

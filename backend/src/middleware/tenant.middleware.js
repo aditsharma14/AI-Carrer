@@ -17,29 +17,33 @@ const callerLimiter = rateLimitTier('general');
 // whole Organization document, not an id. String() of that document prints its
 // fields, which is not an id and fails every tenant-scoped query with a CastError.
 // A populated document and a bare ObjectId both expose the id as `_id`.
-function orgIdOf(/** @type {any} */ membership) {
+/** @typedef {{ _id: import('mongoose').Types.ObjectId, role: string, orgId: import('mongoose').Types.ObjectId | { _id: import('mongoose').Types.ObjectId } }} ActiveMembership */
+function orgIdOf(/** @type {ActiveMembership} */ membership) {
   return String(membership.orgId?._id ?? membership.orgId);
 }
 
-// Which organization a request is for (AUTH-04):
+// Which organization a request is for:
 //   - X-Org-Id given: that one, and the user must be an active member of it;
 //   - no header and exactly one membership: that one;
 //   - no header and several memberships: refused with 400, because guessing would let a
 //     multi-organization user act in an organization they did not mean. (The web app
 //     always sends the header; see frontend shared/api/axiosClient.js.)
 function resolveTenant() {
-  const middleware = async function (/** @type {any} */ req, /** @type {any} */ res, /** @type {any} */ next) {
+  const middleware = async function (/** @type {import('./requestTypes').AppRequest} */ req, /** @type {import('express').Response} */ res, /** @type {import('express').NextFunction} */ next) {
     try {
+      if (!req.user) return next(ApiError.unauthorized('Not signed in')); // authenticate() runs first, so this is never the case on a route; it states what this function needs
+      const userId = req.user.id;
       const requestedOrgId = req.headers['x-org-id'];
 
-      const memberships = await membershipCache.getOrLoad(req.user.id, () => membershipRepository.findActiveByUserId(req.user.id));
+      /** @type {ActiveMembership[]} */
+      const memberships = await membershipCache.getOrLoad(userId, () => membershipRepository.findActiveByUserId(userId));
       if (memberships.length === 0) {
         return next(ApiError.forbidden('User has no active organization membership'));
       }
 
       let membership;
       if (requestedOrgId) {
-        membership = memberships.find((/** @type {any} */ m) => orgIdOf(m) === String(requestedOrgId));
+        membership = memberships.find((/** @type {ActiveMembership} */ m) => orgIdOf(m) === String(requestedOrgId));
         if (!membership) return next(ApiError.forbidden('User is not a member of the requested organization'));
       } else if (memberships.length === 1) {
         membership = memberships[0];

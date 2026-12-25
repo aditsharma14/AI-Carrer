@@ -63,7 +63,7 @@ function rateLimitTier(tierName, overrides = {}) {
     legacyHeaders: false,
     keyGenerator,
     store: /** @type {any} */ (overrides).store || buildStore(name),
-    // through the error funnel (middleware/error.middleware.js), so the body has the one error shape with a requestId (R-20)
+    // through the error funnel (middleware/error.middleware.js), so the body has the one error shape with a requestId
     handler: (/** @type {any} */ req, /** @type {any} */ res, /** @type {any} */ next) => next(ApiError.tooManyRequests('Too many requests, please slow down.')),
   });
   limiter.rateTier = name; // read by test/routePolicy.test.js

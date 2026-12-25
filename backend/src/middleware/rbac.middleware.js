@@ -4,6 +4,7 @@ const ApiError = require('../lib/ApiError');
 // scattered `if (req.tenant.role === 'recruiter' || ...)` checks inside
 // controllers — that pattern is exactly how a permission model drifts out of
 // sync with itself as a codebase grows past a handful of routes.
+/** @type {Record<string, string[]>} */
 const PERMISSIONS = {
   org_admin: ['org:manage', 'job:*', 'candidate:*', 'billing:manage', 'resume:*', 'coaching:*', 'interview:*'],
   hiring_manager: ['job:create', 'job:edit:own', 'candidate:view', 'candidate:rank', 'interview:*'],
@@ -12,7 +13,7 @@ const PERMISSIONS = {
   seeker: ['resume:*:own', 'coaching:*:own', 'interview:practice:own', 'learning:*:own'],
 };
 
-// How a granted capability matches a required one (RBAC-01). It is EXACT, or it uses
+// How a granted capability matches a required one. It is EXACT, or it uses
 // a declared wildcard; it is never a prefix match, so holding "candidate:view" does not
 // give "candidate:viewall" or "candidate:view:other".
 //   - Segments are compared one by one, separated by ':'.
@@ -32,37 +33,37 @@ function parts(capability) {
 }
 
 /**
- * @param {any} granted
- * @param {any} required
+ * @param {string} granted
+ * @param {string} required
  */
 function capabilityMatches(granted, required) {
   const g = parts(granted);
   const r = parts(required);
   if (g[g.length - 1] === '*') {
     const prefix = g.slice(0, -1);
-    return r.length >= g.length && prefix.every((/** @type {any} */ segment, /** @type {number} */ i) => segment === r[i]);
+    return r.length >= g.length && prefix.every((/** @type {string} */ segment, /** @type {number} */ i) => segment === r[i]);
   }
-  return g.length === r.length && g.every((/** @type {any} */ segment, /** @type {number} */ i) => segment === r[i]);
+  return g.length === r.length && g.every((/** @type {string} */ segment, /** @type {number} */ i) => segment === r[i]);
 }
 
 // Does this role hold this capability? The same test requirePermission makes, for code that is
 // not a route (the agent runtime checks each tool against the caller's role).
 /**
- * @param {string | number} role
- * @param {any} capability
+ * @param {string} role
+ * @param {string} capability
  */
 function roleHasCapability(role, capability) {
-  return (/** @type {any} */ (PERMISSIONS)[role] || []).some((/** @type {any} */ g) => capabilityMatches(g, capability));
+  return (PERMISSIONS[role] || []).some((/** @type {string} */ g) => capabilityMatches(g, capability));
 }
 
 /**
- * @param {any} capability
+ * @param {string} capability
  */
 function requirePermission(capability) {
-  const middleware = function (/** @type {any} */ req, /** @type {any} */ res, /** @type {import('express').NextFunction} */ next) {
-    const role = req.tenant && req.tenant.role;
-    const granted = /** @type {any} */ (PERMISSIONS)[role] || [];
-    const allowed = granted.some((/** @type {any} */ g) => capabilityMatches(g, capability));
+  const middleware = function (/** @type {import('./requestTypes').AppRequest} */ req, /** @type {import('express').Response} */ res, /** @type {import('express').NextFunction} */ next) {
+    const role = req.tenant ? req.tenant.role : undefined;
+    const granted = (role !== undefined && PERMISSIONS[role]) || [];
+    const allowed = granted.some((/** @type {string} */ g) => capabilityMatches(g, capability));
     if (!allowed) {
       return next(ApiError.forbidden(`Role '${role}' lacks capability '${capability}'`));
     }
@@ -73,10 +74,10 @@ function requirePermission(capability) {
 }
 
 /**
- * @param {any[]} roles
+ * @param {string[]} roles
  */
 function requireRole(...roles) {
-  const middleware = function (/** @type {any} */ req, /** @type {any} */ res, /** @type {import('express').NextFunction} */ next) {
+  const middleware = function (/** @type {import('./requestTypes').AppRequest} */ req, /** @type {import('express').Response} */ res, /** @type {import('express').NextFunction} */ next) {
     if (!req.tenant || !roles.includes(req.tenant.role)) {
       return next(ApiError.forbidden(`Requires one of roles: ${roles.join(', ')}`));
     }
