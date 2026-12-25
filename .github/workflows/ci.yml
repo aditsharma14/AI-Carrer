@@ -526,10 +526,10 @@ jobs:
         working-directory: frontend
       - run: npm ci
         working-directory: e2e
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox
         working-directory: e2e
-      - name: Run the browser checks against vite preview
-        run: npx playwright test -c playwright.browser.config.js responsive a11y keyboard journeys
+      - name: Run the browser checks against vite preview (the Back-button guard also in Firefox)
+        run: npx playwright test -c playwright.browser.config.js responsive a11y keyboard journeys backGuard
         working-directory: e2e
         env:
           CI: 'true'

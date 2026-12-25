@@ -25,5 +25,9 @@ module.exports = defineConfig({
         reuseExistingServer: !process.env.CI,
         timeout: 60_000,
       },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // The Back button is where the browsers differ most (how many entries a replace leaves, when popstate fires), so the unsaved-changes guard runs in Firefox too.
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: /backGuard\.spec\.js/ },
+  ],
 });

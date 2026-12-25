@@ -6,7 +6,17 @@ import { renderApp } from './harness';
 
 // P2-06, P2-07, P2-11: text typed into a form is not lost to a reload, a removed membership or an ended session; it is kept for that
 // person only and removed when they sign out; leaving the page with unsaved text asks first.
-beforeAll(() => server.listen(LISTEN));
+beforeAll(async () => {
+  server.listen(LISTEN);
+  // The first test of this file used to pay for loading and transforming the lazy pages it renders (a few seconds on a busy machine, and it
+  // timed out in a full parallel run while passing alone). The loading is now done here, before any test starts the clock.
+  await Promise.all([
+    import('../app/DashboardLayout'),
+    import('../app/pages/hiring'),
+    import('../features/auth/LoginPage'),
+    import('../features/dashboard/Dashboard'),
+  ]);
+});
 afterEach(() => {
   server.resetHandlers();
   sessionStorage.clear();
