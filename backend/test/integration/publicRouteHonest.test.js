@@ -49,7 +49,7 @@ describe(`${PEOPLE} honest people on one address, on every public route`, () => 
 
   const scenarios = {
     signup: async () =>
-      allBe(await statusesOf(Array.from({ length: PEOPLE }), (_, i) => post('/auth/signup', { name: 'Student', email: `s${seq()}-${run}@example.test`, password: 'a-long-enough-password', organizationName: `Class ${seq()}`, role: 'seeker' })), 201),
+      allBe(await statusesOf(Array.from({ length: PEOPLE }), () => post('/auth/signup', { name: 'Student', email: `s${seq()}-${run}@example.test`, password: 'a-long-enough-password', organizationName: `Class ${seq()}`, role: 'seeker' })), 201),
     login: async () => {
       for (const p of ctx.people) {
         const res = await post('/auth/login', { email: p.email, password: p.password });
