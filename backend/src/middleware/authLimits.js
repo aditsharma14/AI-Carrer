@@ -1,4 +1,6 @@
 const jwt = require('jsonwebtoken');
+const { ipKeyGenerator, MemoryStore } = require('express-rate-limit');
+const ApiError = require('../lib/ApiError');
 const env = require('../config/env');
 const rateLimitTier = require('./rateLimit.middleware');
 const validate = require('./validate.middleware');
@@ -33,21 +35,69 @@ function refreshLimit() {
   return limit;
 }
 
-// A limit that counts only the answers that say so: every other answer is taken back out of the count when the response is sent.
-//   countsWrongPassword   401 (login)
-//   countsFailure         a refusal of the request itself: 4xx other than 429 (a bad link, an address already taken)
-// The request is still stopped (429) once the count passes the limit; a stopped request is not a failure and is not counted again.
+// A limit on FAILURES. express-rate-limit counts a request when it arrives and takes it back when it ends well, so people still being
+// answered were counted as failures: 100 valid links at once left 40 of them with 429 for 15 minutes. These limits count when the answer is
+// known, and only a finished failure counts:
+//   - on arrival the count of FINISHED failures is read (not added to): at the limit the request is 429 with Retry-After for the rest of the window;
+//   - a separate cap on requests being answered at the same time for one address is 503 BUSY with Retry-After 2, and frees itself when the answer ends;
+//   - when the answer ends, a failure adds one. A client that disconnects before the answer is counted as a failure: otherwise a flood that
+//     hangs up at once would never be counted.
+// The most a burst of WRONG requests gets answered: the limit, plus the requests in flight when the limit was reached (at most IN_FLIGHT_MAX).
+// The in-flight count lives in this process, so with several API instances the cap is per instance; the failure count is shared (Redis).
+const IN_FLIGHT_MAX = 200; // above the largest honest burst measured: 140 correct sign-ins at once (test/integration/publicRouteParallel.test.js)
+const BUSY_RETRY_SECONDS = 2;
 const is401 = (/** @type {import('express').Response} */ res) => res.statusCode === 401;
 const isFailure = (/** @type {import('express').Response} */ res) => res.statusCode >= 400 && res.statusCode < 500 && res.statusCode !== 429;
 
 /**
  * @param {string} tier
+ * @param {(res: import('express').Response) => boolean} counts
+ * @param {number} [inFlightMax]
  */
-const countsWrongPassword = (tier) => rateLimitTier(tier, { skipSuccessfulRequests: true, requestWasSuccessful: (_req, res) => !is401(res) });
+function failureLimit(tier, counts, inFlightMax = IN_FLIGHT_MAX) {
+  const { windowMs, limit } = /** @type {any} */ (rateLimitTier).TIERS[tier];
+  /** @type {any} */
+  const store = rateLimitTier.buildStore(tier) || new MemoryStore();
+  store.init?.({ windowMs });
+  /** @type {Map<string, number>} */
+  const inFlight = new Map();
+  /** @type {import('express').RequestHandler & { rateTier?: string }} */
+  const handler = async (req, res, next) => {
+    const key = ipKeyGenerator(req.ip || '');
+    try {
+      const seen = await store.get?.(key);
+      if (seen && seen.totalHits >= limit) {
+        const seconds = Math.max(1, Math.ceil(((seen.resetTime?.getTime() ?? Date.now()) - Date.now()) / 1000));
+        res.set('Retry-After', String(seconds));
+        return next(ApiError.tooManyRequests('Too many requests, please slow down.'));
+      }
+    } catch {
+      // the store failing must not stop people: fail open, like the other limits
+    }
+    const running = inFlight.get(key) ?? 0;
+    if (running >= inFlightMax) return next(ApiError.busy(BUSY_RETRY_SECONDS));
+    inFlight.set(key, running + 1);
+    res.once('close', () => {
+      const left = (inFlight.get(key) ?? 1) - 1;
+      if (left > 0) inFlight.set(key, left);
+      else inFlight.delete(key);
+      const answered = res.writableFinished;
+      if (!answered || counts(res)) Promise.resolve(store.increment(key)).catch(() => {});
+    });
+    return next();
+  };
+  handler.rateTier = tier; // read by test/routePolicy.test.js
+  return handler;
+}
+
 /**
  * @param {string} tier
  */
-const countsFailure = (tier) => rateLimitTier(tier, { skipSuccessfulRequests: true, requestWasSuccessful: (_req, res) => !isFailure(res) });
+const countsWrongPassword = (tier) => failureLimit(tier, is401); // 401 (login)
+/**
+ * @param {string} tier
+ */
+const countsFailure = (tier) => failureLimit(tier, isFailure); // a refusal of the request itself: 4xx other than 429 (a bad link, an address already taken)
 
 // validate(), and when the request is refused as malformed, the 'malformed' limit of the address: the 100th malformed request is still 400,
 // the next is 429. A request that is well formed never meets this counter, so garbage cannot stop a correct password.
@@ -64,4 +114,4 @@ function validateCountingMalformed(schema) {
   return handler;
 }
 
-module.exports = { refreshLimit, sessionOf, countsWrongPassword, countsFailure, validateCountingMalformed };
+module.exports = { failureLimit, IN_FLIGHT_MAX, refreshLimit, sessionOf, countsWrongPassword, countsFailure, validateCountingMalformed };

@@ -39,6 +39,17 @@ A limit per account is a way for a stranger to annoy the owner. What is done abo
 - A stranger can keep the new-address lock on by spending 10 attempts every 15 minutes. That costs them almost nothing; it is the price of the limit. It cannot reach known addresses.
 - Guessing is held to 10 wrong passwords per account per 15 minutes from addresses the account has not seen (960 a day), and 5 from each address it has.
 
+## Limits that count failures count only finished failures (added with the master plan, stage A)
+
+Before: the limits on verify, reset, confirm-email-change, invitation, sign-up (failed) and login were express-rate-limit counters that add one when a request ARRIVES and take it back when it ends well. 100 people arriving together were all counted while still being answered: of 100 valid verify links 40 got 429 with Retry-After 900, of 100 sign-ups 40, of 140 correct sign-ins 29 to 40 (reproduced by test/integration/publicRouteParallel.test.js before the change).
+
+Now (`failureLimit` in middleware/authLimits.js):
+- On arrival the count of FINISHED failures is read, not added to. At the limit the request is 429 with Retry-After for the rest of the window.
+- A separate cap on requests being answered at the same time for one address (`IN_FLIGHT_MAX` = 200, above the largest honest burst measured, 140 correct sign-ins) is 503 BUSY with Retry-After 2. It frees itself when the answer ends.
+- When the answer ends, a failure adds one. A client that disconnects before the answer counts as a failure (otherwise a flood that hangs up at once would never be counted); an honest person who closes the tab mid-request spends one of 60.
+- **The most a burst of WRONG requests gets answered is the limit plus the requests in flight when it was reached: at most 60 + 200 for a link, 100 + 200 for wrong passwords.** After that the window is closed. Per-account sign-in limits (above) are atomic and unaffected: a parallel burst of wrong passwords for one account stops at 5.
+- The in-flight count is per API instance; the failure count is shared through Redis.
+
 ## What remains
 
 - **A flood of attempts for many different accounts is not stopped by any per-account limit**, because each account sees one try. They still reach the hash. The flood fills the 16 places that strangers may use, and strangers (including real people on a new device) then get 503 with `Retry-After`. The reserved places protect returning devices only (measured: 1 of 10 before, 10 of 10 after; `docs/evidence/quality/flood-honest-signins.txt`).
