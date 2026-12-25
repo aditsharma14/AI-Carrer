@@ -15,7 +15,11 @@ const FLOOD_SECONDS = Number(process.env.FLOOD_SECONDS) || 8;
 const PER_SECOND = 100;
 const PEOPLE = 10;
 
-describe('honest sign-ins during a flood from many addresses', () => {
+// Nothing here depends on the AI service, so it runs in the first pass of CI only (the passes with the AI service flags on repeat the same suite;
+// three copies of a test that takes minutes would push the job past its time limit).
+const describeOnce = describe.skipIf(Boolean(process.env.AI_SERVICE_URL));
+
+describeOnce('honest sign-ins during a flood from many addresses', () => {
   let harness;
   beforeAll(async () => {
     harness = await startHarness();

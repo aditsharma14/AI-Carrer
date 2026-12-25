@@ -20,7 +20,11 @@ const unique = (prefix) => `${prefix}-${run}-${++seq}`;
 const newAddress = () => `10.${(Math.random() * 250) | 0}.${(Math.random() * 250) | 0}.${(++seq % 250) + 1}`;
 const NEW_PASSWORD = 'A-brand-new-password-9!';
 
-describe('the public routes at their default limits', () => {
+// Nothing here depends on the AI service, so it runs in the first pass of CI only (the passes with the AI service flags on repeat the same suite;
+// three copies of a test that takes minutes would push the job past its time limit).
+const describeOnce = describe.skipIf(Boolean(process.env.AI_SERVICE_URL));
+
+describeOnce('the public routes at their default limits', () => {
   let harness;
   let tokens;
   beforeAll(async () => {
