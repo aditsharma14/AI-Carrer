@@ -25,6 +25,8 @@ const httpRequests = new client.Counter({
   ...reg,
 });
 
+const { whenAnswered } = require('./atAnswer');
+
 /**
  * @param {any} req
  * @param {any} res
@@ -32,7 +34,7 @@ const httpRequests = new client.Counter({
  */
 function httpMetrics(req, res, next) {
   const stop = httpDuration.startTimer();
-  res.on('finish', () => {
+  whenAnswered(res, () => {
     const labels = {
       method: req.method,
       route: req.route?.path || 'unmatched', // 404s and scanners all share one label

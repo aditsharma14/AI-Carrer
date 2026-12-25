@@ -56,6 +56,12 @@ class ApiError extends Error {
     return error;
   }
   /**
+   * The client left before the work was done, so the work was not started. Nobody reads this answer; it is for the logs and the counters.
+   */
+  static clientGone() {
+    return new ApiError(ApiError.CLIENT_GONE_STATUS, 'CLIENT_GONE', 'The client left before the request was handled.');
+  }
+  /**
    * @param {undefined} [details]
    */
   static internal(message = 'Internal server error', details) {
@@ -63,4 +69,5 @@ class ApiError extends Error {
   }
 }
 
+ApiError.CLIENT_GONE_STATUS = 499; // the status nginx uses for the same thing
 module.exports = ApiError;

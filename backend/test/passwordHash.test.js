@@ -96,3 +96,25 @@ describe('password hashing: places kept for devices that have signed in before',
     }
   });
 });
+
+describe('a client that has left', () => {
+  it('gets no hash: one that is gone on arrival is refused before anything is started', async () => {
+    await expect(passwordHash.compare('Old-Pass-123!', STORED_BY_BCRYPTJS, { gone: () => true })).rejects.toMatchObject({ code: 'CLIENT_GONE' });
+    await expect(passwordHash.hash('New-Pass-456!', 12, { gone: () => true })).rejects.toMatchObject({ code: 'CLIENT_GONE' });
+  });
+
+  it('one that leaves while waiting in the line is dropped when its turn comes, and the line moves on', async () => {
+    let left = false;
+    const jobs = Array.from({ length: passwordHash.MAX_CONCURRENT + 3 }, (_, i) =>
+      passwordHash.compare('Old-Pass-123!', STORED_BY_BCRYPTJS, { gone: i >= passwordHash.MAX_CONCURRENT ? () => left : () => false }).then(
+        (ok) => ({ ok }),
+        (error) => ({ error: error.code }),
+      ),
+    );
+    left = true; // the three that were waiting are gone before they get a place
+    const results = await Promise.all(jobs);
+    expect(results.slice(0, passwordHash.MAX_CONCURRENT).every((r) => r.ok === true)).toBe(true);
+    expect(results.slice(passwordHash.MAX_CONCURRENT)).toEqual([{ error: 'CLIENT_GONE' }, { error: 'CLIENT_GONE' }, { error: 'CLIENT_GONE' }]);
+    expect(await passwordHash.compare('Old-Pass-123!', STORED_BY_BCRYPTJS)).toBe(true); // the line still works
+  });
+});

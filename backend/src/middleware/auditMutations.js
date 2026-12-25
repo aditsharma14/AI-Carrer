@@ -8,6 +8,7 @@
 //
 // Fire-and-forget like record(): a failed audit write is logged and never changes the response.
 const auditService = require('../modules/audit/audit.service');
+const { whenAnswered } = require('../lib/atAnswer');
 const { requestState } = require('../lib/requestContext');
 
 const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -15,7 +16,8 @@ const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 module.exports = function auditMutations(/** @type {any} */ req, /** @type {any} */ res, /** @type {() => any} */ next) {
   if (!MUTATING.has(req.method)) return next();
   const state = requestState();
-  res.on('finish', () => {
+  // on the answer the request gets, not on delivery: a mutation that succeeded for a client that has left happened all the same
+  whenAnswered(res, () => {
     if (res.statusCode >= 400 || !req.user || state?.audited) return;
     const route = `${req.baseUrl || ''}${req.route?.path || ''}` || 'unmatched';
     auditService

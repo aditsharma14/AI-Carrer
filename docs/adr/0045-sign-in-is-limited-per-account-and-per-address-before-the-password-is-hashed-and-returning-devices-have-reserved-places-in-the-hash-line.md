@@ -60,6 +60,30 @@ Measured (test/integration/busyRetryClient.test.js, real API and Redis, default 
 - "100 honest people on one address" was tested one after another only. Every public route is now also run with the same 100 people at the same moment (test/integration/publicRouteHonest.test.js, one row of backend/public-route-limits.json each). That is how the failure-counting limits above were found to refuse 40 of 100.
 - The refusal of an attempt that is "busy" is not an attempt: sign-up takes it out of the count (see above).
 
+## Clients that leave (fixes a regression in the failure counter above)
+
+What went wrong: `failureLimit` awaited the counter and only then registered its 'close' handler. A client that left during that wait had already fired 'close', so its place in the in-flight cap was never given back and its failure never counted. 400 wrong logins that hung up left one address answering 503 BUSY to a correct password until the process restarted (test/integration/disconnects.test.js: 136, 232 and 242 places still held before the fix, 0 after). The sign-in guard had the same shape: it settled only on 'finish', which never fires for a client that has gone, so a correct password whose connection was lost stayed counted as a wrong one (5 of 5 pair attempts used by 12 correct logins before, none after).
+
+Now (lib/atAnswer.js): the place is taken before the first await and given back exactly once, on the first of: the answer, the client leaving, a refusal by the limit itself. The listeners are registered before any await. The answer is observed by wrapping `res.end`, so it is seen also when nobody will read it ('finish' is not).
+
+**What a disconnect counts as: nothing by itself. What counts is the answer the request really gets.**
+- A client that leaves BEFORE the work starts (while the counter is read, while waiting in the hash line) gets no work (no hash is started for it: `CLIENT_GONE`, 499) and counts nothing, and the sign-in guard gives its attempt back.
+- A client that leaves AFTER the work started still has its answer counted when the work ends: a wrong link is a wrong link, a wrong password stays counted, a correct one counts as correct.
+- Why not "every disconnect is a failure": one person on a bad mobile connection, or a campus with 100 of them, would use up the address's 60 failures by walking around. Why not "ignore the answer of a gone client": a flood could hide wrong guesses by hanging up. Choosing the real answer closes both. **Cost:** a flood that hangs up before the work starts is never counted, but it costs the server only reading the request: no hash, no database. A flood that hangs up AFTER the work started is counted in full.
+- The place is given back when the client leaves, not when the (useless) work ends, so a hung-up flood cannot hold the cap. The work already started still runs to its end: bounded by the hash line (3 at a time, 24 waiting) and by the request timeout.
+
+Redis slow or down: the read of the counter waits at most 1000 ms (a choice, not a measurement: not longer than a request already waits in the hash line) and then lets the request through unchecked, like every other limit here; a failing read lets it through at once (test/redisRateLimitStore.test.js, test/failureLimit.unit.test.js). The write of a failure is never waited for.
+Two API instances (test/integration/twoInstances.test.js, real Redis): failures are shared (30 on each close the window on both); the cap is per instance (each lets in its own 200 at once, 400 in flight across two).
+
+Same pattern looked for everywhere (a listener added after an await; a place, count or record kept only on 'finish'), `grep` of every res.on / res.once in src:
+- middleware/authLimits.js (failureLimit): broken, fixed.
+- modules/identity/signInGuard.js: settled on 'finish' after an await: broken, fixed (see above).
+- middleware/orgFairShare.middleware.js: registered its release after an await, so a client that left during the quota count took a place nothing gave back (test/clientLeaves.unit.test.js: fixed).
+- middleware/auditMutations.js: recorded on 'finish' only, so a mutation that succeeded for a client that had left was never audited (fixed, same test file).
+- lib/metrics.js: counted on 'finish' only, so requests of clients that left were missing from the request metrics (fixed).
+- ai/client/sseStream.js: aborts the stream on 'close': correct.
+- middleware/idempotency.middleware.js: stores the answer by wrapping `res.json`, independent of the socket: correct.
+
 ## What remains
 
 - **A flood of attempts for many different accounts is not stopped by any per-account limit**, because each account sees one try. They still reach the hash. The flood fills the 16 places that strangers may use, and strangers (including real people on a new device) then get 503 with `Retry-After`. The reserved places protect returning devices only (measured: 1 of 10 before, 10 of 10 after; `docs/evidence/quality/flood-honest-signins.txt`).

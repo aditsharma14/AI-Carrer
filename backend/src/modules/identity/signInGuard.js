@@ -73,6 +73,7 @@ function keysFor(email, address) {
   return [`signin:pair:${account}:${ip}`, `signin:account:${account}`, `signin:known:${account}:${ip}`];
 }
 
+const { whenAnswered, isGone } = require('../../lib/atAnswer');
 const redis = () => require('../../config/redis').cacheConnection;
 
 /**
@@ -133,7 +134,15 @@ async function signInGuard(req, res, next) {
   try {
     const { known, settle } = await attempt(req.body.email, req.ip || '');
     req.signIn = { known };
-    res.on('finish', () => {
+    if (isGone(res)) {
+      // The client left while the attempt was being counted: no password is looked at for nobody, and the attempt is given back
+      // (nothing was learned from it). Otherwise a flood that hangs up would use up the allowance of the real owner of the account.
+      await settle('other');
+      return;
+    }
+    // On the answer the request really gets, also when the client has left before it was ready ('finish' never fires for a client that
+    // is gone, so a correct password whose connection was lost would stay counted as a wrong one).
+    whenAnswered(res, () => {
       settle(res.statusCode === 200 ? 'correct' : res.statusCode === 401 ? 'wrong' : 'other');
     });
     next();

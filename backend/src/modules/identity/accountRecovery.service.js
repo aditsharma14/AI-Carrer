@@ -49,10 +49,11 @@ async function requestPasswordReset(email, { mail = accountMail } = {}) {
 
 /**
  * @param {{ token?: any, password?: any }} param0
+ * @param {{ mail?: typeof accountMail, gone?: () => boolean }} [options] gone: true when the client has left (no hash is started for nobody)
  */
-async function resetPassword({ token, password }, { mail = accountMail } = {}) {
+async function resetPassword({ token, password }, { mail = accountMail, gone } = {}) {
   if (!accountTokenService.parse(token)) throw invalidLink();
-  const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
+  const passwordHash = await bcrypt.hash(password, BCRYPT_COST, { gone });
   // Spending the link, the new password, and the end of every session and every other link commit together: a link that was spent
   // but whose change failed, or a change that left an old session or an old link alive, would each defeat the reset.
   const user = await transaction.run(async (session) => {

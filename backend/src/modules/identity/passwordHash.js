@@ -36,15 +36,18 @@ const inLine = () => waiting.length + waitingReturning.length;
  * @template T
  * @param {() => Promise<T>} job
  * @param {boolean} returning
+ * @param {() => boolean} [gone] true when the client has left: the job is then not started (checked on entry and again when its turn comes)
  * @returns {Promise<T>}
  */
-async function limited(job, returning = false) {
+async function limited(job, returning = false, gone = () => false) {
+  if (gone()) throw ApiError.clientGone();
   if (running >= MAX_CONCURRENT) {
     // a stranger may use all but the reserved places; a returning device may use them all
     if (inLine() >= (returning ? MAX_WAITING : MAX_WAITING - RESERVED)) throw ApiError.busy(RETRY_AFTER_SECONDS);
     await new Promise((resolve) => (returning ? waitingReturning : waiting).push(() => resolve(undefined)));
   } else running += 1;
   try {
+    if (gone()) throw ApiError.clientGone(); // left while waiting: do not spend a hash on nobody
     return await job();
   } finally {
     const next = waitingReturning.shift() || waiting.shift();
@@ -59,16 +62,17 @@ async function limited(job, returning = false) {
 /**
  * @param {string} password
  * @param {number} cost
+ * @param {{ gone?: () => boolean }} [options]
  * @returns {Promise<string>}
  */
-const hash = (password, cost) => limited(() => bcrypt.hash(password, cost));
+const hash = (password, cost, options = {}) => limited(() => bcrypt.hash(password, cost), false, options.gone);
 
 /**
  * @param {string} password
  * @param {string} passwordHash
- * @param {{ returning?: boolean }} [options] returning: the sign-in guard saw this device sign in to this account before
+ * @param {{ returning?: boolean, gone?: () => boolean }} [options] gone: true when the client has left (no hash is started for nobody); returning: the sign-in guard saw this device sign in to this account before
  * @returns {Promise<boolean>}
  */
-const compare = (password, passwordHash, options = {}) => limited(() => bcrypt.compare(password, passwordHash), Boolean(options.returning));
+const compare = (password, passwordHash, options = {}) => limited(() => bcrypt.compare(password, passwordHash), Boolean(options.returning), options.gone);
 
 module.exports = { hash, compare, MAX_CONCURRENT, MAX_WAITING, RESERVED };

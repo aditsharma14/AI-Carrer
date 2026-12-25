@@ -1,5 +1,6 @@
 const rateLimit = require('express-rate-limit');
 const rateLimitTier = require('./rateLimit.middleware');
+const { whenAnswered, whenGone, isGone } = require('../lib/atAnswer');
 const ApiError = require('../lib/ApiError');
 
 // Noisy-neighbour control for the AI routes (S1). The per-user tiers give one organization (users x 10 AI calls a minute) of budget,
@@ -32,6 +33,7 @@ function orgFairShare({ perMinute = num(process.env.ORG_AI_PER_MIN, 60), maxInFl
     windowQuota(req, res, (/** @type {any} */ err) => {
       if (err) return next(err);
       if (res.headersSent) return undefined;
+      if (isGone(res)) return undefined; // left while the quota was being counted: 'close' has fired, nothing would ever give a place back
       const org = req.tenant?.id;
       if (!org) return next();
       const n = inFlight.get(org) || 0;
@@ -48,8 +50,8 @@ function orgFairShare({ perMinute = num(process.env.ORG_AI_PER_MIN, 60), maxInFl
         if (left <= 0) inFlight.delete(org);
         else inFlight.set(org, left);
       };
-      res.on('finish', release);
-      res.on('close', release);
+      whenAnswered(res, release);
+      whenGone(res, release);
       return next();
     });
   };

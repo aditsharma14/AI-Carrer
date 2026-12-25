@@ -1,4 +1,5 @@
 const ms = require('ms');
+const { isGone } = require('../../lib/atAnswer');
 const env = require('../../config/env');
 const identityService = require('./identity.service');
 const orgInviteService = require('./orgInvite.service');
@@ -30,7 +31,7 @@ function setRefreshCookie(res, refreshToken) {
 }
 
 // What the service records about the device a session is on.
-const contextOf = (/** @type {any} */ req) => ({ deviceLabel: req.get('user-agent'), returningDevice: Boolean(req.signIn?.known) });
+const contextOf = (/** @type {any} */ req) => ({ deviceLabel: req.get('user-agent'), returningDevice: Boolean(req.signIn?.known), gone: () => isGone(req.res) });
 
 /**
  * @param {any} req

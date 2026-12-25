@@ -81,12 +81,11 @@ describe('sign-in guard: what it does around the counters', () => {
     const { guard, calls, restore: r } = load(async ([script]) => (script.includes('INCR') ? [0, 0, 1] : 1));
     restore = r;
     const run = async (status) => {
-      const res = new EventEmitter();
-      res.statusCode = status;
+      const res = Object.assign(new EventEmitter(), { statusCode: status, destroyed: false, closed: false, socket: {}, end() {} });
       const req = { body: { email: 'a@example.test' }, ip: '198.51.100.1' };
       await new Promise((resolve) => guard.signInGuard(req, res, resolve));
       expect(req.signIn).toEqual({ known: true });
-      res.emit('finish');
+      res.end(); // the route answers (the guard sees the answer as it is written, also when nobody is left to read it)
       await new Promise((resolve) => setTimeout(resolve, 5));
     };
     await run(401); // wrong: stays counted
@@ -95,6 +94,23 @@ describe('sign-in guard: what it does around the counters', () => {
     expect(calls.at(-1).slice(-2)[0]).toBe('1');
     await run(503);
     expect(calls.at(-1).slice(-2)[0]).toBe('0');
+
+    // a client that has left while the attempt was counted: no password is looked at, and the attempt is given back
+    const before = calls.length;
+    const gone = Object.assign(new EventEmitter(), { statusCode: 200, destroyed: true, closed: true, socket: { destroyed: true }, end() {} });
+    let reachedRoute = false;
+    await guard.signInGuard({ body: { email: 'a@example.test' }, ip: '198.51.100.1' }, gone, () => (reachedRoute = true));
+    expect(reachedRoute).toBe(false);
+    expect(calls.length).toBe(before + 2); // counted, then given back
+    expect(calls.at(-1).slice(-2)[0]).toBe('0');
+    // a client that leaves AFTER the attempt was counted: the answer is still settled when the route has one (a correct password is correct)
+    const leaving = Object.assign(new EventEmitter(), { statusCode: 200, destroyed: false, closed: false, socket: {}, end() {} });
+    await new Promise((resolve) => guard.signInGuard({ body: { email: 'a@example.test' }, ip: '198.51.100.1' }, leaving, resolve));
+    Object.assign(leaving, { destroyed: true });
+    leaving.emit('close');
+    leaving.end();
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(calls.at(-1).slice(-2)[0]).toBe('1');
 
     const refusing = load(async () => [1, 5000, 0]);
     restore = refusing.restore;

@@ -20,13 +20,14 @@ const orgInviteService = require('./orgInvite.service');
 
 /**
  * @param {{ name: any, email: any, password: any, organizationName: any, role: any, inviteToken?: string }} param0
+ * @param {{ deviceLabel?: string | undefined, returningDevice?: boolean, gone?: () => boolean }} [context]
  */
 async function signup({ name, email, password, organizationName, role, inviteToken }, context = {}) {
   // Hash first, whether or not the email is taken, so a taken email costs the same time
   // as a new one. The refusal below is as generic as it can be, but a 409 versus a 201
   // still tells a caller the address is taken: closing that fully needs an email
   // verification step, which does not exist yet.
-  const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
+  const passwordHash = await bcrypt.hash(password, BCRYPT_COST, { gone: context.gone });
   // A signup link (ADR 0037) is checked before anything is written; a link that is not usable for this address is refused as one
   // error whatever is wrong with it. It is spent inside the transaction below.
   const invitation = inviteToken ? await orgInviteService.resolveForSignup(inviteToken, email) : null;
@@ -60,12 +61,12 @@ async function signup({ name, email, password, organizationName, role, inviteTok
 
 /**
  * @param {{ email: any, password: any }} param0
- * @param {{ deviceLabel?: any, returningDevice?: boolean }} [context]
+ * @param {{ deviceLabel?: any, returningDevice?: boolean, gone?: () => boolean }} [context]
  */
 async function login({ email, password }, context = {}) {
   const user = await userRepository.findByEmail(email);
   // One bcrypt comparison either way, and one message either way.
-  const passwordMatches = await bcrypt.compare(password, user ? user.passwordHash : DUMMY_PASSWORD_HASH, { returning: Boolean(context.returningDevice) });
+  const passwordMatches = await bcrypt.compare(password, user ? user.passwordHash : DUMMY_PASSWORD_HASH, { returning: Boolean(context.returningDevice), gone: context.gone });
   if (!user || !passwordMatches) throw ApiError.unauthorized('Invalid email or password');
 
   // The session is written in a transaction that requires the credentials to still be the ones just checked.

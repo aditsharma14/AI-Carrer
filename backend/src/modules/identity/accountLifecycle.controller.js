@@ -1,4 +1,5 @@
 const env = require('../../config/env');
+const { isGone } = require('../../lib/atAnswer');
 const accountRecoveryService = require('./accountRecovery.service');
 const accountDataService = require('./accountData.service');
 const emailChangeService = require('./emailChange.service');
@@ -13,7 +14,7 @@ async function forgotPassword(/** @type {any} */ req, /** @type {any} */ res) {
 }
 
 async function resetPassword(/** @type {any} */ req, /** @type {any} */ res) {
-  const { email } = await accountRecoveryService.resetPassword(req.body);
+  const { email } = await accountRecoveryService.resetPassword(req.body, { gone: () => isGone(res) });
   await vouchForAddress(email, req.ip || '');
   res.status(200).json({ message: 'Your password has been changed. Sign in with the new password.' });
 }

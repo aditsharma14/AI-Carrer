@@ -1,6 +1,8 @@
 const jwt = require('jsonwebtoken');
 const { ipKeyGenerator } = require('express-rate-limit');
 const ApiError = require('../lib/ApiError');
+const { whenAnswered, whenGone, isGone } = require('../lib/atAnswer');
+const { CLIENT_GONE_STATUS } = ApiError;
 const env = require('../config/env');
 const rateLimitTier = require('./rateLimit.middleware');
 const validate = require('./validate.middleware');
@@ -46,8 +48,26 @@ function refreshLimit() {
 // The in-flight count lives in this process, so with several API instances the cap is per instance; the failure count is shared (Redis).
 const IN_FLIGHT_MAX = 200; // above the largest honest burst measured: 140 correct sign-ins at once (test/integration/publicRouteParallel.test.js)
 const BUSY_RETRY_SECONDS = 2;
+// How long a request waits for the counter before it is let through unchecked (Redis slow or stuck). A choice, not a measurement: a request
+// should not wait longer for a limit than for the sign-in itself (the hash line holds a request about 3 s at worst, see passwordHash.js).
+const STORE_WAIT_MS = 1000;
+
+/**
+ * @template T
+ * @param {Promise<T>} promise
+ * @param {number} ms
+ * @returns {Promise<T>}
+ */
+const withinMs = (promise, ms) =>
+  new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('the rate limit store did not answer in time')), ms);
+    promise.then(
+      (value) => (clearTimeout(timer), resolve(value)),
+      (error) => (clearTimeout(timer), reject(error)),
+    );
+  });
 const is401 = (/** @type {import('express').Response} */ res) => res.statusCode === 401;
-const isFailure = (/** @type {import('express').Response} */ res) => res.statusCode >= 400 && res.statusCode < 500 && res.statusCode !== 429;
+const isFailure = (/** @type {import('express').Response} */ res) => res.statusCode >= 400 && res.statusCode < 500 && res.statusCode !== 429 && res.statusCode !== CLIENT_GONE_STATUS; // a client that left is not a failure
 
 // The same two operations as RedisRateLimitStore, for one process (tests and a single instance without Redis).
 class MemoryCounter {
@@ -73,43 +93,65 @@ class MemoryCounter {
   }
 }
 
+// Every in-flight map of every failure limit in this process, so a test (and a metric) can say how many places are held right now.
+/** @type {Set<Map<string, number>>} */
+const inFlightMaps = new Set();
+const inFlightNow = () => [...inFlightMaps].reduce((sum, map) => sum + [...map.values()].reduce((a, b) => a + b, 0), 0);
+
 /**
  * @param {string} tier
  * @param {(res: import('express').Response) => boolean} counts
  * @param {number} [inFlightMax]
+ * @param {number} [storeWaitMs]
+ * @param {{ get: (key: string) => Promise<{ totalHits: number, resetTime?: Date } | undefined>, increment: (key: string) => Promise<unknown> }} [ownStore] for tests: a counter that is slow or broken
  */
-function failureLimit(tier, counts, inFlightMax = IN_FLIGHT_MAX) {
+function failureLimit(tier, counts, inFlightMax = IN_FLIGHT_MAX, storeWaitMs = STORE_WAIT_MS, ownStore) {
   const { windowMs, limit } = rateLimitTier.tierOf(tier);
   const redisStore = rateLimitTier.buildStore(tier);
   redisStore?.init({ windowMs });
-  const store = redisStore || new MemoryCounter(windowMs);
+  const store = ownStore || redisStore || new MemoryCounter(windowMs);
   /** @type {Map<string, number>} */
   const inFlight = new Map();
-  /** @type {import('express').RequestHandler & { rateTier?: string }} */
+  inFlightMaps.add(inFlight);
+  /** @type {import('express').RequestHandler & { rateTier?: string, held?: () => number }} */
   const handler = async (req, res, next) => {
     const key = ipKeyGenerator(req.ip || '');
-    try {
-      const seen = await store.get(key);
-      if (seen && seen.totalHits >= limit) {
-        const seconds = Math.max(1, Math.ceil(((seen.resetTime?.getTime() ?? Date.now()) - Date.now()) / 1000));
-        res.set('Retry-After', String(seconds));
-        return next(ApiError.tooManyRequests('Too many requests, please slow down.'));
-      }
-    } catch {
-      // the store failing must not stop people: fail open, like the other limits
-    }
+    // The place is taken now, before the first await, and given back exactly once: when the answer is written, when the client leaves,
+    // or when this middleware refuses. Whichever comes first.
     const running = inFlight.get(key) ?? 0;
     if (running >= inFlightMax) return next(ApiError.busy(BUSY_RETRY_SECONDS));
     inFlight.set(key, running + 1);
-    res.once('close', () => {
+    let held = true;
+    const release = () => {
+      if (!held) return;
+      held = false;
       const left = (inFlight.get(key) ?? 1) - 1;
       if (left > 0) inFlight.set(key, left);
       else inFlight.delete(key);
-      const answered = res.writableFinished;
-      if (!answered || counts(res)) Promise.resolve(store.increment(key)).catch(() => {});
+    };
+    // Counted on the answer the request really gets (a failure adds one), also after the client has left. A client that leaves counts
+    // nothing by itself: see ADR 0045.
+    whenAnswered(res, (answer) => {
+      release();
+      if (counts(answer)) Promise.resolve(store.increment(key)).catch(() => {});
     });
+    whenGone(res, release);
+    /** @type {{ totalHits: number, resetTime?: Date } | undefined} */
+    let seen;
+    try {
+      seen = await withinMs(store.get(key), storeWaitMs);
+    } catch {
+      // the store failing or being slow must not stop people: fail open, like the other limits
+    }
+    if (isGone(res)) return undefined; // nobody is waiting: no work, nothing counted, the place is already back
+    if (seen && seen.totalHits >= limit) {
+      const seconds = Math.max(1, Math.ceil(((seen.resetTime?.getTime() ?? Date.now()) - Date.now()) / 1000));
+      res.set('Retry-After', String(seconds));
+      return next(ApiError.tooManyRequests('Too many requests, please slow down.'));
+    }
     return next();
   };
+  handler.held = () => [...inFlight.values()].reduce((a, b) => a + b, 0); // places held right now (tests, metrics)
   handler.rateTier = tier; // read by test/routePolicy.test.js
   return handler;
 }
@@ -145,4 +187,4 @@ function validateCountingMalformed(schema) {
   return handler;
 }
 
-module.exports = { countsEveryAttemptButBusy, failureLimit, IN_FLIGHT_MAX, refreshLimit, sessionOf, countsWrongPassword, countsFailure, validateCountingMalformed };
+module.exports = { inFlightNow, countsEveryAttemptButBusy, failureLimit, IN_FLIGHT_MAX, refreshLimit, sessionOf, countsWrongPassword, countsFailure, validateCountingMalformed };
