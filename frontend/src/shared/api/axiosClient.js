@@ -44,23 +44,47 @@ export function withoutEmptyValues(params) {
 /** @type {any} */
 let refreshPromise = null;
 
+// Only the server saying "401: this session is not valid" ends a session. A refused-for-now answer (429, 503, any 5xx) or no answer at all
+// (offline, a dropped connection, a proxy timeout) says nothing about the session: the person stays on the page with whatever they have
+// typed, the client waits for the time the server named in Retry-After, and tries again. After a few tries the failed request reports its
+// error and the page still stays; the next request that needs a token starts again.
+const REFRESH_ATTEMPTS = 4;
+const DEFAULT_WAIT_MS = 2000;
+const LONGEST_WAIT_MS = 30000;
+
+/** @param {any} error */
+function waitBeforeRetry(error, attempt) {
+  const seconds = Number(error?.response?.headers?.['retry-after']);
+  const asked =
+    Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : DEFAULT_WAIT_MS * attempt;
+  return Math.min(asked, LONGEST_WAIT_MS);
+}
+
+async function requestNewToken() {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      const res = await axios.post(
+        `${BASE_URL}/auth/refresh`,
+        {},
+        { withCredentials: true, headers: { 'X-Requested-With': 'XMLHttpRequest' } }
+      );
+      setAccessToken(res.data.accessToken);
+      return res.data.accessToken;
+    } catch (error) {
+      if (/** @type {any} */ (error)?.response?.status === 401 || attempt >= REFRESH_ATTEMPTS)
+        throw error;
+      await new Promise((resolve) => setTimeout(resolve, waitBeforeRetry(error, attempt)));
+    }
+  }
+}
+
 async function refreshAccessToken() {
   // Dedupe concurrent 401s into a single refresh call instead of firing one
   // refresh request per failed request.
   if (!refreshPromise) {
-    refreshPromise = axios
-      .post(
-        `${BASE_URL}/auth/refresh`,
-        {},
-        { withCredentials: true, headers: { 'X-Requested-With': 'XMLHttpRequest' } }
-      )
-      .then((res) => {
-        setAccessToken(res.data.accessToken);
-        return res.data.accessToken;
-      })
-      .finally(() => {
-        refreshPromise = null;
-      });
+    refreshPromise = requestNewToken().finally(() => {
+      refreshPromise = null;
+    });
   }
   return refreshPromise;
 }
@@ -88,7 +112,10 @@ axiosClient.interceptors.response.use(
         const token = await refreshAccessToken();
         original.headers.Authorization = `Bearer ${token}`;
         return axiosClient(original);
-      } catch {
+      } catch (refreshError) {
+        // Not a 401 from the refresh itself: the session may be fine, so the page, its form and its token state stay as they are.
+        if (/** @type {any} */ (refreshError)?.response?.status !== 401)
+          return Promise.reject(toApiError(refreshError));
         clearAccessToken();
         clearSessionHint();
         // The login page says why the person is there; an explicit sign-out never sets this.

@@ -73,7 +73,7 @@
           "type": "public",
           "reason": "this is how a session begins: no session exists yet"
         },
-        "x-rate-limit-tier": "auth",
+        "x-rate-limit-tier": "signup",
         "responses": {
           "429": {
             "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
@@ -252,7 +252,7 @@
           "type": "public",
           "reason": "this is how a session begins: no session exists yet"
         },
-        "x-rate-limit-tier": "auth",
+        "x-rate-limit-tier": "login",
         "responses": {
           "429": {
             "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",

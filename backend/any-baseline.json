@@ -1,6 +1,6 @@
 {
  "note": "ratchet: `any` in JSDoc types per file under backend/src; only ever lowered (node scripts/any-ratchet.js --write after replacing some)",
- "total": 2652,
+ "total": 2650,
  "files": {
   "src/ai/agentCallback/agentToolCallback.js": 12,
   "src/ai/agentCallback/runToken.js": 10,
@@ -113,7 +113,7 @@
   "src/middleware/error.middleware.js": 8,
   "src/middleware/idempotency.middleware.js": 6,
   "src/middleware/orgFairShare.middleware.js": 12,
-  "src/middleware/rateLimit.middleware.js": 11,
+  "src/middleware/rateLimit.middleware.js": 9,
   "src/middleware/redisRateLimitStore.js": 5,
   "src/middleware/requestId.middleware.js": 3,
   "src/middleware/validate.middleware.js": 4,

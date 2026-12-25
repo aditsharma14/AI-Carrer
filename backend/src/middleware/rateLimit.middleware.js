@@ -32,8 +32,25 @@ function keyGenerator(req) {
 //           the few authenticated routes that have no tenant): keyed by tenant + user.
 //   auth    brute-force defence on login/signup/refresh.
 //   aiHeavy cost control on AI-calling routes.
+// The sign-in routes each have their own counter, so one cannot use up another's allowance. RATE_LIMIT_AUTH_MAX, when set, raises all
+// of them (CI, drills and local runs that sign in a lot); a limit's own variable wins over it.
+const AUTH_WINDOW = 15 * 60 * 1000;
+/**
+ * @param {string} own
+ * @param {number} fallback
+ */
+const authLimit = (own, fallback) => Number(process.env[own]) || Number(process.env.RATE_LIMIT_AUTH_MAX) || fallback;
+
 const TIERS = {
-  auth: { windowMs: 15 * 60 * 1000, limit: Number(process.env.RATE_LIMIT_AUTH_MAX) || 20 },
+  auth: { windowMs: AUTH_WINDOW, limit: Number(process.env.RATE_LIMIT_AUTH_MAX) || 20 },
+  // WRONG passwords only, per address (a successful sign-in is taken back out of the count). The ceiling is high enough for an office
+  // behind one address; the limits that stop guessing at ONE account are in authLimits.js.
+  login: { windowMs: AUTH_WINDOW, limit: authLimit('RATE_LIMIT_LOGIN_MAX', 100) },
+  signup: { windowMs: AUTH_WINDOW, limit: authLimit('RATE_LIMIT_SIGNUP_MAX', 20) },
+  // Per session, once the token's signature is verified: a person reloading does not count against anyone else.
+  refresh: { windowMs: AUTH_WINDOW, limit: authLimit('RATE_LIMIT_REFRESH_MAX', 30) },
+  // Per address, for a refresh whose token is missing or does not verify (nobody to key it to).
+  refreshIp: { windowMs: AUTH_WINDOW, limit: authLimit('RATE_LIMIT_REFRESH_IP_MAX', 300) },
   aiHeavy: { windowMs: 60 * 1000, limit: Number(process.env.RATE_LIMIT_AI_MAX) || 10 },
   general: { windowMs: 60 * 1000, limit: Number(process.env.RATE_LIMIT_GENERAL_MAX) || 120 },
   ip: { windowMs: 60 * 1000, limit: Number(process.env.RATE_LIMIT_IP_MAX) || 600 },
@@ -52,17 +69,19 @@ function buildStore(tierName) {
 // overrides: { store, limit } - for tests, which need a small limit or a specific store.
 /**
  * @param {string} tierName
+ * @param {{ store?: object, limit?: number, keyGenerator?: (req: import('express').Request) => string, skipSuccessfulRequests?: boolean }} [overrides]
  */
 function rateLimitTier(tierName, overrides = {}) {
   const name = /** @type {any} */ (TIERS)[tierName] ? tierName : 'general';
   const tier = /** @type {any} */ (TIERS)[name];
   const limiter = /** @type {any} */ (rateLimit)({
     windowMs: tier.windowMs,
-    limit: /** @type {any} */ (overrides).limit ?? tier.limit,
+    limit: overrides.limit ?? tier.limit,
     standardHeaders: true,
     legacyHeaders: false,
-    keyGenerator,
-    store: /** @type {any} */ (overrides).store || buildStore(name),
+    keyGenerator: overrides.keyGenerator || keyGenerator,
+    skipSuccessfulRequests: Boolean(overrides.skipSuccessfulRequests),
+    store: overrides.store || buildStore(name),
     // through the error funnel (middleware/error.middleware.js), so the body has the one error shape with a requestId
     handler: (/** @type {any} */ req, /** @type {any} */ res, /** @type {any} */ next) => next(ApiError.tooManyRequests('Too many requests, please slow down.')),
   });
