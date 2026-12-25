@@ -69,7 +69,7 @@ jobs:
           docker build -t scan-web frontend
           docker build -t scan-ai ai_service
           docker build -t scan-single -f Dockerfile.single .
-      - name: Trivy, HIGH and CRITICAL, every image built here (fails the job; one owner-approved, expiring exception: .trivyignore.yaml)
+      - name: "Trivy, HIGH and CRITICAL, every image built here (fails the job; one owner-approved expiring exception in .trivyignore.yaml)"
         run: |
           status=0
           for img in scan-api scan-web scan-ai scan-single; do
