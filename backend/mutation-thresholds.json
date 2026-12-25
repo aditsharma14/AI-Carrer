@@ -1,5 +1,5 @@
 {
-  "note": "Per-file minimum mutation score (percent) = achieved score minus about 3 points. Raised only after a run proves a higher score. Checked by scripts/check-mutation.js <group>. unit: run 50532484281 (2026-12-20, after test/rateLimitTier.test.js, tenantScopePlugin.test.js and memoryStoreAndFusion.test.js killed the survivors; scores in docs/evidence/mutation/run-50532484281-scores.txt; before: memoryStore 73.68, rateLimit 78.57, tenantScope 82.28, fusion 81.48 in run 50462883249). claims: run 49372121119 (2026-12-14, real MongoDB in CI): agentRun.repository 96.55, aiJob.repository 95.71 after test/integration/repositoryTransitions.test.js (they were 27.59 and 20.00 in run 49350123611).",
+  "note": "Per-file minimum mutation score (percent) = achieved score minus about 3 points. Raised only after a run proves a higher score. Checked by scripts/check-mutation.js <group>. unit: run 50532484281 (2026-12-20, after test/rateLimitTier.test.js, tenantScopePlugin.test.js and memoryStoreAndFusion.test.js killed the survivors; scores in docs/evidence/mutation/run-50532484281-scores.txt; before: memoryStore 73.68, rateLimit 78.57, tenantScope 82.28, fusion 81.48 in run 50462883249). claims: run 49372121119 (2026-12-14, real MongoDB in CI): agentRun.repository 96.55, aiJob.repository 95.71 after test/integration/repositoryTransitions.test.js (they were 27.59 and 20.00 in run 49350123611). identity: run 51736331749 (2026-12-25, real MongoDB in CI, 32m39s): accountToken.service 60.61, credentials 68.18, emailChange.service 64.56 (floors are the first scores minus about 3; the target is 90, survivors are in the job log).",
   "unit": {
     "src/ai/rag/fusion.js": 93,
     "src/plugins/tenantScope.plugin.js": 97,
@@ -12,5 +12,10 @@
   "claims": {
     "src/modules/agentRuns/agentRun.repository.js": 93,
     "src/modules/aiJobs/aiJob.repository.js": 92
+  },
+  "identity": {
+    "src/modules/identity/accountToken.service.js": 57,
+    "src/modules/identity/credentials.js": 65,
+    "src/modules/identity/emailChange.service.js": 61
   }
 }
