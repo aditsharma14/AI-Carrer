@@ -74,6 +74,7 @@ const VARS = [
   oneOf('AI_JSON_MODE', ['json_object', 'none']),
   int('AI_MAX_TOKENS', 1),
   int('AI_TIMEOUT_MS', 1),
+  int('PASSWORD_HASH_CONCURRENCY', 1), // how many password hashes run at once (default 3); the rest wait in line
   int('AI_MAX_ATTEMPTS_PER_PROVIDER', 1),
   int('AI_BREAKER_THRESHOLD', 1),
   int('AI_BREAKER_COOLDOWN_MS', 1),

@@ -110,7 +110,7 @@ describe('a grant made after a password check is refused if the password or the 
       refused: (res) => expect(res.status).toBe(400),
       nothingLeft: async (p) => {
         const hash = (await User().findById(p.id)).passwordHash;
-        expect(await require('bcryptjs').compare('attacker-chosen-password', hash)).toBe(false);
+        expect(await require('../../src/modules/identity/passwordHash').compare('attacker-chosen-password', hash)).toBe(false);
       },
     },
     'an account export': {

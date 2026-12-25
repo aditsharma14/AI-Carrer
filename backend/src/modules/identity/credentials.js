@@ -1,6 +1,6 @@
 const sessionRepository = require('./session.repository');
 const accountTokenRepository = require('./accountToken.repository');
-const bcrypt = require('bcryptjs');
+const bcrypt = require('./passwordHash');
 const ApiError = require('../../lib/ApiError');
 const userRepository = require('./user.repository');
 

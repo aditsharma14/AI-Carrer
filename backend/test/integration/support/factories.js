@@ -3,7 +3,7 @@
 // back never run the tenant plugin. That keeps a failure in a test attributable
 // to the code under test and not to the harness (TEN-01 breaks every Mongoose
 // query on a tenant-scoped model).
-const bcrypt = require('bcryptjs');
+const bcrypt = require('../../../src/modules/identity/passwordHash');
 
 const DEFAULT_PASSWORD = 'correct-horse-battery';
 // Cost 4 keeps seeding fast. The app's own signup still hashes at its real

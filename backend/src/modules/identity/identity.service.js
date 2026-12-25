@@ -1,5 +1,5 @@
 // ---- auth -------------------------------------------------------------------
-const bcrypt = require('bcryptjs');
+const bcrypt = require('./passwordHash');
 const jwt = require('jsonwebtoken');
 const env = require('../../config/env');
 const logger = require('../../config/logger');

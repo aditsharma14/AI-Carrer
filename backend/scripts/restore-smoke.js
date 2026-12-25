@@ -1,7 +1,7 @@
 // Smoke queries against a RESTORED database, through the application's own repositories and models (run by backup-restore-check.js
 // with MONGODB_URI pointing at the restored database). Passing means the data is usable by the app, not merely present.
 //   env: SMOKE_EMAIL, SMOKE_PASSWORD, SMOKE_ORG_ID, SMOKE_USER_ID
-const bcrypt = require('bcryptjs');
+const bcrypt = require('../src/modules/identity/passwordHash');
 const { connectDb, disconnectDb, mongoose } = require('../src/config/db');
 require('../src/app'); // registers every model
 const userRepository = require('../src/modules/identity/user.repository');

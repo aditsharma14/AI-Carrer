@@ -1,5 +1,5 @@
 const { errorMessage } = require('../../lib/errorMessage');
-const bcrypt = require('bcryptjs');
+const bcrypt = require('./passwordHash');
 const env = require('../../config/env');
 const logger = require('../../config/logger');
 const ApiError = require('../../lib/ApiError');

@@ -1,0 +1,3 @@
+{"lib":"bcryptjs","concurrentSignins":15,"signinsPerSecond":2.2,"totalSeconds":6.8,"pingMedianMs":1430.9,"pingWorstMs":2943,"pings":109}
+{"lib":"password","concurrentSignins":15,"signinsPerSecond":8.07,"totalSeconds":1.86,"pingMedianMs":3,"pingWorstMs":7.8,"pings":30}
+Machine: this Windows laptop, Node 24, cost 12, client in a separate process, 15 sign-ins at once; 'password' = src/modules/identity/passwordHash.js (native bcrypt, at most 3 at once)

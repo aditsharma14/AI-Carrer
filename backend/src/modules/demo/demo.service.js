@@ -1,4 +1,4 @@
-const bcrypt = require('bcryptjs');
+const bcrypt = require('../identity/passwordHash');
 const env = require('../../config/env');
 const ApiError = require('../../lib/ApiError');
 const transaction = require('../../lib/transaction');

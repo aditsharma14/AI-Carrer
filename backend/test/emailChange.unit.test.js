@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const bcrypt = require('bcryptjs');
+const bcrypt = require('../src/modules/identity/passwordHash');
 const transaction = require('../src/lib/transaction');
 const userRepository = require('../src/modules/identity/user.repository');
 const credentials = require('../src/modules/identity/credentials');
