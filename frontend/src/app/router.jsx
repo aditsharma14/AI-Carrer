@@ -169,6 +169,8 @@ const OrgSettingsPage = lazy(() =>
 );
 
 // The interviewer role is not here: every one of these pages is a 403 for it (P2-04).
+// Only these roles have a résumé (the API answers 403 to the others): a recruiter who types the address lands on the dashboard.
+const RESUME_ROLES = ['seeker', 'org_admin'];
 const RECRUITER_ROLES = ['recruiter', 'hiring_manager', 'org_admin'];
 
 export function AppRouter() {
@@ -198,10 +200,12 @@ export function AppRouter() {
                 <Route path="dashboard" element={<Dashboard />} />
 
                 {/* Job seeker */}
-                <Route path="resumes" element={<ResumeListPage />} />
-                <Route path="resumes/new" element={<ResumeBuilderPage />} />
-                <Route path="resumes/:resumeId" element={<ResumeDetailPage />} />
-                <Route path="resumes/:resumeId/edit" element={<ResumeBuilderPage />} />
+                <Route element={<RequireRole roles={RESUME_ROLES} />}>
+                  <Route path="resumes" element={<ResumeListPage />} />
+                  <Route path="resumes/new" element={<ResumeBuilderPage />} />
+                  <Route path="resumes/:resumeId" element={<ResumeDetailPage />} />
+                  <Route path="resumes/:resumeId/edit" element={<ResumeBuilderPage />} />
+                </Route>
                 <Route path="coach" element={<CoachingChatPage />} />
                 <Route path="job-matching" element={<JobListPage />} />
                 <Route path="job-matching/:jobId" element={<JobDetailPage />} />
