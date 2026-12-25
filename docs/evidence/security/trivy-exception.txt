@@ -1,0 +1,21 @@
+Checked 2026-12-25 with aquasec/trivy:latest (images rebuilt with --pull)
+1. image scan-api with the exception (expect exit 0):
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+exit=0
+
+2. same, with the expiry date in the past (expect the finding back, exit 1):
+Total: 1 (HIGH: 1, CRITICAL: 0)
+│ libc6   │ CVE-2026-146838 │ HIGH     │ affected │ 2.41-12+deb13u6   │               │ glibc: glibc: Arbi
+
+3. debian12 base WITH the exception: every other HIGH/CRITICAL still reported (expect exit 1):
+Total: 8 (HIGH: 7, CRITICAL: 1)
+│ libc6   │ CVE-2026-136270 │ HIGH     │ fixed  │ 2.36-9+deb12u13   │ 2.36-9+deb12u15  │ glibc: 
+│ libssl3 │ CVE-2026-31789  │ CRITICAL │        │ 3.0.18-1~deb12u2  │ 3.0.19-1~deb12u2 │ openssl
+│         │ CVE-2026-28387  │ HIGH     │        │                   │                  │ openssl
+│         │ CVE-2026-28388  │          │        │                   │                  │ openssl
+│         │ CVE-2026-28389  │          │        │                   │                  │ openssl
+│         │ CVE-2026-28390  │          │        │                   │                  │ openssl
+│         │ CVE-2026-45447  │          │        │                   │ 3.0.20-1~deb12u2 │ openssl
+│         │ CVE-2026-84782  │          │        │                   │ 3.0.22-1~deb12u2 │ openssl

@@ -60,7 +60,6 @@ The stack is tested here (docs/evidence/phase2-prod-overlay-boot.txt): Caddy in 
 8. Uptime monitor (free): create a free account at UptimeRobot (or similar), add an HTTPS monitor for `https://your.domain/ready` every 5 minutes, and send alerts to your email.
 9. Invite your 20 testers by sending them the link; the sign-in buttons need no password.
 
-## Security scans (Trivy) have failed on every push since at least 2026-12-23
-1. Open the failing run (for example 51765526823), job "trivy". The only finding is `libc6` CVE-2026-146838 (HIGH) in the Debian base of the API and single images, with no fixed version yet ("affected").
-2. It is not from application code. When Debian publishes a fixed libc6, rebuild the images (the Dockerfiles take the newest base on each build) and the job turns green by itself.
-3. Until then, decide whether to accept the red job. I did not add an ignore file, because the job's own title says there is none.
+## Trivy exception expires on 2027-01-08
+1. `.trivyignore.yaml` accepts CVE-2026-146838 (libc6, Debian 13 base) until 2027-01-08. After that date the Security scans job fails again by itself.
+2. Before then, rebuild the images (a fixed libc6 may be out) and delete the entry. Only if there is still no fix and you accept the reason in the file, change `expired_at` yourself.

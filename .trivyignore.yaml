@@ -1,0 +1,14 @@
+# The ONE accepted finding, approved by the owner on 2026-12-25 and valid for 14 days. After 2027-01-08 Trivy reports it
+# again and the Security scans job fails by itself. Every other HIGH or CRITICAL still fails
+# (proof: docs/evidence/security/trivy-exception.txt).
+#
+# CVE-2026-146838, glibc (libc6) in the Debian 13 base of the images. Not fixed upstream in any base image (distroless
+# nodejs22 and nodejs24 on debian13 are both affected; debian12 is affected and has 8 more findings).
+# Why it is accepted: the overflow needs wcrtomb or wcsrtombs on text in the CP1255 character set, which only the yi_US locale
+# uses. The images are distroless and carry no locale files, and Node never calls setlocale, so the process runs in the C locale.
+vulnerabilities:
+  - id: CVE-2026-146838
+    purls:
+      - pkg:deb/debian/libc6
+    expired_at: 2027-01-08
+    statement: Needs the yi_US locale (CP1255); distroless has no locales. Owner-approved 2026-12-25, expires 2027-01-08.

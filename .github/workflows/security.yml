@@ -1,5 +1,5 @@
 # Deeper scans: gitleaks over the whole history, pip-audit over every requirements file, npm audit (high and critical fail) over every
-# package, and Trivy over every image this repository builds (HIGH and CRITICAL fail, no ignore file). They run weekly, on demand, and on
+# package, and Trivy over every image this repository builds (HIGH and CRITICAL fail; the one exception is .trivyignore.yaml, which expires). They run weekly, on demand, and on
 # a push to main that touches a dependency file or a Dockerfile. The always-on gates remain `ops/security/secret-scan.js`,
 # `ops/security/audit-ratchet.js` and CodeQL. Local runs and what they fixed: docs/evidence/security/.
 name: Security scans
@@ -69,13 +69,13 @@ jobs:
           docker build -t scan-web frontend
           docker build -t scan-ai ai_service
           docker build -t scan-single -f Dockerfile.single .
-      - name: Trivy, HIGH and CRITICAL, every image built here (fails the job; no ignore file)
+      - name: Trivy, HIGH and CRITICAL, every image built here (fails the job; one owner-approved, expiring exception: .trivyignore.yaml)
         run: |
           status=0
           for img in scan-api scan-web scan-ai scan-single; do
             echo "== $img"
-            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivycache:/root/.cache aquasec/trivy:latest \
-              image --quiet --severity HIGH,CRITICAL --scanners vuln --exit-code 1 "$img" || status=1
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivycache:/root/.cache -v "$PWD/.trivyignore.yaml:/.trivyignore.yaml:ro" aquasec/trivy:latest \
+              image --quiet --severity HIGH,CRITICAL --scanners vuln --exit-code 1 --ignorefile /.trivyignore.yaml "$img" || status=1
           done
           exit $status
       - name: "Trivy, third-party images from docker-compose.yml (reported, not gating; the findings are upstream's to fix)"
