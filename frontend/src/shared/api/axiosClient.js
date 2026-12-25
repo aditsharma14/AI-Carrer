@@ -52,7 +52,10 @@ const REFRESH_ATTEMPTS = 4;
 const DEFAULT_WAIT_MS = 2000;
 const LONGEST_WAIT_MS = 30000;
 
-/** @param {any} error */
+/**
+ * @param {any} error
+ * @param {number} attempt
+ */
 function waitBeforeRetry(error, attempt) {
   const seconds = Number(error?.response?.headers?.['retry-after']);
   const asked =
