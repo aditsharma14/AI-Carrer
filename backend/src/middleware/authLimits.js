@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const { ipKeyGenerator, MemoryStore } = require('express-rate-limit');
+const { ipKeyGenerator } = require('express-rate-limit');
 const ApiError = require('../lib/ApiError');
 const env = require('../config/env');
 const rateLimitTier = require('./rateLimit.middleware');
@@ -49,23 +49,47 @@ const BUSY_RETRY_SECONDS = 2;
 const is401 = (/** @type {import('express').Response} */ res) => res.statusCode === 401;
 const isFailure = (/** @type {import('express').Response} */ res) => res.statusCode >= 400 && res.statusCode < 500 && res.statusCode !== 429;
 
+// The same two operations as RedisRateLimitStore, for one process (tests and a single instance without Redis).
+class MemoryCounter {
+  /** @param {number} windowMs */
+  constructor(windowMs) {
+    this.windowMs = windowMs;
+    /** @type {Map<string, { totalHits: number, resetTime: Date }>} */
+    this.counts = new Map();
+  }
+
+  /** @param {string} key */
+  async get(key) {
+    const found = this.counts.get(key);
+    return found && found.resetTime.getTime() > Date.now() ? found : undefined;
+  }
+
+  /** @param {string} key */
+  async increment(key) {
+    const found = await this.get(key);
+    const next = { totalHits: (found?.totalHits ?? 0) + 1, resetTime: found?.resetTime ?? new Date(Date.now() + this.windowMs) };
+    this.counts.set(key, next);
+    return next;
+  }
+}
+
 /**
  * @param {string} tier
  * @param {(res: import('express').Response) => boolean} counts
  * @param {number} [inFlightMax]
  */
 function failureLimit(tier, counts, inFlightMax = IN_FLIGHT_MAX) {
-  const { windowMs, limit } = /** @type {any} */ (rateLimitTier).TIERS[tier];
-  /** @type {any} */
-  const store = rateLimitTier.buildStore(tier) || new MemoryStore();
-  store.init?.({ windowMs });
+  const { windowMs, limit } = rateLimitTier.tierOf(tier);
+  const redisStore = rateLimitTier.buildStore(tier);
+  redisStore?.init({ windowMs });
+  const store = redisStore || new MemoryCounter(windowMs);
   /** @type {Map<string, number>} */
   const inFlight = new Map();
   /** @type {import('express').RequestHandler & { rateTier?: string }} */
   const handler = async (req, res, next) => {
     const key = ipKeyGenerator(req.ip || '');
     try {
-      const seen = await store.get?.(key);
+      const seen = await store.get(key);
       if (seen && seen.totalHits >= limit) {
         const seconds = Math.max(1, Math.ceil(((seen.resetTime?.getTime() ?? Date.now()) - Date.now()) / 1000));
         res.set('Retry-After', String(seconds));

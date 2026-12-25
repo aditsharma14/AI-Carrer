@@ -43,6 +43,7 @@ const AUTH_WINDOW = 15 * 60 * 1000;
  */
 const authLimit = (own, fallback) => Number(process.env[own]) || Number(process.env.RATE_LIMIT_AUTH_MAX) || fallback;
 
+/** @type {Record<string, { windowMs: number, limit: number }>} */
 const TIERS = {
   auth: { windowMs: AUTH_WINDOW, limit: Number(process.env.RATE_LIMIT_AUTH_MAX) || 20 },
   // Counts only wrong passwords (answered 401), per address; every other answer (a malformed request, a refusal, 'busy', a correct password) is
@@ -109,6 +110,14 @@ function rateLimitTier(tierName, overrides = {}) {
   return limiter;
 }
 
+/**
+ * @param {string} name
+ * @returns {{ windowMs: number, limit: number }}
+ */
+rateLimitTier.tierOf = (name) => {
+  const { windowMs, limit } = TIERS[name];
+  return { windowMs, limit };
+};
 rateLimitTier.buildStore = buildStore;
 module.exports = rateLimitTier;
 /** @type {any} */ (module.exports).TIERS = TIERS;

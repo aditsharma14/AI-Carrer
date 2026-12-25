@@ -55,6 +55,11 @@ Now (`failureLimit` in middleware/authLimits.js):
 Before: 100 sign-ups, 30 at once: 81 got 503 BUSY and stopped there. Now sign-up, sign-in and password reset (frontend/src/shared/api/busyRetry.js): on BUSY the browser waits Retry-After plus a random delay (up to Retry-After times the attempt number, at most 30 s), shows "Busy, trying again…", and sends the same request again, up to 6 tries; any other answer goes to the page at once. BUSY is sent before the server writes anything (the hash comes before the user is created and before the reset link is spent), and one call has one request in flight, so nothing is sent twice. A sign-up the server answered BUSY is taken out of the address's sign-up count (it did nothing and comes back), otherwise the people who waited longest spent the allowance: the first measurement had 6 of 100 refused with 429 at 206 requests.
 Measured (test/integration/busyRetryClient.test.js, real API and Redis, default limits, 100 people on one address, evidence in the test output): all 100 got in both times. All 100 at once: 221 requests sent, the last one in after 14.7 s. 30 at a time: 122 requests, the last one in after 11.7 s. The hash line's speed (about 8 a second) puts the floor near 12 s for 100 people.
 
+## Corrections to what this ADR said before
+
+- "100 honest people on one address" was tested one after another only. Every public route is now also run with the same 100 people at the same moment (test/integration/publicRouteHonest.test.js, one row of backend/public-route-limits.json each). That is how the failure-counting limits above were found to refuse 40 of 100.
+- The refusal of an attempt that is "busy" is not an attempt: sign-up takes it out of the count (see above).
+
 ## What remains
 
 - **A flood of attempts for many different accounts is not stopped by any per-account limit**, because each account sees one try. They still reach the hash. The flood fills the 16 places that strangers may use, and strangers (including real people on a new device) then get 503 with `Retry-After`. The reserved places protect returning devices only (measured: 1 of 10 before, 10 of 10 after; `docs/evidence/quality/flood-honest-signins.txt`).

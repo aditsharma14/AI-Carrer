@@ -82,11 +82,11 @@ class RedisRateLimitStore {
 
   // The count and the time left, without adding to it. undefined when there is none (or Redis is down: fail open).
   /**
-   * @param {any} key
+   * @param {string} key
    */
   async get(key) {
     try {
-      const [hits, ttl] = await this.client.multi().get(this.key(key)).pttl(this.key(key)).exec().then((/** @type {any[]} */ r) => [r[0][1], r[1][1]]);
+      const [hits, ttl] = await Promise.all([this.client.get(this.key(key)), this.client.pttl(this.key(key))]);
       if (hits === null || hits === undefined) return undefined;
       return { totalHits: Number(hits), resetTime: new Date(Date.now() + Math.max(Number(ttl), 0)) };
     } catch (err) {

@@ -1,5 +1,5 @@
 {
-  "note": "One row for every route marked publicRoute(). test/publicRouteLimits.test.js fails for a public route with no row, a row with no route, a tier the route does not run, and a document that is out of date; test/integration/publicRouteHonest.test.js runs the `honest` scenario of every row: 100 people on one address. Regenerate docs/PUBLIC-ROUTE-LIMITS.md with `node scripts/public-route-limits.js --write`.",
+  "note": "One row for every route marked publicRoute(). test/publicRouteLimits.test.js fails for a public route with no row, a row with no route, a tier the route does not run, and a document that is out of date; test/integration/publicRouteHonest.test.js runs the `honest` scenario of every row twice: 100 people on one address one after another, and the same 100 all at the same moment (a busy answer is retried the way the browser does). Regenerate docs/PUBLIC-ROUTE-LIMITS.md with `node scripts/public-route-limits.js --write`.",
   "routes": [
     {
       "route": "POST /auth/signup",
