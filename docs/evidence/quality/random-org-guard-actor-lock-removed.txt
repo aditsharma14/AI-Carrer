@@ -1,0 +1,8 @@
+GUARD 1 REMOVED: the actor is no longer re-checked under the organization lock (orgManage.js: the 'You no longer have permission' check made unreachable). 3 seeds x 300 steps. The guard is back in the source.
+ FAIL  test/integration/randomOrgHistories.test.js > random histories of an organization against a model > seed 11: 300 steps
+AssertionError: seed 11, step 243: {"kind":"role","who":1,"target":0,"role":"org_admin"} answered 200 ({"membershipId":"6b2e5ad1b35b26e4a0e683f9","id":"6b2e5ad1b35b26e4a0e683f5","name":"P48","email":"romy2xtp26-48@random-or): expected 'ok' to be 'refused' // Object.is equality
+ FAIL  test/integration/randomOrgHistories.test.js > random histories of an organization against a model > seed 12: 300 steps
+AssertionError: seed 12, step 221: {"kind":"role","who":1,"target":2,"role":"org_admin"} answered 200 ({"membershipId":"6b2e5af9b35b26e4a0e685d0","id":"6b2e5af9b35b26e4a0e685cc","name":"P92","email":"romy2xtp26-92@random-or): expected 'ok' to be 'refused' // Object.is equality
+ FAIL  test/integration/randomOrgHistories.test.js > random histories of an organization against a model > seed 13: 300 steps
+AssertionError: seed 13, step 201: {"kind":"role","who":0,"target":1,"role":"org_admin"} answered 200 ({"membershipId":"6b2e5b26b35b26e4a0e687b7","id":"6b2e5b26b35b26e4a0e687b3","name":"P136","email":"romy2xtp26-136@random-): expected 'ok' to be 'refused' // Object.is equality
+      Tests  3 failed (3)

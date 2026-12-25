@@ -1,0 +1,8 @@
+GUARD 2 REMOVED: the count of the other active administrators always says 1 (membership.repository.js countOtherActiveAdmins), so the last administrator can be demoted or removed. 3 seeds x 300 steps. The guard is back in the source.
+ FAIL  test/integration/randomOrgHistories.test.js > random histories of an organization against a model > seed 11: 300 steps
+AssertionError: seed 11, step 88: {"kind":"remove","who":0,"target":0,"role":"org_admin"} answered 204 (): expected 'ok' to be 'refused' // Object.is equality
+ FAIL  test/integration/randomOrgHistories.test.js > random histories of an organization against a model > seed 12: 300 steps
+AssertionError: seed 12, step 87: {"kind":"remove","who":1,"target":1,"role":"recruiter"} answered 204 (): expected 'ok' to be 'refused' // Object.is equality
+ FAIL  test/integration/randomOrgHistories.test.js > random histories of an organization against a model > seed 13: 300 steps
+AssertionError: seed 13, step 97: {"kind":"remove","who":2,"target":2,"role":"org_admin"} answered 204 (): expected 'ok' to be 'refused' // Object.is equality
+      Tests  3 failed (3)

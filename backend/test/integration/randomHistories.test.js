@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
 import { createRequire } from 'node:module';
+import fs from 'node:fs';
 
 process.env.ACCOUNT_TOKEN_MAX_PER_HOUR = '100000'; // the hourly limit on links is not what is under test
 const require = createRequire(import.meta.url);
@@ -100,7 +101,8 @@ describe('random histories of an account against a model', () => {
   const kill = (m) => { m.tokens.forEach((t) => { t.alive = false; }); m.resets.forEach((l) => { l.alive = false; }); m.changes.forEach((l) => { l.alive = false; }); };
   const liveToken = (m) => m.tokens.find((t) => t.alive);
   const liveLink = (list) => list.find((l) => l.alive);
-  const stamp = (n) => `${n}-${counter}`;
+  let sequence = 0; // every generated address and password is new: a long history asks for an address change many times
+  const stamp = (n) => `${n}-${counter}-${(sequence += 1)}`;
 
   async function verify(m, where) {
     for (const t of m.tokens) {
@@ -239,6 +241,7 @@ describe('random histories of an account against a model', () => {
         }
       }
       console.log(`random histories: seed ${seed} finished, ${overlaps} overlaps`);
-    });
+      if (process.env.RANDOM_HISTORY_REPORT) fs.appendFileSync(process.env.RANDOM_HISTORY_REPORT, `account histories: seed ${seed}, ${STEPS} steps, ${overlaps} overlaps, finished\n`);
+    }, 60_000 + STEPS * 3_000); // the limit grows with the number of steps
   }
 });
