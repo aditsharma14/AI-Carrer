@@ -11,6 +11,9 @@ import {
   clearSessionHint,
 } from './tokenStore';
 
+const RECONNECT_FIRST_WAIT_MS = 2000;
+const RECONNECT_LONGEST_WAIT_MS = 30000;
+
 const AuthContext = createContext(/** @type {any} */ (null));
 
 // Rarely-changing, cross-cutting global (current user) — exactly the case
@@ -23,27 +26,46 @@ export function AuthProvider(/** @type {any} */ { children }) {
   const [user, setUser] = useState(/** @type {any} */ (null));
   // loading | authenticated | anonymous | reconnecting (the server could not be asked, or said "not now": the session is not known to be over)
   const [status, setStatus] = useState('loading');
+  // How many times in a row the server could not be asked while reconnecting: it sets how long to wait before the next try.
+  const [failedTries, setFailedTries] = useState(0);
 
   // Asks the server whether this browser still has a session. ONLY a 401 means it has not: a 429, a 503, any other server error or no
   // answer at all says nothing about the session, so the person is not sent to the sign-in page and the hint stays (a reload or a new tab
   // during a busy moment must not look like being signed out).
   const restoreSession = useCallback(() => {
-    setStatus('loading');
+    // while reconnecting the page stays as it is (no flash of the loading screen on every try)
+    setStatus((current) => (current === 'reconnecting' ? current : 'loading'));
     return authApi
       .refresh()
       .then(async (data) => {
         setAccessToken(data.accessToken);
         const me = await authApi.me();
         setUser(me);
+        setFailedTries(0);
         setStatus('authenticated');
       })
       .catch((/** @type {any} */ error) => {
         if (error?.status === 401) {
           clearSessionHint();
           setStatus('anonymous');
-        } else setStatus('reconnecting');
+        } else {
+          setFailedTries((n) => n + 1);
+          setStatus('reconnecting');
+        }
       });
   }, []);
+
+  // Reconnecting retries by itself: after 2 s, then 4, 8, 16 and never more than 30 s apart, and at once when the browser says it is back
+  // online. The Try again button stays for people who do not want to wait. A 401 ends it (the sign-in page), a success ends it.
+  useEffect(() => {
+    if (status !== 'reconnecting') return undefined;
+    const timer = setTimeout(restoreSession, Math.min(RECONNECT_FIRST_WAIT_MS * 2 ** Math.max(failedTries - 1, 0), RECONNECT_LONGEST_WAIT_MS));
+    window.addEventListener('online', restoreSession);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('online', restoreSession);
+    };
+  }, [status, failedTries, restoreSession]);
 
   useEffect(() => {
     // A browser that never signed in here has no session to restore: do not ask (the answer is a 401 in the console).

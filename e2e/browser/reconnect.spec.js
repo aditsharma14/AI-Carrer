@@ -62,6 +62,20 @@ test.describe("the start-up refresh", () => {
     });
   }
 
+  test("503: the page comes back by itself, without a click, when the server answers again", async ({
+    page,
+  }) => {
+    await mockApi(page, "recruiter");
+    const calls = await refreshAnswers(page, { first: asJson(503, { "retry-after": "1" }) });
+    await page.goto("/app/dashboard");
+    // the page's own retry (first wait 2 s) is what brings it back: nothing is clicked
+    await expect(
+      page.getByRole("link", { name: "Jobs", exact: true }).first(),
+    ).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText("Reconnecting…")).toHaveCount(0);
+    expect(calls()).toBeGreaterThanOrEqual(2);
+  });
+
   test("401: the sign-in page, and the browser forgets the session", async ({
     page,
   }) => {
