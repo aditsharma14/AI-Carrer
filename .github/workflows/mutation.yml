@@ -89,3 +89,50 @@ jobs:
           path: backend/reports/mutation-integration
           retention-days: 30
       - run: node scripts/check-mutation.js claims reports/mutation-integration/mutation.json
+
+  # Credentials: the account links, the credential version and the email change, mutated against a real database with the tests that decide
+  # what happens to a credential. A separate job because it needs MongoDB (a replica set) and Redis, and takes long (every mutant runs these tests).
+  mutation-identity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      INTEGRATION_MONGODB_URI: mongodb://localhost:27017/ai_career_integration?directConnection=true
+      REDIS_HOST: localhost
+      REDIS_PORT: 6379
+      CONCURRENCY_REPEAT: 2
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Start MongoDB 7 as a single-node replica set
+        working-directory: .
+        run: |
+          docker run -d --name mongo -p 27017:27017 mongo:7 --replSet rs0 --bind_ip_all
+          for i in $(seq 1 30); do docker exec mongo mongosh --quiet --eval "db.adminCommand('ping').ok" | grep -q 1 && break; sleep 2; done
+          docker exec mongo mongosh --quiet --eval "rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'localhost:27017'}]})"
+          for i in $(seq 1 30); do docker exec mongo mongosh --quiet --eval "db.hello().isWritablePrimary" | grep -q true && break; sleep 2; done
+      - run: npm ci
+      - run: npx stryker run stryker.identity.config.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutation-report-identity
+          path: backend/reports/mutation-identity
+          retention-days: 30
+      - run: node scripts/check-mutation.js identity reports/mutation-identity/mutation.json

@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "vitest": { "configFile": "vitest.integration.identity.mutation.config.mjs", "related": false },
+  "mutate": [
+    "src/modules/identity/credentials.js",
+    "src/modules/identity/accountToken.service.js",
+    "src/modules/identity/emailChange.service.js"
+  ],
+  "inPlace": true,
+  "disableTypeChecks": false,
+  "reporters": ["clear-text", "json"],
+  "jsonReporter": { "fileName": "reports/mutation-identity/mutation.json" },
+  "coverageAnalysis": "off",
+  "timeoutMS": 120000,
+  "concurrency": 1,
+  "thresholds": { "high": 80, "low": 60, "break": null }
+}
