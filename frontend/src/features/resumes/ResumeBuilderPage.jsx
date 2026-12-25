@@ -10,6 +10,7 @@ import { Button } from '../../shared/components/Button';
 import { Card, CardHeader } from '../../shared/components/Card';
 import { fadeUp } from '../../shared/lib/motion';
 import { UnsavedChangesGuard } from '../../shared/components/UnsavedChangesGuard';
+import { releaseEntry } from '../../shared/lib/unsavedHistory';
 import { Skeleton } from '../../shared/components/Skeleton';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { useCreateManualResume, useResume, useUpdateResume } from './hooks';
@@ -57,7 +58,8 @@ export function ResumeBuilderPage() {
   async function onSubmit(/** @type {any} */ values) {
     try {
       const resume = await saving.mutateAsync(formValuesToPayload(values));
-      navigate(`/app/resumes/${resume.id}`);
+      await releaseEntry();
+      navigate(`/app/resumes/${resume.id}`, { replace: true });
     } catch {
       // The failure is already on screen (the default mutation error handler); what was typed stays in the form.
     }

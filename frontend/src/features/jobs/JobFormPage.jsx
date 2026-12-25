@@ -12,6 +12,7 @@ import { fadeUp } from '../../shared/lib/motion';
 import { Skeleton } from '../../shared/components/Skeleton';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { UnsavedChangesGuard } from '../../shared/components/UnsavedChangesGuard';
+import { releaseEntry } from '../../shared/lib/unsavedHistory';
 import { loadDraft, saveDraft, clearDraft } from '../../shared/lib/drafts';
 import { useAuth } from '../auth/AuthContext';
 import { useCreateJob, useJob, useUpdateJob } from './hooks';
@@ -120,7 +121,8 @@ export function JobFormPage() {
       const job = await createJob.mutateAsync({ ...values, status });
       left.current = true;
       clearDraft(userId, DRAFT);
-      navigate(`/app/jobs/${job.id}`);
+      await releaseEntry(); // the guard's extra history entry goes first, so one Back from the saved job leaves the form
+      navigate(`/app/jobs/${job.id}`, { replace: true }); // a saved form is not a page to come Back to
     } catch {
       // The failure is already on screen (the default mutation error handler) and the form keeps what was typed.
     }
@@ -134,7 +136,8 @@ export function JobFormPage() {
     );
     if (Object.keys(changed).length === 0) {
       left.current = true;
-      navigate(`/app/jobs/${jobId}`); // nothing to save
+      await releaseEntry();
+      navigate(`/app/jobs/${jobId}`, { replace: true }); // nothing to save
       return;
     }
     setSaveError(null);
@@ -177,7 +180,8 @@ export function JobFormPage() {
       return;
     }
     left.current = true;
-    navigate(`/app/jobs/${jobId}`);
+    await releaseEntry();
+    navigate(`/app/jobs/${jobId}`, { replace: true });
   }
 
   // Runs a submit handler unless one is still running. The button's own `loading` state arrives a render late.
@@ -363,7 +367,7 @@ export function JobFormPage() {
             <Button
               type="button"
               variant="secondary"
-              onClick={() => navigate(`/app/jobs/${jobId}`)}
+              onClick={() => releaseEntry().then(() => navigate(`/app/jobs/${jobId}`))}
             >
               Cancel
             </Button>

@@ -1,0 +1,34 @@
+
+ RUN  v4.1.12 C:/MyCode/AI-Carrer/frontend
+
+ Γ¥» src/test/unsavedBack.test.jsx (2 tests | 1 failed) 5324ms
+     ├ù asks first, and "Keep editing" stays on the form with the text 5025ms
+node.exe : 
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 1 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+
+ FAIL  src/test/unsavedBack.test.jsx > pressing Back with unsaved text > asks first, and "Keep editing" stays on the 
+form with the text
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ Γ¥» src/test/unsavedBack.test.jsx:13:3
+     11|
+     12| describe('pressing Back with unsaved text', () => {
+     13|   it('asks first, and "Keep editing" stays on the form with the text',ΓÇª
+       |   ^
+     14|     server.use(...signedIn('recruiter'), http.get(`${API}/notificationΓÇª
+     15|     const user = userEvent.setup();
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[1/1]ΓÄ»
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  02:12:28
+   Duration  10.02s (transform 1.70s, setup 692ms, import 1.81s, tests 5.32s, environment 1.89s)
+
