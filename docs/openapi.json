@@ -73,7 +73,7 @@
           "type": "public",
           "reason": "this is how a session begins: no session exists yet"
         },
-        "x-rate-limit-tier": "signup",
+        "x-rate-limit-tier": "signupFailed",
         "responses": {
           "429": {
             "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
@@ -160,7 +160,7 @@
           "type": "public",
           "reason": "read before signing up, from the link in the invitation email: the single-use token in the body is the proof, and nothing is changed or spent"
         },
-        "x-rate-limit-tier": "auth",
+        "x-rate-limit-tier": "invitationLink",
         "responses": {
           "429": {
             "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
@@ -319,7 +319,7 @@
           "type": "public",
           "reason": "this is how a session begins: no session exists yet"
         },
-        "x-rate-limit-tier": "auth",
+        "x-rate-limit-tier": "refresh",
         "responses": {
           "429": {
             "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
@@ -1400,7 +1400,7 @@
           "type": "public",
           "reason": "a person who cannot sign in has no session; the single-use token in the body is the proof"
         },
-        "x-rate-limit-tier": "auth",
+        "x-rate-limit-tier": "forgot",
         "responses": {
           "429": {
             "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
@@ -1492,7 +1492,7 @@
           "type": "public",
           "reason": "a person who cannot sign in has no session; the single-use token in the body is the proof"
         },
-        "x-rate-limit-tier": "auth",
+        "x-rate-limit-tier": "resetLink",
         "responses": {
           "429": {
             "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
@@ -1579,7 +1579,7 @@
           "type": "public",
           "reason": "the link is opened from an email, often on a device with no session; the single-use token is the proof"
         },
-        "x-rate-limit-tier": "auth",
+        "x-rate-limit-tier": "verifyLink",
         "responses": {
           "429": {
             "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
@@ -1834,7 +1834,7 @@
           "type": "public",
           "reason": "the link is opened from an email, often on a device with no session; the single-use token is the proof"
         },
-        "x-rate-limit-tier": "auth",
+        "x-rate-limit-tier": "emailChangeLink",
         "responses": {
           "429": {
             "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
@@ -6886,7 +6886,7 @@
           "type": "public",
           "reason": "the demo sign-in is how a visitor gets a session; it only lists or opens the seeded synthetic accounts, and only when DEMO_MODE=true"
         },
-        "x-rate-limit-tier": "auth",
+        "x-rate-limit-tier": "demo",
         "responses": {
           "429": {
             "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",
@@ -6974,7 +6974,7 @@
           "type": "public",
           "reason": "the demo sign-in is how a visitor gets a session; it only lists or opens the seeded synthetic accounts, and only when DEMO_MODE=true"
         },
-        "x-rate-limit-tier": "auth",
+        "x-rate-limit-tier": "demo",
         "responses": {
           "429": {
             "description": "Rate limited. Wait Retry-After seconds. The body is the Error shape.",

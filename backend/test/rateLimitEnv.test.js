@@ -21,7 +21,7 @@ describe('rate limit tiers from the environment', () => {
       RATE_LIMIT_AUTH_MAX: '',
       RATE_LIMIT_IP_MAX: '',
     });
-    expect([t.auth.limit, t.aiHeavy.limit, t.general.limit, t.ip.limit]).toEqual([20, 10, 120, 600]);
+    expect([t.auth.limit, t.aiHeavy.limit, t.general.limit, t.ip.limit]).toEqual([20, 10, 120, 3000]);
   });
 
   it('take RATE_LIMIT_GENERAL_MAX and RATE_LIMIT_AI_MAX when set', () => {

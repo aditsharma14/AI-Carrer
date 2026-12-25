@@ -34,6 +34,7 @@ Every document in this folder, by what you want to do. Decision records are in [
 - [BACKUP_RESTORE.md](BACKUP_RESTORE.md): Backup and restore
 - [RELEASE.md](RELEASE.md): Releases and rollback
 - [FIRST_DEPLOY_CHECK.md](FIRST_DEPLOY_CHECK.md): The first deploy and the proxy check
+- [PUBLIC-ROUTE-LIMITS.md](PUBLIC-ROUTE-LIMITS.md): Every public route, its limits and what 100 honest people on one address experience (generated, tested)
 - [QUEUE_OPERATIONS.md](QUEUE_OPERATIONS.md): Retries, dead letters, replay
 - [CAPACITY.md](CAPACITY.md): Capacity model
 - [COST_MODEL.md](COST_MODEL.md): Cost model

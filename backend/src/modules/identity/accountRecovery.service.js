@@ -67,6 +67,7 @@ async function resetPassword({ token, password }, { mail = accountMail } = {}) {
 
   await auditService.record(null, user._id, 'auth.password_reset', { targetType: 'User', targetId: user._id });
   await mail.sendPasswordChangedEmail({ to: user.email, name: user.name });
+  return { email: user.email };
 }
 
 // Sends a fresh verification link to the signed-in person's own address.

@@ -71,8 +71,8 @@ describe('API serving the frontend', () => {
 
   it('a 404 still carries the first-pass (IP) rate-limit headers that docs/FIRST_DEPLOY_CHECK.md tells the owner to read', async () => {
     const r = await fetch(`${base}/api/v1/nope`);
-    expect(r.headers.get('ratelimit-limit')).toBe('600');
-    expect(Number(r.headers.get('ratelimit-remaining'))).toBeLessThan(600);
+    expect(r.headers.get('ratelimit-limit')).toBe('3000');
+    expect(Number(r.headers.get('ratelimit-remaining'))).toBeLessThan(3000);
   });
 
   it('a missing file is a 404, not index.html, and non-GET methods never get the fallback', async () => {

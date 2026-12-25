@@ -52,6 +52,15 @@ end
 return 1
 `;
 
+// A reset link that worked proves the person controls the mailbox. From the address that spent it, the account's count is cleared and the
+// address is remembered as theirs, so the new password works at once, also when the account-wide limit has been reached. Nothing else is
+// cleared: the account-wide count stays, and every other address is still treated as a stranger's.
+const VOUCH = `
+redis.call('DEL', KEYS[1])
+redis.call('SET', KEYS[3], '1', 'PX', ARGV[1])
+return 1
+`;
+
 const digest = (/** @type {string} */ text) => crypto.createHash('sha256').update(text).digest('hex').slice(0, 32);
 
 /**
@@ -102,6 +111,19 @@ async function attempt(email, address) {
 }
 
 /**
+ * @param {string} email the account whose mailbox was just proven
+ * @param {string} address where the person is now
+ */
+async function vouchForAddress(email, address) {
+  const keys = keysFor(email, address);
+  try {
+    await redis().eval(VOUCH, keys.length, ...keys, String(KNOWN_MS));
+  } catch (error) {
+    logger.warn('sign-in guard could not record a reset', { error: errorMessage(error) });
+  }
+}
+
+/**
  * The route's middleware: runs after the body is validated, before the password is looked at.
  * @param {import('express').Request & { signIn?: { known: boolean } }} req
  * @param {import('express').Response} res
@@ -120,4 +142,4 @@ async function signInGuard(req, res, next) {
   }
 }
 
-module.exports = { signInGuard, attempt, keysFor };
+module.exports = { signInGuard, attempt, keysFor, vouchForAddress };

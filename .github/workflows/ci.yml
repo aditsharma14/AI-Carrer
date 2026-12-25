@@ -529,7 +529,7 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox
         working-directory: e2e
       - name: Run the browser checks against vite preview (the Back-button guard also in Firefox)
-        run: npx playwright test -c playwright.browser.config.js responsive a11y keyboard journeys backGuard
+        run: npx playwright test -c playwright.browser.config.js responsive a11y keyboard journeys backGuard reconnect
         working-directory: e2e
         env:
           CI: 'true'

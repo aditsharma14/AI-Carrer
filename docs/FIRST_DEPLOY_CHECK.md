@@ -104,7 +104,7 @@ finish. Network tab: the upload request is `POST /api/v1/...` with status `2xx`,
 3. API service > **Logs**: find the line for `GET /api/v1/auth/me`. The first field is the IP the API used.
    - It equals your public IP: the proxy forwards the real client address. The limiter is per-user.
    - It is a Render/Cloudflare-looking address, identical for every request: all users share one bucket (`auth` tier: 20 signups/logins
-     per 15 minutes in total; `ip` tier: 600 requests per minute in total). Tell me which address; do not change `TRUST_PROXY` yourself.
+     per 15 minutes in total; `ip` tier: 3000 requests per minute in total). Tell me which address; do not change `TRUST_PROXY` yourself.
 4. Second confirmation: repeat step 2 from a different network (phone on mobile data, no Wi-Fi). Different first fields in the log = keyed
    per client. The same first field for both = shared.
 5. To see the counters themselves, request a path that only the first-pass (IP) limiter touches: in the Console run

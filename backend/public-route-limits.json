@@ -1,0 +1,79 @@
+{
+  "note": "One row for every route marked publicRoute(). test/publicRouteLimits.test.js fails for a public route with no row, a row with no route, a tier the route does not run, and a document that is out of date; test/integration/publicRouteHonest.test.js runs the `honest` scenario of every row: 100 people on one address. Regenerate docs/PUBLIC-ROUTE-LIMITS.md with `node scripts/public-route-limits.js --write`.",
+  "routes": [
+    {
+      "route": "POST /auth/signup",
+      "honest": "signup",
+      "tiers": [
+        { "tier": "signup", "counts": "every attempt" },
+        { "tier": "signupFailed", "counts": "attempts the API refused (4xx: address already taken, not allowed)" },
+        { "tier": "malformed", "counts": "requests refused as malformed (400); asked only after validation has failed" }
+      ],
+      "also": "the password is hashed in the shared line (first 16 places for strangers); one email address is one account",
+      "experience": "A class of 100 signs up in one sitting: all 100 get 201. At 200 attempts the 201st waits; 60 refused attempts in 15 minutes stop that address."
+    },
+    {
+      "route": "POST /auth/invitation",
+      "honest": "invitation",
+      "tiers": [{ "tier": "invitationLink", "counts": "links that failed (4xx); a valid link counts nothing" }],
+      "experience": "100 people opening their own invitation link: all 100 read it; the counter stays at 0."
+    },
+    {
+      "route": "POST /auth/login",
+      "honest": "login",
+      "tiers": [
+        { "tier": "login", "counts": "wrong passwords (401) only; correct passwords, malformed requests, refusals and 'busy' are taken back out" },
+        { "tier": "malformed", "counts": "requests refused as malformed (400); never stands in front of a well-formed request" }
+      ],
+      "also": "per account + address 5 wrong passwords and per account 10 from addresses the account has not seen, per 15 minutes, before the hash (modules/identity/signInGuard.js, ADR 0045); returning devices have 8 reserved places in the hash line",
+      "experience": "100 people sign in: all 100 get 200 and use none of the address's allowance. Each person's own typos are limited by the per-account counters, not by their neighbours."
+    },
+    {
+      "route": "POST /auth/refresh",
+      "honest": "refresh",
+      "tiers": [
+        { "tier": "refresh", "counts": "every refresh, keyed by the session in a validly signed token" },
+        { "tier": "refreshIp", "counts": "every refresh with no token or one that does not verify, keyed by address" }
+      ],
+      "experience": "100 signed-in people refresh, three times each in a window: all succeed; one person reloading in a loop stops only themselves."
+    },
+    {
+      "route": "POST /auth/forgot-password",
+      "honest": "forgot",
+      "tiers": [{ "tier": "forgot", "counts": "every request (the answer is 202 for any address, so real and made-up requests cannot be told apart)" }],
+      "also": "at most 3 reset links an hour per account (ACCOUNT_TOKEN_MAX_PER_HOUR)",
+      "experience": "100 people ask for a reset link: all 100 get 202."
+    },
+    {
+      "route": "POST /auth/reset-password",
+      "honest": "reset",
+      "tiers": [{ "tier": "resetLink", "counts": "links that failed (4xx); a valid link counts nothing" }],
+      "also": "a successful reset clears that address's count for that account and remembers the address as the owner's",
+      "experience": "100 people each reset with their own valid link: all 100 get 200 and can sign in at once."
+    },
+    {
+      "route": "POST /auth/verify-email",
+      "honest": "verify",
+      "tiers": [{ "tier": "verifyLink", "counts": "links that failed (4xx); a valid link counts nothing" }],
+      "experience": "100 people open their verification link: all 100 get 200."
+    },
+    {
+      "route": "POST /auth/confirm-email-change",
+      "honest": "confirmEmail",
+      "tiers": [{ "tier": "emailChangeLink", "counts": "links that failed (4xx); a valid link counts nothing" }],
+      "experience": "100 people confirm a new address: all 100 get 200."
+    },
+    {
+      "route": "GET /demo/accounts",
+      "honest": "demoAccounts",
+      "tiers": [{ "tier": "demo", "counts": "every request; one counter for both demo routes" }],
+      "experience": "The route answers 404 unless DEMO_MODE is on; with it on, 100 visitors listing the accounts all get an answer (100 of the 300 allowed)."
+    },
+    {
+      "route": "POST /demo/login",
+      "honest": "demoLogin",
+      "tiers": [{ "tier": "demo", "counts": "every request; one counter for both demo routes" }],
+      "experience": "100 visitors choose a demo account: all 100 get through (with the list, 200 of the 300 allowed)."
+    }
+  ]
+}

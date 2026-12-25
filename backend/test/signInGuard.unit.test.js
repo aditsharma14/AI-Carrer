@@ -120,7 +120,8 @@ describe('refresh limit: which counter a refresh is put on', () => {
     expect(sessionOf({})).toBeNull();
   });
 
-  it('is one handler that is read as an auth-tier limit by the route policy test', () => {
-    expect(refreshLimit().rateTier).toBe('auth');
+  it('is one handler that names both limits it can apply, for the route policy and the public-route table', () => {
+    expect(refreshLimit().rateTier).toBe('refresh');
+    expect(refreshLimit().rateTiers).toEqual(['refresh', 'refreshIp']);
   });
 });

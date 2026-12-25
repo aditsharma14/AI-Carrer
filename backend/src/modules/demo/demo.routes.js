@@ -11,7 +11,7 @@ const router = express.Router();
 
 const NO_SESSION = 'the demo sign-in is how a visitor gets a session; it only lists or opens the seeded synthetic accounts, and only when DEMO_MODE=true';
 
-router.get('/demo/accounts', rateLimitTier('auth'), publicRoute(NO_SESSION), noInput('lists the fixed demo accounts; reads nothing from the request'), asyncHandler(controller.accounts));
-router.post('/demo/login', rateLimitTier('auth'), publicRoute(NO_SESSION), validate(demoLoginSchema), asyncHandler(controller.login));
+router.get('/demo/accounts', rateLimitTier('demo'), publicRoute(NO_SESSION), noInput('lists the fixed demo accounts; reads nothing from the request'), asyncHandler(controller.accounts));
+router.post('/demo/login', rateLimitTier('demo'), publicRoute(NO_SESSION), validate(demoLoginSchema), asyncHandler(controller.login));
 
 module.exports = router;

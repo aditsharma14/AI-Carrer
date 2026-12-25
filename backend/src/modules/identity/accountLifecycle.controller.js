@@ -2,6 +2,7 @@ const env = require('../../config/env');
 const accountRecoveryService = require('./accountRecovery.service');
 const accountDataService = require('./accountData.service');
 const emailChangeService = require('./emailChange.service');
+const { vouchForAddress } = require('./signInGuard');
 
 // One answer for every forgot-password request, whatever the address.
 const FORGOT_PASSWORD_ANSWER = { message: 'If an account exists for that email, a reset link has been sent.' };
@@ -12,7 +13,8 @@ async function forgotPassword(/** @type {any} */ req, /** @type {any} */ res) {
 }
 
 async function resetPassword(/** @type {any} */ req, /** @type {any} */ res) {
-  await accountRecoveryService.resetPassword(req.body);
+  const { email } = await accountRecoveryService.resetPassword(req.body);
+  await vouchForAddress(email, req.ip || '');
   res.status(200).json({ message: 'Your password has been changed. Sign in with the new password.' });
 }
 

@@ -21,7 +21,29 @@ const AuthContext = createContext(/** @type {any} */ (null));
  */
 export function AuthProvider(/** @type {any} */ { children }) {
   const [user, setUser] = useState(/** @type {any} */ (null));
-  const [status, setStatus] = useState('loading'); // loading | authenticated | anonymous
+  // loading | authenticated | anonymous | reconnecting (the server could not be asked, or said "not now": the session is not known to be over)
+  const [status, setStatus] = useState('loading');
+
+  // Asks the server whether this browser still has a session. ONLY a 401 means it has not: a 429, a 503, any other server error or no
+  // answer at all says nothing about the session, so the person is not sent to the sign-in page and the hint stays (a reload or a new tab
+  // during a busy moment must not look like being signed out).
+  const restoreSession = useCallback(() => {
+    setStatus('loading');
+    return authApi
+      .refresh()
+      .then(async (data) => {
+        setAccessToken(data.accessToken);
+        const me = await authApi.me();
+        setUser(me);
+        setStatus('authenticated');
+      })
+      .catch((/** @type {any} */ error) => {
+        if (error?.status === 401) {
+          clearSessionHint();
+          setStatus('anonymous');
+        } else setStatus('reconnecting');
+      });
+  }, []);
 
   useEffect(() => {
     // A browser that never signed in here has no session to restore: do not ask (the answer is a 401 in the console).
@@ -30,19 +52,8 @@ export function AuthProvider(/** @type {any} */ { children }) {
       setStatus('anonymous');
       return;
     }
-    authApi
-      .refresh()
-      .then(async (data) => {
-        setAccessToken(data.accessToken);
-        const me = await authApi.me();
-        setUser(me);
-        setStatus('authenticated');
-      })
-      .catch(() => {
-        clearSessionHint();
-        setStatus('anonymous');
-      });
-  }, []);
+    restoreSession();
+  }, [restoreSession]);
 
   const login = useCallback(async (/** @type {any} */ credentials) => {
     const data = await authApi.login(credentials);
@@ -87,7 +98,16 @@ export function AuthProvider(/** @type {any} */ { children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, status, login, demoLogin, signup, logout, hasToken: !!getAccessToken() }}
+      value={{
+        user,
+        status,
+        retrySession: restoreSession,
+        login,
+        demoLogin,
+        signup,
+        logout,
+        hasToken: !!getAccessToken(),
+      }}
     >
       {children}
     </AuthContext.Provider>

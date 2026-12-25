@@ -2,7 +2,7 @@
 //   STAGING_API_URL=http://127.0.0.1:4000 node scripts/staging-load.js
 // Setup signs up IDENTITIES seekers (each gets a resume). Then each identity runs a closed loop for SECONDS: mostly reads, a little
 // profile read, and one queued ATS-score request about every ATS_EVERY_MS. Think times keep every caller under the API's own limits
-// (120 general and 10 AI requests a minute per caller, 600 a minute per address), so a 429 here is a finding, not load shaping.
+// (120 general and 10 AI requests a minute per caller, 3000 a minute per address), so a 429 here is a finding, not load shaping.
 // After the window it waits for every accepted job to reach a terminal state. Then it asserts the proposed SLOs of docs/SLOS.md:
 //   availability  >= 99.5% of requests are not 5xx (a refused connection or a timeout counts as a failure)
 //   latency       p95 of the non-AI requests under 2000 ms
