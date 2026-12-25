@@ -59,3 +59,8 @@ The stack is tested here (docs/evidence/phase2-prod-overlay-boot.txt): Caddy in 
 7. Open `https://your.domain/ready`: it should answer `"status":"ready"`. Then run `docker compose -f docker-compose.yml -f docker-compose.prod.yml exec api node -e "console.log('ok')"` only if you need a shell; the demo accounts are created by the nightly reset or by `npm run demo:seed`.
 8. Uptime monitor (free): create a free account at UptimeRobot (or similar), add an HTTPS monitor for `https://your.domain/ready` every 5 minutes, and send alerts to your email.
 9. Invite your 20 testers by sending them the link; the sign-in buttons need no password.
+
+## Security scans (Trivy) have failed on every push since at least 2026-12-23
+1. Open the failing run (for example 51765526823), job "trivy". The only finding is `libc6` CVE-2026-146838 (HIGH) in the Debian base of the API and single images, with no fixed version yet ("affected").
+2. It is not from application code. When Debian publishes a fixed libc6, rebuild the images (the Dockerfiles take the newest base on each build) and the job turns green by itself.
+3. Until then, decide whether to accept the red job. I did not add an ignore file, because the job's own title says there is none.
