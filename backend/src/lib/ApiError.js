@@ -14,6 +14,8 @@ class ApiError extends Error {
     this.statusCode = statusCode;
     this.code = code; // machine-readable, e.g. 'NOT_FOUND' — the client can switch on this
     this.details = details; // optional extra info (e.g. Zod validation issues)
+    /** @type {number | undefined} */
+    this.retryAfterSeconds = undefined; // set on a "busy, try again" answer; the error middleware sends it as Retry-After
   }
 
   /**
@@ -43,6 +45,15 @@ class ApiError extends Error {
   }
   static serviceUnavailable(message = 'Service temporarily unavailable') {
     return new ApiError(503, 'SERVICE_UNAVAILABLE', message);
+  }
+  /**
+   * The server is healthy but full: the caller should try again shortly. Not an error to report.
+   * @param {number} retryAfterSeconds
+   */
+  static busy(retryAfterSeconds, message = 'The server is busy. Please try again in a moment.') {
+    const error = new ApiError(503, 'BUSY', message);
+    error.retryAfterSeconds = retryAfterSeconds;
+    return error;
   }
   /**
    * @param {undefined} [details]

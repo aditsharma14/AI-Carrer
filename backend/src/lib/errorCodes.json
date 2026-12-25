@@ -16,5 +16,6 @@
  "ORG_BUSY": { "status": 429, "retryable": true },
  "INTERNAL": { "status": 500, "retryable": true },
  "SERVICE_UNAVAILABLE": { "status": 503, "retryable": true },
+ "BUSY": { "status": 503, "retryable": true },
  "AI_SERVICE_UNAVAILABLE": { "status": 503, "retryable": true }
 }

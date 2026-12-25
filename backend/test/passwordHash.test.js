@@ -38,3 +38,29 @@ describe('password hashing', () => {
     expect(await passwordHash.compare('Old-Pass-123!', STORED_BY_BCRYPTJS)).toBe(true);
   });
 });
+
+describe('password hashing: the waiting line is capped', () => {
+  it('refuses the job past the cap with 503 BUSY and Retry-After, then recovers once the line has drained', async () => {
+    process.env.PASSWORD_HASH_CONCURRENCY = '1';
+    process.env.PASSWORD_HASH_QUEUE = '2';
+    try {
+      const modulePath = require.resolve('../src/modules/identity/passwordHash');
+      delete require.cache[modulePath]; // a fresh copy reads the two limits above
+      const small = require(modulePath);
+      // 1 running + 2 waiting fit; the next 3 are refused at once
+      const jobs = Array.from({ length: 6 }, (_, i) => small.hash(`pw-${i}`, 10).then((value) => ({ value }), (error) => ({ error })));
+      const results = await Promise.all(jobs);
+      const refused = results.filter((r) => 'error' in r);
+      expect(results.filter((r) => 'value' in r)).toHaveLength(3);
+      expect(refused).toHaveLength(3);
+      for (const r of refused) {
+        expect(r.error).toMatchObject({ statusCode: 503, code: 'BUSY', retryAfterSeconds: 3 });
+      }
+      // the line is empty again: new work goes through, and a full line leaves nothing stuck behind it
+      expect(await small.compare('pw-0', /** @type {any} */ (results[0]).value)).toBe(true);
+    } finally {
+      delete process.env.PASSWORD_HASH_CONCURRENCY;
+      delete process.env.PASSWORD_HASH_QUEUE;
+    }
+  });
+});

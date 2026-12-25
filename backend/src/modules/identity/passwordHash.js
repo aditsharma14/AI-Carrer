@@ -6,9 +6,17 @@
 //
 // At most MAX_CONCURRENT hashes run at once; the rest wait in line. Without a limit, a burst of sign-ins
 // would fill the thread pool and starve the other users of it (file reads, DNS, zlib).
+//
+// The line is capped too (MAX_WAITING): a job that would be the one past the cap is refused at once with
+// 503 and Retry-After, instead of waiting for minutes behind a flood and holding its request open. About
+// 8 hashes a second finish, so the default of 24 waiting is a wait of roughly three seconds at worst.
 const bcrypt = require('bcrypt');
+const ApiError = require('../../lib/ApiError');
 
 const MAX_CONCURRENT = Math.max(1, Number(process.env.PASSWORD_HASH_CONCURRENCY) || 3);
+
+const MAX_WAITING = process.env.PASSWORD_HASH_QUEUE === undefined ? 24 : Math.max(0, Number(process.env.PASSWORD_HASH_QUEUE) || 0);
+const RETRY_AFTER_SECONDS = 3;
 
 let running = 0;
 /** @type {Array<() => void>} */
@@ -20,8 +28,10 @@ const waiting = [];
  * @returns {Promise<T>}
  */
 async function limited(job) {
-  if (running >= MAX_CONCURRENT) await new Promise((resolve) => waiting.push(() => resolve(undefined)));
-  else running += 1;
+  if (running >= MAX_CONCURRENT) {
+    if (waiting.length >= MAX_WAITING) throw ApiError.busy(RETRY_AFTER_SECONDS);
+    await new Promise((resolve) => waiting.push(() => resolve(undefined)));
+  } else running += 1;
   try {
     return await job();
   } finally {
@@ -46,4 +56,4 @@ const hash = (password, cost) => limited(() => bcrypt.hash(password, cost));
  */
 const compare = (password, passwordHash) => limited(() => bcrypt.compare(password, passwordHash));
 
-module.exports = { hash, compare, MAX_CONCURRENT };
+module.exports = { hash, compare, MAX_CONCURRENT, MAX_WAITING };

@@ -6,7 +6,7 @@ const { reportError } = require('../lib/errorReporter');
 // all of it lands here, and the client always gets back the same shape:
 // { code, message, details, requestId }. This must be registered LAST in
 // app.js — Express only treats a 4-argument function as an error handler.
-module.exports = function errorHandler(/** @type {any} */ err, /** @type {any} */ req, /** @type {{ status: (arg0: any) => { (): any; new (): any; json: { (arg0: { code: any; 
+module.exports = function errorHandler(/** @type {any} */ err, /** @type {any} */ req, /** @type {{ set: (name: string, value: string) => void, status: (arg0: any) => { (): any; new (): any; json: { (arg0: { code: any; 
 // Never leak internal error text for 5xx — the client gets a generic
 // message, the real one only goes to the server-side log above.
 message: any; details: any; requestId: any; }): void; new (): any; }; }; }} */ res, /** @type {any} */ _next) {
@@ -38,14 +38,16 @@ message: any; details: any; requestId: any; }): void; new (): any; }; }; }} */ r
   });
 
   // Optional, off unless SENTRY_DSN is set; never throws or waits (lib/errorReporter.js). Server errors only.
-  if (apiError.statusCode >= 500) reportError(err, { requestId: req.requestId, tenant: req.tenant?.id, route: req.route?.path });
+  const busy = apiError.retryAfterSeconds !== undefined; // full, not broken: say so, and do not page anyone
+  if (apiError.statusCode >= 500 && !busy) reportError(err, { requestId: req.requestId, tenant: req.tenant?.id, route: req.route?.path });
 
+  if (busy) res.set('Retry-After', String(apiError.retryAfterSeconds));
   res.status(apiError.statusCode).json({
     code: apiError.code,
     // Never leak internal error text for 5xx — the client gets a generic
     // message, the real one only goes to the server-side log above.
-    message: apiError.statusCode >= 500 ? 'Internal server error' : apiError.message,
-    details: apiError.statusCode >= 500 ? undefined : apiError.details,
+    message: apiError.statusCode >= 500 && !busy ? 'Internal server error' : apiError.message,
+    details: apiError.statusCode >= 500 && !busy ? undefined : apiError.details,
     requestId: req.requestId,
   });
 };
