@@ -46,6 +46,8 @@ const VARS = [
   int('RATE_LIMIT_SIGNUP_MAX', 1),
   int('RATE_LIMIT_REFRESH_MAX', 1),
   int('RATE_LIMIT_REFRESH_IP_MAX', 1),
+  int('RATE_LIMIT_ACCOUNT_MAX', 1),
+  int('RATE_LIMIT_ACCOUNT_IP_MAX', 1),
   int('RATE_LIMIT_GENERAL_MAX', 1),
   int('RATE_LIMIT_AI_MAX', 1),
   int('ORG_AI_PER_MIN', 1),
@@ -78,6 +80,7 @@ const VARS = [
   oneOf('AI_JSON_MODE', ['json_object', 'none']),
   int('AI_MAX_TOKENS', 1),
   int('AI_TIMEOUT_MS', 1),
+  int('PASSWORD_HASH_RESERVED', 0), // of those places, how many only a device that has signed in to the account before may use (default 8)
   int('PASSWORD_HASH_QUEUE', 0), // how many may wait for a hash slot before the next is refused with 503 (default 24)
   int('PASSWORD_HASH_CONCURRENCY', 1), // how many password hashes run at once (default 3); the rest wait in line
   int('AI_MAX_ATTEMPTS_PER_PROVIDER', 1),

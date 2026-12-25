@@ -30,7 +30,7 @@ function setRefreshCookie(res, refreshToken) {
 }
 
 // What the service records about the device a session is on.
-const contextOf = (/** @type {any} */ req) => ({ deviceLabel: req.get('user-agent') });
+const contextOf = (/** @type {any} */ req) => ({ deviceLabel: req.get('user-agent'), returningDevice: Boolean(req.signIn?.known) });
 
 /**
  * @param {any} req

@@ -64,3 +64,35 @@ describe('password hashing: the waiting line is capped', () => {
     }
   });
 });
+
+describe('password hashing: places kept for devices that have signed in before', () => {
+  it('strangers fill all but the reserved places, returning devices may use the rest and are served first', async () => {
+    process.env.PASSWORD_HASH_CONCURRENCY = '1';
+    process.env.PASSWORD_HASH_QUEUE = '4';
+    process.env.PASSWORD_HASH_RESERVED = '2';
+    try {
+      const modulePath = require.resolve('../src/modules/identity/passwordHash');
+      delete require.cache[modulePath];
+      const small = require(modulePath);
+      const stored = STORED_BY_BCRYPTJS; // cost 12: each check takes long enough for the line to build up
+      /** @type {string[]} */
+      const finished = [];
+      const run = (/** @type {string} */ name, /** @type {boolean} */ returning) =>
+        small.compare('Old-Pass-123!', stored, { returning }).then(() => (finished.push(name), 'served'), (/** @type {any} */ error) => error.code);
+      const outcomes = await Promise.all([
+        run('running', false), // takes the one running place
+        run('s1', false), run('s2', false), // strangers: 2 of the 4 waiting places
+        run('s3', false), run('s4', false), // a stranger may not take the 2 reserved places
+        run('r1', true), run('r2', true), // returning devices may
+        run('r3', true), // the line is full
+      ]);
+      expect(outcomes).toEqual(['served', 'served', 'served', 'BUSY', 'BUSY', 'served', 'served', 'BUSY']);
+      // r1 and r2 queued after s1 and s2, and still finished before them
+      expect(finished).toEqual(['running', 'r1', 'r2', 's1', 's2']);
+    } finally {
+      delete process.env.PASSWORD_HASH_CONCURRENCY;
+      delete process.env.PASSWORD_HASH_QUEUE;
+      delete process.env.PASSWORD_HASH_RESERVED;
+    }
+  });
+});

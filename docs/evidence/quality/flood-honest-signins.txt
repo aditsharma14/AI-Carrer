@@ -1,0 +1,2 @@
+reserved=0 line=24 flood=572 (401: 80, 503: 492, other: 0) honest signed in: 1 of 10, statuses 503,503,200,503,503,503,503,503,503,503, slowest 466 ms
+reserved=8 line=24 flood=579 (401: 64, 503: 515, other: 0) honest signed in: 10 of 10, statuses 200,200,200,200,200,200,200,200,200,200, slowest 953 ms

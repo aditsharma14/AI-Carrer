@@ -60,11 +60,12 @@ async function signup({ name, email, password, organizationName, role, inviteTok
 
 /**
  * @param {{ email: any, password: any }} param0
+ * @param {{ deviceLabel?: any, returningDevice?: boolean }} [context]
  */
 async function login({ email, password }, context = {}) {
   const user = await userRepository.findByEmail(email);
   // One bcrypt comparison either way, and one message either way.
-  const passwordMatches = await bcrypt.compare(password, user ? user.passwordHash : DUMMY_PASSWORD_HASH);
+  const passwordMatches = await bcrypt.compare(password, user ? user.passwordHash : DUMMY_PASSWORD_HASH, { returning: Boolean(context.returningDevice) });
   if (!user || !passwordMatches) throw ApiError.unauthorized('Invalid email or password');
 
   // The session is written in a transaction that requires the credentials to still be the ones just checked.
@@ -73,7 +74,7 @@ async function login({ email, password }, context = {}) {
     return startSession(user, context, { session });
   });
   if (!tokens) throw ApiError.unauthorized('Invalid email or password');
-  await auditService.record(null, user._id, 'auth.login', { targetType: 'User', targetId: user._id, metadata: { deviceLabel: labelOf(/** @type {any} */ (context).deviceLabel) } });
+  await auditService.record(null, user._id, 'auth.login', { targetType: 'User', targetId: user._id, metadata: { deviceLabel: labelOf(context.deviceLabel) } });
   return { user: toPublicUser(user), ...tokens };
 }
 

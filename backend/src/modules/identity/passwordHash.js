@@ -10,37 +10,51 @@
 // The line is capped too (MAX_WAITING): a job that would be the one past the cap is refused at once with
 // 503 and Retry-After, instead of waiting for minutes behind a flood and holding its request open. About
 // 8 hashes a second finish, so the default of 24 waiting is a wait of roughly three seconds at worst.
+//
+// The last RESERVED places in that line are kept for sign-ins from a device that has signed in to that account before (the sign-in guard says
+// which), and those go first. A flood from addresses and accounts nobody has seen fills only the other places, so the people who come back
+// still get through. It is a share, not a guarantee: see docs/adr/0045.
 const bcrypt = require('bcrypt');
 const ApiError = require('../../lib/ApiError');
 
 const MAX_CONCURRENT = Math.max(1, Number(process.env.PASSWORD_HASH_CONCURRENCY) || 3);
 
 const MAX_WAITING = process.env.PASSWORD_HASH_QUEUE === undefined ? 24 : Math.max(0, Number(process.env.PASSWORD_HASH_QUEUE) || 0);
+// places in the line that only returning devices may use: a third of it unless set (8 of 24), never more than the whole line
+const RESERVED = Math.min(MAX_WAITING, process.env.PASSWORD_HASH_RESERVED === undefined ? Math.floor(MAX_WAITING / 3) : Math.max(0, Number(process.env.PASSWORD_HASH_RESERVED) || 0));
 const RETRY_AFTER_SECONDS = 3;
 
 let running = 0;
 /** @type {Array<() => void>} */
-const waiting = [];
+const waiting = []; // strangers
+/** @type {Array<() => void>} */
+const waitingReturning = []; // devices that have signed in to this account before: served first
+
+const inLine = () => waiting.length + waitingReturning.length;
 
 /**
  * @template T
  * @param {() => Promise<T>} job
+ * @param {boolean} returning
  * @returns {Promise<T>}
  */
-async function limited(job) {
+async function limited(job, returning = false) {
   if (running >= MAX_CONCURRENT) {
-    if (waiting.length >= MAX_WAITING) throw ApiError.busy(RETRY_AFTER_SECONDS);
-    await new Promise((resolve) => waiting.push(() => resolve(undefined)));
+    // a stranger may use all but the reserved places; a returning device may use them all
+    if (inLine() >= (returning ? MAX_WAITING : MAX_WAITING - RESERVED)) throw ApiError.busy(RETRY_AFTER_SECONDS);
+    await new Promise((resolve) => (returning ? waitingReturning : waiting).push(() => resolve(undefined)));
   } else running += 1;
   try {
     return await job();
   } finally {
-    const next = waiting.shift();
+    const next = waitingReturning.shift() || waiting.shift();
     if (next)
-      next(); // hand the slot straight on, so `running` stays the same
+      next(); // hand the slot straight on, so running stays the same
     else running -= 1;
   }
 }
+
+
 
 /**
  * @param {string} password
@@ -52,8 +66,9 @@ const hash = (password, cost) => limited(() => bcrypt.hash(password, cost));
 /**
  * @param {string} password
  * @param {string} passwordHash
+ * @param {{ returning?: boolean }} [options] returning: the sign-in guard saw this device sign in to this account before
  * @returns {Promise<boolean>}
  */
-const compare = (password, passwordHash) => limited(() => bcrypt.compare(password, passwordHash));
+const compare = (password, passwordHash, options = {}) => limited(() => bcrypt.compare(password, passwordHash), Boolean(options.returning));
 
-module.exports = { hash, compare, MAX_CONCURRENT, MAX_WAITING };
+module.exports = { hash, compare, MAX_CONCURRENT, MAX_WAITING, RESERVED };
