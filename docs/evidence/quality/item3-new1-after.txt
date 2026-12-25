@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+POST /api/v1/auth/login 200 74.118 ms - 366
+PATCH /api/v1/users/me 200 26.558 ms - 146
+POST /api/v1/auth/login 200 28.112 ms - 388
+POST /api/v1/auth/login 200 20.051 ms - 366
+node.exe : 
+{"ts":"2026-12-24T20:38:37.449Z","level":"error","requestId":"d8b0ce44-845c-4588-b408-0313fa3bf72f","message":"You are 
+not a member of that organization","statusCode":400,"code":"BAD_REQUEST","stack":"Error: You are not a member of that 
+organization\n    at ApiError.badRequest (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:24:12)\n    at 
+Object.updateProfile (C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\identity.service.js:156:20)\n    at 
+process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async updateProfile 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\modules\\identity\\identity.controller.js:109:16)"}
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ({"ts":"2026-12-...er.js:109:16)"}:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+PATCH /api/v1/users/me 400 7.059 ms - 127
+POST /api/v1/auth/login 200 18.054 ms - 366
+POST /api/v1/organizations/invites 201 63.565 ms - 115
+POST /api/v1/auth/signup 201 355.772 ms - 422
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  02:08:34
+   Duration  3.32s (tests 98%, transform 1%, import 1%)
+

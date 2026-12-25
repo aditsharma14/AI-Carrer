@@ -605,11 +605,12 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 120
+                  },
+                  "lastOrgId": {
+                    "type": "string",
+                    "pattern": "^[a-f\\d]{24}$"
                   }
                 },
-                "required": [
-                  "name"
-                ],
                 "additionalProperties": false
               }
             }

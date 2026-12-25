@@ -162,6 +162,7 @@ describe('accepting an invitation takes the organization lock and reads the invi
     vi.spyOn(transaction, 'run').mockImplementation((fn) => fn(session));
     const lock = vi.spyOn(organizationRepository, 'lockMembership').mockResolvedValue({});
     const record = vi.spyOn(auditService, 'record').mockResolvedValue();
+    const remembered = vi.spyOn(userRepository, 'updateById').mockResolvedValue({});
     vi.spyOn(membershipRepository, 'findInvitedForUser').mockResolvedValueOnce(null).mockResolvedValue({ orgId: 'o1' });
     const accept = vi.spyOn(membershipRepository, 'acceptInvited').mockResolvedValueOnce(null).mockResolvedValueOnce({ _id: 'm1', orgId: 'o1', role: 'recruiter' });
     await expect(orgInviteService.accept('u1', 'm1')).rejects.toMatchObject({ statusCode: 404 });
@@ -170,6 +171,8 @@ describe('accepting an invitation takes the organization lock and reads the invi
     expect(lock).toHaveBeenCalledWith('o1', { session });
     expect(await orgInviteService.accept('u1', 'm1')).toEqual({ orgId: 'o1', role: 'recruiter' });
     expect(accept).toHaveBeenLastCalledWith('u1', 'm1', expect.any(Date), { session });
+    expect(remembered).toHaveBeenCalledTimes(1);
+    expect(remembered).toHaveBeenCalledWith('u1', { lastOrgId: 'o1' }, { session });
     expect(record).toHaveBeenCalledTimes(1);
   });
 });

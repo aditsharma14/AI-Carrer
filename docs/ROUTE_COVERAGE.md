@@ -6,30 +6,30 @@ Routes: 82. Named by at least one test: 80. Named by none: 2.
 
 | Method | Path | Tests naming it |
 |---|---|---|
-| POST | `/auth/signup` | `auditCoverage.test.js`, `integration/accountLifecycle.test.js`, `integration/atomicWrites.test.js` +14 |
-| POST | `/auth/invitation` | `integration/invites.test.js` |
-| POST | `/auth/login` | `auditCoverage.test.js`, `demoGuard.test.js`, `integration/accountLifecycle.test.js` +13 |
-| POST | `/auth/refresh` | `auditCoverage.test.js`, `integration/accountLifecycle.test.js`, `integration/auth.test.js` +3 |
+| POST | `/auth/signup` | `auditCoverage.test.js`, `integration/accountLifecycle.test.js`, `integration/accountLinks.test.js` +16 |
+| POST | `/auth/invitation` | `auditCoverage.test.js`, `integration/invites.test.js`, `integration/operatorInjection.test.js` |
+| POST | `/auth/login` | `auditCoverage.test.js`, `demoGuard.test.js`, `integration/accountLifecycle.test.js` +16 |
+| POST | `/auth/refresh` | `auditCoverage.test.js`, `integration/accountLifecycle.test.js`, `integration/auth.test.js` +4 |
 | POST | `/auth/logout` | `integration/sessions.test.js` |
 | POST | `/auth/logout-all` | `integration/audit.test.js`, `integration/sessions.test.js` |
-| GET | `/auth/me` | `checkDeployment.test.js`, `frontendFromApi.test.js`, `integration/accountLifecycle.test.js` +4 |
-| PATCH | `/users/me` | `demoGuard.test.js`, `integration/audit.test.js`, `integration/demo.test.js` +4 |
-| POST | `/users/me/password` | `integration/audit.test.js`, `integration/demo.test.js`, `integration/operatorInjection.test.js` +1 |
+| GET | `/auth/me` | `checkDeployment.test.js`, `frontendFromApi.test.js`, `integration/accountLifecycle.test.js` +5 |
+| PATCH | `/users/me` | `demoGuard.test.js`, `integration/audit.test.js`, `integration/credentialTable.test.js` +6 |
+| POST | `/users/me/password` | `integration/accountLinks.test.js`, `integration/audit.test.js`, `integration/credentialTable.test.js` +3 |
 | GET | `/organizations/my-memberships` | `integration/authorization.test.js`, `integration/demo.test.js`, `integration/inviteAfterVerification.test.js` +2 |
 | GET | `/organizations/settings` | `demoGuard.test.js`, `integration/authorization.test.js`, `integration/invites.test.js` +6 |
 | PATCH | `/organizations/settings` | `demoGuard.test.js`, `integration/actorLockOrg.test.js`, `integration/authorization.test.js` +5 |
-| GET | `/organizations/members` | `integration/audit.test.js`, `integration/invites.test.js`, `integration/isolation.test.js` +4 |
-| DELETE | `/organizations/members/:membershipId` | `integration/actorLockOrg.test.js`, `integration/audit.test.js`, `integration/inviterLosesManage.test.js` +6 |
-| PATCH | `/organizations/members/:membershipId` | `integration/actorLockOrg.test.js`, `integration/audit.test.js`, `integration/inviterLosesManage.test.js` +5 |
-| POST | `/auth/forgot-password` | `auditCoverage.test.js`, `integration/accountLifecycle.test.js`, `integration/mailpit.test.js` +1 |
-| POST | `/auth/reset-password` | `auditCoverage.test.js`, `integration/accountLifecycle.test.js`, `integration/mailpit.test.js` +1 |
-| POST | `/auth/verify-email` | `auditCoverage.test.js`, `integration/accountLifecycle.test.js`, `integration/emailChange.test.js` +2 |
+| GET | `/organizations/members` | `integration/audit.test.js`, `integration/credentialTable.test.js`, `integration/invites.test.js` +5 |
+| DELETE | `/organizations/members/:membershipId` | `integration/actorLockOrg.test.js`, `integration/audit.test.js`, `integration/credentialTable.test.js` +7 |
+| PATCH | `/organizations/members/:membershipId` | `integration/actorLockOrg.test.js`, `integration/audit.test.js`, `integration/credentialTable.test.js` +6 |
+| POST | `/auth/forgot-password` | `auditCoverage.test.js`, `integration/accountLifecycle.test.js`, `integration/accountLinks.test.js` +2 |
+| POST | `/auth/reset-password` | `auditCoverage.test.js`, `integration/accountLifecycle.test.js`, `integration/accountLinks.test.js` +2 |
+| POST | `/auth/verify-email` | `auditCoverage.test.js`, `integration/accountLifecycle.test.js`, `integration/accountLinks.test.js` +3 |
 | POST | `/auth/verify-email/resend` | `integration/accountLifecycle.test.js`, `integration/emailChange.test.js` |
-| POST | `/users/me/email` | `integration/accountLifecycle.test.js`, `integration/emailChange.test.js`, `integration/operatorInjection.test.js` |
-| POST | `/auth/confirm-email-change` | `auditCoverage.test.js`, `integration/accountLifecycle.test.js`, `integration/emailChange.test.js` +1 |
+| POST | `/users/me/email` | `integration/accountLifecycle.test.js`, `integration/accountLinks.test.js`, `integration/emailChange.test.js` +1 |
+| POST | `/auth/confirm-email-change` | `auditCoverage.test.js`, `integration/accountLifecycle.test.js`, `integration/accountLinks.test.js` +2 |
 | POST | `/users/me/export` | `integration/accountLifecycle.test.js`, `integration/feedback.test.js`, `integration/operatorInjection.test.js` |
-| DELETE | `/users/me` | `apiContract.test.js`, `demoGuard.test.js`, `demoRoutes.test.js` +8 |
-| POST | `/organizations/invites` | `integration/actorLockOrg.test.js`, `integration/audit.test.js`, `integration/demo.test.js` +8 |
+| DELETE | `/users/me` | `apiContract.test.js`, `demoGuard.test.js`, `demoRoutes.test.js` +9 |
+| POST | `/organizations/invites` | `integration/actorLockOrg.test.js`, `integration/audit.test.js`, `integration/demo.test.js` +9 |
 | GET | `/organizations/invites` | `integration/audit.test.js`, `integration/demo.test.js`, `integration/inviteAfterVerification.test.js` +5 |
 | DELETE | `/organizations/invites/:inviteId` | `integration/actorLockOrg.test.js`, `integration/inviteAfterVerification.test.js`, `integration/invites.test.js` +2 |
 | GET | `/invites` | `integration/audit.test.js`, `integration/demo.test.js`, `integration/inviteAfterVerification.test.js` +5 |
@@ -57,12 +57,12 @@ Routes: 82. Named by at least one test: 80. Named by none: 2.
 | GET | `/candidates/search` | `apiContract.test.js`, `integration/maskedVectors.test.js`, `integration/operatorInjection.test.js` +4 |
 | GET | `/candidates/:candidateId` | `apiContract.test.js`, `integration/audit.test.js`, `integration/isolation.test.js` +10 |
 | POST | `/jobs/:jobId/candidates/:candidateId/summary` | `integration/isolation.test.js`, `integration/operatorInjection.test.js`, `integration/realisticResume.test.js` |
-| GET | `/jobs` | `analyticsStampede.test.js`, `apiContract.test.js`, `applicationModel.test.js` +32 |
-| POST | `/jobs` | `auditCoverage.test.js`, `demoGuard.test.js`, `frontendFromApi.test.js` +27 |
+| GET | `/jobs` | `analyticsStampede.test.js`, `apiContract.test.js`, `applicationModel.test.js` +33 |
+| POST | `/jobs` | `auditCoverage.test.js`, `demoGuard.test.js`, `frontendFromApi.test.js` +29 |
 | GET | `/jobs/:jobId` | `analyticsStampede.test.js`, `apiContract.test.js`, `applicationModel.test.js` +27 |
-| PATCH | `/jobs/:jobId` | `auditCoverage.test.js`, `demoGuard.test.js`, `integration/atomicWrites.test.js` +12 |
+| PATCH | `/jobs/:jobId` | `auditCoverage.test.js`, `demoGuard.test.js`, `integration/atomicWrites.test.js` +13 |
 | PATCH | `/jobs/:jobId/applications/:applicationId/status` | `integration/audit.test.js`, `integration/authorization.test.js`, `integration/jobPublishing.test.js` +6 |
-| POST | `/jobs/:jobId/apply` | `integration/atomicWrites.test.js`, `integration/idempotencyOutbox.test.js`, `integration/isolation.test.js` +15 |
+| POST | `/jobs/:jobId/apply` | `integration/atomicWrites.test.js`, `integration/capabilityTable.test.js`, `integration/idempotencyOutbox.test.js` +16 |
 | GET | `/applications` | `apiContract.test.js`, `integration/audit.test.js`, `integration/authorization.test.js` +11 |
 | POST | `/applications/:applicationId/withdraw` | `integration/jobEditRevision.test.js`, `integration/matchingWithdrawRace.test.js`, `integration/myApplications.test.js` +2 |
 | GET | `/notifications` | `apiContract.test.js`, `integration/jobLifecycle.test.js`, `integration/notifications.test.js` +1 |
@@ -83,7 +83,7 @@ Routes: 82. Named by at least one test: 80. Named by none: 2.
 | GET | `/analytics/hiring-funnel` | **none** |
 | GET | `/analytics/time-to-hire` | **none** |
 | GET | `/ai-jobs/:jobId` | `integration/authorization.test.js`, `integration/isolation.test.js`, `integration/jobLifecycle.test.js` +2 |
-| GET | `/audit-log` | `apiContract.test.js`, `integration/auditLogRead.test.js`, `integration/operatorInjection.test.js` |
+| GET | `/audit-log` | `apiContract.test.js`, `integration/auditLogRead.test.js`, `integration/credentialTable.test.js` +1 |
 | GET | `/demo/accounts` | `demoRoutes.test.js`, `integration/demo.test.js` |
 | POST | `/demo/login` | `auditCoverage.test.js`, `demoRoutes.test.js`, `integration/demo.test.js` +1 |
 | POST | `/feedback` | `integration/feedback.test.js`, `integration/operatorInjection.test.js` |

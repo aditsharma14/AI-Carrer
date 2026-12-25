@@ -161,7 +161,10 @@ async function accept(userId, membershipId) {
   const membership = await membershipCache.clearAfter(() =>
     transaction.run(async (session) => {
       await organizationRepository.lockMembership(found.orgId, { session });
-      return membershipRepository.acceptInvited(userId, membershipId, cutoff(), { session });
+      const accepted = await membershipRepository.acceptInvited(userId, membershipId, cutoff(), { session });
+      // The organization just joined is the one to open next time: written with the acceptance, so one never happens without the other.
+      if (accepted) await userRepository.updateById(userId, { lastOrgId: accepted.orgId }, { session });
+      return accepted;
     })
   );
   if (!membership) throw ApiError.notFound('Invitation');

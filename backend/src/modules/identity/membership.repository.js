@@ -38,6 +38,15 @@ module.exports = {
     return Membership.findOne({ orgId, userId }, null, { session });
   },
 
+  // Only a person who belongs to the organization now: an invitation not yet accepted is not a membership.
+  /**
+   * @param {any} orgId
+   * @param {any} userId
+   */
+  findActiveByOrgAndUser(orgId, userId) {
+    return Membership.findOne({ orgId, userId, status: 'active' });
+  },
+
   // Members of the organization, not the people still only invited (those are read with listInvited).
   /**
    * @param {any} orgId

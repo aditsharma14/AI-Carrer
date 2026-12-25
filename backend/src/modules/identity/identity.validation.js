@@ -44,9 +44,12 @@ const updateProfileSchema = z.object({
   // used to take it and switch it at once (P2-15). A body that still carries `email` is refused rather than half applied.
   body: z
     .object({
-      name: z.string().min(1).max(120),
+      name: z.string().min(1).max(120).optional(),
+      // The organization the person is working in now (checked against their memberships).
+      lastOrgId: z.string().regex(/^[a-f\d]{24}$/i).optional(),
     })
-    .strict(),
+    .strict()
+    .refine((b) => b.name !== undefined || b.lastOrgId !== undefined, { message: 'Send a name or an organization' }),
 });
 
 const changePasswordSchema = z.object({

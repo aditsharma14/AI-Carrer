@@ -71,7 +71,8 @@ export function useAcceptInvite() {
     onSuccess: (data, invite) => {
       queryClient.invalidateQueries({ queryKey: ['memberships'] });
       queryClient.invalidateQueries({ queryKey: ['invites'] });
-      switchOrg(data.orgId);
+      // Accepting already told the server which organization was joined.
+      switchOrg(data.orgId, { saveOnServer: false });
       toast.success(`You joined ${invite.orgName}. You are now working in it.`);
     },
     meta: { errorMessage: 'That invitation is no longer available.' },

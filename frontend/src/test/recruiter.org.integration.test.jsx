@@ -317,8 +317,8 @@ describe('organizations', () => {
       ),
       http.get(`${API}/organizations/my-memberships`, () =>
         HttpResponse.json([
-          { orgId: 'o1', orgName: 'Acme', role: 'recruiter' },
-          { orgId: 'o2', orgName: 'Globex', role: 'seeker' },
+          { orgId: '64b7f0f0f0f0f0f0f0f0f0a1', orgName: 'Acme', role: 'recruiter' },
+          { orgId: '64b7f0f0f0f0f0f0f0f0f0a2', orgName: 'Globex', role: 'seeker' },
         ])
       ),
       http.get(`${API}/analytics/overview`, () => HttpResponse.json(OVERVIEW)),

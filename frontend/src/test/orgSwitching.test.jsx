@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll } from 'vitest';
+import { describe, it, expect, vi, beforeAll, afterEach, afterAll } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { server, http, HttpResponse, API, apiError, anonymous, LISTEN, USERS } from './msw';
@@ -13,8 +13,8 @@ afterEach(() => {
 afterAll(() => server.close());
 
 const TWO = [
-  { orgId: 'o1', orgName: 'Sam Space', role: 'seeker' },
-  { orgId: 'o2', orgName: 'Acme Hiring', role: 'recruiter' },
+  { orgId: '111111111111111111111111', orgName: 'Sam Space', role: 'seeker' },
+  { orgId: 'aaaaaaaaaaaaaaaaaaaaaaaa', orgName: 'Acme Hiring', role: 'recruiter' },
 ];
 /** @param {any[]} memberships @param {any} [user] */
 const session = (memberships, user = USERS.seeker) => [
@@ -42,7 +42,7 @@ describe('the organization the app opens in', () => {
       ),
       http.post(`${API}/invites/m9/accept`, () => {
         joined = true;
-        return HttpResponse.json({ orgId: 'o2', role: 'recruiter' });
+        return HttpResponse.json({ orgId: 'aaaaaaaaaaaaaaaaaaaaaaaa', role: 'recruiter' });
       })
     );
     const user = userEvent.setup();
@@ -54,6 +54,32 @@ describe('the organization the app opens in', () => {
       await screen.findByText(/you joined acme hiring.*now working in it/i)
     ).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Acme Hiring' })).toBeVisible();
+  });
+
+  it('on a browser that has never seen the person, opens the organization the server remembers', async () => {
+    server.use(...session(TWO, { ...USERS.seeker, lastOrgId: 'aaaaaaaaaaaaaaaaaaaaaaaa' }));
+    const view = renderApp('/app/dashboard');
+    expect(await screen.findByRole('button', { name: 'Acme Hiring' })).toBeVisible();
+    view.unmount();
+  });
+
+  it('tells the server which organization was chosen, so the next device opens it', async () => {
+    const hex = 'aaaaaaaaaaaaaaaaaaaaaaaa';
+    const orgs = TWO;
+    let sent = /** @type {any} */ (null);
+    server.use(
+      ...session(orgs),
+      http.patch(`${API}/users/me`, async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json({ ...USERS.seeker, lastOrgId: hex });
+      })
+    );
+    const user = userEvent.setup();
+    const view = renderApp('/app/dashboard');
+    await user.click(await screen.findByRole('button', { name: 'Sam Space' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Acme Hiring' }));
+    await vi.waitFor(() => expect(sent).toEqual({ lastOrgId: hex }));
+    view.unmount();
   });
 
   it('opens the organization used last time, for that person only', async () => {
@@ -93,7 +119,8 @@ describe('the organization the app opens in', () => {
         HttpResponse.json(removed ? both.slice(0, 1) : both)
       ),
       http.get(`${API}/jobs`, ({ request }) => {
-        if (request.headers.get('x-org-id') !== 'o2') return HttpResponse.json({ items: [] });
+        if (request.headers.get('x-org-id') !== 'aaaaaaaaaaaaaaaaaaaaaaaa')
+          return HttpResponse.json({ items: [] });
         removed = true;
         return apiError('User is not a member of the requested organization', 403, 'FORBIDDEN');
       })
@@ -127,7 +154,11 @@ describe('the organization the app opens in', () => {
       http.post(`${API}/auth/signup`, () => {
         signedUp = true;
         return HttpResponse.json(
-          { accessToken: 'tok', user: { ...USERS.seeker, id: 'u9' }, joinedOrgId: 'o2' },
+          {
+            accessToken: 'tok',
+            user: { ...USERS.seeker, id: 'u9' },
+            joinedOrgId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+          },
           { status: 201 }
         );
       }),

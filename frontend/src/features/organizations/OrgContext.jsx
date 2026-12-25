@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { useAuth } from '../auth/AuthContext';
 import { organizationsApi } from './api';
+import { profileApi } from '../profile/api';
 import {
   setActiveOrgId,
   getActiveOrgId,
@@ -32,7 +33,11 @@ export function OrgProvider(/** @type {any} */ { children }) {
   const [choice, setChoice] = useState(
     /** @type {{ userId: any, orgId: string | null } | null} */ (null)
   );
-  const overrideOrgId = choice && choice.userId === userId ? choice.orgId : rememberedOrgId(userId);
+  // This browser's own memory first, then what the server remembers (a browser that has never seen this person).
+  const overrideOrgId =
+    (choice && choice.userId === userId ? choice.orgId : rememberedOrgId(userId)) ??
+    user?.lastOrgId ??
+    null;
 
   const { data: memberships, isLoading } = useQuery({
     queryKey: ['memberships'],
@@ -51,9 +56,11 @@ export function OrgProvider(/** @type {any} */ { children }) {
     if (activeOrgId) setActiveOrgId(activeOrgId);
   }, [activeOrgId]);
 
-  function switchOrg(/** @type {any} */ orgId) {
+  function switchOrg(/** @type {any} */ orgId, { saveOnServer = true } = {}) {
     rememberOrgId(userId, orgId);
     setChoice({ userId, orgId });
+    // The server keeps it too, so the next device opens the same organization. Best effort: this browser already has it.
+    if (saveOnServer) profileApi.updateProfile({ lastOrgId: orgId }).catch(() => {});
   }
 
   // Someone who has just joined an organization (a sign-up from its invitation link) is told so once the list has loaded.

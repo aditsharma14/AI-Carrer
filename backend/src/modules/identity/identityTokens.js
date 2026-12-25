@@ -66,7 +66,7 @@ async function startSession(user, { deviceLabel } = {}, { session } = {}) {
  * @param {(mongoose.Document<unknown, {}, { name: string; email: string; passwordHash: string; emailVerifiedAt?: NativeDate | null | undefined; } & mongoose.DefaultTimestampProps, { id: string; }, { timestamps: true; }> & Omit<{ name: string; email: string; passwordHash: string; emailVerifiedAt?: NativeDate | null | undefined; } & mongoose.DefaultTimestampProps & { _id: mongoose.Types.ObjectId; } & { __v: number; }, "id"> & mongoose.HydratedDocumentOverrides<{ id: string; }>) | null} user
  */
 function toPublicUser(user) {
-  return { id: String(/** @type {any} */ (user)._id), name: /** @type {any} */ (user).name, email: /** @type {any} */ (user).email, emailVerified: Boolean(/** @type {any} */ (user).emailVerifiedAt) };
+  return { id: String(/** @type {any} */ (user)._id), name: /** @type {any} */ (user).name, email: /** @type {any} */ (user).email, emailVerified: Boolean(/** @type {any} */ (user).emailVerifiedAt), lastOrgId: /** @type {any} */ (user).lastOrgId ? String(/** @type {any} */ (user).lastOrgId) : null };
 }
 
 // A real bcrypt hash (cost 12, of a throwaway string) to compare against when the email is

@@ -7,7 +7,7 @@
 /** @typedef {{ role: "org_admin" | "recruiter" | "hiring_manager"; expectedRole?: "org_admin" | "recruiter" | "hiring_manager" | "interviewer" | "seeker" }} PatchOrganizationsMembersMembershipIdBody Request body of PATCH /organizations/members/{membershipId}. */
 /** @typedef {{ name?: string; settings?: { allowSeekerSelfSignup?: boolean } }} PatchOrganizationsSettingsBody Request body of PATCH /organizations/settings. */
 /** @typedef {{ title?: string; summary?: string; skills?: Array<string>; experience?: Array<{ title: string; company: string; startDate: string; endDate?: string; description?: string }>; education?: Array<{ school: string; degree: string; year?: string }> }} PatchResumesResumeIdBody Request body of PATCH /resumes/{resumeId}. */
-/** @typedef {{ name: string }} PatchUsersMeBody Request body of PATCH /users/me. */
+/** @typedef {{ name?: string; lastOrgId?: string }} PatchUsersMeBody Request body of PATCH /users/me. */
 /** @typedef {{ decision: "approve" | "reject" }} PostAgentRunsRunIdDecisionBody Request body of POST /agent-runs/{runId}/decision. */
 /** @typedef {{ token: string }} PostAuthConfirmEmailChangeBody Request body of POST /auth/confirm-email-change. */
 /** @typedef {{ email: string }} PostAuthForgotPasswordBody Request body of POST /auth/forgot-password. */

@@ -44,7 +44,7 @@ async function signup({ name, email, password, organizationName, role, inviteTok
   // no organization, which could never sign in to anything and could not sign up again.
   const result = await membershipCache.clearAfter(() => transaction.run(async (session) => {
     // Opening the invitation's link proves the mailbox, so that address counts as verified.
-    const user = await userRepository.create({ name, email, passwordHash, ...(invitation ? { emailVerifiedAt: new Date() } : {}) }, { session });
+    const user = await userRepository.create({ name, email, passwordHash, ...(invitation ? { emailVerifiedAt: new Date() } : {}), ...(invitation ? { lastOrgId: invitation.orgId } : {}) }, { session });
     const organization = await organizationRepository.create({ name: organizationName }, { session });
     await membershipRepository.create({ orgId: organization._id, userId: user._id, role }, { session });
     if (invitation) await orgInviteService.joinInTransaction(invitation, user._id, { session });
@@ -153,11 +153,14 @@ async function getMe(userId) {
 
 /**
  * @param {any} userId
- * @param {{ name: string }} param1
+ * @param {{ name?: string, lastOrgId?: string }} param1
  */
-async function updateProfile(userId, { name }) {
-  // The email address is not changed here (P2-15): see emailChange.service.js.
-  const user = await userRepository.updateById(userId, { name });
+async function updateProfile(userId, { name, lastOrgId }) {
+  // The email address is not changed here: see emailChange.service.js.
+  if (lastOrgId && !(await membershipRepository.findActiveByOrgAndUser(lastOrgId, userId))) {
+    throw ApiError.badRequest('You are not a member of that organization');
+  }
+  const user = await userRepository.updateById(userId, { ...(name !== undefined ? { name } : {}), ...(lastOrgId ? { lastOrgId } : {}) });
   return toPublicUser(user);
 }
 

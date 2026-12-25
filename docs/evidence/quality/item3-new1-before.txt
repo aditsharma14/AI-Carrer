@@ -1,0 +1,95 @@
+
+ RUN  v5.1.2 C:/MyCode/AI-Carrer/backend
+
+POST /api/v1/auth/login 200 60.475 ms - 349
+POST /api/v1/auth/login 200 16.967 ms - 349
+node.exe : {"ts":"2026-12-24T20:38:07.807Z","level":"error","requestId":"a6ab0cff-5c9a-44b0-854d-6b6ed0c3dd32","message
+":"Validation failed","statusCode":400,"code":"BAD_REQUEST","stack":"Error: Validation failed\n    at 
+ApiError.badRequest (C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:24:12)\n    at middleware 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\validate.middleware.js:46:28)\n    at Layer.handleRequest 
+(C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at next 
+(C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\route.js:157:13)\n    at middleware 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\policy.js:19:99)\n    at Layer.handleRequest 
+(C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at next 
+(C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\route.js:157:13)\n    at 
+C:\\MyCode\\AI-Carrer\\backend\\node_modules\\express-rate-limit\\dist\\index.cjs:999:7\n    at 
+process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async 
+C:\\MyCode\\AI-Carrer\\backend\\node_modules\\express-rate-limit\\dist\\index.cjs:854:5"}
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ({"ts":"2026-12-...dex.cjs:854:5"}:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+PATCH /api/v1/users/me 400 8.667 ms - 355
+POST /api/v1/auth/login 200 19.102 ms - 349
+POST /api/v1/organizations/invites 201 58.267 ms - 115
+{"ts":"2026-12-24T20:38:07.993Z","level":"error","requestId":"1bff04d7-f9c0-496d-9a95-f0582d6553c8","message":"Validati
+on failed","statusCode":400,"code":"BAD_REQUEST","stack":"Error: Validation failed\n    at ApiError.badRequest 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\lib\\ApiError.js:24:12)\n    at middleware 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\validate.middleware.js:46:28)\n    at Layer.handleRequest 
+(C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at next 
+(C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\route.js:157:13)\n    at middleware 
+(C:\\MyCode\\AI-Carrer\\backend\\src\\middleware\\policy.js:19:99)\n    at Layer.handleRequest 
+(C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\layer.js:152:17)\n    at next 
+(C:\\MyCode\\AI-Carrer\\backend\\node_modules\\router\\lib\\route.js:157:13)\n    at 
+C:\\MyCode\\AI-Carrer\\backend\\node_modules\\express-rate-limit\\dist\\index.cjs:999:7\n    at 
+process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async 
+C:\\MyCode\\AI-Carrer\\backend\\node_modules\\express-rate-limit\\dist\\index.cjs:854:5"}
+POST /api/v1/auth/signup 400 1.908 ms - 406
+stdout | test/integration/lastOrganization.test.js > the last organization a person worked in
+Γùç injected env (40) from .env // tip: Γîÿ enable debugging { debug: true }
+
+ Γ¥» test/integration/lastOrganization.test.js (3 tests | 2 failed) 2414ms
+   Γ¥» the last organization a person worked in (3)
+     ├ù is null until a choice is made, then comes back on the next login from anywhere 182ms
+     ├ù is set to the organization joined by accepting an invitation or signing up from one 187ms
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 2 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+
+ FAIL  test/integration/lastOrganization.test.js > the last organization a person worked in > is null until a choice 
+is made, then comes back on the next login from anywhere
+AssertionError: expected undefined to be null
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ Γ¥» test/integration/lastOrganization.test.js:29:26
+     27|   it('is null until a choice is made, then comes back on the next logiΓÇª
+     28|     const { seed, other, token, me } = await twoOrgs();
+     29|     expect(me.lastOrgId).toBeNull();
+       |                          ^
+     30|     const set = await harness.request('PATCH', '/users/me', { token, bΓÇª
+     31|     expect(set.status).toBe(200);
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[1/2]ΓÄ»
+
+ FAIL  test/integration/lastOrganization.test.js > the last organization a person worked in > is set to the 
+organization joined by accepting an invitation or signing up from one
+AssertionError: expected 400 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 400
+
+ Γ¥» test/integration/lastOrganization.test.js:57:24
+     55|     const inviteToken = decodeURIComponent(/#invite=([^\s"]+)/.exec(teΓÇª
+     56|     const res = await harness.request('POST', '/auth/signup', { body: ΓÇª
+     57|     expect(res.status).toBe(201);
+       |                        ^
+     58|     expect(res.body.user.lastOrgId).toBe(String(admin.organization.id)ΓÇª
+     59|   });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[2/2]ΓÄ»
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  02:08:05
+   Duration  2.74s (tests 97%, transform 1%, import 1%, setup 1%)
+
