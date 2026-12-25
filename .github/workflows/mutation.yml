@@ -94,7 +94,7 @@ jobs:
   # what happens to a credential. A separate job because it needs MongoDB (a replica set) and Redis, and takes long (every mutant runs these tests).
   mutation-identity:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: backend
