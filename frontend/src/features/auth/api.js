@@ -1,13 +1,14 @@
 import { axiosClient } from '../../shared/api/axiosClient';
+import { retryWhenBusy } from '../../shared/api/busyRetry';
 
 export const authApi = {
   signup: (/** @type {import('../../shared/api/apiTypes').PostAuthSignupBody} */ payload) =>
-    axiosClient.post('/auth/signup', payload).then((r) => r.data),
+    retryWhenBusy(() => axiosClient.post('/auth/signup', payload).then((r) => r.data)),
   // What a signup link from an invitation email was sent for (address, organization, role). Spends nothing.
   invitationPreview: (/** @type {string} */ inviteToken) =>
     axiosClient.post('/auth/invitation', { inviteToken }).then((r) => r.data),
   login: (/** @type {import('../../shared/api/apiTypes').PostAuthLoginBody} */ payload) =>
-    axiosClient.post('/auth/login', payload).then((r) => r.data),
+    retryWhenBusy(() => axiosClient.post('/auth/login', payload).then((r) => r.data)),
   // Public demo (server answers 404 unless DEMO_MODE=true).
   demoAccounts: () => axiosClient.get('/demo/accounts').then((r) => r.data),
   demoLogin: (/** @type {any} */ account) =>
@@ -22,7 +23,10 @@ export const authApi = {
   ) => axiosClient.post('/auth/forgot-password', { email }).then((r) => r.data),
   resetPassword: (
     /** @type {import('../../shared/api/apiTypes').PostAuthResetPasswordBody} */ { token, password }
-  ) => axiosClient.post('/auth/reset-password', { token, password }).then((r) => r.data),
+  ) =>
+    retryWhenBusy(() =>
+      axiosClient.post('/auth/reset-password', { token, password }).then((r) => r.data)
+    ),
   verifyEmail: (
     /** @type {import('../../shared/api/apiTypes').PostAuthVerifyEmailBody['token']} */ token
   ) => axiosClient.post('/auth/verify-email', { token }).then((r) => r.data),

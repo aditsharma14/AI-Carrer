@@ -8,6 +8,7 @@ import { cn } from '../../shared/lib/cn';
 import { signupSchema } from '../../shared/lib/schemas/auth.schema';
 import { Input } from '../../shared/components/Input';
 import { Button } from '../../shared/components/Button';
+import { BusyNotice } from '../../shared/components/BusyNotice';
 import { useSignup } from './hooks';
 import { authApi } from './api';
 import { takeTokenFromHash, releaseToken } from './linkToken';
@@ -212,6 +213,7 @@ function SignupForm() {
               error={/** @type {any} */ (errors).password?.message}
               {...register('password')}
             />
+            <BusyNotice />
             <Button
               type="submit"
               className="w-full"

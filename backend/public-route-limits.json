@@ -5,7 +5,7 @@
       "route": "POST /auth/signup",
       "honest": "signup",
       "tiers": [
-        { "tier": "signup", "counts": "every attempt" },
+        { "tier": "signup", "counts": "every attempt except one answered 'busy' (503), which did nothing and is sent again by the browser" },
         { "tier": "signupFailed", "counts": "attempts the API refused (4xx: address already taken, not allowed)" },
         { "tier": "malformed", "counts": "requests refused as malformed (400); asked only after validation has failed" }
       ],

@@ -5,6 +5,7 @@ import { Sparkles } from 'lucide-react';
 import { loginSchema } from '../../shared/lib/schemas/auth.schema';
 import { Input } from '../../shared/components/Input';
 import { Button } from '../../shared/components/Button';
+import { BusyNotice } from '../../shared/components/BusyNotice';
 import { useState } from 'react';
 import { SESSION_ENDED } from '../../shared/api/axiosClient';
 import { useLogin } from './hooks';
@@ -93,6 +94,7 @@ export function LoginPage() {
                 Forgot your password?
               </Link>
             </div>
+            <BusyNotice />
             <Button type="submit" className="w-full" loading={login.isPending}>
               Log in
             </Button>

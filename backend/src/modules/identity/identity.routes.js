@@ -4,7 +4,7 @@ const authenticate = require('../../middleware/auth.middleware');
 const resolveTenant = require('../../middleware/tenant.middleware');
 const { selfScope, publicRoute, noInput } = require('../../middleware/policy');
 const rateLimitTier = require('../../middleware/rateLimit.middleware');
-const { refreshLimit, countsWrongPassword, countsFailure, validateCountingMalformed } = require('../../middleware/authLimits');
+const { refreshLimit, countsEveryAttemptButBusy, countsWrongPassword, countsFailure, validateCountingMalformed } = require('../../middleware/authLimits');
 const { signInGuard } = require('./signInGuard');
 const validate = require('../../middleware/validate.middleware');
 const { requirePermission } = require('../../middleware/rbac.middleware');
@@ -22,7 +22,7 @@ const { removeMemberSchema, changeMemberRoleSchema,
 const router = express.Router();
 
 // --- auth: no authenticate() needed yet, this IS how a session begins ------
-router.post('/auth/signup', countsFailure('signupFailed'), rateLimitTier('signup'), publicRoute('this is how a session begins: no session exists yet'), validateCountingMalformed(signupSchema), asyncHandler(identityController.signup));
+router.post('/auth/signup', countsFailure('signupFailed'), countsEveryAttemptButBusy('signup'), publicRoute('this is how a session begins: no session exists yet'), validateCountingMalformed(signupSchema), asyncHandler(identityController.signup));
 router.post('/auth/invitation', countsFailure('invitationLink'), publicRoute('read before signing up, from the link in the invitation email: the single-use token in the body is the proof, and nothing is changed or spent'), validate(invitationPreviewSchema), asyncHandler(identityController.invitationPreview));
 router.post('/auth/login', countsWrongPassword('login'), publicRoute('this is how a session begins: no session exists yet'), validateCountingMalformed(loginSchema), signInGuard, asyncHandler(identityController.login));
 router.post('/auth/refresh', refreshLimit(), publicRoute('this is how a session begins: no session exists yet'), requireCustomHeader, noInput('reads only the refresh cookie'), asyncHandler(identityController.refresh));

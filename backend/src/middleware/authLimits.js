@@ -90,6 +90,13 @@ function failureLimit(tier, counts, inFlightMax = IN_FLIGHT_MAX) {
   return handler;
 }
 
+// Every attempt counts, except one the server answered "busy" (503): it did nothing, and the browser sends it again by itself
+// (frontend/src/shared/api/busyRetry.js), so counting it would spend the allowance of the people who waited longest.
+/**
+ * @param {string} tier
+ */
+const countsEveryAttemptButBusy = (tier) => rateLimitTier(tier, { skipSuccessfulRequests: true, requestWasSuccessful: (_req, res) => res.statusCode === 503 });
+
 /**
  * @param {string} tier
  */
@@ -114,4 +121,4 @@ function validateCountingMalformed(schema) {
   return handler;
 }
 
-module.exports = { failureLimit, IN_FLIGHT_MAX, refreshLimit, sessionOf, countsWrongPassword, countsFailure, validateCountingMalformed };
+module.exports = { countsEveryAttemptButBusy, failureLimit, IN_FLIGHT_MAX, refreshLimit, sessionOf, countsWrongPassword, countsFailure, validateCountingMalformed };

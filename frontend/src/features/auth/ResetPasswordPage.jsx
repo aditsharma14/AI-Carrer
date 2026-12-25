@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { resetPasswordSchema } from '../../shared/lib/schemas/auth.schema';
 import { Input } from '../../shared/components/Input';
 import { Button } from '../../shared/components/Button';
+import { BusyNotice } from '../../shared/components/BusyNotice';
 import { AuthShell } from './AuthShell';
 import { authApi } from './api';
 import { takeTokenFromHash, releaseToken } from './linkToken';
@@ -107,6 +108,7 @@ export function ResetPasswordPage() {
             {problem}
           </p>
         )}
+        <BusyNotice />
         <Button type="submit" className="w-full" loading={isSubmitting}>
           Change password
         </Button>
