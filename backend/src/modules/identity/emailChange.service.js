@@ -30,7 +30,12 @@ async function requestEmailChange(userId, { newEmail, currentPassword }, { mail 
   if (await accountTokenService.overHourlyLimit(user._id, 'change_email')) {
     throw ApiError.tooManyRequests('You asked to change your email several times recently. Try again in an hour.');
   }
-  const token = await accountTokenService.issue({ userId: user._id, purpose: 'change_email', email });
+  // The link is written in a transaction that requires the credentials to still be the ones just checked (see credentials.stillAsChecked).
+  const token = await transaction.run(async (session) => {
+    if (!(await credentials.stillAsChecked(user, { session }))) return null;
+    return accountTokenService.issue({ userId: user._id, purpose: 'change_email', email, credentialVersion: credentials.versionOf(user) }, { session });
+  });
+  if (!token) throw ApiError.badRequest('Current password is incorrect');
   await mail.sendEmailChangeConfirmation({ to: email, name: user.name, token });
   await auditService.record(null, user._id, 'auth.email_change_requested', { targetType: 'User', targetId: user._id });
   return { pending: true };
@@ -48,7 +53,9 @@ async function confirmEmailChange({ token }, { mail = accountMail } = {}) {
     const before = await userRepository.findById(spent.userId, { session });
     if (!before) return null;
     // The unique index decides a race for the address: the second writer gets a duplicate-key error (409).
-    await userRepository.changeEmail(spent.userId, spent.email, { session });
+    // Only if the person's credentials are still the ones the link was issued against.
+    const changed = await userRepository.changeEmail(spent.userId, spent.credentialVersion || 0, spent.email, { session });
+    if (!changed) return null;
     await credentials.endSessionsAndLinks(spent.userId, { session });
     return { userId: spent.userId, newEmail: spent.email, before };
   });

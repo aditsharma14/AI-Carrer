@@ -16,6 +16,8 @@ const accountTokenSchema = new Schema(
     purpose: { type: String, enum: ['verify_email', 'reset_password', 'change_email'], required: true },
     tokenHash: { type: String, required: true },
     email: { type: String, default: null },
+    // The credentialVersion of the person when the link was issued: if a password or address change has happened since, it is refused.
+    credentialVersion: { type: Number, default: 0 },
     usedAt: { type: Date, default: null },
     expiresAt: { type: Date, required: true },
   },

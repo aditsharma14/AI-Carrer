@@ -19,3 +19,18 @@ Decisions:
 - An invitation bound to a person is not an account credential: it grants nothing until the person accepts it with a signed-in session, so a password change does not need to end it.
 - The agent run token is a bearer for at most 10 minutes. It cannot outlive a removal or a demotion because it carries no role.
 - There are no long-lived API keys in this app; the only other bearer is the service-to-service secret (not a person's credential).
+
+## A password checked, then something granted (credentialVersion)
+The class: a password is checked, and something is granted later without checking that the password is still the same one. Reproduced 8 of 8: `POST /auth/reset-password` running while `POST /users/me/email` (old password) was in flight; the reset succeeded, the email-change link was created afterwards, and opening it took the account.
+
+The fix is one number and one rule. `User.credentialVersion` (missing counts as 0) is raised in the same transaction by every password change, password reset and address change. Each of the five things granted after a password check is written in a transaction that **writes the user row and requires the version that was checked** (`credentials.stillAsChecked`), so a change running at the same moment conflicts with it: one of the two loses and the loser sees the new version and is refused, with the same answer as a wrong password.
+
+| Granted after a password check | Where | Refused with |
+|---|---|---|
+| Sign-in session | `identity.service.login` | 401 as for a wrong password |
+| Email-change link | `emailChange.requestEmailChange` (the link stores the version) | 400 "Current password is incorrect" |
+| Password change | `identity.service.changePassword` (`setPasswordAtVersion`) | 400 "Current password is incorrect" |
+| Account export | `accountData.exportAccount` (checked after the data is read, before it is released) | 403 REAUTH_FAILED |
+| Account deletion | `accountData.deleteAccount` (first write of the deletion transaction) | 403 REAUTH_FAILED |
+
+Links store the version they were issued against, and a reset or an address change is applied only at that version (`setPasswordAndConfirmMailbox`, `changeEmail`), so a link that somehow outlived a change is refused too. Test: `backend/test/integration/credentialVersion.test.js`: each of the five held just before its transaction by a hook on `transaction.run` (no sleeps), a password reset or an email change run to completion, then the grant let go; 10 cases plus a record without the field and a stale link.

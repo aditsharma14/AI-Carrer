@@ -37,7 +37,7 @@ async function requestPasswordReset(email, { mail = accountMail } = {}) {
         logger.warn('password reset not sent: hourly limit reached', { userId: String(user._id) });
         return;
       }
-      const token = await accountTokenService.issue({ userId: user._id, purpose: 'reset_password' });
+      const token = await accountTokenService.issue({ userId: user._id, purpose: 'reset_password', credentialVersion: credentials.versionOf(user) });
       await mail.sendPasswordResetEmail({ to: user.email, name: user.name, token });
       await auditService.record(null, user._id, 'auth.password_reset_requested', { targetType: 'User', targetId: user._id });
     } catch (err) {
@@ -58,7 +58,8 @@ async function resetPassword({ token, password }, { mail = accountMail } = {}) {
   const user = await transaction.run(async (session) => {
     const spent = await accountTokenService.consume(token, 'reset_password', { session });
     if (!spent) return null;
-    const updated = await userRepository.setPasswordAndConfirmMailbox(spent.userId, passwordHash, { session });
+    // Only if the person's credentials are still the ones the link was issued against.
+    const updated = await userRepository.setPasswordAndConfirmMailbox(spent.userId, spent.credentialVersion || 0, passwordHash, { session });
     if (updated) await credentials.endSessionsAndLinks(spent.userId, { session });
     return updated;
   });

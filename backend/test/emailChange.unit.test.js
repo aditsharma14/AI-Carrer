@@ -45,11 +45,13 @@ describe('requesting a change', () => {
     vi.spyOn(auditService, 'record').mockResolvedValue();
     const issue = vi.spyOn(accountTokenService, 'issue').mockResolvedValue('u1.secret');
     vi.spyOn(accountTokenService, 'overHourlyLimit').mockResolvedValueOnce(true);
+    vi.spyOn(transaction, 'run').mockImplementation((fn) => fn({ id: 's' }));
+    vi.spyOn(userRepository, 'touchAtVersion').mockResolvedValue(true);
     await expect(emailChange.requestEmailChange('u1', asks(), { mail: m })).rejects.toMatchObject({ statusCode: 429 });
 
     vi.spyOn(accountTokenService, 'overHourlyLimit').mockResolvedValue(false);
     await expect(emailChange.requestEmailChange('u1', asks(), { mail: m })).resolves.toEqual({ pending: true });
-    expect(issue).toHaveBeenCalledWith({ userId: 'u1', purpose: 'change_email', email: 'new@example.test' });
+    expect(issue).toHaveBeenCalledWith({ userId: 'u1', purpose: 'change_email', email: 'new@example.test', credentialVersion: 0 }, { session: { id: 's' } });
     expect(m.sendEmailChangeConfirmation).toHaveBeenCalledWith({ to: 'new@example.test', name: 'Una', token: 'u1.secret' });
   });
 });
@@ -78,7 +80,7 @@ describe('confirming a change', () => {
     vi.spyOn(accountTokenService, 'parse').mockReturnValue({ userId: 'u1', secret: 's' });
     const record = vi.spyOn(auditService, 'record').mockResolvedValue();
     await expect(emailChange.confirmEmailChange({ token: 't' }, { mail: m })).resolves.toEqual({ changed: true });
-    expect(change).toHaveBeenCalledWith('u1', 'new@example.test', { session: { id: 's' } });
+    expect(change).toHaveBeenCalledWith('u1', 0, 'new@example.test', { session: { id: 's' } });
     expect(ended).toHaveBeenCalledWith('u1', { session: { id: 's' } });
     expect(record).toHaveBeenCalledWith(null, 'u1', 'auth.email_changed', expect.anything());
     expect(m.sendEmailChangedNotice).toHaveBeenCalledWith({ to: 'una@example.test', name: 'Una', newEmail: 'new@example.test' });

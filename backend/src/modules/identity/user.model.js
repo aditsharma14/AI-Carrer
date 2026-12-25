@@ -11,6 +11,11 @@ const userSchema = new Schema(
     // Set when the person proves they can read this mailbox (a verification link, or a password reset, which
     // is sent to the same mailbox). Cleared when the email address changes. Null: not verified (AUTH-01).
     emailVerifiedAt: { type: Date, default: null },
+    // Raised in the same transaction by every password change and every address change. Whatever is granted after a password check
+    // (a session, a link, an export, a deletion) is written in a transaction that touches this row and requires the version that was
+    // checked, so a change that lands in between makes the grant fail instead of pass. Records without it count as 0.
+    credentialVersion: { type: Number, default: 0 },
+    lastGrantAt: { type: Date, default: null },
     // Refresh tokens live in the Session collection (session.model.js), one row per
     // device. The old single `refreshTokenHash` field is gone: documents that still
     // carry it are harmless (the field is simply never read), and those users sign in

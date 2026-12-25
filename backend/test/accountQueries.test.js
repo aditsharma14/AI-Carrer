@@ -13,7 +13,7 @@ describe('account queries that Mongoose 9 can refuse before they reach the datab
   it('builds the pipeline-style password update without throwing (updatePipeline must be set)', () => {
     let query;
     expect(() => {
-      query = userRepository.setPasswordAndConfirmMailbox('64b0000000000000000000a1', '$2a$12$abc');
+      query = userRepository.setPasswordAndConfirmMailbox('64b0000000000000000000a1', 0, '$2a$12$abc');
     }).not.toThrow();
     expect(Array.isArray(query.getUpdate())).toBe(true);
     expect(query.getUpdate()[0].$set.passwordHash).toEqual({ $literal: '$2a$12$abc' }); // a bcrypt hash starts with $

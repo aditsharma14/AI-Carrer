@@ -67,7 +67,12 @@ async function login({ email, password }, context = {}) {
   const passwordMatches = await bcrypt.compare(password, user ? user.passwordHash : DUMMY_PASSWORD_HASH);
   if (!user || !passwordMatches) throw ApiError.unauthorized('Invalid email or password');
 
-  const tokens = await startSession(user, context);
+  // The session is written in a transaction that requires the credentials to still be the ones just checked.
+  const tokens = await transaction.run(async (session) => {
+    if (!(await credentials.stillAsChecked(user, { session }))) return null;
+    return startSession(user, context, { session });
+  });
+  if (!tokens) throw ApiError.unauthorized('Invalid email or password');
   await auditService.record(null, user._id, 'auth.login', { targetType: 'User', targetId: user._id, metadata: { deviceLabel: labelOf(/** @type {any} */ (context).deviceLabel) } });
   return { user: toPublicUser(user), ...tokens };
 }
@@ -168,10 +173,13 @@ async function changePassword(userId, { currentPassword, newPassword }) {
   const passwordHash = await bcrypt.hash(newPassword, BCRYPT_COST);
   // The new password and the end of every session and every unused link commit together; whoever held a credential before may not be the
   // person who just changed the password, so this device signs in again too.
-  await transaction.run(async (session) => {
-    await userRepository.updateById(userId, { passwordHash }, { session });
+  const changed = await transaction.run(async (session) => {
+    const updated = await userRepository.setPasswordAtVersion(userId, credentials.versionOf(user), passwordHash, { session });
+    if (!updated) return false;
     await credentials.endSessionsAndLinks(userId, { session });
+    return true;
   });
+  if (!changed) throw ApiError.badRequest('Current password is incorrect');
   await auditService.record(null, userId, 'auth.password_changed', { targetType: 'User', targetId: userId });
 }
 

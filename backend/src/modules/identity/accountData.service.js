@@ -1,10 +1,10 @@
 const { errorMessage } = require('../../lib/errorMessage');
-const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
 const ApiError = require('../../lib/ApiError');
 const logger = require('../../config/logger');
 const transaction = require('../../lib/transaction');
 const userRepository = require('./user.repository');
+const credentials = require('./credentials');
 const sessionCache = require('./sessionCache');
 const membershipCache = require('./membershipCache');
 const auditService = require('../audit/audit.service');
@@ -52,18 +52,6 @@ const EXPORT_LIMIT = 2000;
 /** @typedef {{ find: (...a: any[]) => Chain, findById: (...a: any[]) => Promise<Record<string, any> | null>, countDocuments: (...a: any[]) => Promise<number>, deleteMany: (...a: any[]) => Promise<any>, deleteOne: (...a: any[]) => Promise<any>, updateMany: (...a: any[]) => Promise<any>, updateOne: (...a: any[]) => Promise<any>, schema: any }} NamedModel */
 const model = (/** @type {string} */ name) => /** @type {NamedModel} */ (/** @type {unknown} */ (mongoose.model(name)));
 
-/**
- * @param {any} userId
- * @param {string} password
- */
-async function reauthenticate(userId, password) {
-  const user = await userRepository.findById(userId);
-  // One message whether the user is gone or the password is wrong.
-  const ok = user ? await bcrypt.compare(password, user.passwordHash) : false;
-  if (!user || !ok) throw new ApiError(403, 'REAUTH_FAILED', 'That password is not correct.');
-  return user;
-}
-
 const idStrings = (/** @type {any[]} */ docs) => docs.map((/** @type {{ _id: any; }} */ d) => String(d._id));
 const oids = (/** @type {any[]} */ ids) => ids.map((/** @type {string} */ id) => new mongoose.Types.ObjectId(id));
 
@@ -76,7 +64,7 @@ const oids = (/** @type {any[]} */ ids) => ids.map((/** @type {string} */ id) =>
  * @param {any} password
  */
 async function exportAccount(userId, password) {
-  const user = await reauthenticate(userId, password);
+  const user = await credentials.reauthenticate(userId, password);
   /**
    * @type {any[]}
    */
@@ -129,6 +117,7 @@ async function exportAccount(userId, password) {
     embeddings: { count: embeddingCount, note: 'Vectors derived from your resumes; they are removed with your account and are not exported.' },
     truncated,
   };
+  if (!(await transaction.run((session) => credentials.stillAsChecked(user, { session })))) throw credentials.reauthFailed();
   await auditService.record(null, userId, 'account.exported', { targetType: 'User', targetId: userId });
   return document;
 }
@@ -279,8 +268,11 @@ async function purgeQueuedWork({ aiJobIds, notificationIds, erasedOrgIds, userId
  * @param {any} password
  */
 async function deleteAccount(userId, password) {
-  const user = await reauthenticate(userId, password);
-  const outcome = await membershipCache.clearAfter(() => transaction.run((session) => eraseInTransaction(user, session)));
+  const user = await credentials.reauthenticate(userId, password);
+  const outcome = await membershipCache.clearAfter(() => transaction.run(async (session) => {
+    if (!(await credentials.stillAsChecked(user, { session }))) throw credentials.reauthFailed();
+    return eraseInTransaction(user, session);
+  }));
 
   sessionCache.clear();
   let queue = { removed: 0, running: 0, scanned: 0, failed: 0 };
@@ -297,4 +289,4 @@ async function deleteAccount(userId, password) {
   return { deleted: true, organizationsErased: outcome.erasedOrgIds.length, counts: outcome.counts, queue };
 }
 
-module.exports = { exportAccount, deleteAccount, reauthenticate };
+module.exports = { exportAccount, deleteAccount };

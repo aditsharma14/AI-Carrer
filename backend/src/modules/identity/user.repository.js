@@ -4,6 +4,9 @@ const User = require('./user.model');
 // one organization. Lean queries (.lean()) are used for reads that only
 // need plain data (e.g. checking "does this email exist") — skipping
 // Mongoose document hydration is a small but real win on a hot path like login.
+// A record without the field is at version 0.
+const atVersion = (/** @type {number} */ version) => (version ? { credentialVersion: version } : { credentialVersion: { $in: [0, null] } });
+
 module.exports = {
   // Repositories that take part in a transaction accept an optional { session }
   // last, and pass it to the query (lib/transaction.js). Without one they behave as before.
@@ -49,16 +52,38 @@ module.exports = {
   updateById(userId, updates, { session } = {}) {
     return User.findByIdAndUpdate(userId, updates, { returnDocument: 'after', session });
   },
+  // Whatever is granted after a password check calls this inside its transaction: it writes the row (so it conflicts with a change
+  // running at the same moment) and is false if the credentials are no longer the ones that were checked.
+  /**
+   * @param {any} userId
+   * @param {number} version
+   * @param {{ session?: any }} param2
+   */
+  async touchAtVersion(userId, version, { session } = {}) {
+    const result = await User.updateOne({ _id: userId, ...atVersion(version) }, { $set: { lastGrantAt: new Date() } }, { session });
+    return result.matchedCount === 1;
+  },
+  // The same, for a password change made with the old password: sets the new hash and raises the version, only at the version checked.
+  /**
+   * @param {any} userId
+   * @param {number} version
+   * @param {string} passwordHash
+   * @param {{ session?: any }} param3
+   */
+  setPasswordAtVersion(userId, version, passwordHash, { session } = {}) {
+    return User.findOneAndUpdate({ _id: userId, ...atVersion(version) }, { $set: { passwordHash }, $inc: { credentialVersion: 1 } }, { returnDocument: 'after', session });
+  },
   // A reset link arrives at the account's own mailbox, so spending it also shows the mailbox is the owner's:
   // the address counts as verified from now on if it was not already. One pipeline update, so both land together.
   // $literal: a bcrypt hash starts with '$', which an aggregation expression would read as a field path.
   /**
    * @param {import("mongoose").Types.ObjectId} userId
+   * @param {number} version
    * @param {string} passwordHash
-   * @param {{ session?: import('mongoose').ClientSession }} param2
+   * @param {{ session?: import('mongoose').ClientSession }} param3
    */
-  setPasswordAndConfirmMailbox(userId, passwordHash, { session } = {}) {
-    return User.findByIdAndUpdate(userId, [{ $set: { passwordHash: { $literal: passwordHash }, emailVerifiedAt: { $ifNull: ['$emailVerifiedAt', '$$NOW'] } } }], { returnDocument: 'after', session, updatePipeline: true });
+  setPasswordAndConfirmMailbox(userId, version, passwordHash, { session } = {}) {
+    return User.findOneAndUpdate({ _id: userId, ...atVersion(version) }, [{ $set: { passwordHash: { $literal: passwordHash }, emailVerifiedAt: { $ifNull: ['$emailVerifiedAt', '$$NOW'] }, credentialVersion: { $add: [{ $ifNull: ['$credentialVersion', 0] }, 1] } } }], { returnDocument: 'after', session, updatePipeline: true });
   },
   // Only when the address is still the one that was verified: a link for an old address verifies nothing.
   /**
@@ -71,11 +96,12 @@ module.exports = {
   // The address is proven by the link that was sent to it, so it counts as verified from this moment.
   /**
    * @param {import("mongoose").Types.ObjectId} userId
+   * @param {number} version
    * @param {string} email
-   * @param {{ session?: import('mongoose').ClientSession }} param2
+   * @param {{ session?: import('mongoose').ClientSession }} param3
    */
-  changeEmail(userId, email, { session } = {}) {
-    return User.findByIdAndUpdate(userId, { $set: { email: email.toLowerCase(), emailVerifiedAt: new Date() } }, { returnDocument: 'after', session });
+  changeEmail(userId, version, email, { session } = {}) {
+    return User.findOneAndUpdate({ _id: userId, ...atVersion(version) }, { $set: { email: email.toLowerCase(), emailVerifiedAt: new Date() }, $inc: { credentialVersion: 1 } }, { returnDocument: 'after', session });
   },
   /**
    * @param {import("mongoose").Types.ObjectId} userId

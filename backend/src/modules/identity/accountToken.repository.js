@@ -3,7 +3,7 @@ const AccountToken = require('./accountToken.model');
 // Account tokens are not tenant-scoped (see accountToken.model.js).
 module.exports = {
   /**
-   * @param {{ userId?: import("mongoose").ObjectIdQueryTypeCasting | undefined; purpose?: RegExp | "verify_email" | "reset_password" | undefined; tokenHash?: string | RegExp | undefined; expiresAt?: import("mongoose").DateQueryTypeCasting | undefined; email?: string | RegExp | null | undefined; usedAt?: import("mongoose").DateQueryTypeCasting | null | undefined; createdAt?: import("mongoose").DateQueryTypeCasting | undefined; updatedAt?: import("mongoose").DateQueryTypeCasting | undefined; _id?: import("mongoose").ObjectIdQueryTypeCasting | undefined; }} data
+   * @param {{ userId?: import("mongoose").ObjectIdQueryTypeCasting | undefined; purpose?: RegExp | "verify_email" | "reset_password" | undefined; tokenHash?: string | RegExp | undefined; expiresAt?: import("mongoose").DateQueryTypeCasting | undefined; email?: string | RegExp | null | undefined; credentialVersion?: number | undefined; usedAt?: import("mongoose").DateQueryTypeCasting | null | undefined; createdAt?: import("mongoose").DateQueryTypeCasting | undefined; updatedAt?: import("mongoose").DateQueryTypeCasting | undefined; _id?: import("mongoose").ObjectIdQueryTypeCasting | undefined; }} data
    * @param {{ session?: any }} param1
    */
   create(data, { session } = {}) {
