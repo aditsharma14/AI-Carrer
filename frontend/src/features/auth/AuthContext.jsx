@@ -59,7 +59,13 @@ export function AuthProvider(/** @type {any} */ { children }) {
   // online. The Try again button stays for people who do not want to wait. A 401 ends it (the sign-in page), a success ends it.
   useEffect(() => {
     if (status !== 'reconnecting') return undefined;
-    const timer = setTimeout(restoreSession, Math.min(RECONNECT_FIRST_WAIT_MS * 2 ** Math.max(failedTries - 1, 0), RECONNECT_LONGEST_WAIT_MS));
+    const timer = setTimeout(
+      restoreSession,
+      Math.min(
+        RECONNECT_FIRST_WAIT_MS * 2 ** Math.max(failedTries - 1, 0),
+        RECONNECT_LONGEST_WAIT_MS
+      )
+    );
     window.addEventListener('online', restoreSession);
     return () => {
       clearTimeout(timer);

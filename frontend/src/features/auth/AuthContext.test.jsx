@@ -112,7 +112,11 @@ describe('reconnecting retries by itself', () => {
       .mockRejectedValueOnce(failure(503))
       .mockRejectedValueOnce(failure(503))
       .mockResolvedValue({ accessToken: 'fresh' });
-    /** @type {any} */ (authApi.me).mockResolvedValue({ id: 'u1', name: 'Ada', email: 'ada@example.test' });
+    /** @type {any} */ (authApi.me).mockResolvedValue({
+      id: 'u1',
+      name: 'Ada',
+      email: 'ada@example.test',
+    });
     open();
     await settle(0);
     expect(screen.getByText(/reconnecting/i)).toBeInTheDocument();
@@ -147,8 +151,14 @@ describe('reconnecting retries by itself', () => {
   });
 
   it('tries at once when the browser comes back online', async () => {
-    /** @type {any} */ (authApi.refresh).mockRejectedValueOnce(failure(undefined)).mockResolvedValue({ accessToken: 'fresh' });
-    /** @type {any} */ (authApi.me).mockResolvedValue({ id: 'u1', name: 'Ada', email: 'ada@example.test' });
+    /** @type {any} */ (authApi.refresh)
+      .mockRejectedValueOnce(failure(undefined))
+      .mockResolvedValue({ accessToken: 'fresh' });
+    /** @type {any} */ (authApi.me).mockResolvedValue({
+      id: 'u1',
+      name: 'Ada',
+      email: 'ada@example.test',
+    });
     open();
     await settle(0);
     expect(screen.getByText(/reconnecting/i)).toBeInTheDocument();
@@ -160,7 +170,9 @@ describe('reconnecting retries by itself', () => {
   });
 
   it('keeps the Try again button, and stops trying by itself when a 401 ends it', async () => {
-    /** @type {any} */ (authApi.refresh).mockRejectedValueOnce(failure(503)).mockRejectedValue(failure(401));
+    /** @type {any} */ (authApi.refresh)
+      .mockRejectedValueOnce(failure(503))
+      .mockRejectedValue(failure(401));
     open();
     await settle(0);
     expect(screen.getByRole('button', { name: /try again/i })).toBeInTheDocument();

@@ -66,7 +66,9 @@ test.describe("the start-up refresh", () => {
     page,
   }) => {
     await mockApi(page, "recruiter");
-    const calls = await refreshAnswers(page, { first: asJson(503, { "retry-after": "1" }) });
+    const calls = await refreshAnswers(page, {
+      first: asJson(503, { "retry-after": "1" }),
+    });
     await page.goto("/app/dashboard");
     // the page's own retry (first wait 2 s) is what brings it back: nothing is clicked
     await expect(
