@@ -189,6 +189,7 @@ describe('the email change records and answers', () => {
     expect(wrong.message.length).toBeGreaterThan(0);
     const same = await emailChange.requestEmailChange(ID, { newEmail: USER.email, currentPassword: 'p' }, { mail: mail() }).catch((e) => e);
     expect(same).toMatchObject({ statusCode: 400 });
+    expect(same.message.length).toBeGreaterThan(0);
     expect(same.message).not.toBe(wrong.message);
     vi.spyOn(userRepository, 'findByEmail').mockResolvedValueOnce({ _id: 'other' });
     const taken = await emailChange.requestEmailChange(ID, { newEmail: 'n@e.test', currentPassword: 'p' }, { mail: mail() }).catch((e) => e);

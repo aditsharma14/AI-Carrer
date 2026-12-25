@@ -1,0 +1,14 @@
+Identity mutation run 51777566460 (2026-12-25, CI, real MongoDB): accountToken.service 93.94, credentials 95.45, emailChange.service 97.47.
+Seven mutants survive. None is a test to write; each is listed with the reason.
+
+accountToken.service.js:33:36  `token.length > 200` -> `false` and `>= 200`
+  parse() refuses a token longer than 200 characters before looking at it. A valid token is 24 + 1 + 43 = 68 characters, and every longer
+  one fails the exact length check on the secret a few lines later, so the early exit changes no answer (it only saves work).
+accountToken.service.js:35:7   `dot < 1` -> `false` and `dot <= 1`
+  A token with no dot, or a user id of 0 or 1 characters, fails the 24-hex-digit check on the line after it. Same answer either way.
+credentials.js:47:73           `: false` -> `: true` (the password check for a person who does not exist)
+  `if (!user || !ok)` throws for a missing person before `ok` is read, so the value never matters.
+emailChange.service.js:25:38   ApiError.notFound('User') -> notFound('')
+  Wording only: the status and code (404 NOT_FOUND) are asserted; the text is "User not found" against " not found".
+emailChange.service.js:28:55   the message of "That is already your email address" -> ""
+  Wording; a test asserts the message exists (the same-address refusal is now checked to be non-empty and different from the others).
