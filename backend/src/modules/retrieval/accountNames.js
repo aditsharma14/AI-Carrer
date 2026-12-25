@@ -1,6 +1,6 @@
 const userRepository = require('../identity/user.repository');
 
-// The names of accounts, to be masked wherever they appear in a resume's structured text (audit round 2, M1): a resume written by hand
+// The names of accounts, to be masked wherever they appear in a resume's structured text: a resume written by hand
 // has no name line at the top, so the account's name is the only way to know it. Reads only the name of the ids it is given; every caller
 // takes the ids from a row it has already read for the right tenant (a resume's owner, an application's candidate, the caller).
 /**

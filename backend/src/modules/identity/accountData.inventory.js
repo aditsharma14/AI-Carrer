@@ -1,4 +1,4 @@
-// Where one person's data lives (DATA-02). Account export reads it, account deletion removes or
+// Where one person's data lives. Account export reads it, account deletion removes or
 // anonymises it, and test/accountDataInventory.test.js fails if any model gains a field that points
 // at a User and that field is not listed here, so a new feature cannot quietly leave personal data
 // behind. Add the field to the right list when that test fails.

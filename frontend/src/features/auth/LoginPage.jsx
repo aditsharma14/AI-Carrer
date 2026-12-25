@@ -18,7 +18,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const login = useLogin();
-  // Sent here because the session ended while a page was open (not by signing out): say so, instead of a silent redirect (P2-07).
+  // Sent here because the session ended while a page was open (not by signing out): say so, instead of a silent redirect.
   const [ended] = useState(() => sessionStorage.getItem(SESSION_ENDED) === 'expired');
 
   const {

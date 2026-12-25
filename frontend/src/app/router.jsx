@@ -168,7 +168,7 @@ const OrgSettingsPage = lazy(() =>
   import('./pages/hiring').then((m) => ({ default: m.OrgSettingsPage }))
 );
 
-// The interviewer role is not here: every one of these pages is a 403 for it (P2-04).
+// The interviewer role is not here: every one of these pages is a 403 for it.
 // Only these roles have a résumé (the API answers 403 to the others): a recruiter who types the address lands on the dashboard.
 const RESUME_ROLES = ['seeker', 'org_admin'];
 const RECRUITER_ROLES = ['recruiter', 'hiring_manager', 'org_admin'];

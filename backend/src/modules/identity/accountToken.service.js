@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const env = require('../../config/env');
 const accountTokenRepository = require('./accountToken.repository');
 
-// Issues and spends the tokens behind the verify-email and reset-password links (AUTH-01).
+// Issues and spends the tokens behind the verify-email and reset-password links.
 //
 // A token is  <userId>.<secret>  where the secret is 32 random bytes (base64url). Only sha256(secret)
 // is stored. Naming the user inside the token is not a secret: it makes a token presented for the

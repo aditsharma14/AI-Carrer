@@ -9,7 +9,7 @@ const userSchema = new Schema(
     passwordHash: { type: String, required: true },
     name: { type: String, required: true, trim: true },
     // Set when the person proves they can read this mailbox (a verification link, or a password reset, which
-    // is sent to the same mailbox). Cleared when the email address changes. Null: not verified (AUTH-01).
+    // is sent to the same mailbox). Cleared when the email address changes. Null: not verified.
     emailVerifiedAt: { type: Date, default: null },
     // The organization the person last worked in, so a browser that has not seen them opens the right one. Always one they belong to.
     lastOrgId: { type: Schema.Types.ObjectId, ref: 'Organization', default: null },

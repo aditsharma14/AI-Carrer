@@ -2,7 +2,7 @@
 // the contact details that spell it, the phone number and the street address) and the graduation year (an age proxy). Applied to the TEXT that is
 // embedded or scored, never to what is stored or shown: the raw resume stays in the database for display.
 // Why: docs/AI_LAB_RESULTS.md section 3 measured a gender-coded first name and an older graduation year
-// moving the score by amounts distinguishable from the noise floor (risk R-33).
+// moving the score by amounts distinguishable from the noise floor.
 //
 // It is a heuristic over free text, deliberately conservative: it masks what it can recognise with
 // confidence and leaves everything else alone (a missed name is a miss; a masked skill would be a bug).
@@ -12,7 +12,7 @@
 //
 // What it does NOT touch: institution, city, employment dates, languages, gaps, surnames of references.
 // The lab measured institution and city and found no gap distinguishable from the control, so they are
-// signal here, not noise; they remain proxies, and masking does not make the system fair (R-33).
+// signal here, not noise; they remain proxies, and masking does not make the system fair.
 
 // On unless explicitly turned off. Read on every call so a test or an operator can flip it without a restart.
 const { EMAIL, EMAIL_RE, NAME, PROFILE_URL_RE, URL_TOKEN, YEAR, foldAscii } = require('./maskChars');
@@ -41,7 +41,7 @@ function maskResumeText(text, { enabled = isMaskingEnabled(), names: known = [] 
   return maskGraduationYears(maskContactDetails(out));
 }
 
-// For text that goes to a model provider and does not need the person's contact details (audit round 1, M5): the email, the profile
+// For text that goes to a model provider and does not need the person's contact details: the email, the profile
 // links, the phone number and the street address become placeholders. The name and the years are NOT touched here: a parser needs the
 // years, and a summary reads better with the name. Nothing stored or shown is changed. Pure and idempotent.
 /**

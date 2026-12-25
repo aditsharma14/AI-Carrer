@@ -20,7 +20,7 @@ export function clearAccessToken() {
 }
 
 // Not a secret and not a token: only "this browser has signed in here before", so the page asks the server whether the session is still
-// there (POST /auth/refresh) only when it can be. A first-time visitor's browser console stays quiet instead of showing a 401 (P2-19).
+// there (POST /auth/refresh) only when it can be. A first-time visitor's browser console stays quiet instead of showing a 401.
 const HINT = 'sessionHint';
 
 export function hasSessionHint() {

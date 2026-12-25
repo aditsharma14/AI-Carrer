@@ -3,7 +3,7 @@ const accountRecoveryService = require('./accountRecovery.service');
 const accountDataService = require('./accountData.service');
 const emailChangeService = require('./emailChange.service');
 
-// One answer for every forgot-password request, whatever the address (AUTH-02).
+// One answer for every forgot-password request, whatever the address.
 const FORGOT_PASSWORD_ANSWER = { message: 'If an account exists for that email, a reset link has been sent.' };
 
 async function forgotPassword(/** @type {any} */ req, /** @type {any} */ res) {

@@ -18,7 +18,7 @@ import { downloadJson } from './downloadJson';
 
 const WRONG_PASSWORD = 'That password is not correct.';
 
-// Email verification, a download of everything we hold about you, and account deletion (AUTH-01, DATA-02).
+// Email verification, a download of everything we hold about you, and account deletion.
 // Download and deletion both ask for the password again: a stolen session must not be enough to read or destroy an account.
 export function AccountSettingsPage() {
   const { user, logout } = useAuth();

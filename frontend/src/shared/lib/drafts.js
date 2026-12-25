@@ -1,4 +1,4 @@
-// Text typed into a form, kept on this device so a reload, a removed membership or an ended session does not lose it (P2-06, P2-07).
+// Text typed into a form, kept on this device so a reload, a removed membership or an ended session does not lose it.
 // Stored per person (the key holds the user id) and removed when that person signs out, so the next person on a shared computer never sees
 // it. Only text a person typed for a job posting: never a password or anything else secret.
 const PREFIX = 'draft:';

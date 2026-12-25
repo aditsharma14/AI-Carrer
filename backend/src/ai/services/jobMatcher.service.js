@@ -50,7 +50,7 @@ async function scoreApplications({ jobDescription, jobSkills, applications }) {
   const [jobVector, resumeVectors] = await Promise.all([
     aiClient.embed(jobDescription, { inputType: 'query' }),
     aiClient.embedMany(
-      // masked (name, contact details, graduation year) before it is embedded: the score must not depend on them (R-33)
+      // masked (name, contact details, graduation year) before it is embedded: the score must not depend on them
       applications.map((/** @type {{ resumeText: string; candidateNames?: string[]; }} */ app) => maskResumeText(app.resumeText, { names: app.candidateNames })),
       { inputType: 'document' }
     ),

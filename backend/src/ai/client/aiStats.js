@@ -12,8 +12,7 @@ class AiOutputError extends Error {
   }
 }
 
-// In-process usage counters. Not a metrics system (that is Phase 3
-// observability) — just enough for the evaluation suite and local debugging to
+// In-process usage counters. Not a metrics system (that is separate observability work) — just enough for the evaluation suite and local debugging to
 // answer "how many calls, how many tokens, how often did the repair retry
 // fire, how often did output fail validation" for a run.
 function freshStats() {

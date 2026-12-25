@@ -1,6 +1,6 @@
 const { Schema, model } = require('mongoose');
 
-// A single-use token for one account action (AUTH-01): confirming an email address, or choosing a new
+// A single-use token for one account action: confirming an email address, or choosing a new
 // password. Not tenant-scoped, like User: it belongs to a person.
 //
 //   tokenHash  sha256 of the secret half of the token (the token itself is never stored: a database

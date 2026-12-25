@@ -1,4 +1,4 @@
-/* eslint-disable jsx-a11y/no-interactive-element-to-noninteractive-role -- the phone layout makes a cell display:flex, which drops its implicit role; the explicit one keeps it a table for a screen reader (P2-12) */
+/* eslint-disable jsx-a11y/no-interactive-element-to-noninteractive-role -- the phone layout makes a cell display:flex, which drops its implicit role; the explicit one keeps it a table for a screen reader */
 import { Skeleton } from './Skeleton';
 import { EmptyState } from './EmptyState';
 import { ErrorState } from './ErrorState';
@@ -39,7 +39,7 @@ export function DataTable(
   return (
     <div className="overflow-x-auto rounded-xl border border-slate-200">
       {/* Under 640px the table is drawn as one card per row (every cell on its own line, with its column name in front of it), so nothing
-          sits in a column off the edge of the screen (P2-12). The roles keep it a table for a screen reader whatever the CSS makes of it. */}
+          sits in a column off the edge of the screen. The roles keep it a table for a screen reader whatever the CSS makes of it. */}
       <table role="table" className="w-full text-sm max-sm:block">
         {/* eslint-disable-next-line jsx-a11y/no-redundant-roles -- display:block on the phone layout drops the implicit role in some browsers */}
         <thead role="rowgroup" className="max-sm:sr-only">

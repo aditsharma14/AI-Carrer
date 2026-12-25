@@ -69,7 +69,7 @@ function observeAiCall({ provider, outcome, latencyMs, tokensIn = 0, tokensOut =
 const observeFallback = () => aiFallbacks.inc();
 
 // ----------------------------------------------------------- retrieval
-// Embedding calls are the cost of semantic search; the aim (RAG-01, PERF-01) is that a
+// Embedding calls are the cost of semantic search; the aim (RAG-01) is that a
 // search or a job feed costs at most ONE per request, so this counter should track
 // searches, not documents. `input_type` is 'query' (search time) or 'document' (an embed job).
 const embeddingCalls = new client.Counter({

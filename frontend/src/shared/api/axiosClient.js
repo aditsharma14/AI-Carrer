@@ -19,7 +19,7 @@ export const axiosClient = axios.create({
 });
 
 axiosClient.interceptors.request.use((config) => {
-  // A filter that is not set is not sent (P2-01). `status=` is not a value the API's validators accept, so a page that sent its empty filter
+  // A filter that is not set is not sent. `status=` is not a value the API's validators accept, so a page that sent its empty filter
   // got a 400 and showed "Something went wrong"; undefined and null are already skipped by axios, the empty string was not.
   if (config.params) config.params = withoutEmptyValues(config.params);
 
@@ -91,13 +91,13 @@ axiosClient.interceptors.response.use(
       } catch {
         clearAccessToken();
         clearSessionHint();
-        // The login page says why the person is there (P2-07); an explicit sign-out never sets this.
+        // The login page says why the person is there; an explicit sign-out never sets this.
         sessionStorage.setItem(SESSION_ENDED, 'expired');
         window.location.assign('/login');
         return Promise.reject(toApiError(error));
       }
     }
-    // The organization the page works in no longer has this person as a member (P2-06): the organization context says so and moves on.
+    // The organization the page works in no longer has this person as a member: the organization context says so and moves on.
     if (error.response?.status === 403 && error.response.data?.message === NOT_A_MEMBER) {
       const orgId = original?.headers?.['X-Org-Id'];
       if (orgId) reportNotMember(orgId);

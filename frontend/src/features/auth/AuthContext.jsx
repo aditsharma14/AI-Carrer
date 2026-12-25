@@ -24,7 +24,7 @@ export function AuthProvider(/** @type {any} */ { children }) {
   const [status, setStatus] = useState('loading'); // loading | authenticated | anonymous
 
   useEffect(() => {
-    // A browser that never signed in here has no session to restore: do not ask (the answer is a 401 in the console, P2-19).
+    // A browser that never signed in here has no session to restore: do not ask (the answer is a 401 in the console).
     if (!hasSessionHint()) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- one state change at start-up, nothing to wait for
       setStatus('anonymous');
@@ -64,7 +64,7 @@ export function AuthProvider(/** @type {any} */ { children }) {
 
   const signup = useCallback(async (/** @type {any} */ payload) => {
     const data = await authApi.signup(payload);
-    // Signed up from an invitation link: open the organization they were invited to, and say so (P2-03).
+    // Signed up from an invitation link: open the organization they were invited to, and say so.
     if (data.joinedOrgId) {
       rememberOrgId(data.user.id, data.joinedOrgId);
       announceJoinedOrg(data.joinedOrgId);
@@ -78,7 +78,7 @@ export function AuthProvider(/** @type {any} */ { children }) {
 
   const logout = useCallback(async () => {
     await authApi.logout().catch(() => {});
-    clearDraftsOf(user?.id); // the next person on this computer must not see what this one typed (P2-07)
+    clearDraftsOf(user?.id); // the next person on this computer must not see what this one typed
     clearAccessToken();
     clearSessionHint();
     setUser(null);

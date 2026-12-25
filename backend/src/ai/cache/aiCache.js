@@ -46,7 +46,7 @@ async function withCacheOnce(rawKey, ttlSeconds, computeFn, { negativeTtlSeconds
 
   // The cache only ever saves money; it must never be the reason a request
   // fails. If Redis is down or slow the read is a miss and the answer is
-  // computed (OPS-01). A cached value that is not valid JSON is also a miss.
+  // computed. A cached value that is not valid JSON is also a miss.
   let cached = null;
   try {
     cached = await cacheConnection.get(cacheKey);

@@ -35,7 +35,7 @@ export function messageFor(/** @type {any} */ error) {
   return MESSAGES.UNKNOWN;
 }
 
-// What the person is told when a save fails (P2-02). A refusal the server explains in a sentence of its own ("Current password is
+// What the person is told when a save fails. A refusal the server explains in a sentence of its own ("Current password is
 // incorrect", "Upload a resume before viewing job matches") is shown as written; a bare "Validation failed", a server fault and a lost
 // connection get our wording, never the technical text.
 const GENERIC_SERVER_TEXT =

@@ -8,7 +8,7 @@ import { Button } from '../../shared/components/Button';
 import { AuthShell } from './AuthShell';
 import { authApi } from './api';
 
-// Asks for an email address and says the same thing whatever the server answers (AUTH-02): the page must not
+// Asks for an email address and says the same thing whatever the server answers: the page must not
 // reveal whether the address has an account, so a success and a "no such account" look alike, and so does a
 // failure to send. Only a network or server problem is reported as a problem.
 export function ForgotPasswordPage() {

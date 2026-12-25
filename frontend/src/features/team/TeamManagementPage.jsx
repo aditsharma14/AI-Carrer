@@ -48,7 +48,7 @@ const optionsFor = (/** @type {string} */ current) =>
 
 export function TeamManagementPage() {
   const { role: myRole } = useOrg();
-  // What this role may do comes from the shared table, so a button that would answer 403 is not there (P2-09).
+  // What this role may do comes from the shared table, so a button that would answer 403 is not there.
   const canInvite = can(myRole, 'team.invite');
   const canChangeRole = can(myRole, 'team.changeRole');
   const canRemove = can(myRole, 'team.remove');
@@ -71,7 +71,7 @@ export function TeamManagementPage() {
   // A role chosen in a select but not yet confirmed: the member as listed (so the role they have now) and the role picked.
   const [changing, setChanging] = useState(/** @type {any} */ (null));
   // A role chosen in a member's select but not applied yet. Moving through the options (arrow keys, a screen reader) only changes this; a
-  // button then asks for the confirmation, so no dialog opens on every option (P2-17).
+  // button then asks for the confirmation, so no dialog opens on every option.
   const [picked, setPicked] = useState(/** @type {Record<string, string>} */ ({}));
   const unpick = (/** @type {any} */ member) =>
     setPicked((all) =>

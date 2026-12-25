@@ -5,7 +5,7 @@ const aiJobRepository = require('../modules/aiJobs/aiJob.repository');
 const { queues, AI_JOB_ROUTES, addBounded, bullJobId } = require('./queues');
 const { runFinalFailure } = require('./finalFailure');
 
-// DATA-03: an AiJob row and its BullMQ job are written one after the other, and
+// An AiJob row and its BullMQ job are written one after the other, and
 // Redis is not part of any Mongo transaction. If the process dies between the two,
 // or Redis drops a job, the row sits 'queued' forever and the user's poll never ends.
 // The sweeper finds rows still 'queued' after sweepAgeMs and puts them back on the

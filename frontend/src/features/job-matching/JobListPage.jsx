@@ -14,7 +14,7 @@ import { fadeUp, staggerContainer } from '../../shared/lib/motion';
 import { useJobMatches } from './hooks';
 import { jobMatchingApi } from './api';
 
-// The server's own sentence (400) when the person has no resume yet: not a failure, so no retry button (P2-08).
+// The server's own sentence (400) when the person has no resume yet: not a failure, so no retry button.
 const needsResume = (/** @type {any} */ error) =>
   error?.status === 400 && /upload a resume/i.test(error?.message || '');
 

@@ -14,7 +14,7 @@ const { QUEUE_NAMES } = require('../queues');
 module.exports = runAiJob(QUEUE_NAMES.EMBED_RESUME_VERSION, async ({ orgId, resumeVersionId }) => {
   const version = await resumeRepository.findVersionByIdScoped(orgId, resumeVersionId);
   if (!version) return { skipped: 'the resume version no longer exists' };
-  // The resume's owner, so that their name is masked in the structured text as well (audit round 2, M1). Scoped by this org and resume.
+  // The resume's owner, so that their name is masked in the structured text as well. Scoped by this org and resume.
   const [ref] = await resumeRepository.findCurrentVersionRefs([{ resumeId: version.resumeId, orgId }]);
   const names = (await namesByUserId([ref?.userId])).get(String(ref?.userId)) ?? [];
   return embedOwner({ orgId, ownerType: 'resumeVersion', ownerId: version._id, chunks: chunkResumeVersion(version, { names }) });

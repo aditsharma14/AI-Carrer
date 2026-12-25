@@ -65,7 +65,7 @@ async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
   const versions = await resumeRepository.findVersionsForSearch(refs.map((r) => ({ versionId: r.currentVersionId, orgId: r.orgId })));
   const versionById = new Map(versions.map((v) => [String(v._id), v]));
 
-  // The candidates' account names, masked in the structured text of their resumes (audit round 2, M1).
+  // The candidates' account names, masked in the structured text of their resumes.
   const accountNames = await namesByUserId(scoped.map((a) => a.candidateUserId));
 
   // The pool, keyed by version id: the vector store's owner id for a resume.

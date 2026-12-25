@@ -214,7 +214,7 @@ async function resolveForSignup(token, email) {
   return { ...parsed, orgId: row.orgId, role: row.role, invitedBy: row.invitedBy };
 }
 
-// What a signup link was sent for, so the sign-up page can show the address and the organization instead of asking for them again (P2-13).
+// What a signup link was sent for, so the sign-up page can show the address and the organization instead of asking for them again.
 // The same refusal as resolveForSignup for every unusable link; nothing is spent. Anyone holding the link learns this, and they are the
 // person it was emailed to.
 /**

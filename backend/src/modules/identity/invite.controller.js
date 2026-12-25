@@ -7,7 +7,7 @@ const orgInviteService = require('./orgInvite.service');
  */
 async function inviteMember(req, res) {
   await orgInviteService.invite(req.tenant.id, req.user.id, req.body);
-  // One answer for an address with an account, one without and a current member (AUTH-02).
+  // One answer for an address with an account, one without and a current member.
   res.status(201).json({ message: 'Invitation processed. The address is invited, unless the person already belongs to this organization.' });
 }
 

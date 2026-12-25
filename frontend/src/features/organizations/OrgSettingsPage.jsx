@@ -35,7 +35,7 @@ export function OrgSettingsPage() {
 function OrgSettingsForm(/** @type {any} */ { data }) {
   const updateSettings = useUpdateOrgSettings();
   const { role } = useOrg();
-  const editable = can(role, 'org.settings'); // only an administrator may change them (P2-09)
+  const editable = can(role, 'org.settings'); // only an administrator may change them
   const [name, setName] = useState(data.name);
   const [allowSeekerSelfSignup, setAllowSeekerSelfSignup] = useState(
     data.settings?.allowSeekerSelfSignup ?? true

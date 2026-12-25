@@ -82,7 +82,7 @@ export function JobFormPage() {
     })
   );
 
-  // What was typed into a new job and not saved comes back after a reload, a removed membership or an ended session (P2-06, P2-07). It is
+  // What was typed into a new job and not saved comes back after a reload, a removed membership or an ended session. It is
   // kept for this person only and cleared when the job is saved or they sign out.
   const { user } = useAuth();
   const userId = /** @type {any} */ (user)?.id;

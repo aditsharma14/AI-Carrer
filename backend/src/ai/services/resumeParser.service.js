@@ -27,7 +27,7 @@ function detectFileType(buffer) {
   return 'unknown';
 }
 
-// Limits on a .docx upload (SEC-03). The upload itself is capped at 5 MB, but a
+// Limits on a .docx upload. The upload itself is capped at 5 MB, but a
 // zip stores data compressed: a ~150 KB file can inflate to 150 MB of XML and
 // exhaust a worker's memory. A real resume's word/document.xml is a few hundred
 // KB; 10 MB leaves generous headroom (long, heavily formatted documents) while
@@ -101,7 +101,7 @@ async function extractTextFromDocx(buffer) {
 }
 
 // A paragraph or a line break in the document is a line break in the text; everything else collapses to single spaces. The masking
-// of street addresses reads line by line, and a resume's address sits on a line of its own (audit round 2, M2: one flattened line
+// of street addresses reads line by line, and a resume's address sits on a line of its own (one flattened line
 // let a phone number swallow the house number and left the street in the text).
 /**
  * @param {string} documentXml
@@ -121,7 +121,7 @@ function documentText(documentXml) {
 // instead of handing the model an empty resume to hallucinate from.
 const MIN_PDF_TEXT_CHARS = 50;
 
-// Limits on a PDF (SEC-03). A 5 MB PDF can still hold thousands of pages, or a few pages of
+// Limits on a PDF. A 5 MB PDF can still hold thousands of pages, or a few pages of
 // dense text, and every page costs CPU in a parser that cannot be interrupted. A resume is
 // one to a handful of pages; these leave generous room and refuse the rest with a 400 that
 // says why, instead of letting one file occupy a worker or flood the model with text.

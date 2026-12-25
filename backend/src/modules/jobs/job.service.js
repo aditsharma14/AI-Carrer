@@ -168,7 +168,7 @@ async function applyToJob(candidateUserId, candidateOrgId, jobId) {
   const { items } = await resumeRepository.listByOrgUser(candidateOrgId, candidateUserId, { limit: 1 });
   if (!items[0]) throw ApiError.badRequest('Upload a resume before applying');
 
-  // The application and the counter move together (DATA-03): a failure between
+  // The application and the counter move together: a failure between
   // them used to leave an application the count did not include.
   const application = await transaction.run(async (session) => {
     const created = existing

@@ -97,7 +97,7 @@ async function getSeekerMatch(candidateOrgId, candidateUserId, jobId) {
 
 // The seeker's job feed — cross-org by design (see job.repository.js). One page of jobs is
 // scored against the seeker's resume from stored vectors: reads only, no embedding call per
-// job (PERF-01). `degraded` is true when any job on the page only had a keyword score.
+// job. `degraded` is true when any job on the page only had a keyword score.
 // Flat shape (not { job, ...match }) because JobCard.jsx renders this list and the
 // recruiter's own job list with the same component.
 /**
@@ -146,7 +146,7 @@ const FORMER_CANDIDATE_NAME = 'Former candidate';
  */
 async function listCandidates(orgId, jobId, actorUserId) {
   // A job of another organization and a job that exists nowhere answer the same way (404), so
-  // the id cannot be used to learn whether a job exists elsewhere (round 2 audit m9).
+  // the id cannot be used to learn whether a job exists elsewhere.
   const job = await jobRepository.findByIdScoped(orgId, jobId);
   if (!job) throw ApiError.notFound('Job');
   const [matchResults, applications] = await Promise.all([
@@ -178,7 +178,7 @@ async function listCandidates(orgId, jobId, actorUserId) {
     })
   );
   // Applicants nobody has scored yet (matching has not run, or they applied after it) are listed after the ranked ones, marked as not
-  // ranked (P2-10). Before this the page said "No candidates yet" while the job said "1 applicants".
+  // ranked. Before this the page said "No candidates yet" while the job said "1 applicants".
   const rankedApplications = new Set(ranked.map((r) => String(r.applicationId)));
   const unranked = await Promise.all(
     applications

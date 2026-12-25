@@ -1,5 +1,5 @@
 // Phone numbers and street addresses, together (the two files do the work: maskPhone.js and maskAddress.js). Neither can change what a
-// resume is worth, and both identify a person (audit round 1, finding M5: they reached the model and the embedder untouched). They are
+// resume is worth, and both identify a person (they used to reach the model and the embedder untouched). They are
 // masked in the same places the name is, and in every text sent to a provider that does not need them.
 const { maskPhones, PHONE } = require('./maskPhone');
 const { maskAddresses, ADDRESS } = require('./maskAddress');

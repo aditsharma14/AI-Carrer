@@ -1,4 +1,4 @@
-// Street addresses (audit round 1 finding M5; round 2 added unit, plot and house-number forms, post boxes and longer sentences). The city and
+// Street addresses (unit, plot and house-number forms, post boxes and longer sentences are covered). The city and
 // the state are left alone on purpose (the lab measured them as signal, not noise, see maskAttributes.js), as are postal codes with letters
 // (UK style) and 4-digit codes. The Python port is ai_service/src/ai_service/capabilities/masking_address.py (held to these outputs by the
 // masking golden). No \b, \w or \p in a rule: the two regex engines disagree on those.

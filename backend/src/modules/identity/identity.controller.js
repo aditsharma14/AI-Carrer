@@ -13,7 +13,7 @@ const REFRESH_COOKIE_OPTIONS = {
   secure: env.nodeEnv === 'production',
   sameSite: env.cookie.sameSite, // COOKIE_SAMESITE: lax by default, none for a cross-site web app
   maxAge: ms(/** @type {any} */ (env.jwt.refreshTtl)),
-  path: env.cookie.path, // only the auth routes ever see it (AUTH-03)
+  path: env.cookie.path, // only the auth routes ever see it
 };
 
 // clearCookie must name the same path and flags the cookie was set with, or the browser keeps it.

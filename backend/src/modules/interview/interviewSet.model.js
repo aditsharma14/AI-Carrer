@@ -13,7 +13,7 @@ const interviewSetSchema = new Schema(
     jobId: { type: Schema.Types.ObjectId, ref: 'Job', default: null }, // set when generated from a job posting (recruiter flow)
     type: { type: String, enum: ['technical', 'behavioral', 'screening'], default: 'behavioral' },
     // Set when the set came from a queued interview-generation job: the AiJob id is the
-    // idempotency key, so a retried job cannot save a second set (JOB-01).
+    // idempotency key, so a retried job cannot save a second set.
     sourceAiJobId: { type: Schema.Types.ObjectId, ref: 'AiJob' },
     questions: [
       {

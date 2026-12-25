@@ -1,4 +1,4 @@
-// R-15. One human sentence per route. test/openapi.test.js fails for any route in the real route table that is missing here (an
+// One human sentence per route. test/openapi.test.js fails for any route in the real route table that is missing here (an
 // undocumented route), and for any entry here that is not a route (a stale one). Everything else in the OpenAPI document - paths,
 // methods, parameters, request schemas, who may call it - is generated from the routes and their validation schemas.
 module.exports = {

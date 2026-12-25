@@ -65,7 +65,7 @@ function orgInviteSignup({ inviterName, orgName, role, link, days }) {
   };
 }
 
-// Account emails (AUTH-01). The link carries the token in the URL fragment (after #), which a browser
+// Account emails. The link carries the token in the URL fragment (after #), which a browser
 // never sends to a server or in a Referer header, so the token does not land in an access log.
 /**
  * @param {{ name: any, link: any, hours: any }} param0

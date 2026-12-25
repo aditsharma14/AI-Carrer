@@ -12,7 +12,7 @@ const notificationSchema = new Schema(
     link: { type: String, default: null },
     readAt: { type: Date, default: null },
     // Optional idempotency key (for example 'resume-parsed:<aiJobId>'). A second
-    // notification with the same key for the same user is not created (JOB-01).
+    // notification with the same key for the same user is not created.
     dedupeKey: { type: String },
   },
   { timestamps: true }

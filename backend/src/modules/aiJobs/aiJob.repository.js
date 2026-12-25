@@ -5,7 +5,7 @@ const AiJob = require('./aiJob.model');
 const NO_LIMIT = Number.MAX_SAFE_INTEGER;
 
 // A claim token is the string the claim was given. Anything else (an operator object such as { $ne: 'x' }, a number, an empty string) is no
-// token and matches no row: the filters below put the value into a query, so an object would match every claim (audit round 2, m5).
+// token and matches no row: the filters below put the value into a query, so an object would match every claim.
 const isClaimToken = (/** @type {any} */ token) => typeof token === 'string' && token !== '';
 
 module.exports = {

@@ -85,7 +85,7 @@ const bullJobId = (/** @type {import("mongoose").Types.ObjectId} */ aiJobId) => 
 const QUEUE_UNAVAILABLE = 'Background processing is temporarily unavailable. Please try again shortly.';
 
 // Every producer goes through here so a Redis outage becomes a fast 503 instead
-// of a request that never answers (OPS-01).
+// of a request that never answers.
 //   1. Not connected: fail at once. ioredis would otherwise park the command in
 //      an offline queue, where it could still run when Redis comes back, after
 //      the caller has already been told the job failed.

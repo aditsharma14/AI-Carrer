@@ -5,7 +5,7 @@
 //   - the evaluation (backend/eval): the generator renders random aliases into
 //     resumes and the scorer maps model output back to canonical names, so
 //     "JS" and "JavaScript" count as one skill
-// It is also the starting point for the roadmap's Phase 2 skill taxonomy
+// It is also the starting point for a fuller skill taxonomy
 // (skill-gap analysis today compares exact strings).
 const SKILLS = {
   javascript: ['JavaScript', 'JS', 'ES6'],

@@ -13,7 +13,7 @@ export function setActiveOrgId(/** @type {any} */ orgId) {
   activeOrgId = orgId;
 }
 
-// The organization a person worked in last (P2-03). It is remembered per person, not per browser: on a shared computer the next person
+// The organization a person worked in last. It is remembered per person, not per browser: on a shared computer the next person
 // must not be opened in the previous person's company. The old key (one value for the whole browser) is dropped.
 const rememberedKey = (/** @type {string} */ userId) => `activeOrg:${userId}`;
 

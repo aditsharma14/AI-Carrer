@@ -11,7 +11,7 @@ const resumeVersionSchema = new Schema(
     resumeId: { type: Schema.Types.ObjectId, ref: 'Resume', required: true, index: true },
     rawText: { type: String, default: null }, // only populated for uploaded files
     // Set when the version came from a queued parse: the AiJob id is the idempotency
-    // key, so a retried parse cannot create a second version of the same upload (JOB-01).
+    // key, so a retried parse cannot create a second version of the same upload.
     sourceAiJobId: { type: Schema.Types.ObjectId, ref: 'AiJob' },
     structuredData: {
       summary: { type: String, default: '' },

@@ -49,7 +49,7 @@ const plain = (/** @type {{ toObject: () => any; }} */ value) => (value && typeo
  * @param {{ title: any; summary: any; skills: any; experience: any; education: any; }} payload
  */
 async function createManualResume(orgId, userId, payload) {
-  // One transaction (DATA-03): never a resume with no version, or a version with no resume.
+  // One transaction: never a resume with no version, or a version with no resume.
   const { updated, version } = await transaction.run(async (session) => {
     const resume = await resumeRepository.createResume(orgId, userId, { title: payload.title, source: 'manual', status: 'processing' }, { session });
     const created = await resumeRepository.createVersion(
@@ -79,7 +79,7 @@ async function createManualResume(orgId, userId, payload) {
 // to them risks a load-balancer timeout. The controller gets back a jobId
 // to hand to the client immediately; a worker does the actual work later.
 //
-// The file is stored once, in the UploadedFile collection (DATA-01), and only its id
+// The file is stored once, in the UploadedFile collection, and only its id
 // goes to the queue and the AiJob. The worker reads it, parses it, and deletes it.
 /**
  * @param {any} orgId
@@ -212,7 +212,7 @@ async function updateResume(orgId, userId, resumeId, updates) {
     for (const field of CONTENT_FIELDS) if (updates[field] !== undefined) structuredData[field] = updates[field];
   }
 
-  // The rename, the new version and the pointer move are one transaction (DATA-03),
+  // The rename, the new version and the pointer move are one transaction,
   // so a half-applied edit cannot be seen.
   const { updated, version } = await transaction.run(async (session) => {
     /** @type {any} */

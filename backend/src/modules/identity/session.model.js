@@ -1,6 +1,6 @@
 const { Schema, model } = require('mongoose');
 
-// One signed-in device (SEC-02). Not tenant-scoped, like User: a session belongs to a
+// One signed-in device. Not tenant-scoped, like User: a session belongs to a
 // person, not to an organization.
 //
 //   familyId   every refresh token ever issued on this sign-in belongs to one family.

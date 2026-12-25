@@ -22,7 +22,7 @@ export const signupSchema = z.object({
   inviteToken: z.optional(z.string().check(z.maxLength(200))),
 });
 
-// Password reset (AUTH-01). The same length rules as signup and change-password: 8 characters, 72 bytes.
+// Password reset. The same length rules as signup and change-password: 8 characters, 72 bytes.
 const newPassword = z.string().check(
   z.minLength(8, 'At least 8 characters'),
   z.refine(

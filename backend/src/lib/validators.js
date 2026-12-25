@@ -1,6 +1,6 @@
 const { z } = require('zod');
 
-// Shared building blocks for the request schemas (audit round 1, M3).
+// Shared building blocks for the request schemas.
 //
 // An id that comes from the client must be a string of 24 hexadecimal digits, nothing else. z.string() alone would let `{ "$in": [...] }`
 // (a JSON body) or a bare "abc" reach a Mongo filter or Mongoose's cast; this refuses both with a 400 before any query is built. A

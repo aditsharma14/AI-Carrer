@@ -21,7 +21,7 @@ function assertRequiredVarsExist() {
 assertRequiredVarsExist();
 
 // Presence is not enough in production: a guessable signing key lets anyone
-// forge tokens (SEC-01). Development and tests keep their convenient defaults.
+// forge tokens. Development and tests keep their convenient defaults.
 if ((process.env.NODE_ENV || 'development') === 'production') {
   assertProductionSecrets({
     accessSecret: process.env.JWT_ACCESS_SECRET,
@@ -196,7 +196,7 @@ module.exports = {
   // locally (never in production); 'smtp' delivers via SMTP_URL.
   email: buildEmailConfig(),
 
-  // Email-verification and password-reset tokens (AUTH-01): single-use, hashed at rest, expiring.
+  // Email-verification and password-reset tokens: single-use, hashed at rest, expiring.
   accountTokens: {
     verifyTtlMs: Number(process.env.VERIFY_TOKEN_TTL_MS) || 24 * 60 * 60 * 1000,
     resetTtlMs: Number(process.env.RESET_TOKEN_TTL_MS) || 30 * 60 * 1000,
@@ -216,7 +216,7 @@ module.exports = {
   mongoUri: process.env.MONGODB_URI,
 
   // How long an HTTP request waits to put a job on the queue before answering
-  // 503 (OPS-01). Without a bound, a Redis outage leaves every request that
+  // 503. Without a bound, a Redis outage leaves every request that
   // starts background work waiting forever.
   session: {
     // See modules/identity/sessionCache.js. 0 disables the cache (the default under test).

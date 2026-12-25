@@ -7,7 +7,7 @@ const validate = require('../../middleware/validate.middleware');
 const controller = require('./accountLifecycle.controller');
 const { forgotPasswordSchema, resetPasswordSchema, verifyEmailSchema, exportAccountSchema, deleteAccountSchema, requestEmailChangeSchema, confirmEmailChangeSchema } = require('./accountLifecycle.validation');
 
-// Email verification, password reset, account export and account deletion (AUTH-01, DATA-02).
+// Email verification, password reset, account export and account deletion.
 const router = express.Router();
 
 const NO_SESSION = 'a person who cannot sign in has no session; the single-use token in the body is the proof';

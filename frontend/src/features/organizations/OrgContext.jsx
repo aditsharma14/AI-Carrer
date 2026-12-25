@@ -28,7 +28,7 @@ export function OrgProvider(/** @type {any} */ { children }) {
   const { status, user } = useAuth();
   const userId = user?.id ?? null;
   const queryClient = useQueryClient();
-  // The person's explicit choice (via switchOrg) or the organization they used last time, remembered per person (P2-03).
+  // The person's explicit choice (via switchOrg) or the organization they used last time, remembered per person.
   // activeOrgId itself is *derived* from this plus the memberships query below, rather than mirrored into its own state.
   const [choice, setChoice] = useState(
     /** @type {{ userId: any, orgId: string | null } | null} */ (null)

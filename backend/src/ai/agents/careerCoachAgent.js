@@ -96,7 +96,7 @@ async function converseDetailed({ orgId, userId, message, history, sessionId }) 
   let resumeChunks = [];
   if (recentResumes[0]) {
     const resume = await resumeRepository.findByIdScoped(orgId, recentResumes[0]._id);
-    // The same masked chunks that are embedded and stored (the name, contact details and years replaced; audit round 2, M1): what the model is
+    // The same masked chunks that are embedded and stored (the name, contact details and years replaced): what the model is
     // handed from the resume is the signal, not who the person is.
     if (resume?.currentVersionId) resumeChunks = chunkResumeVersion(resume.currentVersionId, { names: (await namesByUserId([userId])).get(String(userId)) ?? [] });
   }

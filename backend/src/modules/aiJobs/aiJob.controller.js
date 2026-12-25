@@ -5,7 +5,7 @@ const aiJobRepository = require('./aiJob.repository');
 // status" has no business logic to coordinate. Adding an empty pass-through
 // service would be exactly the unnecessary abstraction the project avoids.
 //
-// Scope (RBAC-01): a job is readable by the member who started it and by an org_admin.
+// Scope: a job is readable by the member who started it and by an org_admin.
 // Any other member of the organization gets 404, the same answer as for a job that does
 // not exist, so they cannot even confirm it is there. (A job holds parsed resume data.)
 /**

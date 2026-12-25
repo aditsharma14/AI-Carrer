@@ -38,7 +38,7 @@ export function JobPostingDetailPage() {
   if (isLoading) return <Skeleton className="h-64 w-full max-w-3xl mx-auto" />;
   if (isError || !job) return <ErrorState onRetry={refetch} />;
 
-  // Edit, publish, close and reopen are one operation, and the server allows it to the person who made the job or an administrator (P2-09).
+  // Edit, publish, close and reopen are one operation, and the server allows it to the person who made the job or an administrator.
   const mayEdit = can(role, 'job.edit', {
     userId: /** @type {any} */ (user)?.id,
     ownerId: job.createdBy,

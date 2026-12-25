@@ -4,7 +4,7 @@ export const profileSchema = z.object({
   name: z.string().check(z.minLength(1, 'Name is required'), z.maxLength(120)),
 });
 
-// Changing the sign-in address (P2-15): the new address and the current password. The old address stays active until the link sent to the new one is opened.
+// Changing the sign-in address: the new address and the current password. The old address stays active until the link sent to the new one is opened.
 export const changeEmailSchema = z.object({
   newEmail: z.email('Enter a valid email'),
   currentPassword: z.string().check(z.minLength(1, 'Enter your password')),
@@ -29,7 +29,7 @@ export const changePasswordSchema = z
     })
   );
 
-// Account export and deletion (DATA-02): the password again, and for deletion the word DELETE.
+// Account export and deletion: the password again, and for deletion the word DELETE.
 export const exportAccountSchema = z.object({
   password: z.string().check(z.minLength(1, 'Enter your password')),
 });

@@ -14,7 +14,7 @@ const { getClient, AiServiceError } = require('../../ai/serviceClient');
 
 const REQUEST_THROTTLE_SECONDS = 5 * 60;
 
-// Scores jobs against a seeker's resume from PERSISTED vectors (RAG-01, PERF-01): no embedding
+// Scores jobs against a seeker's resume from PERSISTED vectors (RAG-01): no embedding
 // call, whatever the number of jobs. (Before, every job cost two.)
 //
 // Semantic score: for each chunk of the job, its best cosine against the resume's chunks;

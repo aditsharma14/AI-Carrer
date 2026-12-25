@@ -1,5 +1,5 @@
 // Every job payload carries a version, `v`, so the API and the worker can be deployed
-// one after the other without the older side misreading a newer payload (JOB-01).
+// one after the other without the older side misreading a newer payload.
 //
 //   - The API stamps PAYLOAD_VERSION on everything it enqueues.
 //   - A worker checks the version before doing anything. A version it does not know

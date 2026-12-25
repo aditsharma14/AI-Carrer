@@ -35,7 +35,7 @@ require('../identity/session.model');
 const { OWNED } = require('./accountData.inventory');
 const { withdrawEverywhere, auditWithdrawn } = require('./inviteWithdrawal');
 
-// Account export and account deletion (DATA-02).
+// Account export and account deletion.
 //
 // Both start from the same thing: the person proves who they are AGAIN with their password, because a
 // stolen access token must not be enough to read or destroy an account. The failure is a 403 with its

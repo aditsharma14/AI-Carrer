@@ -24,7 +24,7 @@ const ROLE_NAME = {
   interviewer: 'an Interviewer',
 };
 
-// A seeker is not asked to invent a name for their private workspace (P2-13): left empty it is "<their name>'s workspace". A company must
+// A seeker is not asked to invent a name for their private workspace: left empty it is "<their name>'s workspace". A company must
 // be named. The server still requires a name, so it is filled in before the form is checked.
 const zod = zodResolver(signupSchema);
 const withDefaultWorkspace = (

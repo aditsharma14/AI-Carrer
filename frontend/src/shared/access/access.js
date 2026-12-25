@@ -1,6 +1,6 @@
 import { PERMISSIONS, POLICIES } from './access.generated';
 
-// What a role may do, so a page offers only that (P2-09). The table is generated from the server's own rules (access.generated.js);
+// What a role may do, so a page offers only that. The table is generated from the server's own rules (access.generated.js);
 // this file only names the actions the pages offer and answers `can`. It hides, it does not protect: the server refuses regardless, and
 // backend/test/integration/capabilityTable.test.js sends every action as every role and fails when an offered action answers 403.
 //

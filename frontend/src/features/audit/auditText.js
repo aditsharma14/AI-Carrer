@@ -1,4 +1,4 @@
-// The audit log in words (P2-18). The server records an action name (`member.role_changed`), a few details and, for requests no one wrote
+// The audit log in words. The server records an action name (`member.role_changed`), a few details and, for requests no one wrote
 // a specific entry for, the web request itself (`http.post /api/v1/jobs`). A person reads "Changed a member's role to Interviewer".
 
 const ROLE = {

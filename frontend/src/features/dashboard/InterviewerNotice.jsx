@@ -1,6 +1,6 @@
 import { Card, CardHeader } from '../../shared/components/Card';
 
-// The one page an interviewer has (P2-04). Nothing in the app assigns an interviewer to a candidate or an interview yet, and the job and
+// The one page an interviewer has. Nothing in the app assigns an interviewer to a candidate or an interview yet, and the job and
 // candidate pages are closed to the role, so there is nothing to open: say so, instead of a menu of pages that all answer "forbidden".
 export function InterviewerNotice() {
   return (

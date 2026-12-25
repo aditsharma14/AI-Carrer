@@ -12,9 +12,9 @@ const accountMail = require('./accountMail');
 const auditService = require('../audit/audit.service');
 const orgInviteService = require('./orgInvite.service');
 
-// Email verification and password reset (AUTH-01).
+// Email verification and password reset.
 //
-//   forgot password   always answers the same, whether or not the address has an account (AUTH-02):
+//   forgot password   always answers the same, whether or not the address has an account:
 //                     same status, same body, same time (a response floor), and the per-person
 //                     hourly limit is applied silently.
 //   reset password    spends a single-use token, sets the password, ends every session.

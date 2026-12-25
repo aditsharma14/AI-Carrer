@@ -41,7 +41,7 @@ function dataBlock(tag, value) {
 }
 
 // A list of skills (or skill gaps) read from a resume or a job, as one line of a prompt. A skill is free text a person typed, so an email,
-// a link, a phone number or an address that sits in one is replaced like everywhere else a resume's text goes to a provider (audit round 2).
+// a link, a phone number or an address that sits in one is replaced like everywhere else a resume's text goes to a provider.
 /**
  * @param {any[]} items
  */

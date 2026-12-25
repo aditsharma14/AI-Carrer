@@ -25,7 +25,7 @@ async function signup({ name, email, password, organizationName, role, inviteTok
   // Hash first, whether or not the email is taken, so a taken email costs the same time
   // as a new one. The refusal below is as generic as it can be, but a 409 versus a 201
   // still tells a caller the address is taken: closing that fully needs an email
-  // verification step (finding AUTH-01), which does not exist yet.
+  // verification step, which does not exist yet.
   const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
   // A signup link (ADR 0037) is checked before anything is written; a link that is not usable for this address is refused as one
   // error whatever is wrong with it. It is spent inside the transaction below.
@@ -40,7 +40,7 @@ async function signup({ name, email, password, organizationName, role, inviteTok
   // org" special case threaded through the rest of the app.
   //
   // All the writes (user, organization, membership, session) commit together or not at
-  // all (DATA-03): before this, a failure after the user was saved left an account with
+  // all: before this, a failure after the user was saved left an account with
   // no organization, which could never sign in to anything and could not sign up again.
   const result = await membershipCache.clearAfter(() => transaction.run(async (session) => {
     // Opening the invitation's link proves the mailbox, so that address counts as verified.

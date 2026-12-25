@@ -98,7 +98,7 @@ function sanitizeOutput(value) {
     const result = redactInjection(text);
     result.rules.forEach((rule) => rules.add(rule));
     redactions += result.redactions;
-    return maskForProvider(result.text); // a tool result never needs a phone number or an address (audit M5)
+    return maskForProvider(result.text); // a tool result never needs a phone number or an address
   });
   return { value: cleaned, suspicious: redactions > 0, rules: [...rules].sort(), redactions };
 }

@@ -9,7 +9,7 @@ import { nextPreference } from '../../shared/theme/theme';
 import { useThemePreference } from '../../shared/theme/useTheme';
 import { Modal } from '../../shared/components/Modal';
 
-// Keyboard access to the whole signed-in app (Phase 5d): Ctrl/Cmd+K opens a palette that jumps to any page of the person's sidebar or runs
+// Keyboard access to the whole signed-in app: Ctrl/Cmd+K opens a palette that jumps to any page of the person's sidebar or runs
 // an action; "?" lists the shortcuts; "g" then 1 to 9 jumps to that item of the sidebar. None of the single-key shortcuts fires while the
 // person is typing in a field.
 export const OPEN_PALETTE_EVENT = 'open-command-palette';

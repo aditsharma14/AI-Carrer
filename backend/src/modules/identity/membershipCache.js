@@ -1,7 +1,7 @@
 const env = require('../../config/env');
 
 // A short-lived, per-process cache of a user's active memberships, so tenant resolution
-// does not query MongoDB (and populate the organization) on every request (AUTH-04).
+// does not query MongoDB (and populate the organization) on every request.
 // Keyed by user id: an access token belongs to exactly one user, and keying by user lets
 // a membership change drop the entry at once instead of waiting for the token to expire.
 //

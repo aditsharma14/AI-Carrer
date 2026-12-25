@@ -1,4 +1,4 @@
-// R-15. The OpenAPI 3.1 document, GENERATED from the real route table: the paths, methods and path parameters come from the routes,
+// The OpenAPI 3.1 document, GENERATED from the real route table: the paths, methods and path parameters come from the routes,
 // the request body/query/params schemas from each route's Zod validation schema (validate.middleware.js exposes it), who may call it
 // from the policy markers (middleware/policy.js, rbac.middleware.js), the one-line summaries from openapi/descriptions.js.
 // Not described: response bodies (no response schemas exist in the code; the shared error shape is described once) - a stated gap.

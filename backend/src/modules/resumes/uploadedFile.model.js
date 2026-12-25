@@ -2,7 +2,7 @@ const { Schema, model } = require('mongoose');
 const tenantScopePlugin = require('../../plugins/tenantScope.plugin');
 
 // An uploaded resume file, stored ONCE, between the upload request and the worker
-// that parses it (DATA-01). Only the file's id travels through the queue and the
+// that parses it. Only the file's id travels through the queue and the
 // AiJob; before, the whole file (as base64) was copied into both, and into the AiJob
 // document with no expiry.
 //

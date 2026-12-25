@@ -19,7 +19,7 @@ function buildOptions(overrides = {}) {
 // The AI-response cache is an optimisation, never a dependency: when Redis is
 // down a cache read must fail fast so the caller can compute the answer itself.
 // With ioredis' defaults a command made while Redis is unreachable waits in an
-// offline queue and never settles (OPS-01), which hung every AI request.
+// offline queue and never settles, which hung every AI request.
 //   - enableOfflineQueue: false  -> a command while disconnected rejects at once
 //   - commandTimeout             -> a command sent to a stalled server rejects
 //   - maxRetriesPerRequest: 1    -> a command is not retried indefinitely

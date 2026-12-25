@@ -2,7 +2,7 @@ const { z } = require('zod');
 const { objectId } = require('../../lib/validators');
 
 // bcrypt only reads the first 72 BYTES of a password and silently ignores the rest, so a
-// longer one would be accepted and then not fully checked (SEC-06). Refuse it, plainly.
+// longer one would be accepted and then not fully checked. Refuse it, plainly.
 // Bytes, not characters: a character outside ASCII takes two to four.
 const MAX_PASSWORD_BYTES = 72;
 const newPassword = z
@@ -41,7 +41,7 @@ const loginSchema = z.object({
 
 const updateProfileSchema = z.object({
   // The name only. The email address is changed through POST /users/me/email (current password, link to the new address): this route
-  // used to take it and switch it at once (P2-15). A body that still carries `email` is refused rather than half applied.
+  // used to take it and switch it at once. A body that still carries `email` is refused rather than half applied.
   body: z
     .object({
       name: z.string().min(1).max(120).optional(),

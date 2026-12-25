@@ -20,7 +20,7 @@ function hashToken(token) {
 }
 
 // Both tokens name the session (`sid`) they belong to. The access token carries no email
-// (SEC-06): it needs only who and which session. Every token is signed and, on the way
+//: it needs only who and which session. Every token is signed and, on the way
 // back in, verified with HS256 only (see auth.middleware.js and refreshTokens below).
 const SIGN_OPTIONS = { algorithm: 'HS256' };
 
@@ -70,7 +70,7 @@ function toPublicUser(user) {
 }
 
 // A real bcrypt hash (cost 12, of a throwaway string) to compare against when the email is
-// unknown, so a login attempt costs the same whether or not the account exists (AUTH-02).
+// unknown, so a login attempt costs the same whether or not the account exists.
 // Without it an unknown email returns in microseconds and a known one in about 400 ms.
 const DUMMY_PASSWORD_HASH = '$2b$12$QZ.7TBHuUURMULTGtVuCD.FVYPqbHhOFvsbbQMrBaUVVlkvmCQqs2';
 

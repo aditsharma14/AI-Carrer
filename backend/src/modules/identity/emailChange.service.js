@@ -7,7 +7,7 @@ const accountTokenService = require('./accountToken.service');
 const accountMail = require('./accountMail');
 const auditService = require('../audit/audit.service');
 
-// Changing the sign-in email (P2-15). The address is what "forgot password" sends to, so whoever can change it owns the account.
+// Changing the sign-in email. The address is what "forgot password" sends to, so whoever can change it owns the account.
 //
 //   request   needs the current password (a stolen session or an unlocked laptop is not enough). Nothing changes: a single-use link
 //             goes to the NEW address, and the old address keeps signing in until it is opened. A new request replaces the old one.

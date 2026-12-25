@@ -16,7 +16,7 @@ export const authApi = {
   me: () => axiosClient.get('/auth/me').then((r) => r.data),
   logout: () => axiosClient.post('/auth/logout').then((r) => r.data),
   logoutEverywhere: () => axiosClient.post('/auth/logout-all').then((r) => r.data),
-  // Password reset and email verification (AUTH-01). The token comes from the link in the email.
+  // Password reset and email verification. The token comes from the link in the email.
   forgotPassword: (
     /** @type {import('../../shared/api/apiTypes').PostAuthForgotPasswordBody['email']} */ email
   ) => axiosClient.post('/auth/forgot-password', { email }).then((r) => r.data),

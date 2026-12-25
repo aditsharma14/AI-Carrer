@@ -1,4 +1,4 @@
-// Production refuses to boot with a JWT secret anyone could guess (SEC-01).
+// Production refuses to boot with a JWT secret anyone could guess.
 //
 // Before this, only the PRESENCE of JWT_ACCESS_SECRET / JWT_REFRESH_SECRET was
 // checked, so a deployment copied from the example file (`change-me-access`) or

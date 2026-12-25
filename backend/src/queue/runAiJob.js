@@ -7,7 +7,7 @@ const { payloadVersionProblem } = require('./payload');
 const { runWithTenant } = require('../lib/requestContext');
 const { registerFinalFailure } = require('./finalFailure');
 
-// The ONE place an AI job's lifecycle is managed (JOB-01, DEBT-01). It replaces the
+// The ONE place an AI job's lifecycle is managed. It replaces the
 // claim / try / markFailed / rethrow block that was copied into five processors.
 //
 //   queued ──claim──▶ processing ──complete──▶ done

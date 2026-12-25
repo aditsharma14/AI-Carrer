@@ -18,7 +18,7 @@ export function DashboardLayout() {
 
   // A short fade-in on every page change. The wrapper is NOT keyed by the path and there is no exit animation: a key (with
   // AnimatePresence mode="wait") showed the new page inside the leaving wrapper and then mounted a second copy when the animation
-  // ended, dropping the first copy's state, so text typed or a conversation started in that window was lost (TD-49). Here the new page
+  // ended, dropping the first copy's state, so text typed or a conversation started in that window was lost. Here the new page
   // mounts once, stays mounted, and only its opacity is animated.
   useEffect(() => {
     fade.start({ opacity: [0, 1], y: [6, 0], transition: { duration: 0.15, ease: 'easeOut' } });

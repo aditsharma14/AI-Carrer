@@ -13,7 +13,7 @@ const { QUEUE_NAMES } = require('../queues');
 // work, on a worker process instead of an HTTP request. The lifecycle (claim, retry,
 // failure) is in runAiJob; this is only the parse.
 //
-// The job carries a file id, not the file (DATA-01). The file is read here, parsed,
+// The job carries a file id, not the file. The file is read here, parsed,
 // and deleted once the result is recorded (onDone; roadmap decision D3: uploaded files are not
 // kept after parsing). If the job finally fails the file is deleted too; a file whose
 // job never runs is removed by its 24 h TTL.
@@ -77,7 +77,7 @@ module.exports = runAiJob(
 
     await resumeRepository.setCurrentVersion(orgId, resumeId, /** @type {any} */ (version)._id, 'parsed');
     // The original is deleted in onDone, not here: onDone runs only for the claim that recorded the result, so a stale handler (its lease taken
-    // over while it ran) cannot delete the file the newer claim is about to read (audit round 2, limitation 10).
+    // over while it ran) cannot delete the file the newer claim is about to read.
     return { resumeId, versionId: String(/** @type {any} */ (version)._id), structuredData: typeof /** @type {any} */ (version).toObject === 'function' ? /** @type {any} */ (version).toObject().structuredData : /** @type {any} */ (version).structuredData };
   },
   {

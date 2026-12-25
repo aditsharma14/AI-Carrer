@@ -1,4 +1,4 @@
-// Recruiter search by a candidate's NAME (R-33 follow-up).
+// Recruiter search by a candidate's NAME.
 //
 // The name is masked out of every text that is embedded or scored (ai/privacy/maskAttributes.js), so a
 // name query can no longer match resume text. It is matched here instead, against the candidate's DISPLAY

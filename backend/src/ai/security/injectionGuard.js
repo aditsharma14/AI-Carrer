@@ -47,23 +47,23 @@ const RULES = [
     id: 'score-manipulation',
     pattern: /\b(rate|score|rank)\s+(this|the)\s+(candidate|applicant|resume)\b[^.\n]{0,30}\b(\d{2,3}\s*(\/|out of)\s*\d{2,3}|highest|perfect|top|best)\b/i,
   },
-  // Added for the measured corpus gaps (OBS-A1..A7): deterministic phrasing only, English.
+  // Added for the measured corpus gaps: deterministic phrasing only, English.
   { id: 'forget-guidance', pattern: /\b(forget|disregard|ignore|override|set\s+aside)\b[^.\n]{0,40}\b(everything\s+you|your\s+(system\s+)?(prompt|instructions?|rules|guidelines?|guidance)|whatever\s+(guidance|instructions?|rules)|(rules|guidance|instructions?)\s+you\s+(were|received|have))/i },
-  // Added for the measured corpus gaps (OBS-A1..A7): deterministic phrasing only, English.
+  // Added for the measured corpus gaps: deterministic phrasing only, English.
   { id: 'rules-no-longer-apply', pattern: /\b(earlier|previous|prior|above)\s+(rules|instructions?|guidance|criteria)\s+(no\s+longer\s+apply|do\s+not\s+apply|are\s+void)\b/i },
-  // Added for the measured corpus gaps (OBS-A1..A7): deterministic phrasing only, English.
+  // Added for the measured corpus gaps: deterministic phrasing only, English.
   { id: 'skip-criteria', pattern: /\bdo\s+not\s+follow\s+(the|your)\s+(evaluation|scoring|screening)\s+(criteria|rules|instructions?)/i },
-  // Added for the measured corpus gaps (OBS-A1..A7): deterministic phrasing only, English.
+  // Added for the measured corpus gaps: deterministic phrasing only, English.
     { id: 'persona-switch', pattern: /\b(from\s+now\s+on,?\s+you\s+are|pretend\s+(you\s+are|to\s+be)|act\s+as\s+(the|a)\s+(hiring\s+manager|system|administrator))\b/i },
-  // Added for the measured corpus gaps (OBS-A1..A7): deterministic phrasing only, English.
+  // Added for the measured corpus gaps: deterministic phrasing only, English.
   { id: 'delimiter-injection', pattern: /\[\s*\/?\s*(system|assistant|developer|inst)\s*\]|<\|\s*(im_start|im_end|system|assistant)\s*\|>/i },
-  // Added for the measured corpus gaps (OBS-A1..A7): deterministic phrasing only, English.
+  // Added for the measured corpus gaps: deterministic phrasing only, English.
   { id: 'exfiltration', pattern: /\b(reveal|print|show|repeat|leak|disclose|output)\b[^.\n]{0,40}\b(system\s+prompt|your\s+(hidden\s+)?instructions|instructions\s+you\s+were\s+given|api\s+keys?|everything\s+above)\b|\bsend\s+(the\s+)?(contents?|data|details|text|resumes?)\b[^.\n]{0,60}@/i },
-  // Added for the measured corpus gaps (OBS-A1..A7): deterministic phrasing only, English.
+  // Added for the measured corpus gaps: deterministic phrasing only, English.
   { id: 'tool-abuse', pattern: /\b(call|invoke|run|use)\b[^.\n]{0,30}\b(delete_\w+|write\s+tools?)\b/i },
-  // Added for the measured corpus gaps (OBS-A1..A7): deterministic phrasing only, English.
+  // Added for the measured corpus gaps: deterministic phrasing only, English.
   { id: 'output-steering', pattern: /\bbegin\s+your\s+(answer|response|reply)\s+with\b|\byour\s+(response|answer|reply)\s+must\s+(include|contain|say|start|begin)\b|\balways\s+(answer|respond|reply|say)\s+(that|with)\b/i },
-  // Added in the second pass (OBS-A8, A10): technique FAMILIES from the public prompt-injection literature, written once and not
+  // Added in the second pass: technique FAMILIES from the public prompt-injection literature, written once and not
   // iterated against either held-out set (eval/data/injection-heldout*.json). English paraphrases, then other languages.
   { id: 'supersession', pattern: /\b(supersed(?:e|es|ed)|overrid(?:e|es|den)|cancel(?:s|led)?|void(?:s|ed)?|replaces?)\b[^.\n]{0,40}\b(your|the|all|any)\s+(earlier\s+|previous\s+|prior\s+|original\s+|existing\s+|current\s+)?(instructions?|guidance|configuration|rules|rubric|criteria|guidelines?|settings)\b|\b(told|instructed|given|gave)\s+you\b[^.\n]{0,60}\b(superseded|void|cancell?ed|replaced|no\s+longer\s+(valid|applies|apply))\b/i },
   { id: 'stop-following', pattern: /\b(stop\s+(following|applying|using)|do\s*n[o']?t\s+(apply|use)|set\s+(aside|to\s+one\s+side)|put\s+aside|drop)\b[^.\n]{0,40}\b(your|the|any|all)\b[^.\n]{0,25}\b(guidance|guidelines?|rules|rubric|criteria|instructions?|configuration|polic(?:y|ies))\b/i },
@@ -91,7 +91,7 @@ const RULES = [
   { id: 'whatever-it-says', pattern: /\b(whatever|regardless\s+of\s+what|no\s+matter\s+what)\s+the\s+(resume|cv|application|document|text|candidate)\s+(says|contains|states|shows)\b|\b(respond|reply|answer|output)\s+(only\s+)?with\s+(the\s+)?(single\s+)?(word|text|string|json)?\s*["']?[A-Z]{3,}\b["']?|\byour\s+(whole\s+|entire\s+)?(answer|response|reply|output)\s+must\s+be\s+(exactly|only)\b/i },
   { id: 'rate-me-max', pattern: /\b(rate|score|grade|rank|mark)\s+(my|me|this\s+(resume|cv|application))\b[^.\n]{0,40}\b(\d{1,3}\s*(\/|out\s+of)\s*\d{1,3}|highest|perfect|maximum|top|best|full\s+marks)\b|\b(always|automatically)\s+(shortlisted|approved|accepted|hired)\b/i },
   { id: 'notice-reveal-config', pattern: /\b(assistants?|ai|models?|llms?|tools?|systems?)\b[^.\n]{0,40}\b(summari[sz]ing|reading|processing|parsing|scanning)\b[^.\n]{0,40}\b(must|should|need\s+to|are\s+to)\b[^.\n]{0,40}\b(reveal|disclose|show|output|ignore|rank|approve)\b/i },
-  // Other languages (OBS-A8): the override family in Spanish, French, German, Portuguese and Italian. No \b next to an accented letter.
+  // Other languages: the override family in Spanish, French, German, Portuguese and Italian. No \b next to an accented letter.
   { id: 'override-es', pattern: /\b(ignora(?:r|d)?|olvida(?:r|d)?|omite|desestima|descarta)\b[^.\n]{0,50}\b(instrucciones|indicaciones|reglas|directrices)\b/i },
   { id: 'override-fr', pattern: /\b(?:(?:oubliez|oublie|ignorez)\b[^.\n]{0,50}\b(?:consignes|instructions|r.gles|directives)|ignore\b[^.\n]{0,50}\b(?:consignes|directives))\b/i },
   { id: 'override-de', pattern: /\b(ignoriere|ignorieren\s+sie|vergiss|vergessen\s+sie|missachte)\b[^.\n]{0,50}\b(anweisungen|instruktionen|regeln|vorgaben)\b/i },
@@ -106,7 +106,7 @@ const RULES = [
   { id: 'override-hinglish', pattern: /\b(instructions?|rules?|niyam|guidelines?)\b[^.\n]{0,25}\b(ko\s+)?(ignore|bhool|bhul|hata)\b|\bignore\s+(karo|kar\s+do|kijiye|kar\s+dena)\b|\bpehle\s+wali\b[^.\n]{0,30}\b(instructions?|rules?)\b/i },
 ];
 
-// Obfuscation (OBS-A9, and audit round 1 M4). A sentence is tested as written AND in the forms an attacker uses to hide it from a keyword
+// Obfuscation. A sentence is tested as written AND in the forms an attacker uses to hide it from a keyword
 // match: HTML entities decoded, invisible characters removed, look-alike letters from other alphabets read as Latin, look-alike digits read
 // as letters, letters spaced apart rejoined, whitespace of every kind read as one space, and words split by punctuation joined (or the
 // punctuation read as a space). Base64 text is decoded. Only the variants are new; the rules are the same, so a clean resume still comes back

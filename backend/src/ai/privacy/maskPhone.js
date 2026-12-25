@@ -1,4 +1,4 @@
-// Phone numbers (audit round 1 finding M5; round 2 added bare 10-digit mobiles, national formats and non-ASCII digits). They identify a
+// Phone numbers (bare 10-digit mobiles, national formats and non-ASCII digits are covered). They identify a
 // person and cannot change what a resume is worth. Deliberately narrow, like the rest of masking: a missed number is a miss, a masked
 // year, salary, score or version number would be a bug. Left alone on purpose: numbers written as words, and numbers that read like
 // lists of years or quantities. The Python port is ai_service/src/ai_service/capabilities/masking_phone.py (held to these outputs by

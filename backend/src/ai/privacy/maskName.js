@@ -73,7 +73,7 @@ function looksLikeName(tokens) {
 }
 
 // How far down the page a name may sit and still be taken for the header (non-empty lines), and the words that rule out
-// the two later-line rules below. The first line keeps the original rule; these only widen it (ADR 0014, R-37).
+// the two later-line rules below. The first line keeps the original rule; these only widen it (ADR 0014).
 const LATER_WINDOW = 4;
 const TAIL_WINDOW = 3;
 const PREPARED_BY = /^prepared by[ \t]*:?[ \t]*/i;
