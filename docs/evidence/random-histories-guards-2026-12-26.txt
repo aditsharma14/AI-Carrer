@@ -1,0 +1,17 @@
+Random histories of jobs and applications (backend/test/integration/randomHistories.test.js): each guard taken out of the code in turn, 2026-12-26.
+Run: cd backend && node scripts/prove-guards.js   (12 histories of 60 steps each, seeds 20261226..20261237; the guard is put back after each run)
+Before: the test passes on the unchanged code (12 histories, 720 steps, 42 s). Each line below: what the test said with ONE guard removed.
+
+caught     | the pipeline map (any move allowed) | fails at seed 20261226
+caught     | the application must belong to the job in the URL | fails at seed 20261226
+caught     | the status the caller saw (stale move) | fails at seed 20261227
+caught     | the organization in the application lookup | fails at seed 20261226
+caught     | only a withdrawable status may be withdrawn | fails at seed 20261226
+caught     | only the owner may withdraw | fails at seed 20261226
+caught     | the job lifecycle map (any status change allowed) | fails at seed 20261226
+caught     | apply only to an open job | fails at seed 20261226
+NOT CAUGHT | a second application is refused | TEST STILL PASSES
+caught     | applying adds to the job count | fails at seed 20261226
+caught     | withdrawing takes from the job count | fails at seed 20261226
+
+NOT CAUGHT: 'a second application is refused'. The guard in job.service.applyToJob (existing application that is not withdrawn -> 409) is backed by the unique index { jobId, candidateUserId } on applications (application.model.js:38): without the guard the insert fails on the index and the same 409 is answered, so no behaviour changes. It is a redundant guard, kept so the answer does not depend on an error code from the database.

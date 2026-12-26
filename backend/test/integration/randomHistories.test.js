@@ -1,247 +1,212 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { createRequire } from 'node:module';
-import fs from 'node:fs';
 
-process.env.ACCOUNT_TOKEN_MAX_PER_HOUR = '100000'; // the hourly limit on links is not what is under test
 const require = createRequire(import.meta.url);
 const { startHarness } = require('./support/harness');
+const { createUserWithOrg, insertRaw } = require('./support/factories');
+const { tokenFor } = require('./support/session');
+const { createRng } = require('../../eval/lib/rng');
 
-// RANDOM HISTORIES against an independent model (master plan item 12). A history is a seeded random list of what people do with an account:
-// sign in, ask for a reset link, use it, change the password, ask for an address change, open its link. A plain model written here, with no
-// code from the app, says which sign-ins and which links must be alive after every step. After every step the real server is asked about
-// every token ever issued (alive in the model: accepted; dead in the model: refused), and nothing is skipped.
-//
-// With some probability a step is an OVERLAP: a grant (sign-in, a change-address link, a password change) is held just before its transaction
-// by a hook, a change (reset, address change, password change) runs to completion, and then the grant is let go. Whatever the order, once a
-// change has succeeded no session and no unused link that existed before it may be alive.
-//
-//   RANDOM_HISTORY_SEED   one seed to replay (printed with every failure)
-//   RANDOM_HISTORY_STEPS  the total number of steps; the default is short enough for CI
-const STEPS = Number(process.env.RANDOM_HISTORY_STEPS) || 60;
-const SEEDS = process.env.RANDOM_HISTORY_SEED ? [Number(process.env.RANDOM_HISTORY_SEED)] : [1, 2, 3];
-const PER_HISTORY = 12;
-const PASSWORD = 'a-long-enough-password';
-const RUN = Date.now().toString(36);
+// RANDOM HISTORIES (master plan item 12). Many seeded random sequences of what people really do to jobs and applications, through the real
+// routes and a real database, each step compared with a small model of the rules written here from the ADRs (0036 job lifecycle, 0038
+// withdrawing, 0039 the pipeline). The model does not import the code's own transition tables: it states the rules again, so a guard taken
+// out of the code makes the two disagree. After every step the stored rows must agree with the model: the status, the history (one entry
+// per move, each starting where the last ended), the job's applicant count, and nothing in another organization or on another job changed.
+// A failure prints the seed and the steps so far; SEED=<n> replays one history.
+const PASSWORD = 'correct-horse-battery';
+const DESCRIPTION = 'We build a backend platform with Node.js and MongoDB. You will design APIs, review code and mentor engineers on a small team.';
+const HISTORIES = Number(process.env.HISTORIES) || 12;
+const STEPS = Number(process.env.STEPS) || 60;
+const SEED = Number(process.env.SEED) || 20261226;
 
-function prng(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+// The rules, stated again.
+const JOB_MOVES = { draft: ['open'], open: ['closed'], closed: ['open'] };
+const PIPELINE = { applied: ['screening', 'rejected'], screening: ['interviewing', 'rejected'], interviewing: ['offered', 'rejected'], offered: ['hired', 'rejected'] };
+const CAN_WITHDRAW = ['applied', 'screening', 'interviewing', 'offered'];
+const TARGETS = ['applied', 'screening', 'interviewing', 'offered', 'hired', 'rejected'];
 
-describe('random histories of an account against a model', () => {
+describe('random histories of jobs and applications', () => {
   let harness;
-  let queues;
-  let QUEUE_NAMES;
-  let processEmail;
-  let devOutbox;
-  let transaction;
-  let realRun;
-  let counter = 0;
+  let db;
+  const actors = {};
+  const seen = new Set(); // which situations the random steps really reached: a history that never gets anywhere proves nothing
 
   beforeAll(async () => {
     harness = await startHarness();
-    ({ queues, QUEUE_NAMES } = require('../../src/queue/queues'));
-    processEmail = require('../../src/queue/processors/email.processor');
-    ({ devOutbox } = require('../../src/lib/mailer'));
-    transaction = require('../../src/lib/transaction');
-    realRun = transaction.run;
+    db = (name) => harness.mongoose.model(name).collection;
   });
-  afterAll(async () => harness.stop());
-  afterEach(() => vi.restoreAllMocks());
+  afterAll(async () => {
+    await harness.stop();
+  });
 
-  const call = (method, path, body, token) => harness.request(method, path, { body, token });
+  const as = (actor, method, path, body) => harness.request(method, path, { token: actor.token, orgId: actor.orgId, ...(body ? { body } : {}) });
 
-  async function takeToken(to) {
-    const jobs = await queues[QUEUE_NAMES.EMAIL].getJobs(['waiting', 'delayed', 'prioritized', 'paused', 'active'], 0, 500);
-    const mine = jobs.filter((j) => j.data.to === to).sort((a, b) => b.timestamp - a.timestamp);
-    if (!mine.length) return null;
-    devOutbox.clear();
-    await processEmail(mine[0]);
-    await mine[0].remove();
-    const sent = devOutbox.messages().find((m) => m.to === to);
-    return sent ? decodeURIComponent(/#token=([^\s"]+)/.exec(sent.text)[1]) : null;
+  async function world() {
+    await harness.reset();
+    const m = harness.mongoose;
+    const make = async (role, name, resume) => {
+      const seed = await createUserWithOrg(m, { role, password: PASSWORD, name });
+      if (resume) await insertRaw(m, 'Resume', { orgId: seed.organization.id, userId: seed.user.id, title: 'CV', source: 'manual', status: 'parsed' });
+      return { id: String(seed.user.id), orgId: String(seed.organization.id), token: await tokenFor(harness, seed.user.id) };
+    };
+    actors.recruiter = await make('org_admin', 'Recruiter', false);
+    actors.outsider = await make('org_admin', 'Outsider', false);
+    actors.seekers = [await make('seeker', 'S0', true), await make('seeker', 'S1', true), await make('seeker', 'S2', true)];
+    const jobs = [];
+    for (const status of ['open', 'draft', 'open']) {
+      const res = await as(actors.recruiter, 'POST', '/jobs', { title: 'Backend engineer', location: 'Berlin', description: DESCRIPTION, status });
+      expect(res.status).toBe(201);
+      jobs.push({ id: res.body.id, status, count: 0 });
+    }
+    return jobs;
   }
 
-  // Holds the grant just before its transaction (see credentialVersion.test.js); `release` lets it go.
-  async function hold(start) {
-    let armed = true;
-    let reached;
-    const arrived = new Promise((resolve) => { reached = resolve; });
-    let letGo;
-    const gate = new Promise((resolve) => { letGo = resolve; });
-    const spy = vi.spyOn(transaction, 'run').mockImplementation(async (fn) => {
-      if (armed) {
-        armed = false;
-        reached();
-        await gate;
+  // One step: pick what to do, say what the rules predict, do it, compare.
+  async function step(rng, jobs, apps, log) {
+    const job = rng.pick(jobs);
+    const seekerIndex = rng.int(0, actors.seekers.length - 1);
+    const seeker = actors.seekers[seekerIndex];
+    const key = (j, s) => `${j.id}:${s}`;
+    const mine = (j, s) => apps.get(key(j, s));
+    const live = [...apps.values()];
+    const kind = rng.pick(['job', 'job', 'apply', 'apply', 'move', 'move', 'move', 'wrongJob', 'outsider', 'withdraw', 'strangerWithdraw']);
+
+    if (kind === 'job') {
+      const to = rng.pick(['draft', 'open', 'closed']);
+      log.push(`job ${jobs.indexOf(job)} ${job.status} -> ${to}`);
+      const res = await as(actors.recruiter, 'PATCH', `/jobs/${job.id}`, { status: to });
+      if (to === job.status || JOB_MOVES[job.status].includes(to)) {
+        expect(res.status, log.join('; ')).toBe(200);
+        seen.add(`job ${job.status} -> ${to}`);
+        job.status = to;
+      } else {
+        expect(res.status, log.join('; ')).toBe(409);
+        seen.add('job move refused');
       }
-      return realRun(fn);
-    });
-    const pending = start();
-    await Promise.race([arrived, pending]);
-    armed = false;
-    return { release: async () => { letGo(); const res = await pending; spy.mockRestore(); return res; } };
-  }
-
-  async function newAccount(label) {
-    counter += 1;
-    const email = `rh${RUN}-${counter}-${label}@random-history.test`;
-    const res = await call('POST', '/auth/signup', { name: `R ${counter}`, email, password: PASSWORD, organizationName: `Org ${label} ${counter}`, role: 'seeker' });
-    if (res.status !== 201) throw new Error(`signup failed ${res.status}`);
-    await takeToken(email); // the verification mail
-    return { id: res.body.user.id, email, password: PASSWORD, used: [PASSWORD], tokens: [{ token: res.body.accessToken, alive: true }], resets: [], changes: [] };
-  }
-
-  const kill = (m) => { m.tokens.forEach((t) => { t.alive = false; }); m.resets.forEach((l) => { l.alive = false; }); m.changes.forEach((l) => { l.alive = false; }); };
-  const liveToken = (m) => m.tokens.find((t) => t.alive);
-  const liveLink = (list) => list.find((l) => l.alive);
-  let sequence = 0; // every generated address and password is new: a long history asks for an address change many times
-  const stamp = (n) => `${n}-${RUN}-${counter}-${(sequence += 1)}`;
-
-  async function verify(m, where) {
-    for (const t of m.tokens) {
-      const res = await harness.request('GET', '/auth/me', { token: t.token });
-      expect(res.status === 200, `${where}: a token the model says is ${t.alive ? 'alive' : 'dead'} was answered ${res.status}`).toBe(t.alive);
+    } else if (kind === 'apply') {
+      log.push(`seeker ${seekerIndex} applies to job ${jobs.indexOf(job)} (${job.status})`);
+      const res = await as(seeker, 'POST', `/jobs/${job.id}/apply`);
+      const before = mine(job, seekerIndex);
+      if (job.status !== 'open') {
+        expect(res.status, log.join('; ')).toBe(404);
+        seen.add(`apply to a ${job.status} job refused`);
+      } else if (before && before.status !== 'withdrawn') {
+        expect(res.status, log.join('; ')).toBe(409);
+        seen.add('second application refused');
+      } else {
+        seen.add(before ? 'applied again after withdrawing' : 'first application');
+        expect(res.status, log.join('; ')).toBe(201);
+        expect(res.body.status).toBe('applied');
+        if (before) Object.assign(before, { status: 'applied', history: before.history + 1, id: before.id });
+        else apps.set(key(job, seekerIndex), { id: res.body.id, jobId: job.id, status: 'applied', history: 1, seeker: seekerIndex });
+        job.count += 1;
+      }
+    } else if (kind === 'move' || kind === 'wrongJob' || kind === 'outsider') {
+      if (!live.length) return;
+      const app = rng.pick(live);
+      const home = jobs.find((j) => j.id === app.jobId);
+      // mostly the next step forward (a walk that picks any status at random is stopped by a rejection long before it reaches an offer), sometimes any
+      const forward = PIPELINE[app.status]?.filter((s) => s !== 'rejected');
+      const to = rng.chance(0.05) ? 'rejected' : forward?.length && rng.chance(0.65) ? rng.pick(forward) : rng.pick([...TARGETS, 'withdrawn', 'nonsense']);
+      const expected = rng.pick([undefined, undefined, undefined, app.status, app.status, rng.pick(TARGETS)]);
+      const body = { status: to, ...(expected ? { expectedStatus: expected } : {}) };
+      if (kind === 'wrongJob') {
+        log.push(`recruiter moves app ${app.id.slice(-4)} through the wrong job -> ${to}`);
+        const other = rng.pick(jobs.filter((j) => j !== home)); // any job but the one it is on
+        const res = await as(actors.recruiter, 'PATCH', `/jobs/${other.id}/applications/${app.id}/status`, body);
+        expect([404, 400], log.join('; ')).toContain(res.status);
+      } else if (kind === 'outsider') {
+        log.push(`another organization's admin moves app ${app.id.slice(-4)} -> ${to}`);
+        const res = await as(actors.outsider, 'PATCH', `/jobs/${home.id}/applications/${app.id}/status`, body);
+        expect([404, 403, 400], log.join('; ')).toContain(res.status);
+      } else {
+        log.push(`recruiter moves app ${app.id.slice(-4)} ${app.status} -> ${to}${expected ? ` (saw ${expected})` : ''}`);
+        const res = await as(actors.recruiter, 'PATCH', `/jobs/${home.id}/applications/${app.id}/status`, body);
+        if (!TARGETS.includes(to)) {
+          expect(res.status, log.join('; ')).toBe(400);
+          seen.add('move to withdrawn or nonsense refused');
+        } else if (expected && expected !== app.status) {
+          seen.add('stale move refused');
+          expect(res.status, log.join('; ')).toBe(409);
+          expect(res.body.error?.code ?? res.body.code).toBe('STALE_EDIT');
+        } else if ((PIPELINE[app.status] || []).includes(to)) {
+          expect(res.status, log.join('; ')).toBe(200);
+          seen.add(`moved to ${to}`);
+          app.status = to;
+          app.history += 1;
+        } else {
+          expect(res.status, log.join('; ')).toBe(409);
+          seen.add(PIPELINE[app.status] ? 'skipping a stage refused' : `a ${app.status} application cannot move`);
+        }
+      }
+    } else if (kind === 'withdraw' || kind === 'strangerWithdraw') {
+      if (!live.length) return;
+      const offered = live.filter((a) => a.status === 'offered'); // declining an offer is the withdrawal that matters most
+      const app = offered.length && rng.chance(0.5) ? rng.pick(offered) : rng.pick(live);
+      if (kind === 'strangerWithdraw') {
+        const stranger = actors.seekers[(app.seeker + 1) % actors.seekers.length];
+        log.push(`seeker ${(app.seeker + 1) % actors.seekers.length} withdraws seeker ${app.seeker}'s app ${app.id.slice(-4)}`);
+        expect((await as(stranger, 'POST', `/applications/${app.id}/withdraw`)).status, log.join('; ')).toBe(404);
+      } else {
+        log.push(`seeker ${app.seeker} withdraws app ${app.id.slice(-4)} (${app.status})`);
+        const res = await as(actors.seekers[app.seeker], 'POST', `/applications/${app.id}/withdraw`);
+        if (CAN_WITHDRAW.includes(app.status)) {
+          expect(res.status, log.join('; ')).toBe(200);
+          seen.add(`withdrawn from ${app.status}`);
+          app.status = 'withdrawn';
+          app.history += 1;
+          jobs.find((j) => j.id === app.jobId).count -= 1;
+        } else {
+          expect(res.status, log.join('; ')).toBe(409);
+          seen.add(`a ${app.status} application cannot be withdrawn`);
+        }
+      }
     }
   }
 
-  // ---- sequential steps: the model says what must happen ----
-  const steps = {
-    async login(m, rnd) {
-      const wrong = rnd() < 0.2;
-      const res = await call('POST', '/auth/login', { email: m.email, password: wrong ? 'not-the-password-at-all' : m.password });
-      expect(res.status, 'login').toBe(wrong ? 401 : 200);
-      if (!wrong) m.tokens.push({ token: res.body.accessToken, alive: true });
-    },
-    async forgot(m) {
-      await call('POST', '/auth/forgot-password', { email: m.email });
-      const token = await takeToken(m.email);
-      expect(token, 'a reset mail').not.toBeNull();
-      m.resets.forEach((l) => { l.alive = false; }); // a newer link replaces the older ones
-      m.resets.push({ token, alive: true });
-    },
-    async reset(m, rnd) {
-      if (!m.resets.length) return;
-      const link = m.resets[rnd() < 0.7 ? m.resets.length - 1 : Math.floor(rnd() * m.resets.length)];
-      const next = stamp('reset-pw-long-enough');
-      const res = await call('POST', '/auth/reset-password', { token: link.token, password: next });
-      if (link.alive) {
-        expect(res.status, 'reset with a live link').toBeLessThan(300);
-        m.password = next;
-        kill(m);
-      } else expect(res.status, 'reset with a dead link').toBe(400);
-    },
-    async changePassword(m) {
-      const t = m.tokens[m.tokens.length - 1];
-      const next = stamp('changed-pw-long-enough');
-      const res = await call('POST', '/users/me/password', { currentPassword: m.password, newPassword: next }, t.token);
-      if (t.alive) {
-        expect(res.status, 'password change with a live session').toBeLessThan(300);
-        m.password = next;
-        kill(m);
-      } else expect(res.status, 'password change with a dead session').toBe(401);
-    },
-    async askAddress(m) {
-      const t = liveToken(m);
-      if (!t) return;
-      const newEmail = `rh-new-${stamp('a')}@random-history.test`;
-      const res = await call('POST', '/users/me/email', { newEmail, currentPassword: m.password }, t.token);
-      expect(res.status, 'asking for an address change').toBe(202);
-      const token = await takeToken(newEmail);
-      expect(token, 'a change-address mail').not.toBeNull();
-      m.changes.forEach((l) => { l.alive = false; });
-      m.changes.push({ token, alive: true, newEmail });
-    },
-    async openAddress(m, rnd) {
-      if (!m.changes.length) return;
-      const link = m.changes[rnd() < 0.7 ? m.changes.length - 1 : Math.floor(rnd() * m.changes.length)];
-      const res = await call('POST', '/auth/confirm-email-change', { token: link.token });
-      if (link.alive) {
-        expect(res.status, 'opening a live change-address link').toBeLessThan(300);
-        m.email = link.newEmail;
-        kill(m);
-      } else expect(res.status, 'opening a dead change-address link').toBe(400);
-    },
-  };
-
-  // ---- overlaps: a grant held, a change completed, the grant let go ----
-  const grants = {
-    async login(m) { return () => call('POST', '/auth/login', { email: m.email, password: m.password }); },
-    async address(m) {
-      const t = liveToken(m);
-      return t ? () => call('POST', '/users/me/email', { newEmail: `rh-late-${stamp('l')}@random-history.test`, currentPassword: m.password }, t.token) : null;
-    },
-    async password(m) {
-      const t = liveToken(m);
-      return t ? () => call('POST', '/users/me/password', { currentPassword: m.password, newPassword: stamp('late-pw-long-enough') }, t.token) : null;
-    },
-  };
-  const changes = {
-    async reset(m) {
-      const link = liveLink(m.resets);
-      const password = stamp('winner-pw-long-enough');
-      return link ? { run: () => call('POST', '/auth/reset-password', { token: link.token, password }), won: () => { m.password = password; m.used.push(password); } } : null;
-    },
-    async address(m) {
-      const link = liveLink(m.changes);
-      return link ? { run: () => call('POST', '/auth/confirm-email-change', { token: link.token }), won: () => { m.email = link.newEmail; } } : null;
-    },
-  };
-
-  async function overlap(m, rnd, where) {
-    const grantName = Object.keys(grants)[Math.floor(rnd() * 3)];
-    const changeName = Object.keys(changes)[Math.floor(rnd() * 2)];
-    const start = await grants[grantName](m);
-    const change = await changes[changeName](m);
-    if (!start || !change) return false;
-    const held = await hold(start);
-    const done = await change.run();
-    const late = await held.release();
-    expect(done.status, `${where}: the change (${changeName}) runs alone`).toBeLessThan(300);
-    change.won();
-    kill(m);
-    // The grant was held before its transaction, so it came after the change: it must be refused, and leave nothing alive behind it.
-    expect(late.status, `${where}: ${grantName} granted after a ${changeName} that changed the credentials`).toBeGreaterThanOrEqual(400);
-    const sessions = await harness.mongoose.model('Session').countDocuments({ userId: m.id, revokedAt: null });
-    const links = await harness.mongoose.model('AccountToken').countDocuments({ userId: m.id, usedAt: null });
-    expect(sessions, `${where}: sessions alive after ${grantName} was held across a ${changeName}`).toBe(0);
-    expect(links, `${where}: unused links after ${grantName} was held across a ${changeName}`).toBe(0);
-    m.resets.forEach((l) => { l.alive = false; });
-    m.changes.forEach((l) => { l.alive = false; });
-    return true;
+  async function agree(jobs, apps, log) {
+    const where = log.slice(-6).join('; ');
+    for (const j of jobs) {
+      const row = await db('Job').findOne({ _id: new harness.mongoose.Types.ObjectId(j.id) });
+      expect(row.status, `job status after: ${where}`).toBe(j.status);
+      expect(row.applicantCount, `job count after: ${where}`).toBe(j.count);
+    }
+    for (const a of apps.values()) {
+      const row = await db('Application').findOne({ _id: new harness.mongoose.Types.ObjectId(a.id) });
+      expect(row.status, `application status after: ${where}`).toBe(a.status);
+      expect(row.statusHistory.length, `history length after: ${where}`).toBe(a.history);
+      expect(row.statusHistory[0].from).toBeNull();
+      row.statusHistory.forEach((h, i) => {
+        if (i > 0) expect(h.from, `history chain after: ${where}`).toBe(row.statusHistory[i - 1].to);
+      });
+      expect(row.statusHistory.at(-1).to).toBe(row.status);
+      expect(String(row.orgId)).toBe(actors.recruiter.orgId);
+    }
+    expect(await db('Application').countDocuments({}), `no application appeared or went after: ${where}`).toBe(apps.size);
   }
 
-  for (const seed of SEEDS) {
-    it(`seed ${seed}: ${STEPS} steps in histories of ${PER_HISTORY}`, async () => {
-      const rnd = prng(seed);
-      const names = Object.keys(steps);
-      let done = 0;
-      let overlaps = 0;
-      console.log(`random histories: seed ${seed}, ${STEPS} steps`);
-      while (done < STEPS) {
-        const m = await newAccount(`s${seed}h${done}`);
-            for (let i = 0; i < PER_HISTORY && done < STEPS; i += 1, done += 1) {
-          const where = `seed ${seed}, step ${done}`;
-          if (rnd() < 0.25 && (await overlap(m, rnd, where))) {
-            overlaps += 1;
-            await verify(m, `${where} (overlap)`);
-            continue;
-          }
-          const name = names[Math.floor(rnd() * names.length)];
-          const before = m.password;
-          await steps[name](m, rnd);
-          if (m.password !== before) m.used.push(m.password);
-          await verify(m, `${where} (${name})`);
+  it(`${HISTORIES} histories of ${STEPS} steps: every answer is what the rules say, and the rows agree with the model after every step`, async () => {
+    let steps = 0;
+    for (let h = 0; h < HISTORIES; h++) {
+      const seed = SEED + h;
+      const rng = createRng(seed);
+      const jobs = await world();
+      const apps = new Map();
+      const log = [`seed ${seed}`];
+      try {
+        for (let s = 0; s < STEPS; s++) {
+          await step(rng, jobs, apps, log);
+          await agree(jobs, apps, log);
+          steps += 1;
         }
+      } catch (error) {
+        error.message = `history failed (seed ${seed}; replay with SEED=${seed} HISTORIES=1): ${error.message}\nsteps: ${log.join('\n  ')}`;
+        throw error;
       }
-      console.log(`random histories: seed ${seed} finished, ${overlaps} overlaps`);
-      if (process.env.RANDOM_HISTORY_REPORT) fs.appendFileSync(process.env.RANDOM_HISTORY_REPORT, `account histories: seed ${seed}, ${STEPS} steps, ${overlaps} overlaps, finished\n`);
-    }, 60_000 + STEPS * 3_000); // the limit grows with the number of steps
-  }
+    }
+    expect(steps).toBe(HISTORIES * STEPS);
+    if (HISTORIES >= 12) {
+      for (const reached of ['job open -> closed', 'job closed -> open', 'job draft -> open', 'job move refused', 'apply to a draft job refused', 'apply to a closed job refused', 'second application refused', 'applied again after withdrawing', 'moved to screening', 'moved to interviewing', 'moved to offered', 'moved to hired', 'moved to rejected', 'stale move refused', 'skipping a stage refused', 'a hired application cannot move', 'a rejected application cannot move', 'move to withdrawn or nonsense refused', 'withdrawn from offered', 'a hired application cannot be withdrawn']) expect([...seen], `the random histories never reached: ${reached}`).toContain(reached);
+    }
+  }, 280_000);
 });
