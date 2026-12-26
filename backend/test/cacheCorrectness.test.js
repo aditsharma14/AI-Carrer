@@ -111,9 +111,16 @@ describe('a stale read cannot cross tenants: every AI cache call site is classif
     const users = walk(SRC).map((f) => path.relative(SRC, f).replace(/\\/g, '/')).filter((rel) => rel !== 'ai/cache/aiCache.js' && /\bwithCache\(/.test(fs.readFileSync(path.join(SRC, rel), 'utf8')));
     expect(users.sort()).toEqual(Object.keys(CALL_SITES).sort());
   });
+  it('the summary key names the job, the resume and the resume\'s current version', async () => {
+    const resumeRepository = require('../src/modules/resumes/resume.repository');
+    const spy = vi.spyOn(resumeRepository, 'findByIdScoped').mockResolvedValue({ currentVersionId: { _id: 'v2' } });
+    const { candidateSummaryKey } = require('../src/modules/matching/candidateSummaryKey');
+    expect(await candidateSummaryKey('job1', { resumeId: 'r1', candidateOrgId: 'o1' })).toBe('candidate-summary:job1:r1:v2');
+    spy.mockRestore();
+  });
   it('the keys that carry tenant-owned data name an owned id', () => {
     for (const f of ['modules/matching/matching.service.js', 'queue/processors/candidateRanking.processor.js']) {
-      expect(fs.readFileSync(path.join(SRC, f), 'utf8')).toMatch(/candidate-summary:\$\{jobId\}:\$\{application\.resumeId\}/);
+      expect(fs.readFileSync(path.join(SRC, f), 'utf8')).toMatch(/await candidateSummaryKey\(jobId, application\)/); // one builder at both call sites; it names the resume id and its current version
     }
   });
   it('the cache key is namespaced by provider and model, so a stub answer is never served after a real model is switched on', async () => {

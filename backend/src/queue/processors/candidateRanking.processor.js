@@ -5,6 +5,7 @@ const userRepository = require('../../modules/identity/user.repository');
 const candidateRankerService = require('../../ai/services/candidateRanker.service');
 const hiringAgent = require('../../ai/agents/hiringAgent');
 const { withCache } = require('../../ai/cache/aiCache');
+const { candidateSummaryKey } = require('../../modules/matching/candidateSummaryKey');
 const logger = require('../../config/logger');
 const { runAiJob } = require('../runAiJob');
 const { QUEUE_NAMES } = require('../queues');
@@ -32,7 +33,7 @@ module.exports = runAiJob(QUEUE_NAMES.CANDIDATE_RANKING, async ({ orgId, jobId, 
     const application = await applicationRepository.findByIdScoped(orgId, result.applicationId);
     /** @type {any} */
     const candidateUser = await userRepository.findById(application.candidateUserId);
-    const cacheKey = `candidate-summary:${jobId}:${application.resumeId}`;
+    const cacheKey = await candidateSummaryKey(jobId, application);
 
     // Failure handling: a pre-warm that fails should never fail the whole
     // ranking job — the recruiter just gets a live (uncached) call instead
