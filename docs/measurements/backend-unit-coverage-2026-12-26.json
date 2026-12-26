@@ -1,0 +1,35 @@
+{
+ "measured": "2026-12-26, npx vitest run --coverage --testTimeout=90000 in backend/ (2097 tests passed; the longer timeout only because this machine was loaded by other projects), then the same suite in CI run 51955694427 before the accountRecovery test: statements 80.26, branches 77.16, functions 68.87, lines 81.26",
+ "total": {
+  "lines": {
+   "total": 7649,
+   "covered": 6264,
+   "skipped": 0,
+   "pct": 81.89
+  },
+  "statements": {
+   "total": 9146,
+   "covered": 7404,
+   "skipped": 0,
+   "pct": 80.95
+  },
+  "functions": {
+   "total": 1931,
+   "covered": 1341,
+   "skipped": 0,
+   "pct": 69.44
+  },
+  "branches": {
+   "total": 5102,
+   "covered": 3974,
+   "skipped": 0,
+   "pct": 77.89
+  },
+  "branchesTrue": {
+   "total": 0,
+   "covered": 0,
+   "skipped": 0,
+   "pct": 100
+  }
+ }
+}
