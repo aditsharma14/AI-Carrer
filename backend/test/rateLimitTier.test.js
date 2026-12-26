@@ -42,6 +42,22 @@ describe('tiers', () => {
 });
 
 describe('limiting', () => {
+  it('counts what the caller says was a failure when it gives requestWasSuccessful', async () => {
+    const env = require('../src/config/env');
+    const before = env.rateLimit.store;
+    env.rateLimit.store = 'memory';
+    try {
+    const successes = await serve(rateLimitTier('general', { limit: 1, skipSuccessfulRequests: true, requestWasSuccessful: () => true }));
+    for (let i = 0; i < 3; i++) expect((await successes({ 'x-org': 'o9', 'x-user': 'u9' })).status).toBe(200); // all "successful": none counted
+    server.close();
+    const failures = await serve(rateLimitTier('general', { limit: 1, skipSuccessfulRequests: true, requestWasSuccessful: () => false }));
+    expect((await failures({ 'x-org': 'o9', 'x-user': 'u9' })).status).toBe(200);
+    expect((await failures({ 'x-org': 'o9', 'x-user': 'u9' })).status).toBe(429);
+    } finally {
+      env.rateLimit.store = before;
+    }
+  });
+
   it('allows the limit, then 429 with the RATE_LIMITED body and rate-limit headers', async () => {
     const get = await serve(rateLimitTier('general', { limit: 2 }));
     const h = { 'x-org': 'o1', 'x-user': 'u1' };

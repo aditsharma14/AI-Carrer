@@ -33,3 +33,42 @@ describe('rate limit tiers from the environment', () => {
     expect(t.aiHeavy.limit).toBe(700);
   });
 });
+
+// Each sign-in tier reads its own variable. A misspelt name would be silently ignored (the default would hold), so every name is asserted
+// here, once with a different number each, so one tier cannot be reading another's variable.
+const OWN = {
+  login: ['RATE_LIMIT_LOGIN_MAX', 100],
+  signup: ['RATE_LIMIT_SIGNUP_MAX', 200],
+  signupFailed: ['RATE_LIMIT_SIGNUP_FAILED_MAX', 60],
+  malformed: ['RATE_LIMIT_MALFORMED_MAX', 100],
+  forgot: ['RATE_LIMIT_FORGOT_MAX', 150],
+  resetLink: ['RATE_LIMIT_LINK_MAX', 60],
+  verifyLink: ['RATE_LIMIT_LINK_MAX', 60],
+  emailChangeLink: ['RATE_LIMIT_LINK_MAX', 60],
+  invitationLink: ['RATE_LIMIT_LINK_MAX', 60],
+  demo: ['RATE_LIMIT_DEMO_MAX', 300],
+  refresh: ['RATE_LIMIT_REFRESH_MAX', 30],
+  refreshIp: ['RATE_LIMIT_REFRESH_IP_MAX', 300],
+};
+const NAMES = [...new Set(Object.values(OWN).map(([name]) => name))];
+const cleared = Object.fromEntries([...NAMES, 'RATE_LIMIT_AUTH_MAX'].map((name) => [name, '']));
+
+describe('the sign-in tiers from the environment', () => {
+  it('keep their documented defaults when nothing is set', () => {
+    const t = tiers(cleared);
+    for (const [tier, [, fallback]] of Object.entries(OWN)) expect([tier, t[tier].limit]).toEqual([tier, fallback]);
+  });
+
+  it('each read their own variable', () => {
+    const t = tiers({ ...cleared, ...Object.fromEntries(NAMES.map((name, i) => [name, String(1000 + i)])) });
+    for (const [tier, [name]] of Object.entries(OWN)) expect([tier, t[tier].limit]).toEqual([tier, 1000 + NAMES.indexOf(name)]);
+  });
+
+  it('are all raised by RATE_LIMIT_AUTH_MAX, and their own variable wins over it', () => {
+    const raised = tiers({ ...cleared, RATE_LIMIT_AUTH_MAX: '777' });
+    for (const tier of Object.keys(OWN)) expect([tier, raised[tier].limit]).toEqual([tier, 777]);
+    expect(raised.auth.limit).toBe(777);
+    const own = tiers({ ...cleared, RATE_LIMIT_AUTH_MAX: '777', RATE_LIMIT_LOGIN_MAX: '12' });
+    expect([own.login.limit, own.signup.limit]).toEqual([12, 777]);
+  });
+});

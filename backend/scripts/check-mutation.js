@@ -11,12 +11,14 @@ const scoreOf = (mutants) => {
   return valid === 0 ? 100 : (detected / valid) * 100;
 };
 
-const scores = {};
+// One file can be in several reports (a big file is mutated in slices, one job each): its mutants are put together before it is scored.
+const mutantsOf = {};
 const [group, ...reports] = process.argv.slice(2);
 for (const file of reports) {
   const report = JSON.parse(fs.readFileSync(file, 'utf8'));
-  for (const [name, data] of Object.entries(report.files)) scores[name.split(path.sep).join('/')] = scoreOf(data.mutants);
+  for (const [name, data] of Object.entries(report.files)) (mutantsOf[name.split(path.sep).join('/')] ||= []).push(...data.mutants);
 }
+const scores = Object.fromEntries(Object.entries(mutantsOf).map(([name, mutants]) => [name, scoreOf(mutants)]));
 let failed = 0;
 for (const [name, min] of Object.entries(thresholds[group] || {})) {
   const got = scores[name];

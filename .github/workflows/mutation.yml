@@ -136,3 +136,107 @@ jobs:
           path: backend/reports/mutation-identity
           retention-days: 30
       - run: node scripts/check-mutation.js identity reports/mutation-identity/mutation.json
+
+  # Sign-in counting and limits that need no database: the Redis limit store, the session cache, the end-of-request helpers.
+  mutation-auth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npx stryker run stryker.auth.config.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutation-report-auth
+          path: backend/reports/mutation-auth
+          retention-days: 30
+      - run: node scripts/check-mutation.js auth reports/mutation-auth/mutation.json
+
+  # Sessions, sign-in counters, sign-up, invitation and removal, mutated against a real database and Redis with the tests that decide them.
+  # One job per file (every mutant runs the tests that cover it, so one job for all of them would run for hours); the floors are checked
+  # once, below, on all the reports together.
+  mutation-authdb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: signInGuard, file: src/modules/identity/signInGuard.js }
+          - { name: authLimits, file: src/middleware/authLimits.js }
+          - { name: sessionRepository, file: src/modules/identity/session.repository.js }
+          - { name: identityService-a, file: 'src/modules/identity/identity.service.js:1-100' }
+          - { name: identityService-b, file: 'src/modules/identity/identity.service.js:101-237' }
+          - { name: identityTeam, file: src/modules/identity/identityTeam.js }
+          - { name: orgInvite-a, file: 'src/modules/identity/orgInvite.service.js:1-125' }
+          - { name: orgInvite-b, file: 'src/modules/identity/orgInvite.service.js:126-247' }
+          - { name: inviteWithdrawal, file: src/modules/identity/inviteWithdrawal.js }
+          - { name: orgManage, file: src/modules/identity/orgManage.js }
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      INTEGRATION_MONGODB_URI: mongodb://localhost:27017/ai_career_integration?directConnection=true
+      REDIS_HOST: localhost
+      REDIS_PORT: 6379
+      CONCURRENCY_REPEAT: 2
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Start MongoDB 7 as a single-node replica set
+        working-directory: .
+        run: |
+          docker run -d --name mongo -p 27017:27017 mongo:7 --replSet rs0 --bind_ip_all
+          for i in $(seq 1 30); do docker exec mongo mongosh --quiet --eval "db.adminCommand('ping').ok" | grep -q 1 && break; sleep 2; done
+          docker exec mongo mongosh --quiet --eval "rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'localhost:27017'}]})"
+          for i in $(seq 1 30); do docker exec mongo mongosh --quiet --eval "db.hello().isWritablePrimary" | grep -q true && break; sleep 2; done
+      - run: npm ci
+      - run: npx stryker run stryker.authdb.config.json --mutate '${{ matrix.file }}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutation-report-authdb-${{ matrix.name }}
+          path: backend/reports/mutation-authdb
+          retention-days: 30
+
+  mutation-authdb-check:
+    needs: mutation-authdb
+    if: always() && needs.mutation-authdb.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mutation-report-authdb-*
+          path: backend/reports/authdb
+      - name: Scores, per file, with every survivor listed
+        run: |
+          ls reports/authdb/*/mutation.json
+          node scripts/check-mutation.js authdb reports/authdb/*/mutation.json

@@ -1,0 +1,35 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "vitest": {
+    "configFile": "vitest.mutation.authdb.config.mjs",
+    "related": false
+  },
+  "mutate": [
+    "src/modules/identity/signInGuard.js",
+    "src/middleware/authLimits.js",
+    "src/modules/identity/session.repository.js",
+    "src/modules/identity/identity.service.js",
+    "src/modules/identity/identityTeam.js",
+    "src/modules/identity/orgInvite.service.js",
+    "src/modules/identity/inviteWithdrawal.js",
+    "src/modules/identity/orgManage.js"
+  ],
+  "inPlace": true,
+  "disableTypeChecks": false,
+  "reporters": [
+    "clear-text",
+    "json"
+  ],
+  "jsonReporter": {
+    "fileName": "reports/mutation-authdb/mutation.json"
+  },
+  "coverageAnalysis": "perTest",
+  "timeoutMS": 120000,
+  "concurrency": 1,
+  "thresholds": {
+    "high": 90,
+    "low": 75,
+    "break": null
+  }
+}

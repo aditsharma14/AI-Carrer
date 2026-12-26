@@ -54,6 +54,12 @@ describe('authenticate', () => {
     expect(err).toMatchObject({ statusCode: 401, message: 'Invalid or expired access token' });
   });
 
+  it('a validly signed string (not a token this app issues) is refused without reading the session', async () => {
+    const { err } = await run(`Bearer ${jwt.sign('sid-looking-text', env.jwt.accessSecret, { algorithm: 'HS256' })}`);
+    expect(err).toMatchObject({ statusCode: 401, message: 'Invalid or expired access token' });
+    expect(sessionRepository.findById).not.toHaveBeenCalled();
+  });
+
   it('a token with no session id is refused without reading the session', async () => {
     const { err } = await run(`Bearer ${sign({ sub: 'u1' })}`);
     expect(err).toMatchObject({ statusCode: 401, message: 'Invalid or expired access token' });
