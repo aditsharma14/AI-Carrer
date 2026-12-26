@@ -26,10 +26,57 @@ function shownScore(raw, kind, { calibratable = true } = {}) {
 const FORMER_CANDIDATE_NAME = 'Former candidate';
 const CANDIDATE_PAGE_DEFAULT = 50;
 
+/** @typedef {import('mongoose').Types.ObjectId | string} Id */
+/** @typedef {Awaited<ReturnType<typeof matchingRepository.pageByScore>>[number] & { rank: number }} ScoredRow */
+/** @typedef {{ unscored: Awaited<ReturnType<typeof applicationRepository.listAllByJob>>, next: object | null }} UnscoredPart */
+
+// The part of the page that comes from scores: best first, after the row the cursor names. next is where a following page starts (null: the
+// scored part ended on this page).
 /**
- * @param {import('mongoose').Types.ObjectId | string} orgId
- * @param {import('mongoose').Types.ObjectId | string} jobId
- * @param {import('mongoose').Types.ObjectId | string} actorUserId
+ * @param {Id} orgId
+ * @param {Id} jobId
+ * @param {ReturnType<typeof decodeCandidateCursor>} state
+ * @param {number} limit
+ * @param {string} stamp
+ */
+async function readScoredPart(orgId, jobId, state, limit, stamp) {
+  /** @type {ScoredRow[]} */
+  const scored = [];
+  /** @type {object | null} */
+  let next = null;
+  if (state && state.p !== 'r') return { scored, next };
+  const docs = await matchingRepository.pageByScore(orgId, jobId, { after: state ? { score: state.score, id: state.id } : null, limit });
+  const taken = docs.slice(0, limit);
+  const before = state?.n ?? 0;
+  taken.forEach((doc, i) => scored.push({ ...doc, rank: before + i + 1 }));
+  if (docs.length > limit) {
+    const last = taken[taken.length - 1];
+    next = { p: 'r', score: last.score, id: String(last._id), n: before + taken.length, v: stamp };
+  }
+  return { scored, next };
+}
+
+// The part nobody has scored (newest first), which fills what is left of the page after the scored part.
+/**
+ * @param {Id} orgId
+ * @param {Id} jobId
+ * @param {ReturnType<typeof decodeCandidateCursor>} state
+ * @param {{ room: number, scoredIds: import('mongoose').Types.ObjectId[], unrankedTotal: number, stamp: string }} where
+ * @returns {Promise<UnscoredPart>}
+ */
+async function readUnscoredPart(orgId, jobId, state, { room, scoredIds, unrankedTotal, stamp }) {
+  if (room === 0) {
+    // The scored rows ended exactly at the end of this page: the applicants nobody has scored start the next one.
+    return { unscored: [], next: unrankedTotal > 0 ? { p: 'u', v: stamp } : null };
+  }
+  const result = await applicationRepository.pageUnscored(orgId, jobId, scoredIds, { cursor: state?.p === 'u' ? state.cursor : undefined, limit: room });
+  return { unscored: result.items, next: result.nextCursor ? { p: 'u', cursor: result.nextCursor, v: stamp } : null };
+}
+
+/**
+ * @param {Id} orgId
+ * @param {Id} jobId
+ * @param {Id} actorUserId
  * @param {{ cursor?: string, limit?: number }} [page]
  */
 async function listCandidates(orgId, jobId, actorUserId, { cursor, limit = CANDIDATE_PAGE_DEFAULT } = {}) {
@@ -47,33 +94,13 @@ async function listCandidates(orgId, jobId, actorUserId, { cursor, limit = CANDI
   const stamp = await matchingRepository.rankingStamp(orgId, jobId);
   if (state?.v !== undefined && state.v !== stamp) throw new ApiError(409, 'RANKING_CHANGED', 'The ranking changed while you were reading it. Reload the list.');
 
-  /** @type {Array<Awaited<ReturnType<typeof matchingRepository.pageByScore>>[number] & { rank: number }>} */
-  const scored = [];
-  /** @type {Awaited<ReturnType<typeof applicationRepository.listAllByJob>>} */
-  const unscored = [];
-  /** @type {object | null} */
-  let next = null;
-
-  if (!state || state.p === 'r') {
-    const docs = await matchingRepository.pageByScore(orgId, jobId, { after: state ? { score: state.score, id: state.id } : null, limit });
-    const taken = docs.slice(0, limit);
-    taken.forEach((doc, i) => scored.push({ ...doc, rank: (state?.n ?? 0) + i + 1 }));
-    if (docs.length > limit) {
-      const last = taken[taken.length - 1];
-      next = { p: 'r', score: last.score, id: String(last._id), n: (state?.n ?? 0) + taken.length, v: stamp };
-    }
-  }
-  const room = limit - scored.length;
+  const { scored, next: afterScored } = await readScoredPart(orgId, jobId, state, limit, stamp);
   const scoredIds = await matchingRepository.scoredApplicationIds(orgId, jobId);
   const unrankedTotal = await applicationRepository.countUnscored(orgId, jobId, scoredIds);
-  if (!next && room === 0 && unrankedTotal > 0) {
-    // The ranked rows ended exactly at the end of this page: the applicants nobody has scored start the next one.
-    next = { p: 'u', v: stamp };
-  } else if (!next && room > 0) {
-    const result = await applicationRepository.pageUnscored(orgId, jobId, scoredIds, { cursor: state?.p === 'u' ? state.cursor : undefined, limit: room });
-    unscored.push(...result.items);
-    if (result.nextCursor) next = { p: 'u', cursor: result.nextCursor, v: stamp };
-  }
+  /** @type {UnscoredPart} */
+  const none = { unscored: [], next: null };
+  const { unscored, next: afterUnscored } = afterScored ? none : await readUnscoredPart(orgId, jobId, state, { room: limit - scored.length, scoredIds, unrankedTotal, stamp });
+  const next = afterScored ?? afterUnscored;
 
   // Everyone on the page, in one read each: their names, and the stage of the scored ones.
   const [names, statuses] = await Promise.all([
@@ -81,12 +108,13 @@ async function listCandidates(orgId, jobId, actorUserId, { cursor, limit = CANDI
     applicationRepository.statusesOf(orgId, jobId, scored.map((row) => row.applicationId)),
   ]);
   const nameOf = new Map(names.map((user) => [String(user._id), user.name]));
+  const nameFor = (/** @type {unknown} */ userId) => nameOf.get(String(userId)) ?? FORMER_CANDIDATE_NAME;
 
   const rows = scored.map((result) => ({
     id: String(result.candidateUserId),
     applicationId: String(result.applicationId),
     status: statuses.get(String(result.applicationId)) ?? null,
-    name: nameOf.get(String(result.candidateUserId)) ?? FORMER_CANDIDATE_NAME,
+    name: nameFor(result.candidateUserId),
     headline: result.matchedSkills.slice(0, 2).join(', ') || undefined,
     ranked: true,
     score: shownScore(result.score, 'pairwise').score,
@@ -99,7 +127,7 @@ async function listCandidates(orgId, jobId, actorUserId, { cursor, limit = CANDI
     id: String(application.candidateUserId),
     applicationId: String(application._id),
     status: application.status ?? null,
-    name: nameOf.get(String(application.candidateUserId)) ?? FORMER_CANDIDATE_NAME,
+    name: nameFor(application.candidateUserId),
     ranked: false,
     score: null,
     rawScore: null,

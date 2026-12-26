@@ -10,7 +10,9 @@ export function ChartCard(/** @type {any} */ { title, description, height = 260,
   return (
     <Card>
       <CardHeader title={title} description={description} />
-      <div style={{ height }}>{children}</div>
+      <div style={{ height }} className="min-w-0 overflow-hidden">
+        {children}
+      </div>
     </Card>
   );
 }

@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "testRunner": "vitest",
-  "vitest": { "configFile": "vitest.config.mjs", "related": false },
+  "vitest": { "configFile": "vitest.mutation.unit.config.mjs", "related": false },
   "mutate": [
     "src/plugins/tenantScope.plugin.js",
     "src/middleware/auth.middleware.js",

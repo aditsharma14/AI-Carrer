@@ -27,8 +27,8 @@ export function SimpleChart(/** @type {any} */ { data, xKey, yKey, kind, color, 
   const barW = Math.min(48, (innerW / Math.max(rows.length, 1)) * 0.6);
   const ticks = [0, 1, 2, 3, 4].map((i) => (top * i) / 4);
   return (
-    <div className="h-full w-full">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-full w-full">
+    <div className="relative h-full w-full min-w-0 overflow-hidden">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="block h-full w-full max-w-full">
         {ticks.map((t) => (
           <g key={t}>
             <line
