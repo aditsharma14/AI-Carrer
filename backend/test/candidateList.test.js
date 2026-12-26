@@ -18,6 +18,8 @@ describe('API-06: a deleted candidate does not crash the candidate list', () => 
       { candidateUserId: 'u2', applicationId: 'a2', score: 70, matchedSkills: ['sql'] },
     ]);
     vi.spyOn(matchingRepository, 'scoredApplicationIds').mockResolvedValue(['a1', 'a2']);
+    vi.spyOn(matchingRepository, 'rankingStamp').mockResolvedValue('2.1.3');
+    vi.spyOn(applicationRepository, 'countUnscored').mockResolvedValue(0);
     vi.spyOn(applicationRepository, 'pageUnscored').mockResolvedValue({ items: [], nextCursor: null });
     vi.spyOn(applicationRepository, 'statusesOf').mockResolvedValue(new Map());
     vi.spyOn(userRepository, 'findNamesByIds').mockResolvedValue([{ _id: 'u1', name: 'Ada' }]); // u2's account is gone

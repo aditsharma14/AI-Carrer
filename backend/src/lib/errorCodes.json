@@ -17,6 +17,7 @@
  "INTERNAL": { "status": 500, "retryable": true },
  "SERVICE_UNAVAILABLE": { "status": 503, "retryable": true },
  "BUSY": { "status": 503, "retryable": true },
+ "RANKING_CHANGED": { "status": 409, "retryable": false },
  "CLIENT_GONE": { "status": 499, "retryable": true },
  "AI_SERVICE_UNAVAILABLE": { "status": 503, "retryable": true }
 }

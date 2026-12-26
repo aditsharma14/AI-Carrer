@@ -114,7 +114,7 @@ describe("GET /jobs/:jobId/candidates is a page, and costs the same whatever the
   });
 
   it("the pages together are the whole list once: ranked by score first, with ranks 1..n, then the applicants nobody has scored", async () => {
-    for (const limit of [7, 50, 100, 500]) {
+    for (const limit of [7, 30, 50, 100, 120, 135, 500]) {
       const rows = await all(limit);
       expect(rows).toHaveLength(RANKED + UNRANKED);
       expect(new Set(rows.map((r) => r.applicationId)).size).toBe(
@@ -162,5 +162,30 @@ describe("GET /jobs/:jobId/candidates is a page, and costs the same whatever the
         )
       ).status,
     ).toBe(400);
+  });
+
+  it("says how many applicants are NOT ranked in all, on every page, not only on the page it is looking at", async () => {
+    const first = await page();
+    expect(first.body.unrankedTotal).toBe(UNRANKED); // none of the 15 is on this page of 50 ranked rows
+    expect(first.body.items.every((r) => r.ranked)).toBe(true);
+    const last = await service().listCandidates(...asked(), { limit: 500 });
+    expect(last.unrankedTotal).toBe(UNRANKED);
+  });
+
+  it("when matching runs between two pages, the next page says the ranking changed instead of skipping or repeating people", async () => {
+    const m = harness.mongoose;
+    const first = await page();
+    expect(first.status).toBe(200);
+    // matching runs again: one candidate's score changes, as it does when a resume or the job text changes
+    await m.connection.collection("matchresults").updateOne(
+      { jobId: new m.Types.ObjectId(jobId), rank: null },
+      { $set: { score: 5, updatedAt: new Date() } },
+    );
+    const second = await page("?cursor=" + encodeURIComponent(first.body.nextCursor));
+    expect(second.status).toBe(409);
+    expect(second.body.code).toBe("RANKING_CHANGED");
+    // starting again from the top works, and the pages together are the whole list once
+    const rows = await all(30);
+    expect(new Set(rows.map((r) => r.applicationId)).size).toBe(RANKED + UNRANKED);
   });
 });

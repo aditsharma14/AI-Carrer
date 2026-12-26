@@ -157,6 +157,8 @@ describe('ranked candidate list exposes the application id and status', () => {
       { applicationId: 'app-b', candidateUserId: 'u2', score: 70, matchedSkills: [] },
     ]);
     vi.spyOn(matchingRepository, 'scoredApplicationIds').mockResolvedValue(['app-a', 'app-b']);
+    vi.spyOn(matchingRepository, 'rankingStamp').mockResolvedValue('2.1.3');
+    vi.spyOn(applicationRepository, 'countUnscored').mockResolvedValue(0);
     vi.spyOn(applicationRepository, 'pageUnscored').mockResolvedValue({ items: [], nextCursor: null });
     vi.spyOn(applicationRepository, 'statusesOf').mockResolvedValue(new Map([['app-a', 'screening'], ['app-b', 'applied']]));
     vi.spyOn(userRepository, 'findNamesByIds').mockResolvedValue([{ _id: 'u1', name: 'Someone' }, { _id: 'u2', name: 'Someone' }]);

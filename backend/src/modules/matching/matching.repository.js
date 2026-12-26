@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const MatchResult = require('./matchResult.model');
 
 module.exports = {
@@ -67,6 +68,18 @@ module.exports = {
   pageByScore(orgId, jobId, { after, limit }) {
     const filter = after ? { orgId, jobId, $or: [{ score: { $lt: after.score } }, { score: after.score, _id: { $gt: after.id } }] } : { orgId, jobId };
     return MatchResult.find(filter).sort({ score: -1, _id: 1 }).limit(limit + 1).lean();
+  },
+
+  // Says whether the scores of this job are the same as a moment ago: how many there are, the newest change and their sum. A page of the
+  // ranked list is read against a cursor; if the ranking changed between two pages the cursor no longer points at the same place and people
+  // would be skipped or shown twice, so the cursor carries this and the next page refuses to go on when it differs (CAR-3).
+  /**
+   * @param {import('mongoose').Types.ObjectId | string} orgId
+   * @param {import('mongoose').Types.ObjectId | string} jobId
+   */
+  async rankingStamp(orgId, jobId) {
+    const [row] = await MatchResult.aggregate([{ $match: { orgId: new mongoose.Types.ObjectId(String(orgId)), jobId: new mongoose.Types.ObjectId(String(jobId)) } }, { $group: { _id: null, n: { $sum: 1 }, at: { $max: '$updatedAt' }, sum: { $sum: '$score' } } }]);
+    return row ? `${row.n}.${row.at ? new Date(row.at).getTime() : 0}.${row.sum}` : '0';
   },
 
   // The applications of this job that already have a score (ids only), so the page of the ones that do not can leave them out.

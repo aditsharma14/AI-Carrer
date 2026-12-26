@@ -35,9 +35,11 @@ export function CandidateRankingPage() {
     hasMore,
     loadMore,
     isLoadingMore,
+    unrankedTotal,
   } = useRankedCandidates(jobId, sort);
 
-  const unranked = candidates.filter((/** @type {any} */ c) => c.ranked === false).length;
+  const unranked =
+    unrankedTotal ?? candidates.filter((/** @type {any} */ c) => c.ranked === false).length;
 
   function toggleSelect(/** @type {any} */ id) {
     setSelected((prev) =>

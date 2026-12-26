@@ -114,6 +114,16 @@ module.exports = {
     return new Map(rows.map((row) => [String(row._id), row.status]));
   },
 
+  // How many applicants nobody has scored yet, all of them (the page shows only some).
+  /**
+   * @param {import('mongoose').Types.ObjectId | string} orgId
+   * @param {import('mongoose').Types.ObjectId | string} jobId
+   * @param {import('mongoose').Types.ObjectId[]} scoredIds
+   */
+  countUnscored(orgId, jobId, scoredIds) {
+    return Application.countDocuments({ orgId, jobId, status: { $ne: /** @type {'withdrawn'} */ ('withdrawn') }, _id: { $nin: scoredIds } });
+  },
+
   // One page of the applicants nobody has scored yet, newest first. limit + 1 rows, as in listByJob.
   /**
    * @param {import('mongoose').Types.ObjectId | string} orgId

@@ -33,7 +33,7 @@ module.exports = runAiJob(QUEUE_NAMES.CANDIDATE_RANKING, async ({ orgId, jobId, 
     const application = await applicationRepository.findByIdScoped(orgId, result.applicationId);
     /** @type {any} */
     const candidateUser = await userRepository.findById(application.candidateUserId);
-    const cacheKey = await candidateSummaryKey(jobId, application);
+    const cacheKey = await candidateSummaryKey(jobId, application, { matchResult: result, name: candidateUser.name });
 
     // Failure handling: a pre-warm that fails should never fail the whole
     // ranking job — the recruiter just gets a live (uncached) call instead

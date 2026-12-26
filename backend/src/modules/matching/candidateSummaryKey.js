@@ -1,3 +1,4 @@
+const crypto = require('node:crypto');
 const resumeRepository = require('../resumes/resume.repository');
 
 // The one place that says what a cached candidate summary belongs to: this job, this resume AND the resume's current version. A summary is a
@@ -7,12 +8,17 @@ const resumeRepository = require('../resumes/resume.repository');
 /**
  * @param {import('mongoose').Types.ObjectId | string} jobId
  * @param {{ resumeId: import('mongoose').Types.ObjectId, candidateOrgId: import('mongoose').Types.ObjectId }} application
+ * @param {{ matchResult: { score: number, matchedSkills?: string[], gapSkills?: string[] }, name?: string }} prompt what the prompt is made from besides the resume
  * @returns {Promise<string>}
  */
-async function candidateSummaryKey(jobId, application) {
+async function candidateSummaryKey(jobId, application, { matchResult, name }) {
   const resume = await resumeRepository.findByIdScoped(application.candidateOrgId, application.resumeId);
   const version = resume?.currentVersionId; // populated: the version itself, or null when it is not this organization's
-  return `candidate-summary:${jobId}:${application.resumeId}:${version?._id ?? 'no-version'}`;
+  // The prompt also holds the match result (score, matched skills, gaps) and the name: when matching runs again, or the person renames
+  // themselves, the old summary describes someone else's numbers (CAR-1, second part).
+  const prompt = JSON.stringify([matchResult.score, matchResult.matchedSkills ?? [], matchResult.gapSkills ?? [], name ?? '']);
+  const digest = crypto.createHash('sha256').update(prompt).digest('hex').slice(0, 16);
+  return `candidate-summary:${jobId}:${application.resumeId}:${version?._id ?? 'no-version'}:${digest}`;
 }
 
 module.exports = { candidateSummaryKey };

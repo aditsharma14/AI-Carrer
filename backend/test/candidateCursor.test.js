@@ -25,6 +25,11 @@ describe('candidate list cursor (CAR-3)', () => {
     expect(decodeCandidateCursor(encodeCandidateCursor(state))).toEqual(state);
   });
 
+  it("the start of the unscored part has no cursor of its own, and a stamp that is not text is refused", () => {
+    expect(decodeCandidateCursor(encodeCandidateCursor({ p: "u", v: "1.2.3" }))).toEqual({ p: "u", v: "1.2.3" });
+    expect(() => decodeCandidateCursor(encodeCandidateCursor({ p: "u", v: 5 }))).toThrow(expect.objectContaining({ statusCode: 400 }));
+  });
+
   it.each([
     ['not base64 json', '%%%'],
     ['a json that is not a cursor', Buffer.from('{"p":"x"}').toString('base64url')],
@@ -42,20 +47,37 @@ describe('candidate list cursor (CAR-3)', () => {
 describe('candidate summary key (CAR-1)', () => {
   afterEach(() => vi.restoreAllMocks());
   const application = { resumeId: 'r1', candidateOrgId: 'o1' };
+  const prompt = { matchResult: { score: 80, matchedSkills: ['node'], gapSkills: ['go'] }, name: 'Ada' };
+  const keyOf = (over = {}) => candidateSummaryKey('j1', application, { ...prompt, ...over });
 
   it('names the job, the resume and the current version', async () => {
     vi.spyOn(resumeRepository, 'findByIdScoped').mockResolvedValue({ currentVersionId: { _id: 'v7' } });
-    expect(await candidateSummaryKey('j1', application)).toBe('candidate-summary:j1:r1:v7');
+    expect(await keyOf()).toMatch(/^candidate-summary:j1:r1:v7:[0-9a-f]{16}$/);
   });
 
   it('a new version is a new key', async () => {
     const find = vi.spyOn(resumeRepository, 'findByIdScoped');
     find.mockResolvedValueOnce({ currentVersionId: { _id: 'v1' } }).mockResolvedValueOnce({ currentVersionId: { _id: 'v2' } });
-    expect(await candidateSummaryKey('j1', application)).not.toBe(await candidateSummaryKey('j1', application));
+    expect(await keyOf()).not.toBe(await keyOf());
   });
 
   it('a resume that is not found still gives a key', async () => {
     vi.spyOn(resumeRepository, 'findByIdScoped').mockResolvedValue(null);
-    expect(await candidateSummaryKey('j1', application)).toBe('candidate-summary:j1:r1:no-version');
+    expect(await keyOf()).toMatch(/^candidate-summary:j1:r1:no-version:/);
+  });
+
+  it.each([
+    ["a new score", { matchResult: { score: 81, matchedSkills: ["node"], gapSkills: ["go"] } }],
+    ["a different matched skill", { matchResult: { score: 80, matchedSkills: ["node", "sql"], gapSkills: ["go"] } }],
+    ["a different gap", { matchResult: { score: 80, matchedSkills: ["node"], gapSkills: [] } }],
+    ["a new name", { name: "Ada Lovelace" }],
+  ])("%s is a new key (the prompt uses it)", async (_name, over) => {
+    vi.spyOn(resumeRepository, "findByIdScoped").mockResolvedValue({ currentVersionId: { _id: "v7" } });
+    expect(await keyOf(over)).not.toBe(await keyOf());
+  });
+
+  it("the same prompt is the same key, wherever it is asked (the click and the pre-warm)", async () => {
+    vi.spyOn(resumeRepository, "findByIdScoped").mockResolvedValue({ currentVersionId: { _id: "v7" } });
+    expect(await keyOf()).toBe(await keyOf());
   });
 });
