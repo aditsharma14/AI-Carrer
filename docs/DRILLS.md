@@ -70,3 +70,24 @@ Each is written up with its reason, risk and workaround in [KNOWN_LIMITATIONS.md
 - A long election makes requests hang before they fail (drill 5).
 - The default lease makes crash recovery slow, about 10 minutes (drill 4).
 - Drills 1 and 2 findings: docs/GAMEDAY_POSTMORTEM.md and docs/BACKUP_RESTORE.md ("Targets (not measured)").
+
+## Load with realistic traffic (26 December 2026, stage C, item 14)
+
+Command: `node ops/drills/drills.js load --out docs/evidence/load-realistic-2026-12-26.json`. Evidence: `docs/evidence/load-realistic-2026-12-26.json`.
+
+What it does: 5 recruiter organisations, 15 open jobs, 93 job seekers with a résumé and two applications each. Each virtual person loops with 0.5 to 1.5 s of thinking time between requests. Seekers read their notifications, matches, applications and résumés and sometimes sign in. Recruiters list jobs and candidates, search, and move applications. Steps of 10, 30, 60 and 120 people ran for 20 s each, on one machine that was also running other projects' tests. The drill lifts the rate limits so it measures what the server carries, not what the limits allow. The password-hash settings stay at their defaults.
+
+| People | Requests per second | p50 | p95 | p99 | Server errors | Sign-in p50 / p95 |
+|---|---|---|---|---|---|---|
+| 10 | 9.3 | 11 ms | 310 ms | 394 ms | 0 | 352 / 424 ms |
+| 30 | 27 | 12 ms | 346 ms | 439 ms | 0 | 365 / 483 ms |
+| 60 | 54 | 13 ms | 368 ms | 507 ms | 0 | 410 / 682 ms |
+| 120 | 96.6 | 20 ms | 715 ms | 1900 ms | 0 | 810 / 4676 ms |
+
+The 409 answers are recruiters moving an application to a state it cannot go to from where it is; they are correct refusals and are counted apart from errors. At 120 people the API used about 3.2 cores of CPU.
+
+First bottleneck: **sign-in**. It costs about 350 ms even with 10 people, because the password check is a cost-12 bcrypt hash, and it is the only route whose p95 grows without limit. At 120 people hashes wait for one of 3 slots. Every other route stays under 600 ms at p95 (the slowest is the candidate search, 819 ms at 120 people).
+
+Decision, no code change: the cost factor and the hash slots are the security settings of the sign-in defence (ADR on the hash queue; a full queue answers 503 instead of waiting). Lowering the cost or raising the slots to make this number look better would weaken or change that, so I left them. In this drill each person signs in far more often than a real session does (155 of 2,185 requests, 7%), so the 4.7 s is a worst case, not an expected one.
+
+Not measured: a second API instance, a real network between client and server, data larger than 93 seekers, and the real AI service under load.

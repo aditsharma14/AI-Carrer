@@ -1,0 +1,451 @@
+{
+  "drill": "load",
+  "ranAt": "2026-12-26T14:49:02.399Z",
+  "host": "one Windows machine, Docker Desktop, API and worker as local node processes",
+  "result": {
+    "seeded": {
+      "organizations": 5,
+      "jobs": 15,
+      "seekers": 93,
+      "seedMs": 16419
+    },
+    "settings": {
+      "thinkTimeMs": "500 to 1500",
+      "stepSeconds": 20,
+      "mix": "seekers 75% (unread count, matches, own applications, resumes, me, sign-in), recruiters 25% (job list, candidate ranking, unread count, status move, candidate search)",
+      "limits": "the drill environment lifts the rate limits (auth, per-address, per-user general and AI to 1,000,000): this measures what the server can carry, not what the limits would allow; the password-hash queue, its cap of 24 waiting and the in-flight caps are the defaults",
+      "extra": {
+        "RATE_LIMIT_IP_MAX": "10000000"
+      }
+    },
+    "steps": [
+      {
+        "people": 10,
+        "seconds": 21,
+        "requests": 198,
+        "requestsPerSecond": 9.3,
+        "p50Ms": 11,
+        "p95Ms": 310,
+        "p99Ms": 394,
+        "maxMs": 424,
+        "errors5xxOrNoAnswer": 0,
+        "tooManyRequests429": 0,
+        "otherNon2xx": 0,
+        "apiCpuPercentOfOneCore": 26,
+        "routes": {
+          "GET /notifications/unread-count": {
+            "n": 74,
+            "p50Ms": 9,
+            "p95Ms": 15,
+            "errors": 0,
+            "statuses": {
+              "200": 74
+            }
+          },
+          "GET /auth/me": {
+            "n": 21,
+            "p50Ms": 9,
+            "p95Ms": 38,
+            "errors": 0,
+            "statuses": {
+              "200": 21
+            }
+          },
+          "GET /resumes": {
+            "n": 19,
+            "p50Ms": 11,
+            "p95Ms": 59,
+            "errors": 0,
+            "statuses": {
+              "200": 19
+            }
+          },
+          "GET /jobs/matches": {
+            "n": 25,
+            "p50Ms": 30,
+            "p95Ms": 74,
+            "errors": 0,
+            "statuses": {
+              "200": 25
+            }
+          },
+          "PATCH application status": {
+            "n": 7,
+            "p50Ms": 35,
+            "p95Ms": 102,
+            "errors": 0,
+            "statuses": {
+              "200": 7
+            }
+          },
+          "GET /jobs/:id/candidates": {
+            "n": 12,
+            "p50Ms": 39,
+            "p95Ms": 106,
+            "errors": 0,
+            "statuses": {
+              "200": 12
+            }
+          },
+          "POST /auth/login": {
+            "n": 12,
+            "p50Ms": 352,
+            "p95Ms": 424,
+            "errors": 0,
+            "statuses": {
+              "200": 12
+            }
+          },
+          "GET /applications": {
+            "n": 17,
+            "p50Ms": 12,
+            "p95Ms": 35,
+            "errors": 0,
+            "statuses": {
+              "200": 17
+            }
+          },
+          "GET /jobs": {
+            "n": 10,
+            "p50Ms": 11,
+            "p95Ms": 12,
+            "errors": 0,
+            "statuses": {
+              "200": 10
+            }
+          },
+          "GET /candidates/search": {
+            "n": 1,
+            "p50Ms": 90,
+            "p95Ms": 90,
+            "errors": 0,
+            "statuses": {
+              "200": 1
+            }
+          }
+        }
+      },
+      {
+        "people": 30,
+        "seconds": 21,
+        "requests": 580,
+        "requestsPerSecond": 27,
+        "p50Ms": 12,
+        "p95Ms": 346,
+        "p99Ms": 439,
+        "maxMs": 538,
+        "errors5xxOrNoAnswer": 0,
+        "tooManyRequests429": 0,
+        "otherNon2xx": 1,
+        "apiCpuPercentOfOneCore": 91,
+        "routes": {
+          "GET /notifications/unread-count": {
+            "n": 196,
+            "p50Ms": 10,
+            "p95Ms": 71,
+            "errors": 0,
+            "statuses": {
+              "200": 196
+            }
+          },
+          "GET /applications": {
+            "n": 76,
+            "p50Ms": 13,
+            "p95Ms": 153,
+            "errors": 0,
+            "statuses": {
+              "200": 76
+            }
+          },
+          "GET /resumes": {
+            "n": 44,
+            "p50Ms": 11,
+            "p95Ms": 119,
+            "errors": 0,
+            "statuses": {
+              "200": 44
+            }
+          },
+          "GET /auth/me": {
+            "n": 38,
+            "p50Ms": 9,
+            "p95Ms": 13,
+            "errors": 0,
+            "statuses": {
+              "200": 38
+            }
+          },
+          "GET /jobs": {
+            "n": 34,
+            "p50Ms": 11,
+            "p95Ms": 155,
+            "errors": 0,
+            "statuses": {
+              "200": 34
+            }
+          },
+          "GET /jobs/matches": {
+            "n": 68,
+            "p50Ms": 30,
+            "p95Ms": 218,
+            "errors": 0,
+            "statuses": {
+              "200": 68
+            }
+          },
+          "GET /jobs/:id/candidates": {
+            "n": 53,
+            "p50Ms": 35,
+            "p95Ms": 48,
+            "errors": 0,
+            "statuses": {
+              "200": 53
+            }
+          },
+          "PATCH application status": {
+            "n": 14,
+            "p50Ms": 33,
+            "p95Ms": 244,
+            "errors": 0,
+            "statuses": {
+              "200": 13,
+              "409": 1
+            }
+          },
+          "GET /candidates/search": {
+            "n": 11,
+            "p50Ms": 62,
+            "p95Ms": 270,
+            "errors": 0,
+            "statuses": {
+              "200": 11
+            }
+          },
+          "POST /auth/login": {
+            "n": 46,
+            "p50Ms": 365,
+            "p95Ms": 483,
+            "errors": 0,
+            "statuses": {
+              "200": 46
+            }
+          }
+        }
+      },
+      {
+        "people": 60,
+        "seconds": 21,
+        "requests": 1155,
+        "requestsPerSecond": 54.1,
+        "p50Ms": 13,
+        "p95Ms": 368,
+        "p99Ms": 507,
+        "maxMs": 716,
+        "errors5xxOrNoAnswer": 0,
+        "tooManyRequests429": 0,
+        "otherNon2xx": 8,
+        "apiCpuPercentOfOneCore": 168,
+        "routes": {
+          "GET /notifications/unread-count": {
+            "n": 417,
+            "p50Ms": 10,
+            "p95Ms": 77,
+            "errors": 0,
+            "statuses": {
+              "200": 417
+            }
+          },
+          "GET /auth/me": {
+            "n": 99,
+            "p50Ms": 10,
+            "p95Ms": 69,
+            "errors": 0,
+            "statuses": {
+              "200": 99
+            }
+          },
+          "GET /applications": {
+            "n": 134,
+            "p50Ms": 14,
+            "p95Ms": 161,
+            "errors": 0,
+            "statuses": {
+              "200": 134
+            }
+          },
+          "GET /resumes": {
+            "n": 72,
+            "p50Ms": 12,
+            "p95Ms": 186,
+            "errors": 0,
+            "statuses": {
+              "200": 72
+            }
+          },
+          "GET /jobs": {
+            "n": 81,
+            "p50Ms": 10,
+            "p95Ms": 32,
+            "errors": 0,
+            "statuses": {
+              "200": 81
+            }
+          },
+          "GET /jobs/matches": {
+            "n": 118,
+            "p50Ms": 31,
+            "p95Ms": 214,
+            "errors": 0,
+            "statuses": {
+              "200": 118
+            }
+          },
+          "PATCH application status": {
+            "n": 38,
+            "p50Ms": 33,
+            "p95Ms": 241,
+            "errors": 0,
+            "statuses": {
+              "200": 30,
+              "409": 8
+            }
+          },
+          "GET /jobs/:id/candidates": {
+            "n": 97,
+            "p50Ms": 37,
+            "p95Ms": 261,
+            "errors": 0,
+            "statuses": {
+              "200": 97
+            }
+          },
+          "POST /auth/login": {
+            "n": 82,
+            "p50Ms": 410,
+            "p95Ms": 682,
+            "errors": 0,
+            "statuses": {
+              "200": 82
+            }
+          },
+          "GET /candidates/search": {
+            "n": 17,
+            "p50Ms": 67,
+            "p95Ms": 99,
+            "errors": 0,
+            "statuses": {
+              "200": 17
+            }
+          }
+        }
+      },
+      {
+        "people": 120,
+        "seconds": 23,
+        "requests": 2185,
+        "requestsPerSecond": 96.6,
+        "p50Ms": 20,
+        "p95Ms": 715,
+        "p99Ms": 1900,
+        "maxMs": 6102,
+        "errors5xxOrNoAnswer": 0,
+        "tooManyRequests429": 0,
+        "otherNon2xx": 20,
+        "apiCpuPercentOfOneCore": 321,
+        "routes": {
+          "GET /notifications/unread-count": {
+            "n": 746,
+            "p50Ms": 12,
+            "p95Ms": 148,
+            "errors": 0,
+            "statuses": {
+              "200": 746
+            }
+          },
+          "GET /auth/me": {
+            "n": 168,
+            "p50Ms": 13,
+            "p95Ms": 217,
+            "errors": 0,
+            "statuses": {
+              "200": 168
+            }
+          },
+          "GET /resumes": {
+            "n": 164,
+            "p50Ms": 16,
+            "p95Ms": 160,
+            "errors": 0,
+            "statuses": {
+              "200": 164
+            }
+          },
+          "GET /applications": {
+            "n": 236,
+            "p50Ms": 16,
+            "p95Ms": 151,
+            "errors": 0,
+            "statuses": {
+              "200": 236
+            }
+          },
+          "GET /jobs": {
+            "n": 190,
+            "p50Ms": 13,
+            "p95Ms": 83,
+            "errors": 0,
+            "statuses": {
+              "200": 190
+            }
+          },
+          "GET /jobs/matches": {
+            "n": 252,
+            "p50Ms": 39,
+            "p95Ms": 566,
+            "errors": 0,
+            "statuses": {
+              "200": 252
+            }
+          },
+          "PATCH application status": {
+            "n": 57,
+            "p50Ms": 32,
+            "p95Ms": 175,
+            "errors": 0,
+            "statuses": {
+              "200": 37,
+              "409": 20
+            }
+          },
+          "GET /jobs/:id/candidates": {
+            "n": 187,
+            "p50Ms": 43,
+            "p95Ms": 260,
+            "errors": 0,
+            "statuses": {
+              "200": 187
+            }
+          },
+          "GET /candidates/search": {
+            "n": 30,
+            "p50Ms": 91,
+            "p95Ms": 819,
+            "errors": 0,
+            "statuses": {
+              "200": 30
+            }
+          },
+          "POST /auth/login": {
+            "n": 155,
+            "p50Ms": 810,
+            "p95Ms": 4676,
+            "errors": 0,
+            "statuses": {
+              "200": 155
+            }
+          }
+        }
+      }
+    ]
+  }
+}

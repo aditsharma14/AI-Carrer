@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Operational drills against the real API process, a real MongoDB replica set and a real Redis (docker-compose.integration.yml).
-//   node ops/drills/drills.js secret-rotation | mongo-stepdown | worker-kill | redis-lost | rollback [--old <git ref>]   [--out docs/evidence/file.json]
+//   node ops/drills/drills.js secret-rotation | mongo-stepdown | worker-kill | redis-lost | rollback [--old <git ref>] | load [LOAD_STEPS=10,30,60,120 LOAD_SECONDS=20]   [--out docs/evidence/file.json]
 // Every process it starts is its own child (stopped at the end by pid); the containers are brought up and removed by the runner.
 // Synthetic data only; the AI provider is the stub. Results are measurements of THIS machine, not of production.
 const { spawn, spawnSync } = require('node:child_process');
@@ -75,9 +75,9 @@ async function states(ids, token) {
 const compose = (...a) => spawnSync('docker', ['compose', '-f', composeFile, ...a], { encoding: 'utf8' });
 const email = () => `drill-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.test`;
 const PASSWORD = 'a-Long-passw0rd-for-drills';
-async function signup() {
+async function signup(role = 'org_admin') {
   const e = email();
-  const r = await api('POST', '/auth/signup', { body: { name: 'Drill User', email: e, password: PASSWORD, organizationName: 'Drill Org', role: 'org_admin' } });
+  const r = await api('POST', '/auth/signup', { body: { name: 'Drill User', email: e, password: PASSWORD, organizationName: 'Drill Org', role } });
   if (r.status !== 201) throw new Error(`signup ${r.status}`);
   return { email: e, token: r.json.accessToken, cookie: r.cookie };
 }
@@ -301,6 +301,92 @@ const drills = {
       for (const c of children) await stop(c);
       spawnSync('git', ['worktree', 'remove', '--force', tree], { cwd: root });
     }
+  },
+  // Realistic mixed traffic: seekers and recruiters of several organizations, each with think time, in steps of more and more people at
+  // once. Per route: how many, p50, p95, errors. The first step where p95 passes 1 s or errors begin is the first bottleneck; the CPU of the
+  // API process says whether it is the one Node thread.
+  async load() {
+    const steps = (process.env.LOAD_STEPS || '10,30,60,120').split(',').map(Number);
+    const seconds = Number(process.env.LOAD_SECONDS || 20);
+    const extra = { RATE_LIMIT_IP_MAX: '10000000', ...(process.env.LOAD_ENV ? JSON.parse(process.env.LOAD_ENV) : {}) }; // one machine is one address: the per-address ceiling would otherwise be the first thing hit
+    const server = start('server.js', extra);
+    start('worker.js', extra);
+    await waitReady();
+    const description = 'We build a backend platform with Node.js, MongoDB and React. You will design APIs, review code and mentor engineers on a small team using Docker and AWS.';
+    const rngState = { s: 20261226 };
+    const rnd = () => { rngState.s = (Math.imul(rngState.s, 1664525) + 1013904223) >>> 0; return rngState.s / 4294967296; };
+    const pick = (list) => list[Math.floor(rnd() * list.length)];
+    const maxVus = Math.max(...steps);
+    const seedStart = Date.now();
+    const jobs = [];
+    const recruiters = [];
+    for (let o = 0; o < 5; o++) {
+      const r = await signup();
+      recruiters.push(r);
+      for (let j = 0; j < 3; j++) {
+        const created = await api('POST', '/jobs', { token: r.token, body: { title: `Engineer ${o}-${j}`, location: 'Berlin', description, status: 'open' } });
+        jobs.push({ id: created.json?.id, recruiter: r, applications: [] });
+      }
+    }
+    const seekers = [];
+    const seedSeeker = async () => {
+      const s = await signup('seeker');
+      await api('POST', '/resumes', { token: s.token, body: { title: 'CV', skills: ['node', 'react', 'mongodb'], experience: [{ title: 'Dev', company: 'X', startDate: '2020-01' }] } });
+      for (const job of [pick(jobs), pick(jobs)]) {
+        const applied = await api('POST', `/jobs/${job.id}/apply`, { token: s.token });
+        if (applied.status === 201 && !job.applications.includes(applied.json.id)) job.applications.push(applied.json.id);
+      }
+      seekers.push(s);
+    };
+    await Promise.all(Array.from({ length: 4 }, async () => { while (seekers.length < Math.ceil(maxVus * 0.75)) await seedSeeker(); }));
+    const seedMs = Date.now() - seedStart;
+
+    const cpuSeconds = () => Number(spawnSync('powershell', ['-NoProfile', '-Command', `(Get-Process -Id ${server.pid}).CPU`], { encoding: 'utf8' }).stdout.trim().replace(',', '.')) || 0;
+    const pct = (sorted, p) => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))] : null);
+    const results = [];
+    for (const vus of steps) {
+      const samples = [];
+      const cpu0 = cpuSeconds();
+      const end = Date.now() + seconds * 1000;
+      const started = Date.now();
+      const record = async (name, p) => { const r = await p; samples.push({ name, ms: r.ms, status: r.status }); return r; };
+      const person = async (i) => {
+        const recruiterSide = i % 4 === 3; // one in four is a recruiter
+        const me = recruiterSide ? recruiters[i % recruiters.length] : seekers[i % seekers.length];
+        while (Date.now() < end) {
+          const x = rnd();
+          if (recruiterSide) {
+            const job = pick(jobs.filter((j) => j.recruiter === me));
+            if (x < 0.3) await record('GET /jobs', api('GET', '/jobs', { token: me.token }));
+            else if (x < 0.65) await record('GET /jobs/:id/candidates', api('GET', `/jobs/${job.id}/candidates`, { token: me.token }));
+            else if (x < 0.85) await record('GET /notifications/unread-count', api('GET', '/notifications/unread-count', { token: me.token }));
+            else if (x < 0.95 && job.applications.length) await record('PATCH application status', api('PATCH', `/jobs/${job.id}/applications/${pick(job.applications)}/status`, { token: me.token, body: { status: 'screening' } }));
+            else await record('GET /candidates/search', api('GET', '/candidates/search?q=node', { token: me.token }));
+          } else if (x < 0.4) await record('GET /notifications/unread-count', api('GET', '/notifications/unread-count', { token: me.token }));
+          else if (x < 0.55) await record('GET /jobs/matches', api('GET', '/jobs/matches', { token: me.token }));
+          else if (x < 0.7) await record('GET /applications', api('GET', '/applications', { token: me.token }));
+          else if (x < 0.8) await record('GET /resumes', api('GET', '/resumes', { token: me.token }));
+          else if (x < 0.9) await record('GET /auth/me', api('GET', '/auth/me', { token: me.token }));
+          else await record('POST /auth/login', api('POST', '/auth/login', { body: { email: me.email, password: PASSWORD } }));
+          await sleep(500 + rnd() * 1000); // think time
+        }
+      };
+      await Promise.all(Array.from({ length: vus }, (_, i) => person(i)));
+      const elapsed = (Date.now() - started) / 1000;
+      const cpuPercentOfOneCore = Math.round(((cpuSeconds() - cpu0) / elapsed) * 100);
+      const all = samples.map((x) => x.ms).sort((a, b) => a - b);
+      const byRoute = {};
+      for (const sm of samples) (byRoute[sm.name] ||= []).push(sm);
+      const failures = samples.filter((x) => x.status === 0 || x.status >= 500);
+      results.push({
+        people: vus, seconds: Math.round(elapsed), requests: samples.length, requestsPerSecond: Math.round((samples.length / elapsed) * 10) / 10,
+        p50Ms: pct(all, 50), p95Ms: pct(all, 95), p99Ms: pct(all, 99), maxMs: all.at(-1),
+        errors5xxOrNoAnswer: failures.length, tooManyRequests429: samples.filter((x) => x.status === 429).length, otherNon2xx: samples.filter((x) => x.status >= 300 && x.status < 500 && x.status !== 429).length,
+        apiCpuPercentOfOneCore: cpuPercentOfOneCore,
+        routes: Object.fromEntries(Object.entries(byRoute).map(([name, list]) => { const s = list.map((x) => x.ms).sort((a, b) => a - b); return [name, { n: list.length, p50Ms: pct(s, 50), p95Ms: pct(s, 95), errors: list.filter((x) => x.status === 0 || x.status >= 500).length, statuses: list.reduce((acc, x) => ({ ...acc, [x.status]: (acc[x.status] || 0) + 1 }), {}) }]; })),
+      });
+    }
+    return { seeded: { organizations: recruiters.length, jobs: jobs.length, seekers: seekers.length, seedMs }, settings: { thinkTimeMs: '500 to 1500', stepSeconds: seconds, mix: 'seekers 75% (unread count, matches, own applications, resumes, me, sign-in), recruiters 25% (job list, candidate ranking, unread count, status move, candidate search)', limits: 'the drill environment lifts the rate limits (auth, per-address, per-user general and AI to 1,000,000): this measures what the server can carry, not what the limits would allow; the password-hash queue, its cap of 24 waiting and the in-flight caps are the defaults', extra }, steps: results };
   },
 };
 
