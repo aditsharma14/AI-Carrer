@@ -1,8 +1,8 @@
-import { Bar, BarChart, CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from 'recharts';
 import { m as motion } from 'framer-motion';
 import { Briefcase, Users, Clock, TrendingUp } from 'lucide-react';
 import { AnalyticsCard } from '../../shared/components/AnalyticsCard';
 import { ChartCard } from '../../shared/components/ChartCard';
+import { SimpleChart } from '../../shared/components/SimpleChart';
 import { Skeleton } from '../../shared/components/Skeleton';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { fadeUp, staggerContainer } from '../../shared/lib/motion';
@@ -74,26 +74,28 @@ export function HiringAnalyticsPage() {
 
       <div className="grid lg:grid-cols-2 gap-5">
         <ChartCard title="Hiring funnel" description="Applicants by stage, this quarter">
-          <BarChart data={funnel.data?.stages || []}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-            <XAxis dataKey="stage" tick={{ fontSize: 12 }} stroke="#94a3b8" />
-            <YAxis tick={{ fontSize: 12 }} stroke="#94a3b8" />
-            <Tooltip />
-            <Bar dataKey="count" fill="#4f46e5" radius={[6, 6, 0, 0]} />
-          </BarChart>
+          <SimpleChart
+            kind="bar"
+            data={funnel.data?.stages || []}
+            xKey="stage"
+            yKey="count"
+            color="#4f46e5"
+            label="Applicants by hiring stage"
+          />
         </ChartCard>
 
         <ChartCard
           title="Time to hire"
           description="Average days from application to offer, by month"
         >
-          <LineChart data={timeToHire.data?.points || []}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-            <XAxis dataKey="month" tick={{ fontSize: 12 }} stroke="#94a3b8" />
-            <YAxis tick={{ fontSize: 12 }} stroke="#94a3b8" />
-            <Tooltip />
-            <Line type="monotone" dataKey="avgDays" stroke="#7c3aed" strokeWidth={2} dot={false} />
-          </LineChart>
+          <SimpleChart
+            kind="line"
+            data={timeToHire.data?.points || []}
+            xKey="month"
+            yKey="avgDays"
+            color="#7c3aed"
+            label="Average days from application to offer, by month"
+          />
         </ChartCard>
       </div>
     </div>

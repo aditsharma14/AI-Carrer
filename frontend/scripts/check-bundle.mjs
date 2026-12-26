@@ -7,10 +7,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 
-// totalJs raised 385 -> 390 on 2026-12-25 (decided by the owner): measured 382.5 kB at 3d2a1ea, 388.6 kB at bdc7c7b. No new dependency; the entry file
-// went DOWN (109.6 -> 109.1 kB); the growth is the Phase 3 features (remembered organization, drafts and the leave-page guard, the capability table,
-// audit sentences, invitation signup). Do not raise it again: if a build is over 390, find the file that grew.
-const BUDGET_KB = { entry: 110, largestOtherChunk: 112, totalJs: 390 };
+// Lowered on 2026-12-26 (ADR 0048): the charting library (recharts, 105 kB gzip, for two small charts on one page) was replaced by a plain SVG
+// chart, and the tooltip library by 30 lines of React. Measured after: totalJs 284.6 kB, largest other chunk 24.2 kB (before: 390.2 and 105.3).
+// The budget only ever goes down: if a build is over it, find the file that grew.
+const BUDGET_KB = { entry: 110, largestOtherChunk: 30, totalJs: 290 };
 const dir = path.resolve(import.meta.dirname, '../dist/assets');
 const files = fs.readdirSync(dir).filter((f) => f.endsWith('.js'));
 const gzipKb = (f) => zlib.gzipSync(fs.readFileSync(path.join(dir, f))).length / 1024;
