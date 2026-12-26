@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { PASSWORD, tag, uniqueEmail, syntheticJob, call, unwrap, waitForMail, captureToken } = require('./support');
+const { PASSWORD, tag, uniqueEmail, syntheticJob, call, unwrap, waitForMail, captureToken, signUpAndLogIn, logInAfterSignUp } = require('./support');
 
 // Journeys that follow a change through to the person who feels it: an invitation link, a withdrawal, a closed job, the bell, a role change.
 // Each step the journey is about is done on a screen; the API is used only for what is not the subject (a resume, an open job, moving the
@@ -22,6 +22,8 @@ async function signUp(page, { role, name, email, orgField, orgName, hash = '' })
   }
   await page.getByLabel('Password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();
+  // An invitation signup keeps the session; any other new address is told to check the email and signs in (CAR-4).
+  if (!hash) await logInAfterSignUp(page, expect, email);
   await expect(page).toHaveURL(/\/app\/dashboard/);
 }
 

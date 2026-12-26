@@ -59,10 +59,26 @@ const unwrap = (b) => (b && b.data !== undefined ? b.data : b);
 
 // A hiring account made through the API, with one OPEN job taken from the synthetic set, for a spec that is not about creating a job
 // (journeys.spec.js creates and publishes one on screen).
+// With real email connected a new address is answered 202 and no session (CAR-4, ADR 0047): the person then signs in, as they would on screen.
+async function signUpAndLogIn(request, body) {
+  await call(request, 'POST', '/auth/signup', { data: body });
+  return unwrap(await call(request, 'POST', '/auth/login', { data: { email: body.email, password: body.password } }));
+}
+
+// The same on screen: the sign-up page says to check the email, and the person goes to sign in.
+async function logInAfterSignUp(page, expect, email) {
+  await expect(page.getByText('Check your email')).toBeVisible();
+  await page.getByRole('link', { name: 'Go to sign in' }).click();
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Log in' }).click();
+  await expect(page).toHaveURL(/\/app\/dashboard/);
+}
+
 async function seedOpenJob(request, titleSuffix) {
   const job = syntheticJob();
   const email = uniqueEmail('recruiter-seed');
-  const signup = unwrap(await call(request, 'POST', '/auth/signup', { data: { name: 'Seed Recruiter', email, password: PASSWORD, organizationName: `Seed Org ${tag()}`, role: 'org_admin' } }));
+  const signup = await signUpAndLogIn(request, { name: 'Seed Recruiter', email, password: PASSWORD, organizationName: `Seed Org ${tag()}`, role: 'org_admin' });
   const title = `${job.title} ${titleSuffix}`;
   const created = unwrap(await call(request, 'POST', '/jobs', { token: signup.accessToken, data: { title, description: job.description, status: 'open' } }));
   return { title, id: created.id, token: signup.accessToken };
@@ -95,4 +111,4 @@ function captureToken(page) {
   return holder;
 }
 
-module.exports = { API, MAIL_API, waitForMail, captureToken, PASSWORD, tag, uniqueEmail, syntheticResume, syntheticJob, buildPdf, call, unwrap, seedOpenJob };
+module.exports = { API, MAIL_API, waitForMail, captureToken, PASSWORD, tag, uniqueEmail, syntheticResume, syntheticJob, buildPdf, call, unwrap, seedOpenJob, signUpAndLogIn, logInAfterSignUp };

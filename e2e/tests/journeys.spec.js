@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { API, PASSWORD, tag, uniqueEmail, syntheticResume, syntheticJob, buildPdf, call, unwrap, waitForMail } = require('./support');
+const { API, PASSWORD, tag, uniqueEmail, syntheticResume, syntheticJob, buildPdf, call, unwrap, waitForMail, signUpAndLogIn, logInAfterSignUp } = require('./support');
 
 // Two journeys, each with two people in two browsers, and no API shortcut for any step the journey is about. The API is used only to WAIT
 // (for the worker to parse the resume) and nowhere to do what a person would do on a screen.
@@ -14,7 +14,7 @@ async function signUp(page, { role, name, email, orgField, orgName }) {
   await page.getByLabel(orgField).fill(orgName);
   await page.getByLabel('Password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page).toHaveURL(/\/app\/dashboard/);
+  await logInAfterSignUp(page, expect, email); // real email is connected: the page says to check it, and the person signs in
 }
 
 test('a recruiter publishes a job, a seeker finds it and applies, the recruiter moves the application, the seeker sees it', async ({ page, browser }) => {
@@ -127,7 +127,7 @@ test('an administrator invites a teammate, the teammate accepts and opens the wo
 
   await test.step('the teammate opens the new workspace and works in it', async () => {
     // Accepting an invitation opens the organization just joined (P2-03); no switching is needed.
-    await expect(matePage.getByRole('button', { name: adminOrg })).toBeVisible();
+    await expect(matePage.getByRole('button', { name: adminOrg, exact: true })).toBeVisible();
     await matePage.getByRole('link', { name: 'Team', exact: true }).first().click();
     await expect(matePage.getByText(mateName)).toBeVisible();
     await expect(matePage.getByText(`Admin ${suffix}`)).toBeVisible();

@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { API, PASSWORD, tag, uniqueEmail, syntheticResume, buildPdf, seedOpenJob, call, unwrap } = require('./support');
+const { API, PASSWORD, tag, uniqueEmail, syntheticResume, buildPdf, seedOpenJob, call, unwrap, signUpAndLogIn, logInAfterSignUp } = require('./support');
 
 // The seeker path in a real browser against the real stack: sign up, upload a synthetic resume (the queued parse runs in the worker),
 // see an open job among the matches, and approve a goal the coach proposes. AI is the stub provider.
@@ -20,11 +20,12 @@ test('a job seeker signs up, uploads a resume, sees matches and approves a coach
     await page.goto('/signup');
     await page.getByRole('button', { name: "I'm job seeking" }).click();
     await page.getByLabel('Full name').fill('Test Seeker');
-    await page.getByLabel('Email').fill(uniqueEmail('seeker'));
+    const seekerEmail = uniqueEmail('seeker');
+    await page.getByLabel('Email').fill(seekerEmail);
     await page.getByLabel('Workspace name (optional)').fill(`Seeker Workspace ${suffix}`);
     await page.getByLabel('Password').fill(PASSWORD);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page).toHaveURL(/\/app\/dashboard/);
+    await logInAfterSignUp(page, expect, seekerEmail);
   });
 
   await test.step('upload the synthetic resume and wait for the worker to parse it', async () => {

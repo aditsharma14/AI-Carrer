@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { PASSWORD, tag, uniqueEmail, syntheticResume, syntheticJob, buildPdf, call, unwrap } = require('./support');
+const { PASSWORD, tag, uniqueEmail, syntheticResume, syntheticJob, buildPdf, call, unwrap, signUpAndLogIn, logInAfterSignUp } = require('./support');
 
 // The recruiter path: sign up as a hiring account, create and publish a job in the form, then rank the candidates who applied. A
 // candidate has to exist for ranking to show anything, so one is made through the API (sign up, upload the synthetic resume, apply);
@@ -15,11 +15,12 @@ test('a recruiter creates a job and ranks the candidates who applied', async ({ 
     await page.goto('/signup');
     await page.getByRole('button', { name: "I'm hiring" }).click();
     await page.getByLabel('Full name').fill('Test Recruiter');
-    await page.getByLabel('Email').fill(uniqueEmail('recruiter'));
+    const recruiterEmail = uniqueEmail('recruiter');
+    await page.getByLabel('Email').fill(recruiterEmail);
     await page.getByLabel('Company name').fill(`Acme ${suffix}`);
     await page.getByLabel('Password').fill(PASSWORD);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page).toHaveURL(/\/app\/dashboard/);
+    await logInAfterSignUp(page, expect, recruiterEmail);
   });
 
   let jobId;
@@ -36,7 +37,7 @@ test('a recruiter creates a job and ranks the candidates who applied', async ({ 
   });
 
   await test.step('(through the API) let a candidate apply with the synthetic resume', async () => {
-    const seeker = unwrap(await call(request, 'POST', '/auth/signup', { data: { name: candidateName, email: uniqueEmail('candidate'), password: PASSWORD, organizationName: `Cand Workspace ${suffix}`, role: 'seeker' } }));
+    const seeker = await signUpAndLogIn(request, { name: candidateName, email: uniqueEmail('candidate'), password: PASSWORD, organizationName: `Cand Workspace ${suffix}`, role: 'seeker' });
     const uploaded = unwrap(await call(request, 'POST', '/resumes/upload', { token: seeker.accessToken, multipart: { resume: { name: `${resume.id}.pdf`, mimeType: 'application/pdf', buffer: buildPdf(resume.text) } } }));
     expect(uploaded).toBeTruthy();
     // let the worker finish parsing first, so the ranking has the resume's skills to work with

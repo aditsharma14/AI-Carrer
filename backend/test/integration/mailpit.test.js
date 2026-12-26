@@ -69,7 +69,7 @@ describe('email through Mailpit (real SMTP)', () => {
   it('a password reset mail arrives at the SMTP server and its link resets the password', async () => {
     const email = 'mailpit-user@mailpit.test';
     const signup = await harness.request('POST', '/auth/signup', { body: { name: 'Mail Pit', email, password: PASSWORD, organizationName: 'Mailpit Org', role: 'org_admin' } });
-    expect(signup.status).toBe(201);
+    expect(signup.status).toBe(202); // real email is connected: a new address is told to check its mail, and no session starts (CAR-4, ADR 0047)
 
     expect((await harness.request('POST', '/auth/forgot-password', { body: { email } })).status).toBe(202);
     await deliver(email, 'Reset your password');

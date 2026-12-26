@@ -106,9 +106,8 @@ export function CandidateRankingPage() {
 
       {unranked > 0 && (
         <p role="status" className="text-sm text-slate-600">
-          {unranked === 1 ? '1 applicant is' : `${unranked} applicants are`} not ranked yet (the
-          ones that are, are listed after the ranked ones). Run candidate matching from the job
-          posting page to rank them.
+          {unranked === 1 ? '1 applicant is' : `${unranked} applicants are`} not ranked yet. Run
+          candidate matching from the job posting page to rank them.
         </p>
       )}
 
