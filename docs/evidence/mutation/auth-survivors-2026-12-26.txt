@@ -1,0 +1,36 @@
+Mutation survivors, auth and authdb groups, run 51963235929 (2026-12-26, commit 608d35a). Written for the item 10 target of 90% per file.
+
+Scores (from the run's reports, checked by `node scripts/check-mutation.js auth|authdb`):
+  atAnswer.js 100, redisRateLimitStore.js 100, sessionCache.js 84.62, identity.service.js 99.45, identityTeam.js 95.49,
+  inviteWithdrawal.js 100, orgInvite.service.js 94.07, orgManage.js 100, session.repository.js 100, signInGuard.js 87.63.
+  authLimits.js: NOT MEASURED. Its job ran past the 60-minute limit and was cut; it is sliced in three in the next run.
+  Below the 90% target: sessionCache.js (84.62) and signInGuard.js (87.63). Reasons below.
+
+Tests added after this run to kill survivors (not yet measured in CI): signInGuard log wording and reset/vouch failure paths and a request with no address
+(test/signInGuard.unit.test.js); a suspended administrator and a role that changes nothing (test/identityTeam.unit.test.js); a secret whose first character is
+not allowed (test/orgInvite.unit.test.js). The floors are set from the measured scores minus 3, not from these tests.
+
+== sessionCache.js (4 survivors, all equivalent) ==
+  ttlMs <= 0 / ttlMs > 0 guards: setTtlMs already clears the entries when the time is 0 or less, so the guard never changes an answer.
+
+== signInGuard.js (12 survivors) ==
+  L72  `address || ''` -> "Stryker was here!": ipKeyGenerator('') and ipKeyGenerator('Stryker was here!') both give a key; equivalent for the counters.
+  L92, L108, L123 log text and log fields: wording only (now asserted in the unit test added after the run).
+  L107 empty catch: the only effect of the catch is the log line.
+  L140 settle('other') -> settle(''), L146 'other' -> '': anything that is not 'wrong' or 'correct' is settled with '0'; equivalent.
+  L122-123, L135 NoCoverage: the reset failure path and `req.ip || ''`: real gaps, now covered by the unit tests above.
+
+== identityTeam.js (6 survivors before the new tests) ==
+  L107, L112, L120 empty object for the transaction options or the empty-withdrawal result: the mocks in the unit test do not read them; the real routes do (integration).
+  L113, L119 `status === 'active'` -> true: a suspended administrator; real gap, now covered by the unit test added after the run.
+
+== orgInvite.service.js (14 survivors before the new tests) ==
+  L59 `inviter?.name`, `org?.name`: the people exist in every real call; the optional chain only protects a deleted organisation (equivalent).
+  L60 `if (token)` -> true: sends a mail without a token only when there is none, and a mail without a token is not produced by any caller (equivalent).
+  L62-63 catch block and log text: the mail failing is logged, not thrown; wording only.
+  L48, L115, L136: `cannot happen` branch, lock options, empty list: equivalent in the unit test, covered through the real routes.
+  L193 `token.length > 200` -> false / >= 200, L195 `dot < 1` -> false / <= 1: any token those let through fails the next check (object id or secret length): equivalent.
+  L199 regex without `^`: real gap, now covered by the unit test added after the run.
+
+== identity.service.js (1 survivor) ==
+  L196 `name !== undefined` -> true: an update without a name writes name undefined, which Mongoose drops; equivalent.

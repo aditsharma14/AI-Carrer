@@ -253,6 +253,7 @@ describe('a signup link', () => {
     ['a short secret', `${ORG}.${SECRET.slice(1)}`],
     ['a long secret', `${ORG}.${SECRET}A`],
     ['a secret with other characters', `${ORG}.${'A'.repeat(42)}+`],
+    ['a secret with a bad first character', `${ORG}.!${'A'.repeat(42)}`],
     ['a secret with a space', `${ORG}.${'A'.repeat(42)} `],
     ['over 200 characters', `${ORG}.${SECRET}${'A'.repeat(200)}`],
   ])('is not parsed: %s', (_name, token) => {

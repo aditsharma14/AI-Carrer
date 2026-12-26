@@ -173,6 +173,24 @@ describe('changing a role', () => {
     expect(out).toMatchObject({ name: undefined, email: undefined, role: 'viewer' });
   });
 
+  it('a suspended administrator can be changed even when no other is active, and nothing they sent is withdrawn (they were not active)', async () => {
+    target = admin({ status: 'suspended' });
+    others = 0;
+    const out = await team.changeMemberRole(ORG, ACTOR, 'm-admin', 'recruiter');
+    expect(membershipRepository.countOtherActiveAdmins).not.toHaveBeenCalled();
+    expect(membershipRepository.setRole).toHaveBeenCalledWith(ORG, 'm-admin', 'recruiter', { session: S });
+    expect(orgInviteRepository.withdrawBy).not.toHaveBeenCalled();
+    expect(record).not.toHaveBeenCalledWith(ORG, ACTOR, 'invite.withdrawn', expect.anything());
+    expect(out).toMatchObject({ membershipId: 'm-admin', role: 'recruiter', status: 'suspended' });
+  });
+
+  it('a role that changes nothing returns the member as it is and counts no withdrawal', async () => {
+    target = recruiter();
+    const out = await team.changeMemberRole(ORG, ACTOR, 'm-rec', 'recruiter');
+    expect(out).toMatchObject({ membershipId: 'm-rec', role: 'recruiter' });
+    expect(membershipRepository.setRole).not.toHaveBeenCalled();
+  });
+
   it('withdraws the invitations of a person who loses org:manage, and only then', async () => {
     orgInviteRepository.withdrawBy.mockResolvedValue([{ orgId: ORG, role: 'viewer' }]);
     target = admin({ _id: 'm-a2', userId: 'u-a2' });

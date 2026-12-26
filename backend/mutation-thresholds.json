@@ -1,5 +1,5 @@
 {
-  "note": "Per-file minimum mutation score (percent) = achieved score minus about 3 points. Raised only after a run proves a higher score. Checked by scripts/check-mutation.js <group>. unit: run 50532484281 (2026-12-20, after test/rateLimitTier.test.js, tenantScopePlugin.test.js and memoryStoreAndFusion.test.js killed the survivors; scores in docs/evidence/mutation/run-50532484281-scores.txt; before: memoryStore 73.68, rateLimit 78.57, tenantScope 82.28, fusion 81.48 in run 50462883249). claims: run 49372121119 (2026-12-14, real MongoDB in CI): agentRun.repository 96.55, aiJob.repository 95.71 after test/integration/repositoryTransitions.test.js (they were 27.59 and 20.00 in run 49350123611). identity: run 51736331749 (2026-12-25, real MongoDB in CI, 32m39s): accountToken.service 60.61, credentials 68.18, emailChange.service 64.56 (first run, floors 57/65/61). Second run 51777566460 (2026-12-25, after test/identityMutants.unit.test.js and the unit tests joined the run): accountToken.service 93.94, credentials 95.45, emailChange.service 97.47, floors 92/93/95. The 7 survivors are listed in docs/evidence/mutation/identity-survivors.txt: 5 change nothing real, 2 are wording (one of them is asserted since).",
+  "note": "Per-file minimum mutation score (percent) = achieved score minus about 3 points. Raised only after a run proves a higher score. Checked by scripts/check-mutation.js <group>. unit: run 50532484281 (2026-12-20, after test/rateLimitTier.test.js, tenantScopePlugin.test.js and memoryStoreAndFusion.test.js killed the survivors; scores in docs/evidence/mutation/run-50532484281-scores.txt; before: memoryStore 73.68, rateLimit 78.57, tenantScope 82.28, fusion 81.48 in run 50462883249). claims: run 49372121119 (2026-12-14, real MongoDB in CI): agentRun.repository 96.55, aiJob.repository 95.71 after test/integration/repositoryTransitions.test.js (they were 27.59 and 20.00 in run 49350123611). identity: run 51736331749 (2026-12-25, real MongoDB in CI, 32m39s): accountToken.service 60.61, credentials 68.18, emailChange.service 64.56 (first run, floors 57/65/61). Second run 51777566460 (2026-12-25, after test/identityMutants.unit.test.js and the unit tests joined the run): accountToken.service 93.94, credentials 95.45, emailChange.service 97.47, floors 92/93/95. The 7 survivors are listed in docs/evidence/mutation/identity-survivors.txt: 5 change nothing real, 2 are wording (one of them is asserted since). auth and authdb: run 51963235929 (2026-12-26, on 608d35a; real MongoDB and Redis in CI): scores and survivors in docs/evidence/mutation/auth-survivors-2026-12-26.txt. authLimits.js has no floor yet: its job ran past the 60-minute limit and was cut, so it is now sliced in three.",
   "unit": {
     "src/ai/rag/fusion.js": 93,
     "src/plugins/tenantScope.plugin.js": 97,
@@ -17,5 +17,19 @@
     "src/modules/identity/accountToken.service.js": 92,
     "src/modules/identity/credentials.js": 93,
     "src/modules/identity/emailChange.service.js": 95
+  },
+  "auth": {
+    "src/lib/atAnswer.js": 97,
+    "src/middleware/redisRateLimitStore.js": 97,
+    "src/modules/identity/sessionCache.js": 81
+  },
+  "authdb": {
+    "src/modules/identity/identity.service.js": 96,
+    "src/modules/identity/identityTeam.js": 92,
+    "src/modules/identity/inviteWithdrawal.js": 97,
+    "src/modules/identity/orgInvite.service.js": 91,
+    "src/modules/identity/orgManage.js": 97,
+    "src/modules/identity/session.repository.js": 97,
+    "src/modules/identity/signInGuard.js": 84
   }
 }

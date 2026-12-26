@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import { EventEmitter } from 'node:events';
 
@@ -75,6 +75,51 @@ describe('sign-in guard: what it does around the counters', () => {
     restore = r;
     const { settle } = await guard.attempt('a@example.test', '198.51.100.1');
     await expect(settle('correct')).resolves.toBeUndefined();
+  });
+
+  it('what goes wrong with the counters is written to the log with the reason, and none of it reaches the person', async () => {
+    const logger = require('../src/config/logger');
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {});
+    try {
+      let n = 0;
+      const { guard, restore: r } = load(async () => {
+        n += 1;
+        if (n === 1) return [0, 0, 0];
+        throw new Error('settle broke');
+      });
+      restore = r;
+      const { settle } = await guard.attempt('a@example.test', '198.51.100.1');
+      await settle('correct');
+      expect(warn).toHaveBeenLastCalledWith('sign-in guard could not settle an attempt', { error: 'settle broke' });
+      await expect(guard.vouchForAddress('a@example.test', '198.51.100.1')).resolves.toBeUndefined();
+      expect(warn).toHaveBeenLastCalledWith('sign-in guard could not record a reset', { error: 'settle broke' });
+      r();
+      const down = load(async () => {
+        throw new Error('no redis');
+      });
+      restore = down.restore;
+      await down.guard.attempt('a@example.test', '198.51.100.1');
+      expect(warn).toHaveBeenLastCalledWith('sign-in guard unavailable; letting the attempt through', { error: 'no redis' });
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('a reset vouches for the address the person is at now: the known-address key is set for 30 days', async () => {
+    const { guard, calls, restore: r } = load(async () => 1);
+    restore = r;
+    await guard.vouchForAddress('a@example.test', '198.51.100.1');
+    expect(calls).toHaveLength(1);
+    expect(calls[0].at(-1)).toBe(String(30 * 24 * 60 * 60 * 1000));
+    expect(calls[0].slice(2, 5)).toEqual(guard.keysFor('a@example.test', '198.51.100.1'));
+  });
+
+  it('a request without an address is counted under the empty address, not refused', async () => {
+    const { guard, calls, restore: r } = load(async () => [0, 0, 0]);
+    restore = r;
+    const res = Object.assign(new EventEmitter(), { statusCode: 200, destroyed: false, closed: false, socket: {}, end() {} });
+    await new Promise((resolve) => guard.signInGuard({ body: { email: 'a@example.test' } }, res, resolve));
+    expect(calls[0].slice(2, 5)).toEqual(guard.keysFor('a@example.test', ''));
   });
 
   it('as middleware: passes the verdict on, settles by the status the route answers with, and hands a refusal to the error funnel', async () => {

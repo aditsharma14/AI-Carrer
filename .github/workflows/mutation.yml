@@ -172,7 +172,9 @@ jobs:
       matrix:
         include:
           - { name: signInGuard, file: src/modules/identity/signInGuard.js }
-          - { name: authLimits, file: src/middleware/authLimits.js }
+          - { name: authLimits-a, file: 'src/middleware/authLimits.js:1-65' }
+          - { name: authLimits-b, file: 'src/middleware/authLimits.js:66-130' }
+          - { name: authLimits-c, file: 'src/middleware/authLimits.js:131-190' }
           - { name: sessionRepository, file: src/modules/identity/session.repository.js }
           - { name: identityService-a, file: 'src/modules/identity/identity.service.js:1-100' }
           - { name: identityService-b, file: 'src/modules/identity/identity.service.js:101-237' }
