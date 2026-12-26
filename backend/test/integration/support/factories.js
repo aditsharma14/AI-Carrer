@@ -19,6 +19,7 @@ async function createUser(mongoose, overrides = {}) {
     name: overrides.name || 'Test User',
     email: (overrides.email || `${unique('user')}@example.test`).toLowerCase(),
     passwordHash: await bcrypt.hash(overrides.password || DEFAULT_PASSWORD, SEED_BCRYPT_COST),
+    ...(overrides.emailVerified ? { emailVerifiedAt: now } : {}),
     createdAt: now,
     updatedAt: now,
   };

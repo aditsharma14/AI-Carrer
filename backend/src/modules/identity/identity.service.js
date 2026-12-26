@@ -18,6 +18,15 @@ const { BCRYPT_COST, DUMMY_PASSWORD_HASH, hashToken, labelOf, refreshExpiry, sig
 const { changeMemberRole, getOrgSettings, listMembers, listMyMemberships, removeMember, updateOrgSettings } = require('./identityTeam');
 const orgInviteService = require('./orgInvite.service');
 
+// Real email connected: nobody gets a session before the mailbox is proven.
+const confirmationRequired = () => env.email.provider === 'smtp';
+const loginRefusal = () =>
+  ApiError.unauthorized(
+    confirmationRequired()
+      ? 'Wrong details, or the address is not confirmed yet. If you have not confirmed it, choose "Forgot your password?" for a link that confirms it.'
+      : 'Invalid email or password'
+  );
+
 /**
  * @param {{ name: any, email: any, password: any, organizationName: any, role: any, inviteToken?: string }} param0
  * @param {{ deviceLabel?: string | undefined, returningDevice?: boolean, gone?: () => boolean }} [context]
@@ -50,7 +59,9 @@ async function signup({ name, email, password, organizationName, role, inviteTok
   // All the writes (user, organization, membership, session) commit together or not at
   // all: before this, a failure after the user was saved left an account with
   // no organization, which could never sign in to anything and could not sign up again.
-  const result = await membershipCache.clearAfter(() => transaction.run(async (session) => {
+  let result;
+  try {
+  result = await membershipCache.clearAfter(() => transaction.run(async (session) => {
     // Opening the invitation's link proves the mailbox, so that address counts as verified.
     const user = await userRepository.create({ name, email, passwordHash, ...(invitation ? { emailVerifiedAt: new Date() } : {}), ...(invitation ? { lastOrgId: invitation.orgId } : {}) }, { session });
     const organization = await organizationRepository.create({ name: organizationName }, { session });
@@ -62,9 +73,18 @@ async function signup({ name, email, password, organizationName, role, inviteTok
     const tokens = await startSession(user, context, { session });
     return { created: user, response: { user: toPublicUser(user), ...tokens, ...(invitation ? { joinedOrgId: String(invitation.orgId) } : {}) } };
   }));
+  } catch (error) {
+    // Two sign-ups for one new address at once: the second finds the first one's account only when it writes. With real email that is a known
+    // address like any other, so it gets the same answer (not a 409, which would show that the address has an account).
+    if (hideKnown && error instanceof Error && 'code' in error && error.code === 11000) {
+      await accountRecoveryService.noticeKnownAddress(email);
+      return { pending: true };
+    }
+    throw error;
+  }
   // After the commit, and never an error: the account exists whether or not the email could be queued.
   await auditService.record(null, result.created._id, 'auth.signup', { targetType: 'User', targetId: result.created._id }); // R7: the one sign-up route had no event
-  if (!invitation) await accountRecoveryService.sendVerificationFor(result.created);
+  if (!invitation) await (hideKnown ? accountRecoveryService.sendConfirmAddressFor(result.created) : accountRecoveryService.sendVerificationFor(result.created));
   return result.response;
 }
 
@@ -76,14 +96,16 @@ async function login({ email, password }, context = {}) {
   const user = await userRepository.findByEmail(email);
   // One bcrypt comparison either way, and one message either way.
   const passwordMatches = await bcrypt.compare(password, user ? user.passwordHash : DUMMY_PASSWORD_HASH, { returning: Boolean(context.returningDevice), gone: context.gone });
-  if (!user || !passwordMatches) throw ApiError.unauthorized('Invalid email or password');
+  // With real email connected an address that was never confirmed is refused as a wrong password is: the password is compared first (the same
+  // work), and the answer, the counting and the words are the same, so the sign-in form says nothing about which addresses exist (ADR 0047).
+  if (!user || !passwordMatches || (confirmationRequired() && !user.emailVerifiedAt)) throw loginRefusal();
 
   // The session is written in a transaction that requires the credentials to still be the ones just checked.
   const tokens = await transaction.run(async (session) => {
     if (!(await credentials.stillAsChecked(user, { session }))) return null;
     return startSession(user, context, { session });
   });
-  if (!tokens) throw ApiError.unauthorized('Invalid email or password');
+  if (!tokens) throw loginRefusal();
   await auditService.record(null, user._id, 'auth.login', { targetType: 'User', targetId: user._id, metadata: { deviceLabel: labelOf(context.deviceLabel) } });
   return { user: toPublicUser(user), ...tokens };
 }

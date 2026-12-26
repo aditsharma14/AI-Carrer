@@ -188,8 +188,9 @@ function SignupForm() {
             <div role="status" className="space-y-3 text-sm text-slate-700">
               <p className="font-medium text-slate-900">Check your email</p>
               <p>
-                We sent a message to {checkEmail}. Open it to finish. If you already have an
-                account, the message says so and tells you how to sign in.
+                We sent a message to {checkEmail}. Open its link to confirm the address and choose
+                your password; you cannot sign in before that. If you already have an account, the
+                message says so.
               </p>
               <Link to="/login" className="text-indigo-600 hover:underline">
                 Go to sign in

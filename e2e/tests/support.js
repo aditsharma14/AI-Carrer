@@ -59,16 +59,25 @@ const unwrap = (b) => (b && b.data !== undefined ? b.data : b);
 
 // A hiring account made through the API, with one OPEN job taken from the synthetic set, for a spec that is not about creating a job
 // (journeys.spec.js creates and publishes one on screen).
-// With real email connected a new address is answered 202 and no session (CAR-4, ADR 0047): the person then signs in, as they would on screen.
+// With real email connected a new address is answered 202 and no session (CAR-4, ADR 0047), and it cannot sign in until its owner opens the link
+// in the mail, which confirms the address AND lets them choose the password. A person does exactly that; so do these helpers.
 async function signUpAndLogIn(request, body) {
   await call(request, 'POST', '/auth/signup', { data: body });
+  const mail = await waitForMail(request, body.email, 'Confirm your email address');
+  await call(request, 'POST', '/auth/reset-password', { data: { token: mail.token, password: body.password } });
   return unwrap(await call(request, 'POST', '/auth/login', { data: { email: body.email, password: body.password } }));
 }
 
-// The same on screen: the sign-up page says to check the email, and the person goes to sign in.
+// The same on screen: the sign-up page says to check the email, the person opens the link, chooses their password, and signs in.
 async function logInAfterSignUp(page, expect, email) {
   await expect(page.getByText('Check your email')).toBeVisible();
-  await page.getByRole('link', { name: 'Go to sign in' }).click();
+  const mail = await waitForMail(page.request, email, 'Confirm your email address');
+  await page.goto(`/reset-password#token=${encodeURIComponent(mail.token)}`);
+  await page.getByLabel('New password', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Confirm new password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Change password' }).click();
+  await expect(page.getByRole('heading', { name: 'Password changed' })).toBeVisible();
+  await page.getByRole('link', { name: 'Go to log in' }).click();
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Log in' }).click();

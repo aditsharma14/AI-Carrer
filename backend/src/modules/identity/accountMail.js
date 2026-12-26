@@ -44,6 +44,12 @@ const sendVerificationEmail = ({ to, name, token }, { enqueue = defaultEnqueue }
   deliver(to, emailTemplates.verifyEmail({ name, link: linkTo('/verify-email', token), hours: Math.round(env.accountTokens.verifyTtlMs / 3600000) }), enqueue);
 
 /**
+ * @param {{ to: string, name?: string, token: string }} param0
+ */
+const sendConfirmAddressEmail = ({ to, name, token }, { enqueue = defaultEnqueue } = {}) =>
+  deliver(to, emailTemplates.confirmAddress({ name, link: linkTo('/reset-password', token), hours: Math.round(env.accountTokens.verifyTtlMs / 3600000) }), enqueue);
+
+/**
  * @param {{ to?: any, name?: any, token?: any }} param0
  */
 const sendPasswordResetEmail = ({ to, name, token }, { enqueue = defaultEnqueue } = {}) =>
@@ -71,4 +77,4 @@ const sendEmailChangeConfirmation = ({ to, name, token }, { enqueue = defaultEnq
  */
 const sendEmailChangedNotice = ({ to, name, newEmail }, { enqueue = defaultEnqueue } = {}) => deliver(to, emailTemplates.emailChanged({ name, newEmail }), enqueue);
 
-module.exports = { sendVerificationEmail, sendPasswordResetEmail, sendPasswordChangedEmail, sendAlreadyRegisteredEmail, sendEmailChangeConfirmation, sendEmailChangedNotice, linkTo };
+module.exports = { sendVerificationEmail, sendConfirmAddressEmail, sendPasswordResetEmail, sendPasswordChangedEmail, sendAlreadyRegisteredEmail, sendEmailChangeConfirmation, sendEmailChangedNotice, linkTo };

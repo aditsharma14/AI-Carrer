@@ -118,6 +118,21 @@ async function sendVerificationFor(user, { mail = accountMail } = {}) {
   }
 }
 
+// The sign-up mail while real email is connected (ADR 0047): a link that confirms the address by letting its owner CHOOSE the password. The
+// password typed into the form is never what opens the account: whoever typed it may not be the owner. Never throws.
+/**
+ * @param {{ _id: import('mongoose').Types.ObjectId; email: string; name: string; }} user
+ */
+async function sendConfirmAddressFor(user, { mail = accountMail } = {}) {
+  try {
+    const stored = await userRepository.findById(user._id);
+    const token = await accountTokenService.issue({ userId: user._id, purpose: 'reset_password', credentialVersion: stored ? credentials.versionOf(stored) : 0, ttlMs: env.accountTokens.verifyTtlMs });
+    await mail.sendConfirmAddressEmail({ to: user.email, name: user.name, token });
+  } catch (err) {
+    logger.error('confirmation email not sent', { userId: String(user._id), error: errorMessage(err) });
+  }
+}
+
 /**
  * @param {{ token: any }} param0
  */
@@ -142,4 +157,4 @@ async function verifyEmail({ token }) {
   return { verified: true };
 }
 
-module.exports = { noticeKnownAddress, requestPasswordReset, resetPassword, requestEmailVerification, sendVerificationFor, verifyEmail };
+module.exports = { noticeKnownAddress, requestPasswordReset, resetPassword, requestEmailVerification, sendConfirmAddressFor, sendVerificationFor, verifyEmail };

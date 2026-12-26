@@ -104,11 +104,7 @@ test('an administrator invites a teammate, the teammate accepts and opens the wo
     await signUp(matePage, { role: 'seeking', name: mateName, email: mateEmail, orgField: 'Workspace name (optional)', orgName: mateOrg });
   });
 
-  await test.step('the teammate confirms the address from the email (an invitation is shown only to a verified address)', async () => {
-    const mail = await waitForMail(page.request, mateEmail, 'Confirm your email address');
-    await matePage.goto(`/verify-email#token=${encodeURIComponent(/** @type {string} */ (mail.token))}`);
-    await expect(matePage.getByRole('heading', { name: 'Email confirmed' })).toBeVisible();
-  });
+  // The teammate's address was confirmed when they opened the link in the sign-up mail (signUp above), which an invitation needs.
 
   await test.step('the administrator invites the teammate on the Team page', async () => {
     await page.getByRole('link', { name: 'Team', exact: true }).first().click();

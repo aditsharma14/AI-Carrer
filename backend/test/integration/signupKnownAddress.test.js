@@ -66,6 +66,7 @@ describe("sign-up with real email: a known address is answered like a new one", 
   it("a known address and a new address get the same status, the same body and no session", async () => {
     const known = await createUser(harness.mongoose, {
       email: unique("known"),
+      emailVerified: true,
     });
     const fresh = await signup(unique("fresh"), "10.1.1.1");
     const again = await signup(known.email, "10.1.1.2");
@@ -79,6 +80,7 @@ describe("sign-up with real email: a known address is answered like a new one", 
   it("the owner of a known address is mailed, once an hour; the new person is mailed a link to confirm", async () => {
     const known = await createUser(harness.mongoose, {
       email: unique("known"),
+      emailVerified: true,
     });
     const freshEmail = unique("fresh");
     await signup(freshEmail, "10.1.2.1");
@@ -93,6 +95,7 @@ describe("sign-up with real email: a known address is answered like a new one", 
   it("a known address does not create anything: still one account, the owner can still sign in with the OLD password", async () => {
     const known = await createUser(harness.mongoose, {
       email: unique("known"),
+      emailVerified: true,
     });
     await signup(known.email, "10.1.3.1");
     expect(
@@ -107,14 +110,14 @@ describe("sign-up with real email: a known address is answered like a new one", 
     expect(res.status).toBe(200);
   });
 
-  it("a new address still becomes an account the person can sign in to with the password they chose", async () => {
+  it("a new address becomes an account that cannot sign in with the typed password until its owner confirms (unconfirmedSignIn.test.js)", async () => {
     const email = unique("fresh");
     await signup(email, "10.1.4.1");
     const res = await harness.request("POST", "/auth/login", {
       body: { email, password: PASSWORD },
       headers: { "x-forwarded-for": "10.1.4.2" },
     });
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(401);
   });
 
   it("takes about as long for a known address as for a new one", async () => {
@@ -144,4 +147,19 @@ describe("sign-up with real email: a known address is answered like a new one", 
     // the password hash (about 125 ms) is most of both; what is left must not tell them apart
     expect(Math.abs(f - k)).toBeLessThan(0.2 * Math.max(f, k));
   }, 120_000);
+
+  it("two sign-ups for one NEW address at the same moment both get the same 202 (the second used to get a 409 that showed the address had an account)", async () => {
+    let bothSame = 0;
+    for (let round = 0; round < 8; round += 1) {
+      const email = unique("race");
+      const answers = await Promise.all([signup(email, `10.5.${round}.1`), signup(email, `10.5.${round}.2`)]);
+      expect(answers.map((a) => a.status)).toEqual([202, 202]);
+      expect(answers[1].body).toEqual(answers[0].body);
+      expect(
+        await harness.mongoose.connection.collection("users").countDocuments({ email: email.toLowerCase() }),
+      ).toBe(1);
+      bothSame += 1;
+    }
+    expect(bothSame).toBe(8);
+  });
 });

@@ -15,13 +15,13 @@ const hash = (/** @type {string | NodeJS.ArrayBufferView<ArrayBufferLike>} */ se
 const ttlFor = (/** @type {string} */ purpose) => (purpose === 'reset_password' ? env.accountTokens.resetTtlMs : env.accountTokens.verifyTtlMs);
 
 /**
- * @param {{ userId?: any, purpose?: any, email?: any, credentialVersion?: number }} param0
+ * @param {{ userId?: any, purpose?: any, email?: any, credentialVersion?: number, ttlMs?: number }} param0
  * @param {{ session?: any }} param1
  */
-async function issue({ userId, purpose, email = null, credentialVersion = 0 }, { session } = {}) {
+async function issue({ userId, purpose, email = null, credentialVersion = 0, ttlMs }, { session } = {}) {
   const secret = crypto.randomBytes(SECRET_BYTES).toString('base64url');
   await accountTokenRepository.invalidateUnused(userId, purpose, { session });
-  await accountTokenRepository.create({ userId, purpose, tokenHash: hash(secret), email, credentialVersion, expiresAt: new Date(Date.now() + ttlFor(purpose)) }, { session });
+  await accountTokenRepository.create({ userId, purpose, tokenHash: hash(secret), email, credentialVersion, expiresAt: new Date(Date.now() + (ttlMs ?? ttlFor(purpose))) }, { session });
   return `${userId}.${secret}`;
 }
 

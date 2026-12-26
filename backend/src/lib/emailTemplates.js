@@ -83,6 +83,24 @@ function verifyEmail({ name, link, hours }) {
   };
 }
 
+// The mail a new account gets while real email is connected (ADR 0047). The link is a password-choice link: opening it proves the mailbox AND
+// lets the owner choose the password, so a password typed by whoever filled in the form never survives the confirmation.
+/**
+ * @param {{ name?: string, link: string, hours: number }} param0
+ */
+function confirmAddress({ name, link, hours }) {
+  const who = oneLine(name || 'there');
+  return {
+    subject: 'Confirm your email address',
+    text:
+      `Hi ${who},\n\nConfirm that this is your email address and choose your password by opening this link (valid for ${hours} hours, single use). You cannot sign in before you do:\n${link}\n\n` +
+      'If you did not create an account, ignore this email; nothing can be opened with it.',
+    html:
+      `<p>Hi ${escapeHtml(who)},</p><p><a href="${escapeHtml(link)}">Confirm your email address and choose your password</a> (valid for ${hours} hours, single use). You cannot sign in before you do.</p>` +
+      '<p style="color:#666">If you did not create an account, ignore this email; nothing can be opened with it.</p>',
+  };
+}
+
 /**
  * @param {{ name: any, link: any, minutes: any }} param0
  */
@@ -155,4 +173,4 @@ function emailChanged({ name, newEmail }) {
   };
 }
 
-module.exports = { orgInvite, orgInviteSignup, verifyEmail, passwordReset, passwordChanged, alreadyRegistered, emailChangeConfirm, emailChanged, escapeHtml };
+module.exports = { orgInvite, orgInviteSignup, verifyEmail, confirmAddress, passwordReset, passwordChanged, alreadyRegistered, emailChangeConfirm, emailChanged, escapeHtml };
