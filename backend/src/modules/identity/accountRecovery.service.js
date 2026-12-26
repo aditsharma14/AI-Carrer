@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const { errorMessage } = require('../../lib/errorMessage');
 const bcrypt = require('./passwordHash');
 const env = require('../../config/env');
@@ -87,6 +88,23 @@ async function requestEmailVerification(userId, { mail = accountMail } = {}) {
   return { alreadyVerified: false };
 }
 
+// A stranger typed an address that already has an account into the sign-up form. The form answers as it does for a new address; the owner is
+// told here, at most once an hour per address (the form must not become a way to fill someone's inbox). Never throws.
+/**
+ * @param {string} email
+ */
+async function noticeKnownAddress(email, { mail = accountMail } = {}) {
+  try {
+    const user = await userRepository.findByEmail(email);
+    if (!user) return;
+    const key = `signup-notice:${crypto.createHash('sha256').update(user.email).digest('hex')}`;
+    const first = await require('../../config/redis').cacheConnection.set(key, '1', 'EX', 3600, 'NX').then((/** @type {string | null} */ r) => r === 'OK', () => true); // Redis down: send
+    if (first) await mail.sendAlreadyRegisteredEmail({ to: user.email, name: user.name });
+  } catch (err) {
+    logger.error('known-address notice not sent', { error: errorMessage(err) });
+  }
+}
+
 // Called at signup and when the address changes; never throws (the account exists either way).
 /**
  * @param {{ _id: any; email: any; name: any; }} user
@@ -124,4 +142,4 @@ async function verifyEmail({ token }) {
   return { verified: true };
 }
 
-module.exports = { requestPasswordReset, resetPassword, requestEmailVerification, sendVerificationFor, verifyEmail };
+module.exports = { noticeKnownAddress, requestPasswordReset, resetPassword, requestEmailVerification, sendVerificationFor, verifyEmail };

@@ -55,6 +55,12 @@ const sendPasswordResetEmail = ({ to, name, token }, { enqueue = defaultEnqueue 
 const sendPasswordChangedEmail = ({ to, name }, { enqueue = defaultEnqueue } = {}) => deliver(to, emailTemplates.passwordChanged({ name }), enqueue);
 
 /**
+ * @param {{ to: string, name?: string }} param0
+ */
+const sendAlreadyRegisteredEmail = ({ to, name }, { enqueue = defaultEnqueue } = {}) =>
+  deliver(to, emailTemplates.alreadyRegistered({ name, signInLink: `${env.clientOrigin}/login`, resetLink: `${env.clientOrigin}/forgot-password` }), enqueue);
+
+/**
  * @param {{ to?: any, name?: any, token?: any }} param0
  */
 const sendEmailChangeConfirmation = ({ to, name, token }, { enqueue = defaultEnqueue } = {}) =>
@@ -65,4 +71,4 @@ const sendEmailChangeConfirmation = ({ to, name, token }, { enqueue = defaultEnq
  */
 const sendEmailChangedNotice = ({ to, name, newEmail }, { enqueue = defaultEnqueue } = {}) => deliver(to, emailTemplates.emailChanged({ name, newEmail }), enqueue);
 
-module.exports = { sendVerificationEmail, sendPasswordResetEmail, sendPasswordChangedEmail, sendEmailChangeConfirmation, sendEmailChangedNotice, linkTo };
+module.exports = { sendVerificationEmail, sendPasswordResetEmail, sendPasswordChangedEmail, sendAlreadyRegisteredEmail, sendEmailChangeConfirmation, sendEmailChangedNotice, linkTo };

@@ -108,10 +108,13 @@ function SignupForm() {
     if (invited) setValue('email', invited.email);
   }, [invited, setValue]);
 
+  const [checkEmail, setCheckEmail] = useState(/** @type {string | null} */ (null));
+
   async function onSubmit(/** @type {any} */ values) {
     try {
-      await signup.mutateAsync(invited ? { ...values, inviteToken } : values);
-      navigate('/app/dashboard', { replace: true });
+      const user = await signup.mutateAsync(invited ? { ...values, inviteToken } : values);
+      if (!user) setCheckEmail(values.email);
+      else navigate('/app/dashboard', { replace: true });
     } catch {
       // The failure is already on screen (the default mutation error handler); what was typed stays in the form.
     }
@@ -181,7 +184,24 @@ function SignupForm() {
             />
           )}
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          {checkEmail && (
+            <div role="status" className="space-y-3 text-sm text-slate-700">
+              <p className="font-medium text-slate-900">Check your email</p>
+              <p>
+                We sent a message to {checkEmail}. Open it to finish. If you already have an
+                account, the message says so and tells you how to sign in.
+              </p>
+              <Link to="/login" className="text-indigo-600 hover:underline">
+                Go to sign in
+              </Link>
+            </div>
+          )}
+
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="space-y-4"
+            hidden={Boolean(checkEmail)}
+          >
             <Input
               label="Full name"
               placeholder="Jane Doe"

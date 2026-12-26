@@ -39,8 +39,9 @@ const contextOf = (/** @type {any} */ req) => ({ deviceLabel: req.get('user-agen
  */
 async function signup(req, res) {
   const { refreshToken, ...result } = await identityService.signup(req.body, contextOf(req));
+  if (result.pending) return res.status(202).json({ status: 'check_your_email', message: 'Check your email to finish. If this address can be used, we sent you a message.' });
   setRefreshCookie(res, refreshToken);
-  res.status(201).json(result);
+  return res.status(201).json(result);
 }
 
 /**

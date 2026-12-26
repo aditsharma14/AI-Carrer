@@ -112,6 +112,20 @@ function passwordChanged({ name }) {
 }
 
 /**
+ * Sent to the owner of an address when someone typed it into the sign-up form. The form answers the same for every address, so this
+ * message is how the owner finds out.
+ * @param {{ name?: string, signInLink: string, resetLink: string }} param0
+ */
+function alreadyRegistered({ name, signInLink, resetLink }) {
+  const who = oneLine(name || 'there');
+  return {
+    subject: 'You already have an account',
+    text: `Hi ${who},\n\nSomeone, probably you, tried to create an account with this email address, and you already have an account. Nothing was changed.\n\nSign in: ${signInLink}\nForgot the password: ${resetLink}\n\nIf it was not you, you can ignore this message.`,
+    html: `<p>Hi ${escapeHtml(who)},</p><p>Someone, probably you, tried to create an account with this email address, and you already have an account. Nothing was changed.</p><p><a href="${escapeHtml(signInLink)}">Sign in</a> or <a href="${escapeHtml(resetLink)}">reset the password</a>. If it was not you, you can ignore this message.</p>`,
+  };
+}
+
+/**
  * @param {{ name: any, link: any, hours: any }} param0
  */
 function emailChangeConfirm({ name, link, hours }) {
@@ -141,4 +155,4 @@ function emailChanged({ name, newEmail }) {
   };
 }
 
-module.exports = { orgInvite, orgInviteSignup, verifyEmail, passwordReset, passwordChanged, emailChangeConfirm, emailChanged, escapeHtml };
+module.exports = { orgInvite, orgInviteSignup, verifyEmail, passwordReset, passwordChanged, alreadyRegistered, emailChangeConfirm, emailChanged, escapeHtml };

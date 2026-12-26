@@ -82,3 +82,20 @@ describe('SignupPage', () => {
     );
   });
 });
+
+describe('SignupPage when real email is connected', () => {
+  it('shows "Check your email" and does not sign anybody in or leave the page', async () => {
+    /** @type {any} */ (authApi.refresh).mockRejectedValue(new Error('no session'));
+    /** @type {any} */ (authApi.signup).mockResolvedValue({
+      status: 'check_your_email',
+      message: 'x',
+    });
+    renderSignupPage();
+    await userEvent.type(screen.getByLabelText('Full name'), 'Ada Student');
+    await userEvent.type(screen.getByLabelText('Email'), 'ada@example.test');
+    await userEvent.type(screen.getByLabelText('Password'), 'a-long-enough-password');
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByText('Check your email')).toBeInTheDocument();
+    expect(screen.getByText(/ada@example\.test/)).toBeInTheDocument();
+  });
+});

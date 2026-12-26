@@ -32,6 +32,13 @@ async function signup({ name, email, password, organizationName, role, inviteTok
   // error whatever is wrong with it. It is spent inside the transaction below.
   const invitation = inviteToken ? await orgInviteService.resolveForSignup(inviteToken, email) : null;
   const existing = await userRepository.existsByEmail(email);
+  // With real email connected nobody is told by the form whether an address has an account: both answers are "check your email", and the
+  // owner of a known address is mailed (ADR 0047). With email off there is nobody to tell, so the answer stays 409.
+  const hideKnown = env.email.provider === 'smtp' && !invitation;
+  if (existing && hideKnown) {
+    await accountRecoveryService.noticeKnownAddress(email);
+    return { pending: true };
+  }
   if (existing) throw ApiError.conflict('We could not create an account with these details. If you already have an account, sign in instead.');
 
   // Signing up always creates the user's own organization — for an
@@ -50,6 +57,8 @@ async function signup({ name, email, password, organizationName, role, inviteTok
     await membershipRepository.create({ orgId: organization._id, userId: user._id, role }, { session });
     if (invitation) await orgInviteService.joinInTransaction(invitation, user._id, { session });
 
+    // Nobody is signed in by typing an address when the form hides which ones are known: the session starts when they sign in.
+    if (hideKnown) return { created: user, response: { pending: true } };
     const tokens = await startSession(user, context, { session });
     return { created: user, response: { user: toPublicUser(user), ...tokens, ...(invitation ? { joinedOrgId: String(invitation.orgId) } : {}) } };
   }));

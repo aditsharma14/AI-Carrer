@@ -103,6 +103,8 @@ export function AuthProvider(/** @type {any} */ { children }) {
 
   const signup = useCallback(async (/** @type {any} */ payload) => {
     const data = await authApi.signup(payload);
+    // Real email is connected: the form answers the same for every address and nobody is signed in by typing one (ADR 0047).
+    if (data.status === 'check_your_email') return null;
     // Signed up from an invitation link: open the organization they were invited to, and say so.
     if (data.joinedOrgId) {
       rememberOrgId(data.user.id, data.joinedOrgId);
