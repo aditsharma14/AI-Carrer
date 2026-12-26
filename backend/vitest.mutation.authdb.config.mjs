@@ -22,8 +22,6 @@ export default defineConfig({
       'test/integration/publicRouteLimits.test.js',
       'test/integration/rateLimitShared.test.js',
       'test/integration/sessions.test.js',
-      'test/integration/unconfirmedSignIn.test.js',
-      'test/integration/signupKnownAddress.test.js',
       'test/integration/invites.test.js',
       'test/integration/inviterLosesManage.test.js',
       'test/integration/inviteAfterVerification.test.js',

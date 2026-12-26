@@ -13,6 +13,7 @@ const sessionCache = require('../modules/identity/sessionCache');
  * @param {import('express').NextFunction} next
  */
 async function authenticate(req, res, next) {
+  // Stryker disable next-line StringLiteral: a replacement text is split into a scheme that is not 'Bearer', the same refusal as for an empty one
   const header = req.headers.authorization || '';
   const [scheme, token] = header.split(' ');
 
@@ -23,7 +24,9 @@ async function authenticate(req, res, next) {
   let payload;
   try {
     // Pin the algorithm: never let the token's own header choose how it is verified.
+    // Stryker disable next-line StringLiteral: the accessSecret is always set (config/env.js refuses to start without it); with no secret every token is refused anyway
     const verified = jwt.verify(token, env.jwt.accessSecret ?? '', { algorithms: ['HS256'] });
+    // Stryker disable next-line ConditionalExpression,StringLiteral: a string has no sid, so without this line it is refused with the same words two lines below
     if (typeof verified === 'string') return next(ApiError.unauthorized('Invalid or expired access token')); // a signed string, not a token this app issues
     payload = verified;
   } catch {

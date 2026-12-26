@@ -53,22 +53,39 @@ const OWN = {
 const NAMES = [...new Set(Object.values(OWN).map(([name]) => name))];
 const cleared = Object.fromEntries([...NAMES, 'RATE_LIMIT_AUTH_MAX'].map((name) => [name, '']));
 
+// In this process, not in a child: the mutation run records which test reaches which line in the process that runs the tests.
+const modulePath = require.resolve('../src/middleware/rateLimit.middleware');
+const tiersHere = (environment) => {
+  const names = Object.keys(environment);
+  const before = Object.fromEntries(names.map((name) => [name, process.env[name]]));
+  for (const name of names) process.env[name] = environment[name];
+  const cached = require.cache[modulePath];
+  delete require.cache[modulePath];
+  try {
+    return JSON.parse(JSON.stringify(require(modulePath).TIERS));
+  } finally {
+    for (const name of names) (before[name] === undefined ? delete process.env[name] : (process.env[name] = before[name]));
+    delete require.cache[modulePath];
+    if (cached) require.cache[modulePath] = cached;
+  }
+};
+
 describe('the sign-in tiers from the environment', () => {
   it('keep their documented defaults when nothing is set', () => {
-    const t = tiers(cleared);
+    const t = tiersHere(cleared);
     for (const [tier, [, fallback]] of Object.entries(OWN)) expect([tier, t[tier].limit]).toEqual([tier, fallback]);
   });
 
   it('each read their own variable', () => {
-    const t = tiers({ ...cleared, ...Object.fromEntries(NAMES.map((name, i) => [name, String(1000 + i)])) });
+    const t = tiersHere({ ...cleared, ...Object.fromEntries(NAMES.map((name, i) => [name, String(1000 + i)])) });
     for (const [tier, [name]] of Object.entries(OWN)) expect([tier, t[tier].limit]).toEqual([tier, 1000 + NAMES.indexOf(name)]);
   });
 
   it('are all raised by RATE_LIMIT_AUTH_MAX, and their own variable wins over it', () => {
-    const raised = tiers({ ...cleared, RATE_LIMIT_AUTH_MAX: '777' });
+    const raised = tiersHere({ ...cleared, RATE_LIMIT_AUTH_MAX: '777' });
     for (const tier of Object.keys(OWN)) expect([tier, raised[tier].limit]).toEqual([tier, 777]);
     expect(raised.auth.limit).toBe(777);
-    const own = tiers({ ...cleared, RATE_LIMIT_AUTH_MAX: '777', RATE_LIMIT_LOGIN_MAX: '12' });
+    const own = tiersHere({ ...cleared, RATE_LIMIT_AUTH_MAX: '777', RATE_LIMIT_LOGIN_MAX: '12' });
     expect([own.login.limit, own.signup.limit]).toEqual([12, 777]);
   });
 });
