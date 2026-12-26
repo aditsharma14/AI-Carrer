@@ -103,6 +103,30 @@ module.exports = {
     return new Set(rows.map((row) => String(row._id)));
   },
 
+  // The stage of each of these applications (the page of the ranked list); a withdrawn one is left out, as it is from the list itself.
+  /**
+   * @param {import('mongoose').Types.ObjectId | string} orgId
+   * @param {import('mongoose').Types.ObjectId | string} jobId
+   * @param {Array<import('mongoose').Types.ObjectId | string>} applicationIds
+   */
+  async statusesOf(orgId, jobId, applicationIds) {
+    const rows = await Application.find({ orgId, jobId, _id: { $in: applicationIds }, status: { $ne: 'withdrawn' } }, 'status').lean();
+    return new Map(rows.map((row) => [String(row._id), row.status]));
+  },
+
+  // One page of the applicants nobody has scored yet, newest first. limit + 1 rows, as in listByJob.
+  /**
+   * @param {import('mongoose').Types.ObjectId | string} orgId
+   * @param {import('mongoose').Types.ObjectId | string} jobId
+   * @param {import('mongoose').Types.ObjectId[]} scoredIds applications that have a score: not in this list
+   * @param {{ cursor?: string, limit: number }} param3
+   */
+  async pageUnscored(orgId, jobId, scoredIds, { cursor, limit }) {
+    const filter = { orgId, jobId, status: { $ne: /** @type {'withdrawn'} */ ('withdrawn') }, _id: { $nin: scoredIds }, ...cursorFilter(cursor) };
+    const docs = await Application.find(filter).sort({ createdAt: -1, _id: -1 }).limit(limit + 1).lean();
+    return buildPage(docs, limit);
+  },
+
   // Same "backs a queue processor, not a user-facing endpoint" exemption as
   // listAllByJob — used by analytics.service.js's org-wide aggregation.
   /**
@@ -117,12 +141,21 @@ module.exports = {
   // load an unbounded pool. Projection only: the ids that lead to the candidate's resume.
   /**
    * @param {any} orgId
-   * @param {{ jobId?: any, limit?: any }} param1
+   * @param {{ jobId?: any, limit: number }} param1
    */
-  listForSearch(orgId, { jobId, limit = 2000 } = {}) {
+  listForSearch(orgId, { jobId, limit }) {
     const filter = /** @type {any} */ ({ orgId, status: { $ne: 'withdrawn' } });
     if (jobId) /** @type {any} */ (filter).jobId = jobId;
     return Application.find(filter, 'jobId candidateUserId candidateOrgId resumeId status createdAt').sort({ createdAt: -1, _id: -1 }).limit(limit).lean();
+  },
+
+  // How many applications a search over this scope could look at (the same filter as listForSearch), to say how many a cap left out.
+  /**
+   * @param {import('mongoose').Types.ObjectId | string} orgId
+   * @param {{ jobId?: import('mongoose').Types.ObjectId | string }} param1
+   */
+  countForSearch(orgId, { jobId } = {}) {
+    return Application.countDocuments({ orgId, status: { $ne: /** @type {'withdrawn'} */ ('withdrawn') }, ...(jobId ? { jobId } : {}) });
   },
 
   // Compare-and-set: only changes the application if it is still in `from`, and

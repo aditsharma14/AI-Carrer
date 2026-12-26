@@ -32,8 +32,7 @@ async function getSeekerMatch(req, res) {
  * @param {any} res
  */
 async function listCandidates(req, res) {
-  const result = await matchingService.listCandidates(req.tenant.id, req.params.jobId, req.user.id);
-  res.status(200).json({ items: result, nextCursor: null });
+  res.status(200).json(await matchingService.listCandidates(req.tenant.id, req.params.jobId, req.user.id, { cursor: req.query.cursor }));
 }
 
 /**

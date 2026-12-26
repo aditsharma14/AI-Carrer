@@ -8,7 +8,7 @@ const { requirePermission } = require('../../middleware/rbac.middleware');
 const rateLimitTier = require('../../middleware/rateLimit.middleware');
 const validate = require('../../middleware/validate.middleware');
 const matchingController = require('./matching.controller');
-const { searchCandidatesSchema, jobIdSchema, listMatchesSchema, candidateDetailSchema, candidateSummarySchema } = require('./matching.validation');
+const { searchCandidatesSchema, listCandidatesSchema, jobIdSchema, listMatchesSchema, candidateDetailSchema, candidateSummarySchema } = require('./matching.validation');
 
 const router = express.Router();
 
@@ -37,7 +37,7 @@ router.get(
   authenticate,
   resolveTenant(),
   requirePermission('candidate:view'),
-  validate(jobIdSchema), asyncHandler(matchingController.listCandidates)
+  validate(listCandidatesSchema), asyncHandler(matchingController.listCandidates)
 );
 // Literal path: must be registered before '/candidates/:candidateId' below, which would
 // otherwise take 'search' as a candidate id.

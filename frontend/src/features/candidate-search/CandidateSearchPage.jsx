@@ -77,6 +77,13 @@ export function CandidateSearchPage() {
           Search by meaning is unavailable right now, so these results use keywords only.
         </p>
       )}
+      {result.data?.olderLeftOut > 0 && !result.isFetching && (
+        <p role="status" className="text-sm text-amber-700">
+          Searched the newest {result.data.searched} applicants. {result.data.olderLeftOut} older{' '}
+          {result.data.olderLeftOut === 1 ? 'application was' : 'applications were'} left out.
+          Choose a job to search the applicants of that job.
+        </p>
+      )}
       {result.data && !result.isFetching && items.length === 0 && (
         <EmptyState icon={Search} title="No candidates match" description="Try other words." />
       )}

@@ -4098,6 +4098,15 @@
               "type": "string",
               "pattern": "^[a-f\\d]{24}$"
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]*$"
+            }
           }
         ],
         "security": [

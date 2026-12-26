@@ -6,10 +6,11 @@ const userRepository = require('../identity/user.repository');
 const auditService = require('../audit/audit.service');
 const ApiError = require('../../lib/ApiError');
 const { withCache } = require('../../ai/cache/aiCache');
+const { candidateSummaryKey } = require('./candidateSummaryKey');
+const { decodeCandidateCursor, encodeCandidateCursor } = require('./candidateCursor');
 const { scoreJobsForResume } = require('../retrieval/seekerMatching');
 const { calibrateScore } = require('../../ai/calibration/calibrate');
 const { searchCandidates } = require('../retrieval/candidateSearch.service');
-const candidateRankerService = require('../../ai/services/candidateRanker.service');
 const hiringAgent = require('../../ai/agents/hiringAgent');
 const { enqueueAiJob, QUEUE_NAMES } = require('../../queue/queues');
 
@@ -26,7 +27,7 @@ function shownScore(raw, kind, { calibratable = true } = {}) {
   return { score: result.score, rawScore: raw, calibrated: result.calibrated };
 }
 
-const CANDIDATE_SUMMARY_CACHE_TTL_SECONDS = 60 * 60 * 24; // 1 day — keyed by resumeVersionId+jobId below
+const CANDIDATE_SUMMARY_CACHE_TTL_SECONDS = 60 * 60 * 24; // 1 day — keyed by job, resume and its current version (candidateSummaryKey.js)
 
 /**
  * @param {any} orgId
@@ -127,79 +128,84 @@ async function listSeekerMatches(candidateOrgId, candidateUserId, query) {
   return { items: matches, nextCursor, degraded: matches.some((/** @type {{ scoreMethod: string; }} */ m) => m.scoreMethod === 'keyword') };
 }
 
-// Ranked candidates for a job — re-sorts whatever jobMatching.processor.js
-// already persisted, then joins in just enough identity data (name) for the
-// card view. No LLM call on this path at all.
-//
-// One findById per candidate below — fine at the list sizes a single job
-// posting realistically sees; if this module ever needs to rank thousands of
-// applicants per job, the first optimization is batching this into one
-// User.find({_id: {$in: [...]}}) rather than reaching for anything fancier.
-// A candidate whose account was deleted still has match results and applications;
-// show a placeholder instead of failing the whole list (API-06).
+// Ranked candidates for a job: a PAGE of persisted scores (best first), then applicants nobody has scored (newest first). No LLM call here.
+// The cost of a page does not grow with its size or the applicant count (ADR 0046, candidateListPages.test.js).
+// A candidate whose account was deleted still has match results and applications; show a placeholder instead of failing the list (API-06).
 const FORMER_CANDIDATE_NAME = 'Former candidate';
+const CANDIDATE_PAGE_DEFAULT = 50;
 
 /**
  * @param {any} orgId
  * @param {any} jobId
  * @param {any} actorUserId
+ * @param {{ cursor?: string, limit?: number }} [page]
  */
-async function listCandidates(orgId, jobId, actorUserId) {
+async function listCandidates(orgId, jobId, actorUserId, { cursor, limit = CANDIDATE_PAGE_DEFAULT } = {}) {
   // A job of another organization and a job that exists nowhere answer the same way (404), so
   // the id cannot be used to learn whether a job exists elsewhere.
   const job = await jobRepository.findByIdScoped(orgId, jobId);
   if (!job) throw ApiError.notFound('Job');
-  const [matchResults, applications] = await Promise.all([
-    matchingRepository.listByJob(orgId, jobId),
-    applicationRepository.listAllByJob(orgId, jobId),
+  const state = decodeCandidateCursor(cursor);
+
+  // A recruiter looking at people's applications is recorded (AUD-01): who, which job. Opening the list is one view; asking for the next page is not another.
+  if (!state) await auditService.record(orgId, actorUserId, 'candidate.list_viewed', { targetType: 'Job', targetId: jobId });
+
+  /** @type {Array<Awaited<ReturnType<typeof matchingRepository.pageByScore>>[number] & { rank: number }>} */
+  const scored = [];
+  /** @type {Awaited<ReturnType<typeof applicationRepository.listAllByJob>>} */
+  const unscored = [];
+  /** @type {object | null} */
+  let next = null;
+
+  if (!state || state.p === 'r') {
+    const docs = await matchingRepository.pageByScore(orgId, jobId, { after: state ? { score: state.score, id: state.id } : null, limit });
+    const taken = docs.slice(0, limit);
+    taken.forEach((doc, i) => scored.push({ ...doc, rank: (state?.n ?? 0) + i + 1 }));
+    if (docs.length > limit) {
+      const last = taken[taken.length - 1];
+      next = { p: 'r', score: last.score, id: String(last._id), n: (state?.n ?? 0) + taken.length };
+    }
+  }
+  const room = limit - scored.length;
+  if (!next && room > 0) {
+    const scoredIds = await matchingRepository.scoredApplicationIds(orgId, jobId);
+    const result = await applicationRepository.pageUnscored(orgId, jobId, scoredIds, { cursor: state?.p === 'u' ? state.cursor : undefined, limit: room });
+    unscored.push(...result.items);
+    if (result.nextCursor) next = { p: 'u', cursor: result.nextCursor };
+  }
+
+  // Everyone on the page, in one read each: their names, and the stage of the scored ones.
+  const [names, statuses] = await Promise.all([
+    userRepository.findNamesByIds([...scored, ...unscored].map((row) => row.candidateUserId)),
+    applicationRepository.statusesOf(orgId, jobId, scored.map((row) => row.applicationId)),
   ]);
-  const ranked = candidateRankerService.rankByScore(matchResults);
-  const statusByApplication = new Map(applications.map((a) => [String(a._id), a.status]));
+  const nameOf = new Map(names.map((user) => [String(user._id), user.name]));
 
-  // A recruiter looking at people's applications is recorded (AUD-01): who, which job.
-  await auditService.record(orgId, actorUserId, 'candidate.list_viewed', { targetType: 'Job', targetId: jobId, metadata: { count: ranked.length } });
-
-  const rows = await Promise.all(
-    ranked.map(async (result) => {
-      const candidateUser = await userRepository.findById(result.candidateUserId);
-      return {
-        id: String(result.candidateUserId),
-        // What the pipeline control needs: which application this row is, and where it stands.
-        applicationId: String(result.applicationId),
-        status: statusByApplication.get(String(result.applicationId)) ?? null,
-        name: candidateUser?.name ?? FORMER_CANDIDATE_NAME,
-        headline: result.matchedSkills.slice(0, 2).join(', ') || undefined,
-        ranked: true,
-        score: shownScore(result.score, 'pairwise').score,
-        rawScore: result.score,
-        rank: result.rank,
-        topSkills: result.matchedSkills,
-      };
-    })
-  );
-  // Applicants nobody has scored yet (matching has not run, or they applied after it) are listed after the ranked ones, marked as not
-  // ranked. Before this the page said "No candidates yet" while the job said "1 applicants".
-  const rankedApplications = new Set(ranked.map((r) => String(r.applicationId)));
-  const unranked = await Promise.all(
-    applications
-      .filter((a) => !rankedApplications.has(String(a._id)))
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-      .map(async (application) => {
-        const candidateUser = await userRepository.findById(application.candidateUserId);
-        return {
-          id: String(application.candidateUserId),
-          applicationId: String(application._id),
-          status: application.status ?? null,
-          name: candidateUser?.name ?? FORMER_CANDIDATE_NAME,
-          ranked: false,
-          score: null,
-          rawScore: null,
-          rank: null,
-          topSkills: [],
-        };
-      })
-  );
-  return [...rows, ...unranked];
+  const rows = scored.map((result) => ({
+    id: String(result.candidateUserId),
+    applicationId: String(result.applicationId),
+    status: statuses.get(String(result.applicationId)) ?? null,
+    name: nameOf.get(String(result.candidateUserId)) ?? FORMER_CANDIDATE_NAME,
+    headline: result.matchedSkills.slice(0, 2).join(', ') || undefined,
+    ranked: true,
+    score: shownScore(result.score, 'pairwise').score,
+    rawScore: result.score,
+    rank: result.rank,
+    topSkills: result.matchedSkills,
+  }));
+  // Applicants nobody has scored yet come after the ranked ones, marked as not ranked.
+  const unrankedRows = unscored.map((application) => ({
+    id: String(application.candidateUserId),
+    applicationId: String(application._id),
+    status: application.status ?? null,
+    name: nameOf.get(String(application.candidateUserId)) ?? FORMER_CANDIDATE_NAME,
+    ranked: false,
+    score: null,
+    rawScore: null,
+    rank: null,
+    topSkills: [],
+  }));
+  return { items: [...rows, ...unrankedRows], nextCursor: next ? encodeCandidateCursor(next) : null };
 }
 
 /**
@@ -252,8 +258,8 @@ async function getCandidateDetail(orgId, jobId, candidateUserId, actorUserId) {
 }
 
 // The one genuinely expensive per-candidate call in this module, and it's
-// strictly on-demand (one recruiter click) — cached by resumeVersionId+jobId
-// so re-opening the same candidate never re-bills the provider.
+// strictly on-demand (one recruiter click) — cached by job + resume + current version
+// so re-opening the same candidate never re-bills the provider, and a new resume version is a new summary.
 /**
  * @param {any} orgId
  * @param {any} jobId
@@ -269,7 +275,7 @@ async function generateCandidateSummary(orgId, jobId, candidateUserId, actorUser
 
   const candidateUser = await userRepository.findById(candidateUserId);
 
-  const cacheKey = `candidate-summary:${jobId}:${application.resumeId}`;
+  const cacheKey = await candidateSummaryKey(jobId, application);
   const summary = await withCache(cacheKey, CANDIDATE_SUMMARY_CACHE_TTL_SECONDS, () =>
     hiringAgent.summarizeCandidate({
       orgId,

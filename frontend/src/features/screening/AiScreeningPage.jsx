@@ -7,6 +7,7 @@ import { FilterSelect } from '../../shared/components/FilterSelect';
 import { Badge } from '../../shared/components/Badge';
 import { ErrorState } from '../../shared/components/ErrorState';
 import { DataTable } from '../../shared/components/DataTable';
+import { Pagination } from '../../shared/components/Pagination';
 import { EmptyState } from '../../shared/components/EmptyState';
 import { Users } from 'lucide-react';
 import { fadeUp } from '../../shared/lib/motion';
@@ -27,7 +28,15 @@ export function AiScreeningPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const jobId = searchParams.get('jobId') || '';
   const { items: jobs, isError: jobsError, refetch: refetchJobs } = useJobs({ status: 'open' });
-  const { items: candidates, isLoading, isError, refetch } = useRankedCandidates(jobId);
+  const {
+    items: candidates,
+    isLoading,
+    isError,
+    refetch,
+    hasMore,
+    loadMore,
+    isLoadingMore,
+  } = useRankedCandidates(jobId);
   const summary = useCandidateSummary(jobId);
   const [summarized, setSummarized] = useState({});
 
@@ -109,6 +118,7 @@ export function AiScreeningPage() {
           onRetry={refetch}
         />
       )}
+      {jobId && <Pagination hasMore={hasMore} loadMore={loadMore} isLoadingMore={isLoadingMore} />}
     </div>
   );
 }

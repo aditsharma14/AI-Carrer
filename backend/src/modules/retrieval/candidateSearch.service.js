@@ -21,6 +21,11 @@ const { canonicalSkill } = require('../../ai/skills/taxonomy');
 const FORMER_CANDIDATE_NAME = 'Former candidate';
 const VECTOR_CHUNK_HITS = 400; // chunk-level hits kept from the vector search before grouping by candidate
 const EVIDENCE_PER_CANDIDATE = 3;
+// A search reads, chunks and ranks every applicant it looks at in this process, and that work blocks the event loop, so every other request
+// waits for it. Measured (ADR 0046, test/integration/candidateSearchSize.test.js): 100 applicants block it for 56 ms, 1,000 for 422 ms and
+// 2,000 for 739 ms (about 0.4 ms each). 500 is where it stays under the quarter of a second a person does not notice; the search takes the
+// NEWEST 500 applications and says how many older ones it left out. A job filter narrows the scope.
+const SEARCH_APPLICATION_LIMIT = 500;
 
 // Recruiter semantic candidate search (RAG-01).
 //
@@ -50,7 +55,11 @@ async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
     if (!job) throw ApiError.notFound('Job');
   }
 
-  const applications = await applicationRepository.listForSearch(orgId, { jobId });
+  const [applications, inScope] = await Promise.all([
+    applicationRepository.listForSearch(orgId, { jobId, limit: SEARCH_APPLICATION_LIMIT }),
+    applicationRepository.countForSearch(orgId, { jobId }),
+  ]);
+  const olderLeftOut = Math.max(0, inScope - applications.length);
   // One result per person: their newest application in scope.
   const newestPerCandidate = new Map();
   for (const application of applications) {
@@ -78,7 +87,7 @@ async function searchCandidates(orgId, actorUserId, { q, jobId, limit = 20 }) {
   }
 
   /** @type {any} */
-  const response = { query: q, mode: 'lexical', degraded: null, searched: pool.size, scanned: 0, truncated: false, unindexed: 0, items: [], nameMatches };
+  const response = { query: q, mode: 'lexical', degraded: null, searched: pool.size, olderLeftOut, scanned: 0, truncated: false, unindexed: 0, items: [], nameMatches };
   if (pool.size === 0) {
     await recordSearch(orgId, actorUserId, jobId, response);
     return response;

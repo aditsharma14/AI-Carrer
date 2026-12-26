@@ -57,6 +57,27 @@ module.exports = {
     return MatchResult.find({ orgId, jobId }).sort({ rank: 1, score: -1 }).lean();
   },
 
+  // One page of the ranked list: best score first, ties by _id, after the row the cursor names (score, id). limit + 1 rows, so the caller
+  // can tell whether there is more without a count.
+  /**
+   * @param {import('mongoose').Types.ObjectId | string} orgId
+   * @param {import('mongoose').Types.ObjectId | string} jobId
+   * @param {{ after?: { score: number, id: string } | null, limit: number }} param2
+   */
+  pageByScore(orgId, jobId, { after, limit }) {
+    const filter = after ? { orgId, jobId, $or: [{ score: { $lt: after.score } }, { score: after.score, _id: { $gt: after.id } }] } : { orgId, jobId };
+    return MatchResult.find(filter).sort({ score: -1, _id: 1 }).limit(limit + 1).lean();
+  },
+
+  // The applications of this job that already have a score (ids only), so the page of the ones that do not can leave them out.
+  /**
+   * @param {import('mongoose').Types.ObjectId | string} orgId
+   * @param {import('mongoose').Types.ObjectId | string} jobId
+   */
+  async scoredApplicationIds(orgId, jobId) {
+    return MatchResult.distinct('applicationId', { orgId, jobId });
+  },
+
   /**
    * @param {any} orgId
    * @param {any} jobId

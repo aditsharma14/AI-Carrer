@@ -152,17 +152,16 @@ describe('request validation', () => {
 describe('ranked candidate list exposes the application id and status', () => {
   it('adds applicationId and status to every row', async () => {
     vi.spyOn(jobRepository, 'findByIdScoped').mockResolvedValue({ _id: 'job1' }); // the job exists in this org (a job that does not is a 404: isolation.test.js)
-    vi.spyOn(matchingRepository, 'listByJob').mockResolvedValue([
+    vi.spyOn(matchingRepository, 'pageByScore').mockResolvedValue([
       { applicationId: 'app-a', candidateUserId: 'u1', score: 90, matchedSkills: ['react'] },
       { applicationId: 'app-b', candidateUserId: 'u2', score: 70, matchedSkills: [] },
     ]);
-    vi.spyOn(applicationRepository, 'listAllByJob').mockResolvedValue([
-      { _id: 'app-a', status: 'screening' },
-      { _id: 'app-b', status: 'applied' },
-    ]);
-    vi.spyOn(userRepository, 'findById').mockResolvedValue({ name: 'Someone' });
+    vi.spyOn(matchingRepository, 'scoredApplicationIds').mockResolvedValue(['app-a', 'app-b']);
+    vi.spyOn(applicationRepository, 'pageUnscored').mockResolvedValue({ items: [], nextCursor: null });
+    vi.spyOn(applicationRepository, 'statusesOf').mockResolvedValue(new Map([['app-a', 'screening'], ['app-b', 'applied']]));
+    vi.spyOn(userRepository, 'findNamesByIds').mockResolvedValue([{ _id: 'u1', name: 'Someone' }, { _id: 'u2', name: 'Someone' }]);
 
-    const rows = await matchingService.listCandidates('org1', 'job1');
+    const { items: rows } = await matchingService.listCandidates('org1', 'job1');
 
     expect(rows.map((r) => [r.applicationId, r.status, r.rank])).toEqual([
       ['app-a', 'screening', 1],

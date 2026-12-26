@@ -1,6 +1,6 @@
 {
  "note": "ratchet: `any` in JSDoc types per file under backend/src; only ever lowered (node scripts/any-ratchet.js --write after replacing some)",
- "total": 2650,
+ "total": 2649,
  "files": {
   "src/ai/agentCallback/agentToolCallback.js": 12,
   "src/ai/agentCallback/runToken.js": 10,
@@ -171,7 +171,7 @@
   "src/modules/interview/interview.repository.js": 24,
   "src/modules/interview/interview.service.js": 28,
   "src/modules/jobs/application.controller.js": 4,
-  "src/modules/jobs/application.repository.js": 47,
+  "src/modules/jobs/application.repository.js": 46,
   "src/modules/jobs/application.service.js": 20,
   "src/modules/jobs/application.transitions.js": 3,
   "src/modules/jobs/job.controller.js": 12,
