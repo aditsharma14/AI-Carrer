@@ -356,7 +356,7 @@ jobs:
     needs: [backend, frontend]
     steps:
       - uses: actions/checkout@v7
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
       # R-19: the README's one-command stack (`npm run dev:stack` = compose with the seed profile) must be a valid compose file.
       - name: Compose file is valid, including the seed profile
         run: docker compose --profile seed config --quiet
