@@ -1,0 +1,48 @@
+{
+  "drill": "redis-lost",
+  "ranAt": "2026-12-26T14:32:10.662Z",
+  "host": "one Windows machine, Docker Desktop, API and worker as local node processes",
+  "result": {
+    "submitted": [
+      202,
+      202,
+      202,
+      202,
+      202,
+      202,
+      202,
+      429,
+      429,
+      429,
+      429,
+      429,
+      429,
+      429,
+      429,
+      429,
+      429,
+      429,
+      429,
+      429
+    ],
+    "jobs": 7,
+    "queuedBeforeFlush": 7,
+    "afterFlush": {
+      "flush": "OK",
+      "me": 200,
+      "resumes": 200,
+      "ready": 200,
+      "submitNew": 429
+    },
+    "flushToWorkerStartMs": 317,
+    "finalStates": {
+      "done": 7
+    },
+    "allTerminalAfterWorkerStartMs": 6005,
+    "defaultWaitForALostJobMs": {
+      "sweepAgeMs": 300000,
+      "sweepIntervalMs": 60000,
+      "note": "from the defaults in backend/src/config/env.js, not measured"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "measuredAt": "2026-12-26T14:35:41.202Z",
+  "host": "one Windows machine, Docker Desktop, MongoDB 7 in a container, the script as a local node process; synthetic documents",
+  "seeded": {
+    "documents": 200000,
+    "bytes": 60114450,
+    "seconds": 5.13
+  },
+  "backup": {
+    "seconds": 6.08,
+    "dumpBytes": 84106730
+  },
+  "restore": {
+    "seconds": 12.93
+  },
+  "verify": {
+    "seconds": 3.54,
+    "ok": true,
+    "documents": 200000
+  }
+}

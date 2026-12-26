@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Operational drills against the real API process, a real MongoDB replica set and a real Redis (docker-compose.integration.yml).
-//   node ops/drills/drills.js secret-rotation | mongo-stepdown | worker-kill   [--out docs/evidence/file.json]
+//   node ops/drills/drills.js secret-rotation | mongo-stepdown | worker-kill | redis-lost | rollback [--old <git ref>]   [--out docs/evidence/file.json]
 // Every process it starts is its own child (stopped at the end by pid); the containers are brought up and removed by the runner.
 // Synthetic data only; the AI provider is the stub. Results are measurements of THIS machine, not of production.
 const { spawn, spawnSync } = require('node:child_process');
@@ -30,9 +30,10 @@ const ENV = (extra = {}) => ({
 
 // A fresh private folder per run (mkdtemp creates it 0700), not a predictable file name in the shared temp directory.
 const logDir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'drill-logs-'));
-function start(script, extra) {
+// dir: another checkout's backend folder (the rollback drill starts an older release from it)
+function start(script, extra, dir = backend) {
   const log = fs.openSync(path.join(logDir, `${script}.log`), 'a');
-  const child = spawn(process.execPath, [path.join(backend, 'src', script)], { cwd: backend, env: ENV(extra), stdio: ['ignore', log, log] });
+  const child = spawn(process.execPath, [path.join(dir, 'src', script)], { cwd: dir, env: ENV(extra), stdio: ['ignore', log, log] });
   children.push(child);
   return child;
 }
@@ -65,6 +66,11 @@ async function waitReady(max = 150000) {
     await sleep(250);
   }
   throw new Error('API never became ready');
+}
+async function states(ids, token) {
+  const out = {};
+  for (const id of ids) out[id] = (await api('GET', `/ai-jobs/${id}`, { token })).json?.status;
+  return out;
 }
 const compose = (...a) => spawnSync('docker', ['compose', '-f', composeFile, ...a], { encoding: 'utf8' });
 const email = () => `drill-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.test`;
@@ -193,6 +199,108 @@ const drills = {
       restartedAfterMs: restartedAt - t0, firstBackToQueuedAfterRestartMs: firstBackToQueuedMs, allTerminalAfterRestartMs: done ? Date.now() - restartedAt : null,
       lost: ids.length - Object.values(states).filter((x) => x).length,
     };
+  },
+  // Redis loses everything (a restart without persistence, a wrong flush, a replaced instance) while AI jobs are waiting in it. The rows are in
+  // MongoDB, so what must hold: nobody is signed out, the API answers, and the jobs still finish once the sweeper has put them back.
+  async 'redis-lost'() {
+    start('server.js');
+    await waitReady();
+    const s = await signup();
+    const resume = await api('POST', '/resumes', { token: s.token, body: { title: 'Drill resume', skills: ['node', 'react'], experience: [{ title: 'Dev', company: 'X', startDate: '2020-01' }] } });
+    const resumeId = resume.json?.id || resume.json?._id;
+    const submitted = [];
+    for (let k = 0; k < Math.min(JOBS, 20); k++) {
+      const r = await api('POST', `/resumes/${resumeId}/ats-score`, { token: s.token, body: {} });
+      submitted.push({ status: r.status, jobId: r.json?.jobId });
+    }
+    const ids = submitted.map((x) => x.jobId).filter(Boolean);
+    const queuedBefore = Object.values(await states(ids, s.token)).filter((x) => x === 'queued').length;
+    const t0 = Date.now();
+    const flush = spawnSync('docker', ['exec', 'ai-career-integration-redis-1', 'redis-cli', 'FLUSHALL'], { encoding: 'utf8' });
+    const afterFlush = {
+      flush: flush.stdout.trim(),
+      me: (await api('GET', '/auth/me', { token: s.token })).status, // the session lives in MongoDB: still signed in
+      resumes: (await api('GET', '/resumes', { token: s.token })).status,
+      ready: (await api('GET', '/../../ready')).status,
+      submitNew: (await api('POST', `/resumes/${resumeId}/ats-score`, { token: s.token, body: {} })).status,
+    };
+    const restartedAt = Date.now();
+    // A short sweep age and interval so the recovery is measured in seconds (the defaults are 5 minutes and 60 s: the wait for a lost job is about 5 to 6 minutes).
+    start('worker.js', { QUEUE_SWEEP_AGE_MS: '5000', QUEUE_SWEEP_INTERVAL_MS: '2000' });
+    let final = {};
+    let done = false;
+    while (!done && Date.now() - restartedAt < 120000) {
+      final = await states(ids, s.token);
+      done = ids.length > 0 && ids.every((id) => ['done', 'failed', 'failed_needs_review'].includes(final[id]));
+      if (!done) await sleep(500);
+    }
+    return {
+      submitted: submitted.map((x) => x.status), jobs: ids.length, queuedBeforeFlush: queuedBefore, afterFlush, flushToWorkerStartMs: restartedAt - t0,
+      finalStates: Object.values(final).reduce((acc, st) => ({ ...acc, [st]: (acc[st] || 0) + 1 }), {}), allTerminalAfterWorkerStartMs: done ? Date.now() - restartedAt : null,
+      defaultWaitForALostJobMs: { sweepAgeMs: 5 * 60_000, sweepIntervalMs: 60_000, note: 'from the defaults in backend/src/config/env.js, not measured' },
+    };
+  },
+
+  // The previous release is started on the data the current one wrote, and the current one again on what the older one wrote. The older
+  // checkout is a git worktree (it shares this machine's node_modules), so nothing of it is built or pulled.
+  async rollback() {
+    const ref = process.argv.includes('--old') ? process.argv[process.argv.indexOf('--old') + 1] : '6a0cf46^';
+    const plan = spawnSync(process.execPath, [path.join(root, 'ops', 'release', 'rollback.js'), ref], { cwd: root, encoding: 'utf8' });
+    const tree = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'drill-old-'));
+    const add = spawnSync('git', ['worktree', 'add', '--detach', tree, ref], { cwd: root, encoding: 'utf8' });
+    if (add.status !== 0) throw new Error(`git worktree add ${ref}: ${add.stderr}`);
+    fs.symlinkSync(path.join(backend, 'node_modules'), path.join(tree, 'backend', 'node_modules'), 'junction');
+    const oldBackend = path.join(tree, 'backend');
+    const oldCommit = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: tree, encoding: 'utf8' }).stdout.trim();
+    const newCommit = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root, encoding: 'utf8' }).stdout.trim();
+    try {
+      // 1. the current release writes data
+      let api1 = start('server.js');
+      const currentReadyMs = await waitReady();
+      const recruiter = await signup();
+      const job = await api('POST', '/jobs', { token: recruiter.token, body: { title: 'Backend engineer', location: 'Berlin', description: 'We build a backend platform with Node.js and MongoDB. You will design APIs, review code and mentor engineers on a small team.', status: 'open' } });
+      const seekers = [];
+      for (let i = 0; i < 3; i++) {
+        const sk = await signup();
+        await api('POST', '/resumes', { token: sk.token, body: { title: 'CV', skills: ['node'], experience: [{ title: 'Dev', company: 'X', startDate: '2020-01' }] } });
+        const applied = await api('POST', `/jobs/${job.json.id}/apply`, { token: sk.token });
+        seekers.push({ ...sk, applicationId: applied.json?.id, applyStatus: applied.status });
+      }
+      const move = (who, id, status) => api('PATCH', `/jobs/${job.json.id}/applications/${id}/status`, { token: who.token, body: { status } });
+      const wrote = { jobCreated: job.status, applied: seekers.map((x) => x.applyStatus), moved: (await move(recruiter, seekers[0].applicationId, 'screening')).status, withdrawn: (await api('POST', `/applications/${seekers[1].applicationId}/withdraw`, { token: seekers[1].token })).status };
+      await stop(api1);
+      // 2. the previous release on that data
+      const t0 = Date.now();
+      const api2 = start('server.js', {}, oldBackend);
+      const olderReadyMs = await waitReady();
+      const probe = async (label, p) => [label, (await p).status];
+      const olderAnswers = Object.fromEntries([
+        await probe('recruiter signs in', api('POST', '/auth/login', { body: { email: recruiter.email, password: PASSWORD } })),
+        await probe('seeker signs in', api('POST', '/auth/login', { body: { email: seekers[0].email, password: PASSWORD } })),
+        await probe('recruiter reads the job', api('GET', `/jobs/${job.json.id}`, { token: recruiter.token })),
+        await probe('recruiter lists jobs', api('GET', '/jobs', { token: recruiter.token })),
+        await probe('recruiter moves a live application on', move(recruiter, seekers[0].applicationId, 'interviewing')),
+        await probe('recruiter moves the withdrawn application', move(recruiter, seekers[1].applicationId, 'screening')),
+        await probe('the third seeker is still known', api('GET', '/auth/me', { token: seekers[2].token })),
+        await probe('a new person signs up', api('POST', '/auth/signup', { body: { name: 'New', email: email(), password: PASSWORD, organizationName: 'New org', role: 'seeker' } })),
+      ]);
+      await stop(api2);
+      // 3. the current release again, on what the older one wrote
+      const api3 = start('server.js');
+      const againReadyMs = await waitReady();
+      const again = Object.fromEntries([
+        await probe('recruiter signs in', api('POST', '/auth/login', { body: { email: recruiter.email, password: PASSWORD } })),
+        await probe('recruiter reads the job', api('GET', `/jobs/${job.json.id}`, { token: recruiter.token })),
+        await probe('the application the older release moved is readable by its owner', api('GET', '/applications', { token: seekers[0].token })),
+        await probe('recruiter moves it on', move(recruiter, seekers[0].applicationId, 'offered')),
+        await probe('the withdrawn one is still withdrawn (a move is refused)', move(recruiter, seekers[1].applicationId, 'screening')),
+      ]);
+      void api3;
+      return { older: { ref, commit: oldCommit }, current: { commit: newCommit }, rollbackPlan: plan.stdout.trim(), wrote, currentReadyMs, olderReadyMs, olderAnswers, currentAgainReadyMs: againReadyMs, currentAgainAnswers: again, rollbackToServingMs: Date.now() - t0 };
+    } finally {
+      for (const c of children) await stop(c);
+      spawnSync('git', ['worktree', 'remove', '--force', tree], { cwd: root });
+    }
   },
 };
 

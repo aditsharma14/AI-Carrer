@@ -17,7 +17,7 @@ Local run on a developer machine (MongoDB 7.0.24, no Redis): 25 collections and 
 | | Target | Status |
 |---|---|---|
 | RPO (data you can lose) | 24 hours with a nightly backup; 5 minutes only with Atlas continuous (point-in-time) backup | **Target, not measured.** No scheduled backup is configured in this repository. |
-| RTO (time to restore service) | 60 minutes for the database size expected in the first year | **Target, not measured.** The check restores 16 synthetic documents; it says nothing about restore time at real size. |
+| RTO (time to restore service) | 60 minutes for the database size expected in the first year | **Target; one size measured.** On 26 Dec 2026 a database of 200,000 synthetic documents (60 MB) was backed up in 6.1 s and restored and verified in 16.4 s (docs/evidence/restore-timing-2026-12-26.json, `backend/scripts/restore-timing.js`), on one machine. How the time grows with size, and the time to get a new database server, were not measured. The check restores 16 synthetic documents; it says nothing about restore time at real size. |
 
 ## Limits
 

@@ -12,6 +12,20 @@ Five drills, each with a record of what was done, what was measured and what it 
 
 Drills 3 to 5 are run by `node ops/drills/drills.js <secret-rotation | mongo-stepdown | worker-kill> --out file.json` (`ops/drills/drills.js`): it brings up MongoDB (a replica set) and Redis from `docker-compose.integration.yml`, starts the API and worker as its own child processes, does the steps, stops everything it started and removes the containers.
 
+## Rehearsal of 26 December 2026 (stage C, item 13)
+
+All on one Windows machine, Docker Desktop, API and worker as local node processes, synthetic data, the stub AI provider. Nothing here is a measurement of production.
+
+| Fault | What was done | Result | Evidence |
+|---|---|---|---|
+| Previous release on the newer data, and back | `node ops/drills/drills.js rollback`: the current release (c27ec9e) writes a job, three applications, one move and one withdrawal; the release before the withdraw feature and the credential version (41458a5, a git worktree) is started on that database; the current release is started again on what the older one wrote | Both starts were ready in 5.2 s (current), 3.7 s (older) and 3.2 s (current again). The older release answered sign-in, job read and list, a move of a live application and a new sign-up (all 200 or 201), and refused to move the withdrawn application (409). The current release again read what the older one wrote and moved it on. From stopping the current release to the first answers of the older one and back: 9.5 s. **Not measured: pulling an image, a platform's own rollback, a schema change with a migration (this range has none; the one migration is an index).** | `docs/evidence/drill-rollback-2026-12-26.json` |
+| Redis loses everything with 7 AI jobs waiting in it | `node ops/drills/drills.js redis-lost`: submit jobs with no worker, `FLUSHALL`, start a worker with a 5 s sweep age | Nobody was signed out (`/auth/me` 200), the API stayed ready (`/ready` 200), the 7 rows were still `queued`; after the worker started the sweeper put all 7 back and **all 7 were `done` after 6.0 s**. With the defaults (sweep age 5 min, interval 60 s) the wait for a lost job is **5 to 6 minutes (computed from the settings, not measured)**. The rate-limit counters are lost with Redis, so the limits start again from zero. | `docs/evidence/drill-redis-lost-2026-12-26.json` |
+| Worker killed while it holds jobs | the existing worker-kill drill, run again on the current code | 2 jobs were `processing` at the kill, 5 `done`; **all 7 `done` 65.5 s after the restart (lease 20 s), none lost** | `docs/evidence/drill-worker-kill-2026-12-26.json` |
+| Restore from a backup, with a size | `node backend/scripts/restore-timing.js --docs 200000` | 200,000 documents, 60 MB of data (84 MB dump): **backup 6.1 s, restore 12.9 s, verify 3.5 s**, integrity ok. That is one size on one machine; how it grows with size was not measured. | `docs/evidence/restore-timing-2026-12-26.json` |
+| AI service down, Redis restart, Mongo slow | the simulated game day (CI), scheduled run on f07d775 | passed (run 51934839224). The local run of 20 Dec 2026 above is the detailed record. | GAMEDAY.md |
+
+Found by the rehearsal: nothing that needed a code change. One thing to know: a Redis that loses its data is survived only because the jobs are rows in MongoDB, and a job lost that way waits for the sweeper, 5 to 6 minutes with the defaults.
+
 ## Drill 3: rotate the JWT secrets
 
 **Question.** What happens to people who are signed in when `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` are replaced?

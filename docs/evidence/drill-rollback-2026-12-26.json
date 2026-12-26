@@ -1,0 +1,46 @@
+{
+  "drill": "rollback",
+  "ranAt": "2026-12-26T14:32:57.188Z",
+  "host": "one Windows machine, Docker Desktop, API and worker as local node processes",
+  "result": {
+    "older": {
+      "ref": "6a0cf46^",
+      "commit": "41458a5"
+    },
+    "current": {
+      "commit": "c27ec9e"
+    },
+    "rollbackPlan": "Rollback to 6a0cf46^\n  1. schema: nothing to revert (this release added no migration)\n  2. code: redeploy ghcr.io/<owner>/ai-career-api:6a0cf46^ and ghcr.io/<owner>/ai-career-web:6a0cf46^\n  3. verify: npm run check:deployment, then watch /ready and the alerts in docs/RUNBOOK.md",
+    "wrote": {
+      "jobCreated": 201,
+      "applied": [
+        201,
+        201,
+        201
+      ],
+      "moved": 200,
+      "withdrawn": 200
+    },
+    "currentReadyMs": 5174,
+    "olderReadyMs": 3718,
+    "olderAnswers": {
+      "recruiter signs in": 200,
+      "seeker signs in": 200,
+      "recruiter reads the job": 200,
+      "recruiter lists jobs": 200,
+      "recruiter moves a live application on": 200,
+      "recruiter moves the withdrawn application": 409,
+      "the third seeker is still known": 200,
+      "a new person signs up": 201
+    },
+    "currentAgainReadyMs": 3175,
+    "currentAgainAnswers": {
+      "recruiter signs in": 200,
+      "recruiter reads the job": 200,
+      "the application the older release moved is readable by its owner": 200,
+      "recruiter moves it on": 200,
+      "the withdrawn one is still withdrawn (a move is refused)": 409
+    },
+    "rollbackToServingMs": 9496
+  }
+}
